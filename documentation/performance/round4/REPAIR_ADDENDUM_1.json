@@ -1,0 +1,24 @@
+{
+  "schema": "ROUND4_GENERIC_CAPABILITY_REPAIR_1",
+  "date": "2026-11-28",
+  "parent": "259b8ac46177fcd49839f644727da4c04a2417fb",
+  "prior_primary": {
+    "cells": 732,
+    "charge_s": 3328.402574393005,
+    "frozen_analysis": "FAIL/HOLD retained unchanged",
+    "confirmed_loss": "MUNIN1",
+    "confirmed_overhead_count": 9
+  },
+  "scope": [
+    "Retain a bounded source-only DAG alternative on explicit native nonadmission, using the original structural deadline; do not compare rational and native operation counts.",
+    "Restore a bounded weighted-min-fill order candidate, priced by the same physical native work/memory measure as the incumbent; optional refusal retains a complete admitted order.",
+    "Use an incremental heap to maintain min-product priorities, preserving the exact existing tie-break/order while avoiding repeated full graph scans.",
+    "Batch disjoint checked bijection substitutions in the optional native support reducer; retain all weights and occurrences, independently validate original-coordinate results; legacy default reduction behavior unchanged.",
+    "Clear publication provenance in CLI deadline suppression.",
+    "Repair optional checkpoint validation and candidate-source cohort eligibility; check partial simplex feasibility and distinguish source-DAG normalization approximation from exact elimination."
+  ],
+  "development_inputs": "All already-exposed affected tasks plus prior development anchors; mechanism controls first, no task-specific dispatch/rates/parameters or outcome-based coefficient fitting.",
+  "measurement": "New immutable commit and labelled primary2 freeze; rerun all 732 cells under unchanged contracts, arms, ordering, rates and release gates. Preserve original freeze, raw cells and frozen analyzer outputs. Analysis-only corrected views of original cells are labelled and separate.",
+  "budget": "No ceiling increase or transfer. Development/qualification remain within 1200 s each. Both complete primary matrices share the original 14640 s primary ceiling; total remains 18000 s.",
+  "default": "accepted unchanged; automatic opt-in; no remote publication."
+}
