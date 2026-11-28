@@ -84,7 +84,8 @@ def test_forcing_preserves_configuration_and_risk(monkeypatch):
     # Record original so monkeypatch teardown restores both dynamic replacements.
     monkeypatch.setattr(automatic,'record',original_record)
     risks=deepcopy(automatic.RISK_SHARES);forcing.install('structural')
-    selected=switchboard.candidate_plan({},object(),8)
+    from types import SimpleNamespace
+    selected=switchboard.candidate_plan({},SimpleNamespace(mode='exact'),8)
     assert len(selected)==1 and selected[0]['allowance_fraction']==1
     assert selected[0]['configuration']=={'checked':True} and selected[0]['structural_route']=='support'
     assert automatic.RISK_SHARES==risks
@@ -134,3 +135,65 @@ def test_candidate_radius_remains_nonpublishing_diagnostic():
     assert record['actual_producers']=={}
     assert record['nonpublishing_candidate_radii'][0]['radius']==.25
     assert record['nonpublishing_candidate_radii'][0]['published_answer'] is False
+
+
+def test_forced_structural_reprices_quarter_refusal_for_full_allowance(monkeypatch):
+    from types import SimpleNamespace
+    import pgm.switchboard as switchboard
+    from pgm.policies import automatic
+    request=SimpleNamespace(mode='auto',memory_mib=3072)
+    forecast=dict(order=[0],sum_product=automatic.NATIVE_ROWS_PER_SECOND*4,native_bytes_estimate=1024)
+    meta=dict(native_forecast=forecast,pairwise_forest=False)
+    assert automatic._admitted_identity(meta,request,2) is None
+    original_record=automatic.record
+    monkeypatch.setattr(switchboard,'candidate_plan',lambda *args,**kwargs:[dict(backend='structural',allowance_fraction=.25,structural_route='support',configuration={'native_exact':{'identity':None}})])
+    monkeypatch.setattr(automatic,'record',original_record)
+    forcing.install('structural')
+    choice=switchboard.candidate_plan(meta,request,8)[0]
+    assert choice['configuration']['native_exact']['identity']==forecast
+    assert choice['configuration']['native_exact']['source_dag_fallback'] is True
+    assert choice['allowance_fraction']==1
+
+
+def test_one_repeat_completion_not_labelled_failure_in_both():
+    import analyze_performance5 as analyze
+    task=dict(name='x--single8',original_task='x',profile='single8',family='fixture',requested_coordinates=[[0,0],[0,1]],requested_variables=[0],outer_seconds=8,epsilon='1/200',delta='1/1000000',mode='auto')
+    rows=[]
+    for repeat in (1,2):
+        rows.append(dict(task=task['name'],arm='PGM_AUTOMATIC',replicate=repeat,complete_within_contract=(repeat==1),published=2 if repeat==1 else 0,K=2,wall_s=1 if repeat==1 else 8,job='auto'+str(repeat)))
+        rows.append(dict(task=task['name'],arm='FORCE_STRUCTURAL',replicate=repeat,complete_within_contract=True,published=2,K=2,wall_s=.3,job='force'+str(repeat)))
+    result=analyze.query_analysis(rows,{task['name']:task},[1,2],{'PGM_AUTOMATIC':[],'FORCE_STRUCTURAL':[task['name']]},{},{})
+    assert result['selection_misses']==[]
+    assert result['one_repeat_selection_misses']==[task['name']]
+
+
+def test_archived_native_tampering_is_rejected(tmp_path,monkeypatch):
+    import analyze_performance5 as analyze
+    repository=tmp_path/'repo';repository.mkdir();harness=repository/'benchmarks/external';harness.mkdir(parents=True)
+    source=repository/'src.py';source.write_text('source')
+    manifest=harness/'INPUT.json';manifest.write_text('{}')
+    packet=tmp_path/'packet';packet.mkdir();native=packet/'native.bin';native.write_bytes(b'checked bytes');digest=runner.sha(native)
+    monkeypatch.setattr(analyze.runner,'REPO',repository);monkeypatch.setattr(analyze.runner,'HERE',harness)
+    frozen=dict(libdai_binary='/creator/jt',libdai_sha256=digest,libdai_qualification_path='/creator/qualification',libdai_qualification_sha256=digest,
+        roots=dict(candidate=dict(natives={'/creator/kernel':digest},sources={'src.py':runner.sha(source)})),
+        input_manifests={'INPUT.json':runner.sha(manifest)},archived_artifacts={name:dict(path='native.bin',sha256=digest) for name in ('/creator/jt','/creator/qualification','/creator/kernel')})
+    issues=[];analyze.check_archived_identity(packet,frozen,issues);assert not issues
+    native.write_bytes(b'tampered')
+    issues=[];analyze.check_archived_identity(packet,frozen,issues);assert any('hash differs' in issue for issue in issues)
+
+
+def test_query_coordinate_loss_cannot_hide_behind_one_seed_completion():
+    import analyze_performance5 as analyze
+    rows=[dict(task='x',arm=arm,replicate=r,complete_within_contract=(arm=='BASE_AUTOMATIC' and r==1)) for arm in ('BASE_AUTOMATIC','PGM_AUTOMATIC') for r in (1,2)]
+    delivered={('x','BASE_AUTOMATIC',r):{'0:0':{}} for r in (1,2)}
+    result=analyze.query_coordinate_preservation(rows,delivered,{'x':{}},[1,2])
+    assert result['decision']=='FAIL'
+    assert result['confirmed_losses'][0]['coordinates']==['0:0']
+
+
+def test_launch_identity_distinguishes_baseline_and_candidate():
+    import analyze_performance5 as analyze
+    frozen=dict(roots={'baseline':dict(path='/baseline',native_cache='/base-cache'),'candidate':dict(path='/candidate',native_cache='/candidate-cache')},compilers=dict(CC='/cc',CXX='/cxx'))
+    assert analyze.launch_environment(frozen,'BASE_AUTOMATIC')['PYTHONPATH']=='/baseline/src'
+    assert analyze.launch_environment(frozen,'PGM_AUTOMATIC')['PYTHONPATH']=='/candidate/src'
+    assert analyze.launch_environment(frozen,'FORCE_BLOCK')['PGM_NATIVE_CACHE']=='/candidate-cache'

@@ -23,6 +23,37 @@ _source_path=prior._source_path
 _relocate_task=prior._relocate_task
 
 
+
+def launch_environment(frozen,arm):
+    root=frozen['roots'][runner.ROOT_KEYS.get(arm,'candidate')]
+    return dict(PYTHONPATH=str(Path(root['path'])/'src'),PGM_NATIVE_CACHE=root['native_cache'],
+        CC=frozen['compilers']['CC'],CXX=frozen['compilers']['CXX'],PYTHONHASHSEED='0',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
+
+
+def launch_supervisor(frozen,task,arm,repeat,folder,command):
+    env=launch_environment(frozen,arm);candidate=Path(frozen['roots']['candidate']['path'])
+    return [frozen['runtime_python'],str(candidate/'benchmarks/external/strict_supervisor.py'),
+        '--ledger',str(folder.parent.parent/'RECEIPTS.jsonl'),'--scope','query_adaptivity5_'+frozen['cohort'],
+        '--job',runner.job_name(task,arm,repeat),'--timeout',str(task.get('outer_seconds',frozen.get('budget_s',20))),
+        '--mem-gib','3','--interval','.01','--cwd',str(candidate),'--stdout',str(folder/'stdout.log'),'--stderr',str(folder/'stderr.log'),
+        '--env','PYTHONPATH='+env['PYTHONPATH'],'--env','PGM_NATIVE_CACHE='+env['PGM_NATIVE_CACHE'],'--',*command]
+
+
+def query_coordinate_preservation(rows,delivered,tasks,reps,missing=()):
+    """No completion label can hide a repeated loss of a requested coordinate."""
+    bykey={(r['task'],r['arm'],r['replicate']):r for r in rows};losses=[];per_repeat=[]
+    for name in sorted(tasks):
+        lost=[]
+        for repeat in reps:
+            a=(name,'PGM_AUTOMATIC',repeat);b=(name,'BASE_AUTOMATIC',repeat)
+            if a not in bykey or b not in bykey:continue
+            keys=set(delivered.get(b,{}))-set(delivered.get(a,{}));lost.append(keys)
+            if keys:per_repeat.append(dict(task=name,replicate=repeat,coordinates=sorted(keys)))
+        confirmed=set.intersection(*lost) if len(lost)==len(reps) and lost else set()
+        if confirmed:losses.append(dict(task=name,coordinates=sorted(confirmed),replicates=list(reps)))
+    return dict(decision='INCOMPLETE' if missing else 'FAIL' if losses else 'PASS',confirmed_losses=losses,
+        all_per_replicate_losses=per_repeat,definition='Same requested original coordinate absent from candidate delivery in both repeats, irrespective of completion labels.')
+
 def checked_receipt(receipt,outer):
     wall=receipt.get('wall_s')
     return (type(wall) in (int,float) and math.isfinite(wall) and 0<=wall<=outer
@@ -33,9 +64,10 @@ def checked_receipt(receipt,outer):
 
 def work_record(raw):
     """Retain measured counts and query diagnostics, never invent missing work."""
-    counters=[];scopes=[];diagnostics=[];producers=Counter()
+    counters=[];scopes=[];diagnostics=[];producers=Counter();mechanisms=[]
     for index,attempt in enumerate(raw.get('attempts') or []):
         mechanism=attempt.get('mechanism') or {}
+        mechanisms.append(dict(attempt=index,backend=attempt.get('backend'),outcome=attempt.get('outcome'),configuration=attempt.get('configuration'),mechanism=mechanism))
         if mechanism.get('query_scope') is not None:scopes.append(dict(attempt=index,backend=attempt.get('backend'),**mechanism['query_scope']))
         scope=mechanism.get('query_scope') or {}
         diagnostic_source=scope if 'candidate_worst_radius_before_publication' in scope else mechanism
@@ -54,15 +86,46 @@ def work_record(raw):
         if row.get('guarantee') in (None,'NONE','NOT_PUBLISHED'):continue
         source=row.get('source') or {};producers[source.get('backend','UNKNOWN')]+=1
     return dict(planning=raw.get('planning'),dispatch=raw.get('dispatch'),actual_producers=dict(producers),
-        phase_timings=raw.get('phase_timings'),physical_counter_records=counters,query_scopes=scopes,
+        phase_timings=raw.get('phase_timings'),attempt_mechanisms=mechanisms,physical_counter_records=counters,query_scopes=scopes,
         nonpublishing_candidate_radii=diagnostics,
         interpretation='Counter paths are retained separately because discovery and executed plans may repeat records. Diagnostic radii are not published answers and are never counted as completions.')
 
+
+
+def check_archived_identity(root,frozen,issues):
+    """Authenticate executed bytes using packet copies; no creator path access."""
+    root=Path(root).resolve();archives=frozen.get('archived_artifacts') or {}
+    required={frozen['libdai_binary']:frozen['libdai_sha256'],frozen['libdai_qualification_path']:frozen['libdai_qualification_sha256']}
+    for record in frozen['roots'].values():
+        for original,digest in record['natives'].items():
+            if original in required and required[original]!=digest:issues.append('Conflicting executed artifact identity:'+original)
+            required[original]=digest
+    missing=sorted(set(required)-set(archives));checked=[]
+    for original in missing:issues.append('Executed artifact absent from packet:'+original)
+    for original,record in sorted(archives.items()):
+        relative=Path(record.get('path',''));path=(root/relative).resolve()
+        if relative.is_absolute() or not path.is_relative_to(root) or not path.is_file():
+            issues.append('Unsafe/missing archived artifact:'+original);continue
+        digest=h.sha(path)
+        if digest!=record.get('sha256') or (original in required and digest!=required[original]):issues.append('Archived artifact hash differs:'+original)
+        checked.append(dict(path=str(relative),sha256=digest))
+    sources=frozen['roots']['candidate'].get('sources') or {}
+    if not sources:issues.append('Missing candidate source closure')
+    for relative,digest in sources.items():
+        path=(runner.REPO/relative).resolve()
+        if Path(relative).is_absolute() or not path.is_relative_to(runner.REPO.resolve()) or not path.is_file() or h.sha(path)!=digest:issues.append('Restored candidate source differs:'+relative)
+    for name,digest in frozen.get('input_manifests',{}).items():
+        path=runner.HERE/name
+        if Path(name).name!=name or not path.is_file() or h.sha(path)!=digest:issues.append('Input manifest differs:'+name)
+    return dict(required_artifacts=len(required),archived_artifacts=len(archives),verified_packet_files=checked,
+                candidate_source_files=len(sources),input_manifests=len(frozen.get('input_manifests',{})),
+                scope='Packet binary/source/build/qualification hashes and restored candidate closure. Baseline source identity is recorded at launch and preserved in the Git bundle; no creator path is read.')
 
 def analyze(root):
     root=Path(root);frozen=json.loads((root/'FREEZE.json').read_text())
     if frozen.get('schema')!='PGM_QUERY_ADAPTIVITY_5':raise ValueError('Not round5 freeze')
     issues=[];faults=[]
+    archive_identity=check_archived_identity(root,frozen,issues)
     for name,digest in frozen['harness_files'].items():
         if h.sha(runner.HERE/name)!=digest:issues.append('Frozen harness differs:'+name)
     tasks={task['name']:_relocate_task(task,frozen) for task in frozen['tasks']}
@@ -75,7 +138,11 @@ def analyze(root):
     missing=sorted(expected-set(keys));extra=sorted(set(keys)-expected)
     if extra:issues.append('Unexpected cells')
     receipts=h.receipts(root/'RECEIPTS.jsonl');byreceipt=defaultdict(list)
-    for receipt in receipts:byreceipt[receipt.get('job')].append(receipt)
+    for receipt in receipts:
+        byreceipt[receipt.get('job')].append(receipt)
+        for metric in ('wall_s','peak_tree_rss_bytes'):
+            value=receipt.get(metric)
+            if type(value) not in (int,float) or not math.isfinite(value) or value<0:issues.append('Invalid receipt metric:'+str(receipt.get('job'))+':'+metric)
     if len({r.get('jid') for r in receipts})!=len(receipts):issues.append('Duplicate receipt ids')
     extra_receipts=sorted(set(byreceipt)-{r['job'] for r in rows})
     if extra_receipts:issues.append('Receipt without scored cell')
@@ -110,6 +177,10 @@ def analyze(root):
             original_folder=Path(launch['command'][launch['command'].index('--output')+1]).parent if '--output' in launch['command'] else Path(launch['command'][3]).parent
             expected_command=runner.command(frozen,frozen_task,row['arm'],row['replicate'],original_folder)
             if launch.get('command')!=expected_command:raise ValueError('command differs from frozen contract')
+            expected_environment=launch_environment(frozen,row['arm'])
+            if launch.get('environment')!=expected_environment:raise ValueError('environment differs from arm source/native identity')
+            expected_supervisor=launch_supervisor(frozen,frozen_task,row['arm'],row['replicate'],original_folder,expected_command)
+            if launch.get('supervisor')!=expected_supervisor:raise ValueError('supervisor contract differs')
         except (ValueError,KeyError,StopIteration,OSError) as error:issues.append('Launch binding failed:'+job+':'+str(error))
         checked=runner.read_cell(frozen,task,row['arm'],row['replicate'],folder,receipt,row.get('identity_ok') is True)
         for field in ('output_valid','contract_valid','all_queries_returned','complete_within_contract','published','K'):
@@ -151,7 +222,7 @@ def analyze(root):
     sets=prior.complete_sets(rows,tasks,arms,reps)
     pairs={name:prior.compare_pair(rows,tasks,reps,*pair) for name,pair in prior.PAIRS.items() if all(arm in arms for arm in pair)}
     full=(not missing and not extra and len(rows)==len(expected)==frozen['expected_cells'] and len(receipts)==len(expected))
-    charge=sum(r['wall_s'] for r in receipts)
+    charge=sum(r['wall_s'] for r in receipts if type(r.get('wall_s')) in (int,float) and math.isfinite(r['wall_s']) and r['wall_s']>=0)
     if charge>frozen['scored_ceiling_s']:issues.append('Scoring ceiling exceeded')
     if frozen['cohort']=='all_marginal':
         preservation=prior.preservation_decisions(sets,missing)
@@ -164,8 +235,7 @@ def analyze(root):
     else:
         losses=sorted(set(sets.get('BASE_AUTOMATIC',[]))-set(sets.get('PGM_AUTOMATIC',[])))
         preservation=dict(automatic=dict(decision='INCOMPLETE' if missing else 'FAIL' if losses else 'PASS',losses=losses,gains=sorted(set(sets.get('PGM_AUTOMATIC',[]))-set(sets.get('BASE_AUTOMATIC',[])))))
-        partial_all=prior.confirmed_partial_losses(rows,delivered,tasks,reps,missing)
-        partial=partial_all['pairs']['automatic_vs_automatic']
+        partial=query_coordinate_preservation(rows,delivered,tasks,reps,missing)
         gates={'query_preservation':preservation['automatic']['decision'],'query_partial_preservation':partial['decision'],'query_overhead':'INCOMPLETE' if not full else 'FAIL' if pairs['automatic_vs_automatic']['cost_flags'] else 'PASS'}
         query=query_analysis(rows,tasks,reps,sets,work,provenance)
         anytime=None
@@ -178,6 +248,7 @@ def analyze(root):
         same_host_preservation=preservation,partial_preservation=partial,pairs=pairs,anytime_return=anytime,
         material_gain=prior.material_end_to_end_gains(pairs,tasks),publication_provenance=provenance,
         query_analysis=query,work_and_decisions=work,censored_comparators=censored,deterministic_conflicts=det,pac_conflicts=pac,
+        archived_identity=archive_identity,
         geometry=dict(published_coordinate_instances=sum(len(p) for p in published.values()),jt_coordinate_comparisons=sum(r['coordinates'] for r in jt),jt_outside=sum(r['outside_after_allowance'] for r in jt)),
         jt_agreement=jt,release=dict(decision='ELIGIBLE' if all(value=='PASS' for value in gates.values()) else 'HOLD',gates=gates),
         limitations=['All61 models are exposed; new query contracts are not unseen models.','Forced methods are hindsight comparators under the same contract/risk shares, not deployable routing.','libDAI latency comparisons use only full all-marginal requests; BP is point-only.','Independent budget requests are not checkpoints of one trajectory; no pathwise monotonicity.','Diagnostic CS radii are not additional answers.','No tested method succeeded means unresolved under the tested allowance, not intrinsic hardness.'])
@@ -194,11 +265,14 @@ def query_analysis(rows,tasks,reps,sets,work,provenance):
         auto_rows=[bykey.get((name,'PGM_AUTOMATIC',rep),{}) for rep in reps]
         fastest=min(winners,key=lambda arm:median([bykey[name,arm,rep]['wall_s'] for rep in reps])) if winners else None
         regrets=[bykey[name,'PGM_AUTOMATIC',rep]['wall_s']/bykey[name,fastest,rep]['wall_s'] for rep in reps] if auto and fastest else None
+        failed_both = len(auto_rows)==len(reps) and all(row and row.get('complete_within_contract') is False for row in auto_rows)
+        one_repeat = sum(bool(row.get('complete_within_contract')) for row in auto_rows)==1
         automatic=[dict(replicate=rep,complete=row.get('complete_within_contract',False),published=row.get('published',0),K=row.get('K'),wall_s=row.get('wall_s'),max_published_radius=row.get('max_published_radius'),backend=row.get('backend'),planning=row.get('planning'),dispatch=row.get('dispatch'),work=work.get(row.get('job'))) for rep,row in zip(reps,auto_rows)]
         records.append(dict(task=name,original_task=task['original_task'],family=task.get('family'),profile=task['profile'],requested_coordinates=len(task['requested_coordinates']),requested_variables=len(task['requested_variables']),outer_seconds=task['outer_seconds'],epsilon=task['epsilon'],delta=task['delta'],mode=task['mode'],automatic_complete_both=auto,
-            forced_complete_both=winners,selection_miss=bool(not auto and winners),no_tested_method_completed_both=bool(not auto and not winners),
+            forced_complete_both=winners,selection_miss=bool(failed_both and winners),one_repeat_selection_miss=bool(one_repeat and winners),no_tested_method_completed_both=bool(not auto and not winners),
             fastest_forced=fastest,automatic_over_fastest_forced_per_repeat=regrets,automatic=automatic))
     return dict(records=records,selection_misses=[r['task'] for r in records if r['selection_miss']],
+        one_repeat_selection_misses=[r['task'] for r in records if r['one_repeat_selection_miss']],
         unresolved_tested_contracts=[r['task'] for r in records if r['no_tested_method_completed_both']],
         profiles={profile:dict(contracts=sum(r['profile']==profile for r in records),automatic_complete_both=sum(r['profile']==profile and r['automatic_complete_both'] for r in records),selection_misses=sum(r['profile']==profile and r['selection_miss'] for r in records)) for profile in sorted({r['profile'] for r in records})},
         interpretation='A forced success identifies an opportunity in the tested method set. Regret excludes failed cells and includes total process cost. No forced success is not a representational impossibility result.')

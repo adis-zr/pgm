@@ -18,6 +18,16 @@ def install(backend):
         choices = original(meta, request, remaining, policy)
         selected = next((dict(choice) for choice in choices if choice['backend'] == backend),
                         dict(backend=backend, structural_route='auto', configuration=None))
+        if (backend == 'structural' and request.mode != 'exact'
+                and not meta.get('pairwise_forest') and selected.get('structural_route') != 'stream'):
+            # Reprice the actual compiled action against this counterfactual's
+            # whole allowance; do not retain a quarter-budget admission refusal.
+            hint = bool(meta.get('support_reduction_hint'))
+            identity = automatic._admitted_identity(meta, request, max(0.0, remaining))
+            scout = min(automatic.SUPPORT_SCOUT_SECONDS, max(0.0, remaining) * automatic.SUPPORT_SCOUT_FRACTION) if hint else 0.0
+            selected.update(structural_route='support', configuration={'native_exact': dict(
+                identity=identity, support_scout=hint, scout_seconds=scout,
+                rows_per_second=automatic.NATIVE_ROWS_PER_SECOND, source_dag_fallback=True)})
         selected.update(allowance_fraction=1.0,
                         reason='benchmark-only forced '+backend+'; same contract and prospective policy risk; '+str(selected.get('reason','not listed by automatic')))
         return [selected]

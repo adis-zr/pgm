@@ -24,6 +24,12 @@ No agent ran independent inference or timing work.
 4. `round5_harness_controls`: all 10 controls passed. Contract/query binding,
    risk, cleanup, forced configurations, deterministic panel selection and
    nonpublication of diagnostic radii are checked.
+5. A second static harness review corrected forced structural admission to
+   use the full counterfactual allowance, distinguished one-repeat selection
+   instability from repeatable misses, retained full physical-work records,
+   and strengthened archive/launch and repeated-coordinate-loss checks.
+   `round5_harness_controls_2`: all 15 controls passed. These changes precede
+   qualification and every external measurement.
 
 The protocol, coefficients and deterministic query selection are fixed before
 any external query/contract measurement. Existing rates and risk shares are

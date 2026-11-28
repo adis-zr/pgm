@@ -191,7 +191,26 @@ def setup(args):
         folder=target/arm;folder.mkdir();supervised(config,task,arm,1,folder,target/'RECEIPTS.jsonl','adaptivity_setup')
         row=read_cell(config,task,arm,1,folder,terminal_receipt(target/'RECEIPTS.jsonl',job_name(task,arm,1)),True)
         atomic_json(folder/'cell.json',row);smoke[arm]=row
-    config.update(smoke=smoke,smoke_all_valid=all(row['complete_within_contract'] for row in smoke.values()))
+    query_smoke={}
+    cards,evidence_values=checks.metadata(task)
+    variable=next(v for v in range(len(cards)) if v not in evidence_values)
+    coordinates=[[variable,a] for a in range(cards[variable])]
+    query_task=dict(task,name='setup_asym2_query',queries=coordinates,requested_coordinates=coordinates,
+        query_sha256=coordinate_hash(coordinates),requested_variables=[variable],outer_seconds=8,pgm_seconds=7.5,
+        epsilon='1/200',delta='1/1000000',mode='auto',profile='setup_single8')
+    for arm in QUERY_ARMS:
+        folder=target/('QUERY_'+arm);folder.mkdir()
+        supervised(config,query_task,arm,1,folder,target/'RECEIPTS.jsonl','adaptivity_query_setup')
+        receipt=terminal_receipt(target/'RECEIPTS.jsonl',job_name(query_task,arm,1))
+        row=read_cell(config,query_task,arm,1,folder,receipt,True)
+        good=bool(row.get('output_valid') and row.get('contract_valid') and receipt.get('outcome')=='COMPLETED'
+            and receipt.get('returncode')==0 and receipt.get('wall_s',float('inf'))<=8
+            and receipt.get('cleanup_unresolved') is False and receipt.get('group_empty_at_receipt') is True
+            and receipt.get('nested_groups_live_at_receipt')==0)
+        if not arm.startswith('FORCE_'):good=good and row['complete_within_contract']
+        row['setup_gate_passed']=good;atomic_json(folder/'cell.json',row);query_smoke[arm]=row
+    config.update(smoke=smoke,query_smoke=query_smoke,
+        smoke_all_valid=all(row['complete_within_contract'] for row in smoke.values()) and all(row['setup_gate_passed'] for row in query_smoke.values()))
     atomic_json(target/'SETUP.json',config)
     if not config['smoke_all_valid']:raise RuntimeError('Setup smoke failed')
 

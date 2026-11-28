@@ -107,8 +107,8 @@
   "query_expected_cells": 720,
   "query_interpretation": {
     "curves": "Independent fixed contract requests, not points on one execution trajectory; no pathwise monotonicity claim.",
-    "failure_decomposition": "Selection miss: candidate automatic incomplete both repeats but at least one forced candidate method completes both under the identical contract. Execution comparison: mutual valid completions only. No tested method completion is unresolved, not hardness or slow-mixing proof.",
-    "forced": "Candidate-only same public controller/runtime; sole forced backend, automatic configuration when available else route auto/configurationNone, allowance_fraction1; unchanged automatic prospective risk shares, original mode and epsilon. This hindsight method comparator is not production routing. Refusal is retained.",
+    "failure_decomposition": "Selection miss: candidate automatic incomplete both repeats but at least one forced candidate method completes both under the identical contract. Execution comparison: mutual valid completions only. No tested method completion is unresolved, not hardness or slow-mixing proof. One-repeat-only automatic completions with a both-repeat forced completion are listed separately, never called failures in both repeats.",
+    "forced": "Candidate-only same public controller/runtime; sole forced backend, automatic configuration when available else route auto/configurationNone, allowance_fraction1; unchanged automatic prospective risk shares, original mode and epsilon. This hindsight method comparator is not production routing. Refusal is retained. For nonexact nonforest nonstream forced structural actions, reprice checked native identity against the full remaining allowance using the same admission and scout rules; retain source-only DAG fallback. This is a configured-method comparison, not a search over every backend configuration.",
     "libdai": "Full61 all-marginal JT/BP baseline only. No query-latency claim against libDAI doing unnecessary all-marginal recovery."
   },
   "query_panel": [
