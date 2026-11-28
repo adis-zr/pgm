@@ -26,12 +26,13 @@ from .planning import inspect_model, PlanningRefused
 from . import policies
 from .policies import experimental as _experimental
 from .registry import method as resolve_method
+from .runtime.deadlines import PUBLICATION_RESERVE_SECONDS, publication_reserve
 
 # Compatibility names of the frozen experimental portfolio (tests and the review reference them here).
 POLICY_VERSION = _experimental.VERSION
 NATIVE_ROWS_PER_SECOND = _experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = _experimental.RISK_SHARES
-FINAL_RESERVE_SECONDS = 0.15
+FINAL_RESERVE_SECONDS = PUBLICATION_RESERVE_SECONDS
 
 
 def candidate_plan(meta, request, remaining, policy=None):
@@ -52,7 +53,7 @@ from .validation.publication import accepted_row as _accepted_row, merge_row, as
 def solve(request: InferenceRequest) -> InferenceResult:
     start = time.monotonic()
     deadline = start + request.budget
-    work_deadline = deadline - min(FINAL_RESERVE_SECONDS, request.budget / 10)
+    work_deadline = deadline - publication_reserve(request.budget)
     policy = policies.get(request.policy)
     inventory, binding, attempts, chosen, meta = list(request.queries or ()), {}, [], {}, {}
     witness = False
@@ -107,7 +108,8 @@ def solve(request: InferenceRequest) -> InferenceResult:
                     for v,a in inventory:
                         if v in evidence:
                             value = str(int(a == evidence[v]))
-                            chosen[(v,a)] = dict(variable=v,var=v,state=a,lo=value,hi=value,point=value,guarantee="EXACT")
+                            chosen[(v,a)] = dict(variable=v,var=v,state=a,lo=value,hi=value,point=value,guarantee="EXACT",
+                                                 source=dict(backend="evidence", attempt=number))
                 for raw in result.get("answers", []):
                     key = (raw.get("variable", raw.get("var")), raw.get("state"))
                     if key not in query_set:
@@ -115,6 +117,9 @@ def solve(request: InferenceRequest) -> InferenceResult:
                     row = _accepted_row(raw, request.mode, request.epsilon)
                     if row is None:
                         continue
+                    # Bind provenance here, where the attempt is known. Never
+                    # trust a backend-supplied claim about another producer.
+                    row["source"] = dict(backend=choice["backend"], attempt=number)
                     merge_row(chosen, key, row)
                 if witness and len(chosen) == len(inventory):
                     outcome = "COMPLETE"
@@ -129,10 +134,22 @@ def solve(request: InferenceRequest) -> InferenceResult:
     phase_start = time.perf_counter()
     rows, outcome, guarantee, published, assembly_error = assemble(inventory, chosen, meta.get("cards"), witness, outcome)
     error = assembly_error or error
+    source_counts = {}
+    for row in rows:
+        if row["guarantee"] != "NOT_PUBLISHED":
+            source = row["source"]
+            key = (source["attempt"], source["backend"])
+            source_counts[key] = source_counts.get(key, 0) + 1
+    publication_sources = [dict(attempt=a, backend=b, published=count)
+                           for (a, b), count in sorted(source_counts.items())]
+    producers = {source["backend"] for source in publication_sources if source["backend"] != "evidence"}
+    selected_backend = next(iter(producers)) if len(producers) == 1 else "mixed" if producers else "evidence" if published else None
     result = dict(api_version="1", policy=policy.NAME, policy_version=policy.VERSION, policy_record=policy.record(), outcome=outcome, guarantee=guarantee,
                   input=str(request.model), binding=binding, epsilon=str(request.epsilon), delta=str(request.delta),
                   mode=request.mode, seed=request.seed, K=len(inventory), published=published, answers=rows,
-                  positive_mass_witness=witness, backend=attempts[-1]["backend"] if attempts else None,
+                  positive_mass_witness=witness, backend=selected_backend,
+                  last_attempted_backend=attempts[-1]["backend"] if attempts else None,
+                  publication_sources=publication_sources,
                   attempts=attempts, requested_budget_s=request.budget, memory_mib=request.memory_mib,
                   risk_allocations={k:str(v) for k,v in policy.risk_allocation(request).items()},
                   error=error, planning={k:v for k,v in meta.items() if k not in {"inventory","all_inventory","unobserved_inventory","cards","evidence","conditioned_scopes","scopes"}},
@@ -148,6 +165,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
     result["phase_timings"] = phases
     now = time.monotonic()
     if now > deadline:
-        result.update(outcome="DEADLINE", guarantee="NONE", published=0, answers=late_rows, max_published_radius=None)
+        result.update(outcome="DEADLINE", guarantee="NONE", published=0, answers=late_rows, max_published_radius=None,
+                      backend=None, publication_sources=[])
     result.update(wall_s=now-start, hard_deadline_respected=now <= deadline)
     return InferenceResult(result)

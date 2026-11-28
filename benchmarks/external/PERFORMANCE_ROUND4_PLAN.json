@@ -1,0 +1,111 @@
+{
+  "schema": "PGM_UNTUNED_PERFORMANCE_PLAN_4",
+  "question": "Can a general anytime-return and switchboard repair preserve completed and certified partial coordinates within the unchanged contract, and keep typical exact-algorithm end-to-end cost within one order of magnitude of qualified libDAI JT?",
+  "baseline_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "previous_candidate_commit": "f14d407f50024ee29c5e8ae6bad52705bc01ec4e",
+  "arms": [
+    "BASE_ACCEPTED",
+    "PGM_ACCEPTED",
+    "BASE_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "tasks": 61,
+  "exposure": "All tasks are exposed external regression inputs; no unseen claim.",
+  "replicates": [
+    1,
+    2
+  ],
+  "expected_cells": 732,
+  "contract": {
+    "outer_seconds": 20,
+    "pgm_seconds": 19.5,
+    "memory_mib": 3072,
+    "epsilon": "1/200",
+    "delta": "1/1000000",
+    "sample_interval_seconds": 0.01,
+    "grace_seconds": 0,
+    "scored_ceiling_seconds": 14640
+  },
+  "candidate": {
+    "accepted": "General bounded compute/return separation and retained-prefix publication; unchanged inference law, epsilon/delta and source model. The baseline already contains incremental dense native indexing, so this round claims no causal credit for that earlier optimization.",
+    "automatic": "Automatic policy structural-portfolio-4 versus baseline structural-portfolio-3: shared anytime return, native-plan admission against actual allowance, bounded support scout and incumbent block before unbuilt quotient alternatives. Explicit row-producer attribution. No model names, hashes, seeds or benchmark outcomes in runtime decisions."
+  },
+  "execution": "Serial fresh-process cells. The six-arm order reverses by task index plus replicate. Native setup is outside timed cells and separately recorded. Entire source closure and active native files are checked before and after every cell.",
+  "output_validation": {
+    "claimed_publication_timestamps": "finite_within_cli_and_recorded_api_budgets",
+    "claimed_publication_timestamps_definition": "Any published coordinate or completing status requires a finite nonboolean CLI wall within 19.5 seconds, regardless of a true deadline flag. When API timing fields are present, api_wall_s must be finite and within the recorded positive requested_budget_s (itself no greater than the CLI allowance), and api_hard_deadline_respected must be true. Contradictory timestamps are faults; no numerical grace is added.",
+    "resource_killed_comparator": "censored_nonanswer",
+    "resource_killed_comparator_definition": "For LIBDAI_JT/BP only, terminal TIMEOUT_KILL or MEMORY_KILL means no accepted answer. Any partial MAR/side bytes are retained and counted as a censored failed cell, not parsed as a completed answer or assigned a latency ratio. Identity, unique receipt, input and artifact hashes, and cleanup are still checked. A malformed output from a completed comparator remains a validity fault.",
+    "late_empty_deadline_refusal": "typed_nonanswer_with_clean_outer_completion",
+    "late_empty_deadline_refusal_definition": "A PGM result with outcome DEADLINE, aggregate NONE, zero published rows, every original coordinate NOT_PUBLISHED with no lo/hi/point payload, hard_deadline_respected=false, correct inventory/binding, and clean terminal outer completion within 20 seconds is a valid refusal, never a completion. Its truthful internal/CLI times are reported. Every other old contract fault is retained; any late published row remains invalid. This prospective rule does not alter the first round's strict FAIL verdict."
+  },
+  "release_gates": {
+    "validity": "All source/input/native identities, receipts, cleanup and output contracts pass; unchanged numerical/guarantee checks.",
+    "completeness": "All 732 cells and unique terminal receipts, within 14640 supervised scoring seconds.",
+    "accepted_preservation": "PGM_ACCEPTED retains every same-round BASE_ACCEPTED both-repeat completion.",
+    "automatic_union_preservation": "PGM_AUTOMATIC retains the union of same-round BASE_ACCEPTED and BASE_AUTOMATIC both-repeat completions.",
+    "accepted_overhead": "Zero confirmed cost flags for PGM_ACCEPTED versus BASE_ACCEPTED.",
+    "automatic_overhead": "Zero confirmed cost flags for PGM_AUTOMATIC versus BASE_AUTOMATIC.",
+    "partial_coordinate_preservation": "For each own-policy pair, no original variable:state coordinate published by baseline but absent in candidate in BOTH repeats of the same task, where both arms are incomplete in each repeat. Compute intersection of exact lost coordinate keys; equal loss counts on different coordinates are not a confirmed loss. All one-repeat losses remain reported.",
+    "decision": "ELIGIBLE repair only if every release gate passes; otherwise HOLD. The old round-3 HOLD is unchanged. Historical completion restoration and the JT exact-algorithm timing question are separate reported outcomes, never timing denominators or waivers.",
+    "bn13_anytime_return": "BN_13 delivers at least one validated original coordinate, PARTIAL or COMPLETE, for both PGM_ACCEPTED and PGM_AUTOMATIC in each of the two repeats. Any zero delivery is HOLD. No target count is fitted to a diagnostic run; a full historical completion is separately reported."
+  },
+  "performance": {
+    "confirmed_overhead_flag": "Candidate slower by more than 1.25x and 0.1 seconds in both matched replicates on mutual both-repeat completions.",
+    "timing_pairs": "Own-policy pairs PGM_ACCEPTED/BASE_ACCEPTED and PGM_AUTOMATIC/BASE_AUTOMATIC are release comparisons. Only both-repeat mutual completions have latency ratios; resource failures are censored.",
+    "partial_coordinates": "Report every per-replicate original-coordinate gain/loss, width and guarantee change versus own policy and automatic versus accepted. The same original-coordinate loss in both repeats on mutually incomplete cells is a release hold; all single-repeat losses remain visible.",
+    "report": "Full completion sets, gains/losses, latency, memory, routes, phase costs, fixed variable-count groups 1-100/101-1000/1001+, family groups, BP convergence/error diagnostics and the full libDAI comparison.",
+    "broad_dominance": "Report the exact-algorithm cohort against JT, with proof/algorithm classes and exclusions; same-order typical cost is not broad dominance, exact arithmetic equivalence, or a scaling theorem.",
+    "material_end_to_end_gain": "candidate/base end-to-end wall <=0.8 AND baseline-candidate wall >=0.1 seconds in each replicate, on mutual both-repeat completions. Report all confirmed gains by task, own-policy pair and family across the full suite. Descriptive only; a faster instance is not mandatory for repair eligibility."
+  },
+  "amendments": "No source changes during a frozen run. A required repair gets a new commit and labelled freeze; original receipts remain. A partial run resumes only under its original identities and cannot silently rerun a launched cell.",
+  "synthetic_performance_inputs": false,
+  "historical_reference": "Round-2 f14d407 accepted40/automatic52 completion sets are immutable descriptive restoration targets. Bind hashes and inputs, report retained/lost/new sets and separate restoration decision; historical52 is not the round-4 repair release gate. Round-3 HOLD remains unchanged.",
+  "budget": {
+    "development_ceiling_seconds": 1200,
+    "qualification_ceiling_seconds": 1200,
+    "scored_ceiling_seconds": 14640,
+    "contingency_seconds": 960,
+    "total_ceiling_seconds": 18000,
+    "contingency_rule": "Any use requires a written prospective declaration before the affected work; no retrospective reassignment."
+  },
+  "anytime_return": {
+    "target_task": "BN_13",
+    "candidate_arms": [
+      "PGM_ACCEPTED",
+      "PGM_AUTOMATIC"
+    ],
+    "minimum_valid_published_coordinates": 1,
+    "require_each_repeat": true,
+    "checkpoint_invariant": "Where block-attempt retained_checkpoint_coordinates are supplied, verify their count/hash and that each delivered coordinate sourced from that block attempt belongs to its retained set. Other source attempts and observed evidence are checked separately. No inference that a killed worker delivered a checkpoint. This is a consistency check of the final decoded retained-coordinate commitment, not an independent proof that an earlier checkpoint was durable; controlled fake-clock/cutoff tests and before/after diagnosis support the retention mechanism.",
+    "failure_reporting": "For every mutually incomplete cell report exact lost keys, gains, widths, labels, row producers, last attempted backend, stop reason, completed versus last checked draws and return allowance. Report zero-row deadline outcomes separately."
+  },
+  "jt_exact_algorithm": {
+    "primary_arm": "PGM_AUTOMATIC",
+    "secondary_arm": "PGM_ACCEPTED",
+    "cohort": "Both-repeat full mutual completions against qualified LIBDAI_JT, with every non-evidence candidate row source bound to an exact mathematical algorithm in each repeat. Classify from producing attempts.mechanism, never the last attempted backend or DETERMINISTIC alone.",
+    "classes": [
+      "STRICT_EXACT",
+      "EXACT_ALGORITHM_ENCLOSURE",
+      "DETERMINISTIC_APPROXIMATION",
+      "PAC",
+      "MIXED",
+      "UNKNOWN",
+      "NO_PUBLICATION"
+    ],
+    "strict_exact": "All original rows are zero-width EXACT; do not infer rational arithmetic implementation merely from a public exact value.",
+    "exact_algorithm_enclosure": "Known exact mathematical contraction/structural/source-DAG/signed/ancestral/layered route with deterministic numerical or model-normalization enclosures; distinct from approximate inference and PAC.",
+    "baseline_missing_provenance": "Infer only an unambiguous sole publishing attempt; otherwise UNKNOWN. Never silently classify an old mixed result.",
+    "typical_same_order": "SUPPORTED only with a nonempty eligible cohort and median candidate/JT supervised end-to-end wall <=10 in EACH repeat. Report INCOMPLETE if matrix incomplete, INCONCLUSIVE if no eligible cohort, otherwise NOT_SUPPORTED. No mandatory speed win.",
+    "statistics": "For full mutuals and each actual algorithm class: cohort identities, per-repeat median and geometric mean candidate/JT ratio, p90/max/tail ratios >10 and >100, median/max absolute excess seconds, full per-task ratio and additive overhead. Report unknown/excluded denominators.",
+    "agreement": "Numerical JT agreement uses the existing 5e-10 serialization allowance; it does not promote JT points to certified truth or change public proof labels."
+  },
+  "policy_versions": {
+    "BASE_ACCEPTED": "accepted-engine-v2.13.2-targeted/1",
+    "PGM_ACCEPTED": "accepted-engine-v2.13.2-targeted/1",
+    "BASE_AUTOMATIC": "structural-portfolio-3",
+    "PGM_AUTOMATIC": "structural-portfolio-4"
+  }
+}

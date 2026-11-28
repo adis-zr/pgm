@@ -87,3 +87,118 @@ def test_table_shape_and_trailing_tokens(tmp_path):
         with pytest.raises(PlanningRefused) as error:
             inspect_model(model(tmp_path, source))
         assert error.value.kind == "INVALID_TASK"
+
+
+@pytest.mark.parametrize("hub", [0, 35])
+def test_unaddressable_hub_does_not_hide_leaf_first_forecast(tmp_path, hub):
+    # The hub's initial bag has 2**70 states; every leaf bag has four.
+    # Inspection must price the feasible elimination order without attempting
+    # to construct either an inference model or the hub's initial dense table.
+    n = 70
+    leaves = [v for v in range(n) if v != hub]
+    source = (f"MARKOV\n{n}\n" + "2 " * n + f"\n{len(leaves)}\n"
+              + "\n".join(f"2 {hub} {v}" for v in leaves)
+              + "\n" + "4\n1 1 1 1\n" * len(leaves))
+    result = inspect_model(model(tmp_path, source))
+    forecast = result["physical_volume"]
+    assert result["forecast_refusal"] is None
+    assert sorted(forecast["order"]) == list(range(n))
+    assert forecast["order"][0] != hub
+    assert forecast["max_product"] == 4
+    assert forecast["sum_product"] == 4 * (n - 1) + 2
+
+
+def test_forecast_refuses_when_every_candidate_is_unaddressable():
+    from pgm.planning.features import _Context, _forecast
+
+    context = _Context(float("inf"), 8 << 20)
+    with pytest.raises(PlanningRefused, match="every remaining elimination bag") as error:
+        _forecast([2] * 64, {}, [tuple(range(64))], 0, context, float("inf"))
+    assert error.value.kind == "FORECAST"
+
+
+def test_support_hint_is_bound_to_evidence_compatible_positive_rows(tmp_path):
+    source = "MARKOV 3 2 2 2 1 3 0 1 2 8 1 1 1 1 1 0 1 0"
+    unrestricted = inspect_model(model(tmp_path, source, "0"))
+    restricted = inspect_model(model(tmp_path, source, "1 2 1"))
+    assert not unrestricted["support_reduction_hint"]
+    assert restricted["support_reduction_hint"]
+    assert restricted["support_restricted_factors"] == 1
+    assert restricted["support_bijective_factors"] == 0
+
+
+def test_support_hint_invariant_to_variable_and_file_renaming(tmp_path):
+    original = model(tmp_path, "MARKOV 3 2 2 2 1 3 0 1 2 8 1 1 1 1 1 0 1 0", "1 2 1")
+    first = inspect_model(original)
+    renamed = tmp_path / "unseen_different_name.uai"
+    renamed.write_text("MARKOV 3 2 2 2 1 3 2 0 1 8 1 1 1 1 1 0 1 0")
+    Path(str(renamed) + ".evid").write_text("1 1 1")
+    second = inspect_model(renamed)
+    for key in ("support_reduction_hint", "support_restricted_factors", "support_bijective_factors"):
+        assert first[key] == second[key]
+    assert first["binding"] != second["binding"]
+
+
+def test_support_hint_recognizes_bijection_without_dropping_positive_weights(tmp_path):
+    result = inspect_model(model(tmp_path, "MARKOV 2 2 2 1 2 0 1 4 2 0 0 3"))
+    assert result["support_reduction_hint"]
+    assert result["support_bijective_factors"] == 1
+    assert result["support_restricted_factors"] == 0
+
+
+def test_tiny_positive_support_never_creates_a_reduction_hint(tmp_path):
+    source = "MARKOV 3 2 2 2 3 2 0 1 2 1 2 2 2 0 " + "4 1e-200 1e-200 1e-200 1e-200 " * 3
+    result = inspect_model(model(tmp_path, source))
+    assert result["hard_zero_entries"] == 0
+    assert not result["support_reduction_hint"]
+
+
+def test_support_hint_skipped_with_optional_inspection_disabled(tmp_path):
+    result = inspect_model(model(tmp_path, "MARKOV 2 2 2 1 2 0 1 4 1 0 0 1"), forecast=False)
+    assert not result["support_hint_evaluated"]
+    assert not result["support_reduction_hint"]
+
+
+def test_in_memory_forecast_matches_evidence_sliced_file_forecast(tmp_path):
+    from pgm.planning import forecast_model
+
+    p = model(tmp_path, "MARKOV 3 2 2 2 2 2 0 1 2 1 2 4 1 2 3 4 4 1 1 1 1", "1 0 1")
+    bound = dict(cards=[2, 2, 2], evidence={0: 1}, factors=[
+        dict(scope=(0, 1), values=[1, 2, 3, 4]), dict(scope=(1, 2), values=[1] * 4)])
+    actual = forecast_model(bound, deadline=float("inf"), memory_bytes=8 << 20)
+    assert actual == inspect_model(p)["physical_volume"]
+
+
+def test_optional_support_mask_refusal_does_not_refuse_valid_source(tmp_path, monkeypatch):
+    from pgm.planning import features
+
+    p = model(tmp_path, "MARKOV 2 2 2 1 2 0 1 4 1 0 0 1")
+    baseline = inspect_model(p, forecast=False)
+    def refused_mask(scope, cards, evidence, context):
+        context.charge(context.cap + 1, "injected optional mask refusal")
+    monkeypatch.setattr(features, "_SupportHint", refused_mask)
+    actual = inspect_model(p)
+    assert actual["binding"] == baseline["binding"]
+    assert actual["inventory"] == baseline["inventory"]
+    assert actual["support_hint_refusal"]["kind"] == "MEMORY"
+    assert actual["physical_volume"] is not None
+
+
+def test_optional_masks_evict_before_mandatory_payload_admission(tmp_path, monkeypatch):
+    from pgm.planning import features
+
+    p = model(tmp_path, "MARKOV 1 2 1 1 0 2 1e-200 1")
+    baseline = inspect_model(p, forecast=False)
+    original = features._SupportHint
+    class LargeAdmittedMask(original):
+        def __init__(self, scope, cards, evidence, context):
+            super().__init__(scope, cards, evidence, context)
+            extra = context.cap - context.used - 16
+            context.charge(extra, "injected admitted optional workspace")
+            self.charge += extra
+    monkeypatch.setattr(features, "_SupportHint", LargeAdmittedMask)
+    actual = inspect_model(p)
+    assert actual["binding"] == baseline["binding"]
+    assert actual["inventory"] == baseline["inventory"]
+    assert "released before mandatory" in actual["support_hint_refusal"]["reason"]
+    assert actual["physical_volume"] is not None

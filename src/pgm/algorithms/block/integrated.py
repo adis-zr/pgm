@@ -9,7 +9,7 @@
       batch (any predictable choice is valid), and two predictable lambda schedules are selectable: 'baseline' (1 / sqrt(t log t)) and 'targeted'
       (lambda = 2 E[X] eps / (v + 2 E[X] eps), the overseer's accuracy-targeted heuristic; validity from predictability alone).
 Mathematics as in NOTE.md sections 5-6; the widening terms are now derived from the tracked exact bounds (section 7)."""
-import sys, os, json, time, argparse, random, resource, math, itertools
+import sys, os, json, time, argparse, random, resource, math, itertools, hashlib
 T_PROCESS_START = time.monotonic()
 from fractions import Fraction as F
 from math import prod, inf, log2, frexp, ldexp, nextafter
@@ -955,10 +955,21 @@ def numerical_widening_wmb(blocks, mbp, qrhos, n_sep, maxcard, E_tot):
 
 
 # ---------------------------------------------------------------- the integrated solve
-def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None):
+def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None):
     global BLOCK_CARDS
-    t_start = tnow(); deadline = t_start + budget; ph = {}; rng = np.random.default_rng(seed); stats = dict(elim_work=0, eliminations=0, query_work=0)
+    t_start = tnow(); legacy_deadline = t_start + budget
+    anytime_return = compute_deadline is not None or return_deadline is not None
+    if any(d is not None and not math.isfinite(d) for d in (compute_deadline, return_deadline)):
+        raise ValueError('compute and return deadlines must be finite absolute timestamps')
+    return_deadline = min(legacy_deadline, return_deadline) if return_deadline is not None else legacy_deadline
+    deadline = min(return_deadline, compute_deadline) if compute_deadline is not None else return_deadline
+    ph = {}; rng = np.random.default_rng(seed); stats = dict(elim_work=0, eliminations=0, query_work=0)
     out = dict(version=VERSION, seed=seed, budget_s=budget, table_cap=table_cap, enum_cap=enum_cap, mb_cap=mb_cap, batch=batch, schedule=schedule, route_requested=route, proposal=proposal, epsilon=str(eps), delta=str(delta), phases_s=ph, mechanism={}, outcome=None, answers=None)
+    if anytime_return:
+        out['mechanism']['anytime_return'] = dict(compute_deadline_monotonic=deadline,
+            return_deadline_monotonic=return_deadline, reserved_return_s=max(0.0, return_deadline-deadline),
+            construction_anchor_budget_s=budget,
+            policy='separate compute and return deadlines; measured complete-batch/check admission; hard publication guard remains authoritative')
     t0 = tnow()
     if model is None or binding is None: model, binding = BR.core.read_uai(model_path)          # the parse / infer seam (consolidation step 1): a caller holding the validated model passes it with its binding; the path stays the record
     cards = model['cards']; n = len(cards); ev = model.get('evidence', {}); out['binding'] = binding; ph['read'] = tnow() - t0
@@ -1020,16 +1031,25 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         gs = {r['guarantee'] for r in res.get('answers') or []}
         if gs and gs <= {'EXACT', 'DETERMINISTIC'}: res['guarantee'] = 'DETERMINISTIC' if 'DETERMINISTIC' in gs else 'EXACT'
         elif gs and 'NOT_PUBLISHED' not in gs: res['guarantee'] = 'PAC'
+        if anytime_return:
+            # One diagnostic commitment to ORIGINAL coordinates after decoding,
+            # before the worker's normalization and authoritative commit sample.
+            # This is not a durable on-kill checkpoint or a new publication rule.
+            retained = sorted([[r.get('var', r.get('variable')), r['state']]
+                               for r in res.get('answers') or [] if r['guarantee'] != 'NOT_PUBLISHED'])
+            res['mechanism']['anytime_return'].update(retained_checkpoint_coordinates=retained,
+                retained_checkpoint_count=len(retained),
+                retained_checkpoint_coordinates_sha256=hashlib.sha256(json.dumps(retained, separators=(',', ':')).encode()).hexdigest())
         return res
     def finish_expansion_(masses):
         """the ORIGINAL-bound signed plan's finalizer: the masses refer to the original model and original queries, so the closure decoder and scalar are NOT applied (a type boundary, not a label)"""
-        rows = SE.dyadic_rows(masses, queries_orig, deadline=deadline)
+        rows = SE.dyadic_rows(masses, queries_orig, deadline=return_deadline)
         for j, r_ in rows.items():
-            if (j & 255) == 0 and tnow() >= deadline: raise SE.DeadlineRefused('deadline while validating original answers (nothing published)')
+            if (j & 255) == 0 and tnow() >= return_deadline: raise SE.DeadlineRefused('deadline while validating original answers (nothing published)')
             if not (valid_publication(r_['lo'], r_['hi'], eps) and r_['lo'] <= r_['point'] <= r_['hi']): raise AssertionError('evidence-expansion row %d fails the exact acceptance test' % j)
         out['Z'] = str(F(masses.Znum, masses.D)); out['outcome'] = 'COMPLETE'; out['positive_mass_witness'] = True; out['mechanism']['route'] = 'signed_evidence_expansion'
         res = BR.finish(out, t_start, queries_orig, rows, []); res['K'] = K_orig; res['guarantee'] = 'EXACT' if all(r_['guarantee'] == 'EXACT' for r_ in rows.values()) else 'DETERMINISTIC'
-        if tnow() >= deadline: raise SE.DeadlineRefused('deadline after finalizing original answers (nothing published)')
+        if tnow() >= return_deadline: raise SE.DeadlineRefused('deadline after finalizing original answers (nothing published)')
         return res
     # ---- SIGNED EVIDENCE EXPANSION, step 2: execute the checked original-bound plan immediately after closure, under the remaining global deadline and the memory policy's headroom
     if se_plan is not None:
@@ -1058,7 +1078,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             R = LC.execute(lc_plan, model_orig, deadline, USABLE_BYTES, rss_now); ph['layered_execution'] = tnow() - t0; t1 = tnow()     # the plan is bound to the ORIGINAL model (the closure's reduced model is a different object)
             rows = {}; n_exact = 0; trivial = set(lc_plan.singletons) | set(lc_plan.factorless)
             for j, (x, v) in enumerate(queries_orig):
-                if (j & 255) == 255 and tnow() >= deadline: raise LC.ExecutorRefused('DEADLINE', 'deadline while compacting the original rows (nothing published)')
+                if (j & 255) == 255 and tnow() >= return_deadline: raise LC.ExecutorRefused('DEADLINE', 'deadline while compacting the original rows (nothing published)')
                 lo, hi = R.intervals[x][v]; pt = R.points[x][v]
                 if x in trivial:                                                                       # one-state / factorless variables: EXACTLY 1 / uniform by definition; the executor's enclosure must agree
                     ex = F(1, cards_orig[x])
@@ -1075,7 +1095,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             out['Z_enclosure'] = dict(lo=str(R.Z_lo), hi=str(R.Z_hi), point_binary64_derived=str(R.Z_point), label_K=R.Z_label, note='[Zhat (1 - K u), Zhat / (1 - K u)] from the kernel normalizer triple x the cancelled scalars; NOT an exact rational Z')
             out['Z_log2'] = lg(R.Z_point); out['outcome'] = 'COMPLETE'; out['positive_mass_witness'] = True; out['mechanism']['route'] = 'layered_contraction'
             res = BR.finish(out, t_start, queries_orig, rows, []); res['K'] = K_orig; res['guarantee'] = 'EXACT' if n_exact == len(rows) else 'DETERMINISTIC'; ph['layered_output'] = tnow() - t1
-            if tnow() >= deadline: raise LC.ExecutorRefused('DEADLINE', 'deadline after finalizing the original rows (nothing published)')
+            if tnow() >= return_deadline: raise LC.ExecutorRefused('DEADLINE', 'deadline after finalizing the original rows (nothing published)')
             return res
         except LC.ZeroEvidence as e:
             ph['layered_execution'] = tnow() - t0; lc_rec.update(status='ZERO_EVIDENCE: ' + str(e)[:160]); out['outcome'] = 'ZERO_EVIDENCE'; out['positive_mass_witness'] = False; out['mechanism']['route'] = 'layered_contraction'
@@ -1116,9 +1136,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         t0 = tnow(); rss_now = SE.rss_bytes_now()
         try:
             R = LC.execute(ar_plan, ar_plan.aug, deadline, USABLE_BYTES, rss_now); ph['ancestral_execution'] = tnow() - t0; t1 = tnow()
-            dec, policies = AR.decode(ar_plan, R, eps, deadline); rows = {}; n_exact = 0
+            dec, policies = AR.decode(ar_plan, R, eps, return_deadline); rows = {}; n_exact = 0
             for j, (x, v) in enumerate(queries_orig):
-                if (j & 255) == 255 and tnow() >= deadline: raise AR.DeadlineRefused('deadline while publishing the original rows (nothing published)')
+                if (j & 255) == 255 and tnow() >= return_deadline: raise AR.DeadlineRefused('deadline while publishing the original rows (nothing published)')
                 L, H, pt = dec[x][v]; g = 'EXACT' if L == H else 'DETERMINISTIC'
                 if not (valid_publication(L, H, eps) and L <= pt <= H and max(pt - L, H - pt) <= eps): raise AssertionError('ancestral row %d fails the exact acceptance test' % j)
                 rows[j] = dict(lo=L, hi=H, point=pt, guarantee=g); n_exact += g == 'EXACT'
@@ -1127,7 +1147,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             out['Z_enclosure'] = dict(lo=str(R.Z_lo), hi=str(R.Z_hi), point_binary64_derived=str(R.Z_point), label_K=R.Z_label, note='[Zhat (1 - K u), Zhat / (1 - K u)] from the kernel normalizer triple x the cancelled scalars (the exact erasure scalar included once); NOT an exact rational Z')
             out['Z_log2'] = lg(R.Z_point); out['outcome'] = 'COMPLETE'; out['positive_mass_witness'] = True; out['mechanism']['route'] = 'ancestral_response'
             res = BR.finish(out, t_start, queries_orig, rows, []); res['K'] = K_orig; res['guarantee'] = 'EXACT' if n_exact == len(rows) else 'DETERMINISTIC'; ph['ancestral_output'] = tnow() - t1
-            if tnow() >= deadline: raise AR.DeadlineRefused('deadline after finalizing the original rows (nothing published)')
+            if tnow() >= return_deadline: raise AR.DeadlineRefused('deadline after finalizing the original rows (nothing published)')
             return res
         except LC.ZeroEvidence as e:
             ph['ancestral_execution'] = tnow() - t0; ar_rec.update(status='ZERO_EVIDENCE: ' + str(e)[:160]); out['outcome'] = 'ZERO_EVIDENCE'; out['positive_mass_witness'] = False; out['mechanism']['route'] = 'ancestral_response'
@@ -1272,6 +1292,15 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 try: mbp = MBFloat(blocks, cards, cap_used, deadline)
                 except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
                 ph['mb_rebuild_for_pac'] = tnow() - t0; out['mechanism']['mb_rebuilt_for_pac'] = True
+        # A split construction is not an exact route. The earlier refusal is
+        # inside the unsplit branch; this boundary also covers the split case.
+        # Refuse before recovery, sampler preparation or certificate allocation.
+        if route == 'exact':
+            out['mechanism']['exact_route'] = dict(status='UNAVAILABLE: mini-bucket construction requires splits')
+            return finish_('EXACT_ROUTE_UNAVAILABLE')
+        if delta <= 0:
+            out['refusal'] = 'PAC requires a positive failure allowance'
+            return finish_('PAC_NOT_PERMITTED')
         out['mechanism']['route'] = 'pac'
         E_z = sum(b.e for b in blocks); E_tot = E_z - mbp.E_U
         if abs(E_tot) >= 1 << 50: out['refusal'] = 'exponent sum %d too large for an exact float' % E_tot; return finish_('NUMERIC_RANGE_REFUSED')
@@ -1347,6 +1376,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         sep_pos = np.array([pos[x] for (x, v) in sep_q], dtype=np.int64); sep_val = np.array([v for (x, v) in sep_q], dtype=np.int64)
         witness = False; draws = 0; zero_draws = 0; pub = {}; trace_rows = []; t_loop = 0.0; t_cert = 0.0; next_chk = tnow() + check_s; sumX = 0.0; maxlogX = -inf; sumX2 = 0.0; maxX = 0.0
         last_width = np.full(Kq, inf); abandoned = 0; shared_rows = dict(draws=0, active=0, unique=0, chunks=0, cache_hits=0, cache_misses=0); t_shared = 0.0; stream_refusal = None
+        checked_draws = None; batch_cost_max = 0.0; check_cost_max = 0.0; stop_reason = 'compute deadline'
         pac_peak_planned = base_bytes + plan['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET; cache_allow = (max(0, min(RESPONSE_CACHE_BUDGET, USABLE - pac_peak_planned)) if shared_blocks else 0)   # optional: from the capacity the mandatory plan leaves
         rcache = dict(entries={}, bytes=0, budget=cache_allow); out['mechanism']['response_cache_budget_bytes'] = cache_allow
         class BatchCut(Exception): pass
@@ -1355,7 +1385,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             for u in bscope[i]: idx += Sb[:, pos[u]] * bstr[i][u]
             return idx
         def check_publish():
-            nonlocal t_cert
+            nonlocal t_cert, checked_draws, check_cost_max
             t0 = tnow(); lo, hi = cert.sets(); width = hi - lo
             for j in range(Kq):
                 if j in pub or not np.isfinite(width[j]): continue
@@ -1363,8 +1393,14 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 if valid_publication(L_, H_, eps): pub[j] = (L_, H_, 'PAC_EB')
             unpub = np.array([j for j in range(Kq) if j not in pub], dtype=int); w = width[unpub] if unpub.size else np.zeros(0); wf = w[np.isfinite(w)]
             trace_rows.append(dict(t=round(tnow() - t_start, 2), draws=draws, zero_draws=zero_draws, X_mean=(sumX / max(1, draws)), published=len(pub), remaining=int(unpub.size), max_remaining_width=(float(wf.max()) if wf.size else 0.0), median_remaining_width=(float(np.median(wf)) if wf.size else 0.0), empty_sets=int((~np.isfinite(w)).sum())))
-            t_cert += tnow() - t0; return width
+            cost = tnow() - t0; t_cert += cost; check_cost_max = max(check_cost_max, cost); checked_draws = draws
+            return width
         while tnow() < deadline and len(pub) < Kq:
+          # Predictable scheduling only: no change to draws, lambda updates or
+          # the certificate. Keep enough of the compute window for one check
+          # rather than starting a batch whose measured work already will not fit.
+          if anytime_return and draws and deadline-tnow() <= batch_cost_max+check_cost_max:
+            stop_reason = 'next batch and certificate do not fit measured compute window'; break
           try:
             t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, batch_used, pos); B = Sb.shape[0]
             logz = np.zeros(B); gv = []
@@ -1392,11 +1428,19 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     fb, stt = evaluate_shared(sb, Sb, act, chunk, deadline, rcache); f[act, col:col + Kb] = fb[act]
                     shared_rows['unique'] += stt['unique']; shared_rows['chunks'] += stt['chunks']; shared_rows['cache_hits'] += stt['hits']; shared_rows['cache_misses'] += stt['misses']
                     shared_rows['draws'] += B; shared_rows['active'] += int(act.size); t_shared += tnow() - ts; col += Kb
-            cert.update_batch(X, f); zcert.update_batch(X); draws += B; zero_draws += int(zero.sum()); sumX += float(X.sum()); sumX2 += float((X * X).sum()); maxX = max(maxX, float(X.max())); t_loop += tnow() - t0
+            cert.update_batch(X, f); zcert.update_batch(X); draws += B; zero_draws += int(zero.sum()); sumX += float(X.sum()); sumX2 += float((X * X).sum()); maxX = max(maxX, float(X.max())); batch_cost = tnow() - t0; t_loop += batch_cost; batch_cost_max = max(batch_cost_max, batch_cost)
             if tnow() >= next_chk: last_width = check_publish(); next_chk = tnow() + check_s
           except (BatchCut, Deadline) as e: abandoned += 1; out['deadline_phase'] = 'shared_responses (%s): the batch in flight at the deadline was abandoned; %d completed batches retained' % (str(e) or 'between blocks', draws // max(1, batch_used)); break
           except RangeRefused as e: abandoned += 1; stream_refusal = str(e); break                   # typed numerical refusal of THIS batch; the certificate holds only completed batches, whose publications stand
-        width = check_publish() if not abandoned else last_width; unpub = [j for j in range(Kq) if j not in pub]
+        # Reusing an inversion at the same complete draw prefix changes no
+        # interval or publication. Legacy callers retain their historical trace.
+        reuse_final_check = anytime_return and checked_draws == draws
+        width = last_width if abandoned or reuse_final_check else check_publish(); unpub = [j for j in range(Kq) if j not in pub]
+        if anytime_return:
+            out['mechanism']['anytime_return'].update(stop_reason=('all coordinates certified' if len(pub) == Kq else stop_reason),
+                largest_completed_batch_s=batch_cost_max, largest_certificate_check_s=check_cost_max,
+                redundant_final_check_skipped=bool(reuse_final_check), completed_draws=draws,
+                last_checked_draws=checked_draws, completed_checkpoint_count=len(trace_rows))
         assert all(valid_publication(l_, h_, eps) for l_, h_, _ in pub.values()), 'a PAC publication failed the exact acceptance test (certificate defect)'; wf = width[unpub]; wf = wf[np.isfinite(wf)]
         zi = zcert.interval(); per_draw = t_loop / max(1, draws); total = t_loop + t_cert
         ess = (sumX * sumX / sumX2) if sumX2 > 0 else 0.0

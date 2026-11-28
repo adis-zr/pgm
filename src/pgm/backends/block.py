@@ -7,6 +7,7 @@ default policy): ``integrated.solve``'s own defaults (schedule ``baseline``) do 
 from __future__ import annotations
 
 from .base import AdapterContext, memory_policy, remaining
+from ..runtime.deadlines import publication_reserve
 
 DEFAULT_ROUTE_BY_MODE = {"auto": "auto", "deterministic": "exact", "exact": "exact"}
 
@@ -21,9 +22,16 @@ def run(bound, context: AdapterContext) -> dict:
     memory_policy(integrated, context.memory_bytes)
     cfg = dict(context.configuration or {})
     route_by_mode = cfg.get("route_by_mode") or DEFAULT_ROUTE_BY_MODE
-    return integrated.solve(str(bound.path), remaining(context.deadline), seed=context.seed,
+    # The engine's compute window must end before its worker is required to
+    # normalize, commit and exit. Reuse the common publication policy; keep the
+    # original budget as the construction anchor instead of retiming its share.
+    budget = remaining(context.deadline)
+    compute_deadline = context.deadline - publication_reserve(budget)
+    route = "exact" if context.mode in ("exact", "deterministic") else route_by_mode.get(context.mode, "exact")
+    return integrated.solve(str(bound.path), budget, seed=context.seed,
                             eps=context.epsilon, delta=context.delta, schedule=cfg.get("schedule", "targeted"),
-                            route=route_by_mode.get(context.mode, "exact"), proposal=cfg.get("proposal", "mb"),
+                            route=route, proposal=cfg.get("proposal", "mb"),
                             table_cap=int(cfg.get("table_cap", 1 << 18)), enum_cap=int(cfg.get("enum_cap", 1 << 16)),
                             mb_cap=int(cfg.get("mb_cap", 1 << 24)), batch=int(cfg.get("batch", 1024)),
-                            crosscheck=bool(cfg.get("crosscheck", True)), model=bound.model, binding=bound.binding)
+                            crosscheck=bool(cfg.get("crosscheck", True)), model=bound.model, binding=bound.binding,
+                            compute_deadline=compute_deadline, return_deadline=context.deadline)

@@ -181,6 +181,63 @@ def _evidence(path, explicit, cards, context):
     return evidence, tokens.digest.hexdigest(), tokens.bytes_read
 
 
+class _SupportHint:
+    """Exact lexical-support hint, not an inference or reduction certificate.
+
+    Evidence-compatible positive rows reveal a missing free-variable state or
+    a complete bijection on two equal domains. The backend must independently
+    check and perform any proposed reduction on the bound rational source.
+    """
+
+    def __init__(self, scope, cards, evidence, context):
+        self.context = context
+        # Masks and temporary shifted bits are admitted before allocation.
+        self.charge = 256 + len(scope) * 192 + sum(
+            6 * ((cards[v] + 7) // 8 + 32) for v in scope if v not in evidence)
+        context.charge(self.charge, "optional exact support-hint masks")
+        self.free = []
+        self.observed = []
+        stride = 1
+        for v in reversed(scope):
+            context.poll("optional support-hint axes")
+            if v in evidence:
+                self.observed.append((stride, cards[v], evidence[v]))
+            else:
+                self.free.append((stride, cards[v], (1 << cards[v]) - 1))
+            stride *= cards[v]
+        self.masks = [0] * len(self.free)
+        self.pair_card = (self.free[0][1] if len(self.free) == 2
+                          and self.free[0][1] == self.free[1][1] else None)
+        self.positive = 0
+        self.active = bool(self.free)
+
+    def observe(self, index, positive):
+        if not positive or not self.active:
+            return
+        for axis, (stride, card, state) in enumerate(self.observed):
+            if not axis % 64:
+                self.context.poll("optional support-hint evidence")
+            if (index // stride) % card != state:
+                return
+        self.positive += 1
+        complete = True
+        for axis, (stride, card, full) in enumerate(self.free):
+            if not axis % 64:
+                self.context.poll("optional support-hint free states")
+            if self.masks[axis] != full:
+                self.masks[axis] |= 1 << ((index // stride) % card)
+            complete &= self.masks[axis] == full
+        if complete and (self.pair_card is None or self.positive > self.pair_card):
+            self.active = False
+
+    def finish(self):
+        restricted = any(mask != axis[2] for mask, axis in zip(self.masks, self.free))
+        bijective = (self.pair_card is not None and self.positive == self.pair_card
+                     and not restricted)
+        self.context.used -= self.charge
+        return restricted, bijective
+
+
 def _structure(cards, evidence, scopes, source_entries, context):
     n = len(cards)
     context.charge(n * 512 + 128, "structural graph vertices and union-find")
@@ -306,6 +363,7 @@ def _forecast(cards, evidence, scopes, source_entries, context, deadline):
                     context.charge(64, "optional primal graph edge")
                     adj[u].add(v)
     order, sp, so, mp, mo = [], 0, 0, 0, 0
+    max_volume = (1 << 63) - 1
     while adj:
         best = None
         for v, neighbors in adj.items():
@@ -313,12 +371,18 @@ def _forecast(cards, evidence, scopes, source_entries, context, deadline):
             volume = cards[v]
             for u in neighbors:
                 volume *= cards[u]
-                if volume > (1 << 63)-1:
-                    context.fail("FORECAST", "physical volume exceeds 63-bit inspection forecast")
+                if volume > max_volume:
+                    # This candidate is unavailable, not the whole order.
+                    # A large hub may be cheap to eliminate after its leaves.
+                    # Saturating also bounds intermediate integer growth.
+                    volume = max_volume + 1
+                    break
             candidate = (volume, v)
             if best is None or candidate < best:
                 best = candidate
         product, v = best
+        if product > max_volume:
+            context.fail("FORECAST", "every remaining elimination bag exceeds the 63-bit inspection forecast")
         out = product // cards[v]
         sp += product; so += out; mp = max(mp, product); mo = max(mo, out)
         neighbors = adj[v]
@@ -339,6 +403,30 @@ def _forecast(cards, evidence, scopes, source_entries, context, deadline):
                 max_output=mo, source_entries=source_entries, states=states,
                 native_bytes_estimate=estimated_bytes,
                 note="scope-only min-product forecast; not a support-size or runtime certificate")
+
+
+def forecast_model(model, *, deadline, memory_bytes):
+    """Price a validated in-memory model using the inspector's same order rule.
+
+    This internal helper is for a backend that has already validated the exact
+    source or performed a checked reduction. It constructs only an admitted
+    temporary graph, never numerical inference tables. Refusals belong to the
+    optional plan; they do not establish anything about posterior mass.
+    """
+    context = _Context(deadline, memory_bytes)
+    context.poll("in-memory physical forecast entry")
+    cards = model["cards"]
+    evidence = model.get("evidence", {})
+    scopes = []
+    entries = 0
+    context.charge(len(model["factors"]) * 80, "in-memory forecast scope records")
+    for factor in model["factors"]:
+        context.poll("in-memory forecast source scope")
+        context.charge(len(factor["scope"]) * 16, "in-memory forecast source scope entries")
+        scope = tuple(v for v in factor["scope"] if v not in evidence)
+        scopes.append(scope)
+        entries += math.prod(cards[v] for v in scope)
+    return _forecast(cards, evidence, scopes, entries, context, deadline)
 
 
 def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3 << 30, forecast=True):
@@ -404,6 +492,9 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
         scopes.append(scope)
         conditioned.append(tuple(v for v in scope if v not in evidence))
     source_entries = zeros = max_bits = max_table = effective_entries = 0
+    restricted_factors = bijective_factors = 0
+    support_hint_refusal = None
+    support_hint_peak_bytes = 0
     for scope in scopes:
         count = tokens.integer("factor table length")
         product = 1
@@ -420,11 +511,37 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
         # Existing backends materialize all Fraction entries. Admit their
         # minimum object footprint before consuming a potentially huge table.
         context.charge(count * 96, "source rational-table object estimate")
-        for _ in range(count):
+        support_hint = None
+        if forecast and support_hint_refusal is None:
+            try:
+                # Separate optional ownership: mandatory source admission is
+                # never charged for masks it can evict before the next value.
+                hint_context = _Context(deadline, context.cap - context.used)
+                support_hint = _SupportHint(scope, cards, evidence, hint_context)
+                support_hint_peak_bytes = max(support_hint_peak_bytes, context.used + hint_context.used)
+            except PlanningRefused as exc:
+                if exc.kind != "MEMORY":
+                    raise
+                # An optional representation hint cannot refuse a valid input.
+                # charge() fails before allocating or changing the live charge.
+                support_hint_refusal = dict(kind=exc.kind, reason=exc.reason)
+        for index in range(count):
             zero, bits = _number(tokens.next("factor value"), context)
             zeros += zero
             max_bits = max(max_bits, bits)
-            context.charge((bits+7)//8, "source rational payload estimate")
+            payload = (bits + 7) // 8
+            if support_hint is not None and support_hint.context.used > context.cap - context.used - payload:
+                support_hint_refusal = dict(kind="MEMORY", reason="optional support masks released before mandatory source payload admission")
+                support_hint = None
+            context.charge(payload, "source rational payload estimate")
+            if support_hint is not None:
+                support_hint.observe(index, not zero)
+                support_hint_peak_bytes = max(support_hint_peak_bytes, context.used + support_hint.context.used)
+        if support_hint is not None:
+            restricted, bijective = support_hint.finish()
+            support_hint = None
+            restricted_factors += restricted
+            bijective_factors += bijective
     tokens.finish()
     context.meta.update(binding=dict(model_sha256=tokens.digest.hexdigest(), evidence_sha256=evidence_hash),
                         source_bytes=tokens.bytes_read, evidence_bytes=evidence_bytes,
@@ -433,6 +550,12 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                         source_entries=source_entries, effective_entries=effective_entries,
                         max_table_entries=max_table, max_input_bits_estimate=max_bits,
                         hard_zero_entries=zeros, zero_fraction=zeros/source_entries if source_entries else 0.0,
+                        support_reduction_hint=bool(restricted_factors or bijective_factors),
+                        support_restricted_factors=restricted_factors,
+                        support_bijective_factors=bijective_factors,
+                        support_hint_evaluated=bool(forecast),
+                        support_hint_refusal=support_hint_refusal,
+                        support_hint_peak_bytes=support_hint_peak_bytes,
                         max_arity=max(map(len, scopes), default=0),
                         max_effective_arity=max(map(len, conditioned), default=0))
     context.meta.update(_structure(cards, evidence, conditioned, source_entries, context))
@@ -457,7 +580,7 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                                    if context.meta["physical_volume"] is not None else None)
     context.meta["native_forecast_memory_bytes"] = (context.meta["physical_volume"]["native_bytes_estimate"]
                                                     if context.meta["physical_volume"] is not None else None)
-    context.meta["inspection_memory_estimate_bytes"] = context.used
+    context.meta["inspection_memory_estimate_bytes"] = max(context.used, support_hint_peak_bytes)
     context.meta["inspection_s"] = time.monotonic()-started
     context.poll("after inspection")
     return context.meta

@@ -10,7 +10,7 @@ from pgm.policies import automatic, experimental
 
 def metadata(*, cardinality=2, arity=3, work=100, memory=1 << 20):
     return dict(cards=[cardinality] * 4, evidence={}, max_effective_arity=arity,
-                native_forecast=dict(sum_product=work, native_bytes_estimate=memory),
+                native_forecast=dict(order=list(range(4)), sum_product=work, native_bytes_estimate=memory),
                 pairwise_forest=False, binary_pairwise_bipartite=False,
                 hard_zero_entries=0)
 
@@ -28,9 +28,12 @@ def test_affordable_binary_higher_arity_gets_bounded_structural_attempt(mode):
     assert [c["backend"] for c in old] == ["block", "quotient", "structural"]
     assert [c["backend"] for c in new] == ["structural", "block", "quotient"]
     assert new[0]["allowance_fraction"] == Fraction(1, 4)
-    assert new[0]["structural_route"] == "auto"
+    assert new[0]["structural_route"] == ("auto" if mode == "exact" else "support")
     assert new[1:] == old[:2]
-    assert "binary higher-arity" in new[0]["reason"]
+    if mode != "exact":
+        assert new[0]["configuration"]["native_exact"]["identity"] == meta["native_forecast"]
+    else:
+        assert "configuration" not in new[0]
 
 
 @pytest.mark.parametrize("work,memory", [
@@ -51,13 +54,26 @@ def test_existing_early_routes_keep_their_order_and_allowances(cardinality, arit
     meta, req = metadata(cardinality=cardinality, arity=arity), request()
     meta.update(pairwise_forest=forest, binary_pairwise_bipartite=stream,
                 bipartition_sizes=[[2, 2]] if stream else [])
-    assert automatic.candidates(meta, req, 10) == experimental.candidates(meta, req, 10)
+    actual, prior = automatic.candidates(meta, req, 10), experimental.candidates(meta, req, 10)
+    if forest or stream:
+        assert actual == prior
+    else:
+        assert actual[0]["backend"] == prior[0]["backend"] == "structural"
+        assert actual[0]["allowance_fraction"] == prior[0]["allowance_fraction"]
+        assert actual[0]["structural_route"] == "support"
+        assert actual[0]["configuration"]["native_exact"]["identity"] == meta["native_forecast"]
+        assert actual[1:] == prior[1:]
 
 
-def test_work_and_memory_boundaries_use_the_existing_inclusive_predicate():
-    meta = metadata(work=automatic.NATIVE_ROWS_PER_SECOND * 10, memory=256 << 20)
+def test_work_and_memory_boundaries_use_the_actual_attempt_allowance():
+    meta = metadata(work=automatic.NATIVE_ROWS_PER_SECOND * 10 / 4, memory=256 << 20)
     first = automatic.candidates(meta, request(), 10)[0]
     assert first["backend"] == "structural" and first["allowance_fraction"] == 0.25
+    assert first["configuration"]["native_exact"]["identity"] == meta["native_forecast"]
+    meta["native_forecast"]["sum_product"] += 1
+    choices = automatic.candidates(meta, request(), 10)
+    assert choices[0]["backend"] == "block"
+    assert choices[-1]["backend"] == "structural"
 
 
 def test_policy_registration_does_not_promote_or_reallocate_risk():
@@ -115,3 +131,41 @@ def test_dispatch_uses_features_not_model_identity_or_exposure():
     changed_metadata = dict(meta, task="a_different_name", exposure_status="unseen",
                             binding=dict(model_sha256="changed", evidence_sha256="changed"))
     assert automatic.candidates(meta, observed, 10) == automatic.candidates(changed_metadata, unseen, 10)
+
+
+@pytest.mark.parametrize("remaining,expected", [(20, 0.5), (4, 0.2), (0.1, 0.005)])
+def test_proved_support_hint_admits_only_a_bounded_scout(remaining, expected):
+    meta = metadata(work=None, memory=None)
+    meta["support_reduction_hint"] = True
+    choices = automatic.candidates(meta, request(), remaining)
+    assert [c["backend"] for c in choices] == ["structural", "block", "quotient"]
+    packet = choices[0]["configuration"]["native_exact"]
+    assert packet["identity"] is None
+    assert packet["support_scout"] is True
+    assert packet["scout_seconds"] == pytest.approx(expected)
+    assert packet["scout_seconds"] <= remaining * choices[0]["allowance_fraction"]
+    assert choices[1]["allowance_fraction"] == 1.0
+
+
+def test_hard_zeros_alone_do_not_preempt_the_incumbent():
+    meta = metadata(work=None, memory=None)
+    meta.update(hard_zero_entries=100, zero_fraction=0.99, support_reduction_hint=False)
+    assert automatic.candidates(meta, request(), 20)[0]["backend"] == "block"
+
+
+def test_native_plan_requires_an_explicit_order_and_exact_mode_keeps_rational_path():
+    meta = metadata()
+    meta["native_forecast"].pop("order")
+    assert automatic.candidates(meta, request(), 20)[0]["backend"] == "block"
+    meta["support_reduction_hint"] = True
+    exact = automatic.candidates(meta, request("exact"), 20)
+    assert all("native_exact" not in choice.get("configuration", {}) for choice in exact)
+
+
+def test_native_dispatch_is_independent_of_names_and_source_bindings():
+    meta = metadata()
+    meta["support_reduction_hint"] = True
+    renamed = dict(meta, task="different", exposure_status="unseen", binding={"model_sha256": "foreign"})
+    original_request = InferenceRequest("exposed/original.uai", policy="automatic")
+    renamed_request = InferenceRequest("unseen/renamed.uai", policy="automatic")
+    assert automatic.candidates(meta, original_request, 20) == automatic.candidates(renamed, renamed_request, 20)
