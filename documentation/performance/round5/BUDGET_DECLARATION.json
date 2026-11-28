@@ -1,0 +1,21 @@
+{
+  "schema": "PGM_QUERY_ADAPTIVITY_BUDGET_5",
+  "date": "2026-11-28",
+  "base_commit": "67bca390807efc115a9ad89aa649526503685ef4",
+  "published_main_observed": "a862f8e25ce214f5dbbe66b457e15a349c9004c1",
+  "authorization": "Implement and measure general query/contract adaptivity, preserve the external all-marginal suite, deliver a bundle; no remote publication.",
+  "ceilings_seconds": {
+    "development": 1200,
+    "qualification": 1800,
+    "all_marginal_primary": 14640,
+    "query_primary": 5760,
+    "contingency": 600,
+    "total": 24000
+  },
+  "scope": "Full 61 external tasks, before/after accepted and automatic plus libDAI JT/BP, two repeats. Additional prospectively defined bounded query/contract panel; exact plan to be committed before any measurements on that panel.",
+  "accounting": "Every inference, build, test, qualification, analysis and benchmark supervised and retained including failures. Root receipts charge nested work once. Source inspection, dependency transfer, implementation, git/file packaging and hashing are non-inference work recorded separately. All timed experiments serial, without concurrent tests or builds.",
+  "default": "accepted remains default; automatic may receive general query-aware routing; None/all query path retained. No task-name/hash/outcome-based routing.",
+  "risk": "Every output keeps original coordinate identity, evidence binding, positive mass witness and prospectively allocated joint risk. No implicit tolerance/confidence relaxation.",
+  "exposure": "All current 61 models are exposed; different queries or budgets do not create unseen models. No unseen claim.",
+  "reassignment": "Any phase transfer or contingency use must be declared prospectively; no retrospective changes."
+}
