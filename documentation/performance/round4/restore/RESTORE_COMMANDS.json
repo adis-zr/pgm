@@ -1,0 +1,81 @@
+[
+  {
+    "cmd": [
+      "git",
+      "init",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/repository"
+    ],
+    "returncode": 0,
+    "stdout": "Initialized empty Git repository in /workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/repository/.git/\n",
+    "stderr": "hint: Using 'master' as the name for the initial branch. This default branch name\nhint: will change to \"main\" in Git 3.0. To configure the initial branch name\nhint: to use in all of your new repositories, which will suppress this warning,\nhint: call:\nhint:\nhint: \tgit config --global init.defaultBranch <name>\nhint:\nhint: Names commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'. The just-created branch can be renamed via this command:\nhint:\nhint: \tgit branch -m <name>\nhint:\nhint: Disable this message with \"git config set advice.defaultBranchName false\"\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/repository",
+      "fetch",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/repo",
+      "a862f8e25ce214f5dbbe66b457e15a349c9004c1"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "From /workspace/scratch/226d1e4428b0/switchboard-repair/repo\n * branch            a862f8e25ce214f5dbbe66b457e15a349c9004c1 -> FETCH_HEAD\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/repository",
+      "bundle",
+      "verify",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/export/PGM_ROUND4_SCORED_72ce63c.bundle"
+    ],
+    "returncode": 0,
+    "stdout": "The bundle contains this ref:\n72ce63ca7b579b7cbe6b5e69d11ce9f36296cc52 refs/heads/repair/anytime-switchboard\nThe bundle requires this ref:\na862f8e25ce214f5dbbe66b457e15a349c9004c1 \nThe bundle uses this hash algorithm: sha1\n",
+    "stderr": "/workspace/scratch/226d1e4428b0/switchboard-repair/export/PGM_ROUND4_SCORED_72ce63c.bundle is okay\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/repository",
+      "fetch",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/export/PGM_ROUND4_SCORED_72ce63c.bundle",
+      "refs/heads/repair/anytime-switchboard"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "From /workspace/scratch/226d1e4428b0/switchboard-repair/export/PGM_ROUND4_SCORED_72ce63c.bundle\n * branch            repair/anytime-switchboard -> FETCH_HEAD\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/repository",
+      "worktree",
+      "add",
+      "--detach",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/code-primary1",
+      "259b8ac46177fcd49839f644727da4c04a2417fb"
+    ],
+    "returncode": 0,
+    "stdout": "HEAD is now at 259b8ac Declare shorter-deadline return diagnostic and scope ownership test to its job\n",
+    "stderr": "Preparing worktree (detached HEAD 259b8ac)\n"
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/repository",
+      "worktree",
+      "add",
+      "--detach",
+      "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/code-primary2",
+      "72ce63ca7b579b7cbe6b5e69d11ce9f36296cc52"
+    ],
+    "returncode": 0,
+    "stdout": "HEAD is now at 72ce63c Correct capability control expectations for absent support hints\n",
+    "stderr": "Preparing worktree (detached HEAD 72ce63c)\n"
+  }
+]

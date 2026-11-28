@@ -1,0 +1,27 @@
+{
+  "expected": "parent",
+  "imported_engine": "/workspace/scratch/226d1e4428b0/switchboard-repair/baseline/src/pgm/algorithms/block/integrated.py",
+  "probes": {
+    "oversized_unused_candidate": {
+      "repaired": false,
+      "forecast_refusal": {
+        "kind": "FORECAST",
+        "reason": "physical volume exceeds 63-bit inspection forecast"
+      },
+      "physical_volume": null
+    },
+    "exact_split": {
+      "repaired": false,
+      "forbidden_calls": 1,
+      "outcome": null,
+      "error": "RuntimeError('probe: forbidden PAC preparation was reached')"
+    },
+    "zero_risk": {
+      "repaired": false,
+      "forbidden_calls": 1,
+      "outcome": null,
+      "error": "RuntimeError('probe: forbidden PAC preparation was reached')"
+    }
+  },
+  "all_expected": true
+}

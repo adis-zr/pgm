@@ -1,0 +1,87 @@
+{
+  "all_ok": true,
+  "amended_byte_comparisons": {
+    "ANALYSIS.json": "e988ddd314a2d187d71bb0955b514e2162422c002bc389e66ea538a8e07ea662",
+    "PAIRS.csv": "6938c6157f6e4fd7f6731bf8ed71f65019e459a6094d18e8c87c791363e79ef4",
+    "REPORT.md": "785f768b930905b211de7f325b6e1f6e9edcbbc9cb42e097432d7c71212c4b53"
+  },
+  "amended_creator_source_reads_prohibited": true,
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/repo/documentation/performance/round4/packet_tools/verify_evidence.py",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/evidence",
+        "--output",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/replay/MANIFEST_BEFORE.json"
+      ],
+      "expected_returncode": 0,
+      "label": "manifest_before",
+      "returncode": 0
+    },
+    {
+      "command": [
+        "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/code-primary1/benchmarks/external/replay_performance4.py",
+        "--code-checkout",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/code-primary1",
+        "--run-dir",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/evidence/primary",
+        "--expected-dir",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/evidence/primary",
+        "--output-dir",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/replay/primary"
+      ],
+      "expected_returncode": 1,
+      "label": "primary",
+      "returncode": 1
+    },
+    {
+      "command": [
+        "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/code-primary2/benchmarks/external/replay_performance4.py",
+        "--code-checkout",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/code-primary2",
+        "--run-dir",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/evidence/primary2",
+        "--expected-dir",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/evidence/primary2",
+        "--output-dir",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/replay/primary2"
+      ],
+      "expected_returncode": 0,
+      "label": "primary2",
+      "returncode": 0
+    },
+    {
+      "command": [
+        "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+        "-c",
+        "import json, os, runpy, sys\nfrom pathlib import Path\nscript, run, output = sys.argv[1:]\nroots = [Path(x['path']).resolve() for x in json.loads((Path(run)/'FREEZE.json').read_text())['roots'].values()]\ndef deny(event, args):\n    if event == 'open' and args and isinstance(args[0], (str, bytes, os.PathLike)):\n        path = Path(os.fsdecode(args[0])).resolve()\n        if any(path.is_relative_to(r) for r in roots):\n            raise PermissionError('Creator root read prohibited: ' + str(path))\nsys.addaudithook(deny)\nsys.path.insert(0, str(Path(script).parent))\nsys.argv = [script, run, '--output-dir', output]\nrunpy.run_path(script, run_name='__main__')\n",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/code-primary2/benchmarks/external/analyze_performance4.py",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/evidence/primary",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/replay/primary_amended"
+      ],
+      "expected_returncode": 1,
+      "label": "primary_amended",
+      "returncode": 1
+    },
+    {
+      "command": [
+        "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/repo/documentation/performance/round4/packet_tools/verify_evidence.py",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/evidence",
+        "--output",
+        "/workspace/scratch/226d1e4428b0/switchboard-repair/restore-test/replay/MANIFEST_AFTER.json"
+      ],
+      "expected_returncode": 0,
+      "label": "manifest_after",
+      "returncode": 0
+    }
+  ],
+  "full_evidence_unchanged": true,
+  "original_replays": [
+    "primary",
+    "primary2"
+  ]
+}

@@ -1,0 +1,2851 @@
+{
+ "wheel": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/dist/pgm_certified-0.2.0-py3-none-any.whl",
+ "wheel_sha256": "63f6cf4e03b9a839cb17d60f0421f8d1a2b62d29911db012420d7a3b71125fe9",
+ "work_dir": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp",
+ "python": "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+ "steps": {
+  "venv": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+    "-m",
+    "venv",
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv"
+   ],
+   "returncode": 0,
+   "seconds": 1.189,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": ""
+  },
+  "pip_install": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-m",
+    "pip",
+    "install",
+    "-q",
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/dist/pgm_certified-0.2.0-py3-none-any.whl"
+   ],
+   "returncode": 0,
+   "seconds": 20.951,
+   "stdout_tail": "",
+   "stderr_tail": "\n[notice] A new release of pip is available: 25.0.1 -> 26.3\n[notice] To update, run: pip install --upgrade pip\n",
+   "stdout_full": ""
+  },
+  "module_origins": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-c",
+    "import json, sys, pgm, pgm.api, pgm.switchboard, pgm.backends.worker, pgm.algorithms.structural.core, pgm.algorithms.block.integrated, pgm.algorithms.quotient.unified_pac_planner, pgm.algorithms.response.spectral_heatbath_run, pgm.runtime.supervise;from pathlib import Path; import hashlib; package=Path(pgm.__file__).parent; snapshot={str(p.relative_to(package)): hashlib.sha256(p.read_bytes()).hexdigest() for p in package.rglob('*') if p.is_file() and '__pycache__' not in p.parts}; Path('installed_snapshot.json').write_text(json.dumps(snapshot)); mods={m: (getattr(sys.modules[m], '__file__', None) or '') for m in sys.modules if m.startswith('pgm')};print(json.dumps(dict(version=pgm.__version__, all_from_site_packages=all('site-packages' in f for f in mods.values() if f), n=len(mods), outside=[f for f in mods.values() if f and 'site-packages' not in f])))"
+   ],
+   "returncode": 0,
+   "seconds": 0.087,
+   "stdout_tail": "{\"version\": \"0.2.0\", \"all_from_site_packages\": true, \"n\": 68, \"outside\": []}\n",
+   "stderr_tail": "",
+   "stdout_full": "{\"version\": \"0.2.0\", \"all_from_site_packages\": true, \"n\": 68, \"outside\": []}\n"
+  },
+  "capabilities": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm",
+    "--capabilities"
+   ],
+   "returncode": 0,
+   "seconds": 0.034,
+   "stdout_tail": "nse\",\n    \"representation\": \"strictly positive pairwise categorical model after canonicalization\",\n    \"guarantees\": [\n      \"PAC\"\n    ],\n    \"methods\": [\n      \"spectral admission\",\n      \"exact heat bath\",\n      \"Markov confidence certificate\",\n      \"conditional-response certificate\"\n    ],\n    \"admission\": \"checked spectral witness (typed refusal on arity / hard zero / width / proof); PAC-permitted request only\",\n    \"policies\": [\n      \"experimental\",\n      \"automatic\"\n    ],\n    \"evidence\": [\n      \"pgm-records DGP8 / DGP9 / DGP10 rounds (E-MDI-57..59)\",\n      \"documentation/reviews/DGP10_*.md\"\n    ]\n  },\n  \"cqr\": {\n    \"status\": \"specialist\",\n    \"owner\": \"pgm.algorithms.cqr\",\n    \"entrypoint\": \"pgm.specialists.cqr.load_task / solve\",\n    \"representation\": \"explicit bounded rational expectation / ratio query tables; singleton / joint / parity / conditional constructors; normalizer tasks\",\n    \"guarantees\": [\n      \"EXACT_RATIONAL\",\n      \"DETERMINISTIC\",\n      \"PAC\"\n    ],\n    \"reason\": \"general finite query / normalizer language is not silently reduced to singleton queries\",\n    \"evidence\": [\n      \"research/campaigns/cqr/CQR_QUALIFICATION.json\"\n    ]\n  },\n  \"cbi\": {\n    \"status\": \"specialist\",\n    \"owner\": \"pgm.algorithms.cbi\",\n    \"entrypoint\": \"pgm.specialists.cbi.solve / verify\",\n    \"representation\": \"supplied product-kernel binary block model (JSON)\",\n    \"guarantees\": [\n      \"CERTIFIED width\"\n    ],\n    \"reason\": \"requires a supplied product-kernel block representation\",\n    \"evidence\": [\n      \"tests/specialists/test_cbi_conformance.py\"\n    ]\n  },\n  \"sf\": {\n    \"status\": \"specialist\",\n    \"owner\": \"pgm.algorithms.sf\",\n    \"entrypoint\": \"pgm.specialists.sf.law / select / checker\",\n    \"representation\": \"supplied sparse two-block law (n <= 63) with bridge r\",\n    \"guarantees\": [\n      \"published grid enclosure (2^-80 outward)\"\n    ],\n    \"reason\": \"requires a supplied sparse two-block law\",\n    \"evidence\": [\n      \"tests/specialists/test_sf_conformance.py\"\n    ]\n  },\n  \"h4\": {\n    \"status\": \"reference\",\n    \"owner\": \"pgm.algorithms.h4 (native sources included; host-built kernels in user cache)\",\n    \"entrypoint\": \"pgm.specialists.h4a.available / arm_main\",\n    \"representation\": \"fixed H4 arithmetic cohort\",\n    \"guarantees\": [\n      \"checked point / rectangle witnesses\"\n    ],\n    \"reason\": \"shipped worker is a fixed arithmetic cohort, not a generic UAI recognizer\",\n    \"evidence\": [\n      \"tests/specialists/test_h4a_review2.py\"\n    ]\n  },\n  \"frozen_snapshots\": {\n    \"status\": \"historical\",\n    \"owner\": \"research/archive/{pac,baseline,b0_frozen_v14,newarm_dev}, research/comparators/legacy_ext\",\n    \"entrypoint\": null,\n    \"reason\": \"pinned references for differential tests and receipt identity; production never imports them\"\n  },\n  \"unfinished\": {\n    \"status\": \"unfinished\",\n    \"items\": [\n      \"inherited D1-D90 controls: 51 depend on private record inputs (see documentation/consolidation/step1/BLOCKED_CONTROLS.json)\"\n    ]\n  }\n}\n",
+   "stderr_tail": "",
+   "stdout_full": "{\n  \"structural\": {\n    \"status\": \"selectable\",\n    \"owner\": \"pgm.algorithms.structural\",\n    \"entrypoint\": \"core.solve(model, deadline, route)\",\n    \"adapter\": \"pgm.backends.structural\",\n    \"representation\": \"exact rational UAI model (evidence sliced)\",\n    \"guarantees\": [\n      \"EXACT\",\n      \"DETERMINISTIC\"\n    ],\n    \"methods\": [\n      \"forest\",\n      \"source DAG\",\n      \"support contraction\",\n      \"bipartite stream\"\n    ],\n    \"admission\": \"pairwise forest; empty-evidence source DAG; affordable sparse-support contraction; binary bipartite stream (checked by the route itself)\",\n    \"policies\": [\n      \"experimental\",\n      \"automatic\"\n    ],\n    \"evidence\": [\n      \"research/campaigns/structural/*.json qualification records\",\n      \"tests/parity/reference_f8197e6.json\"\n    ]\n  },\n  \"block\": {\n    \"status\": \"selectable\",\n    \"owner\": \"pgm.algorithms.block\",\n    \"entrypoint\": \"integrated.solve(path, budget, ..., model=, binding=)\",\n    \"adapter\": \"pgm.backends.block\",\n    \"representation\": \"UAI file + adjacent .evid (exact rational)\",\n    \"guarantees\": [\n      \"EXACT\",\n      \"DETERMINISTIC\",\n      \"PAC\"\n    ],\n    \"methods\": [\n      \"support closure\",\n      \"signed evidence\",\n      \"layered contraction\",\n      \"ancestral response\",\n      \"block contraction\",\n      \"importance sampling\"\n    ],\n    \"admission\": \"any nonnegative rational model; exact route when affordable, certified PAC residual stream otherwise (typed refusals)\",\n    \"policies\": [\n      \"accepted (default)\",\n      \"experimental\",\n      \"automatic\"\n    ],\n    \"evidence\": [\n      \"benchmarks/external/reference/previous_accepted_cells.json\",\n      \"documentation/reviews/QUALIFICATION.json\"\n    ]\n  },\n  \"quotient\": {\n    \"status\": \"selectable\",\n    \"owner\": \"pgm.algorithms.quotient\",\n    \"entrypoint\": \"unified_pac_planner.UPlanner(model, binding, budget, ...).run()\",\n    \"adapter\": \"pgm.backends.quotient\",\n    \"representation\": \"exact rational UAI model (canonicalized)\",\n    \"guarantees\": [\n      \"EXACT\",\n      \"DETERMINISTIC\",\n      \"PAC\"\n    ],\n    \"methods\": [\n      \"identity\",\n      \"exact quotient\",\n      \"checked approximate quotient\",\n      \"residual MAX\",\n      \"global proposal\"\n    ],\n    \"admission\": \"general nonnegative rational categorical model; each quotient / proposal is admitted by its own proof-boundary checker\",\n    \"policies\": [\n      \"experimental\",\n      \"automatic\"\n    ],\n    \"evidence\": [\n      \"pgm-records DENSE_GENERIC_PAC_INTEGRATION_1 .. DGP7 rounds (E-MDI-50..56)\"\n    ]\n  },\n  \"response\": {\n    \"status\": \"selectable\",\n    \"owner\": \"pgm.algorithms.response\",\n    \"entrypoint\": \"spectral_heatbath_run.solve_response(model, binding, ...)\",\n    \"adapter\": \"pgm.backends.response\",\n    \"representation\": \"strictly positive pairwise categorical model after canonicalization\",\n    \"guarantees\": [\n      \"PAC\"\n    ],\n    \"methods\": [\n      \"spectral admission\",\n      \"exact heat bath\",\n      \"Markov confidence certificate\",\n      \"conditional-response certificate\"\n    ],\n    \"admission\": \"checked spectral witness (typed refusal on arity / hard zero / width / proof); PAC-permitted request only\",\n    \"policies\": [\n      \"experimental\",\n      \"automatic\"\n    ],\n    \"evidence\": [\n      \"pgm-records DGP8 / DGP9 / DGP10 rounds (E-MDI-57..59)\",\n      \"documentation/reviews/DGP10_*.md\"\n    ]\n  },\n  \"cqr\": {\n    \"status\": \"specialist\",\n    \"owner\": \"pgm.algorithms.cqr\",\n    \"entrypoint\": \"pgm.specialists.cqr.load_task / solve\",\n    \"representation\": \"explicit bounded rational expectation / ratio query tables; singleton / joint / parity / conditional constructors; normalizer tasks\",\n    \"guarantees\": [\n      \"EXACT_RATIONAL\",\n      \"DETERMINISTIC\",\n      \"PAC\"\n    ],\n    \"reason\": \"general finite query / normalizer language is not silently reduced to singleton queries\",\n    \"evidence\": [\n      \"research/campaigns/cqr/CQR_QUALIFICATION.json\"\n    ]\n  },\n  \"cbi\": {\n    \"status\": \"specialist\",\n    \"owner\": \"pgm.algorithms.cbi\",\n    \"entrypoint\": \"pgm.specialists.cbi.solve / verify\",\n    \"representation\": \"supplied product-kernel binary block model (JSON)\",\n    \"guarantees\": [\n      \"CERTIFIED width\"\n    ],\n    \"reason\": \"requires a supplied product-kernel block representation\",\n    \"evidence\": [\n      \"tests/specialists/test_cbi_conformance.py\"\n    ]\n  },\n  \"sf\": {\n    \"status\": \"specialist\",\n    \"owner\": \"pgm.algorithms.sf\",\n    \"entrypoint\": \"pgm.specialists.sf.law / select / checker\",\n    \"representation\": \"supplied sparse two-block law (n <= 63) with bridge r\",\n    \"guarantees\": [\n      \"published grid enclosure (2^-80 outward)\"\n    ],\n    \"reason\": \"requires a supplied sparse two-block law\",\n    \"evidence\": [\n      \"tests/specialists/test_sf_conformance.py\"\n    ]\n  },\n  \"h4\": {\n    \"status\": \"reference\",\n    \"owner\": \"pgm.algorithms.h4 (native sources included; host-built kernels in user cache)\",\n    \"entrypoint\": \"pgm.specialists.h4a.available / arm_main\",\n    \"representation\": \"fixed H4 arithmetic cohort\",\n    \"guarantees\": [\n      \"checked point / rectangle witnesses\"\n    ],\n    \"reason\": \"shipped worker is a fixed arithmetic cohort, not a generic UAI recognizer\",\n    \"evidence\": [\n      \"tests/specialists/test_h4a_review2.py\"\n    ]\n  },\n  \"frozen_snapshots\": {\n    \"status\": \"historical\",\n    \"owner\": \"research/archive/{pac,baseline,b0_frozen_v14,newarm_dev}, research/comparators/legacy_ext\",\n    \"entrypoint\": null,\n    \"reason\": \"pinned references for differential tests and receipt identity; production never imports them\"\n  },\n  \"unfinished\": {\n    \"status\": \"unfinished\",\n    \"items\": [\n      \"inherited D1-D90 controls: 51 depend on private record inputs (see documentation/consolidation/step1/BLOCKED_CONTROLS.json)\"\n    ]\n  }\n}\n"
+  },
+  "cli_accepted": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm",
+    "--input",
+    "fixtures/pos4.uai",
+    "--output",
+    "out_accepted.json",
+    "--budget",
+    "30",
+    "--memory-mib",
+    "2048",
+    "--seed",
+    "1",
+    "--epsilon",
+    "1/200",
+    "--delta",
+    "1/1000000",
+    "--policy",
+    "accepted"
+   ],
+   "returncode": 0,
+   "seconds": 0.197,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": "",
+   "result": {
+    "outcome": "COMPLETE",
+    "guarantee": "EXACT",
+    "published": 8,
+    "K": 8,
+    "policy": "accepted",
+    "policy_version": "accepted-engine-v2.13.2-targeted/1",
+    "attempts": [
+     {
+      "backend": "block",
+      "outcome": "COMPLETE"
+     }
+    ],
+    "mechanism": null,
+    "answers": [
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 0,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 1,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 0,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 1,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 0,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 1,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 0,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 1,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2",
+      "source": {
+       "backend": "block",
+       "attempt": 0
+      }
+     }
+    ],
+    "positive_mass_witness": true
+   }
+  },
+  "cli_experimental": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm",
+    "--input",
+    "fixtures/pos4.uai",
+    "--output",
+    "out_experimental.json",
+    "--budget",
+    "30",
+    "--memory-mib",
+    "2048",
+    "--seed",
+    "1",
+    "--epsilon",
+    "1/200",
+    "--delta",
+    "1/1000000",
+    "--policy",
+    "experimental"
+   ],
+   "returncode": 0,
+   "seconds": 1.365,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": "",
+   "result": {
+    "outcome": "COMPLETE",
+    "guarantee": "DETERMINISTIC",
+    "published": 8,
+    "K": 8,
+    "policy": "experimental",
+    "policy_version": "structural-portfolio-1",
+    "attempts": [
+     {
+      "backend": "structural",
+      "outcome": "COMPLETE"
+     }
+    ],
+    "mechanism": null,
+    "answers": [
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "9007199254740957/18014398509481984",
+      "hi": "4503599627370496/9007199254740957",
+      "point": "9007199254741027/18014398509481984",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "9007199254740957/18014398509481984",
+      "hi": "4503599627370496/9007199254740957",
+      "point": "9007199254740957/18014398509481984",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "2251799813685241/4503599627370496",
+      "hi": "1125899906842624/2251799813685241",
+      "point": "2251799813685255/4503599627370496",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "2251799813685241/4503599627370496",
+      "hi": "1125899906842624/2251799813685241",
+      "point": "2251799813685241/4503599627370496",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "9007199254740967/18014398509481984",
+      "hi": "4503599627370496/9007199254740967",
+      "point": "9007199254741017/18014398509481984",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "9007199254740967/18014398509481984",
+      "hi": "4503599627370496/9007199254740967",
+      "point": "9007199254740967/18014398509481984",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "2251799813685241/4503599627370496",
+      "hi": "1125899906842624/2251799813685241",
+      "point": "2251799813685255/4503599627370496",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "2251799813685241/4503599627370496",
+      "hi": "1125899906842624/2251799813685241",
+      "point": "2251799813685241/4503599627370496",
+      "source": {
+       "backend": "structural",
+       "attempt": 0
+      }
+     }
+    ],
+    "positive_mass_witness": true
+   }
+  },
+  "worker_structural": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm.backends.worker",
+    "--backend",
+    "structural",
+    "--input",
+    "fixtures/asym2.uai",
+    "--output",
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/worker_structural.json",
+    "--deadline",
+    "2285.853488852",
+    "--memory-mib",
+    "1024"
+   ],
+   "returncode": 0,
+   "seconds": 0.034,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": "",
+   "result": {
+    "outcome": "COMPLETE",
+    "guarantee": "DETERMINISTIC",
+    "published": 4,
+    "K": 4,
+    "policy": "accepted",
+    "policy_version": null,
+    "attempts": [],
+    "mechanism": {
+     "route": "structural",
+     "structural_route": "auto",
+     "stats": {
+      "reduction": {
+       "not_attempted": "complete forest computation"
+      },
+      "total_s": 0.0022057139999560604,
+      "root_discovery": [
+       {
+        "kind": "forest",
+        "wall_s": 0.0007799850000083097
+       }
+      ],
+      "components": [
+       {
+        "variables": [
+         0,
+         1
+        ],
+        "route": "forest",
+        "discovery": [
+         {
+          "kind": "forest",
+          "recognition": {
+           "source_entries_read": 8,
+           "source_factor_occurrences": 3,
+           "scope_incidences": 4,
+           "input_numerator_bits": 16,
+           "input_denominator_bits": 8,
+           "radix_items": 2,
+           "recognition_s": 4.553799999484909e-05,
+           "cards_read": 2,
+           "evidence_entries_read": 0,
+           "sliced_entries": 8,
+           "graph_adjacency_visits": 2,
+           "free_variables": 2,
+           "simple_edges": 1,
+           "components": 1
+          }
+         }
+        ],
+        "stats": {
+         "solver": "scaled_dyadic_forest",
+         "recognition": {
+          "source_entries_read": 8,
+          "source_factor_occurrences": 3,
+          "scope_incidences": 4,
+          "input_numerator_bits": 16,
+          "input_denominator_bits": 8,
+          "radix_items": 2,
+          "recognition_s": 4.553799999484909e-05,
+          "cards_read": 2,
+          "evidence_entries_read": 0,
+          "sliced_entries": 8,
+          "graph_adjacency_visits": 2,
+          "free_variables": 2,
+          "simple_edges": 1,
+          "components": 1
+         },
+         "checker_recognition": {
+          "source_entries_read": 8,
+          "source_factor_occurrences": 3,
+          "scope_incidences": 4,
+          "input_numerator_bits": 16,
+          "input_denominator_bits": 8,
+          "radix_items": 2,
+          "recognition_s": 2.501700009815977e-05,
+          "cards_read": 2,
+          "evidence_entries_read": 0,
+          "sliced_entries": 8,
+          "graph_adjacency_visits": 2,
+          "free_variables": 2,
+          "simple_edges": 1,
+          "components": 1
+         },
+         "label_passes": [
+          {
+           "precision_bits": 2,
+           "source_conversions": 8,
+           "adds": 12,
+           "mults": 26,
+           "divisions": 0,
+           "rounds": 0,
+           "large_gap_additions": 0,
+           "max_mantissa_bits": 0,
+           "max_temporary_bits": 0,
+           "max_exponent_bits": 0,
+           "max_abs_exponent": 0,
+           "instrumented_integer_bits": 0,
+           "integer_multiplications": 0,
+           "integer_divmods": 0,
+           "integer_additions": 0
+          },
+          {
+           "precision_bits": 2,
+           "source_conversions": 8,
+           "adds": 12,
+           "mults": 26,
+           "divisions": 0,
+           "rounds": 0,
+           "large_gap_additions": 0,
+           "max_mantissa_bits": 0,
+           "max_temporary_bits": 0,
+           "max_exponent_bits": 0,
+           "max_abs_exponent": 0,
+           "instrumented_integer_bits": 0,
+           "integer_multiplications": 0,
+           "integer_divmods": 0,
+           "integer_additions": 0
+          }
+         ],
+         "label_s": 0.00011700400000336231,
+         "max_normalization_error_label": 25,
+         "precision_bits": 18,
+         "directed_unit_roundoff": "1/131072",
+         "delta_bound": "25/131072",
+         "grid_bits": 12,
+         "publication": {
+          "passes": 3,
+          "coordinates": 12,
+          "grid_endpoint_conversions": 24,
+          "simplex_allocations": 12,
+          "max_grid_integer_bits": 13
+         },
+         "producer": {
+          "precision_bits": 18,
+          "source_conversions": 8,
+          "adds": 12,
+          "mults": 26,
+          "divisions": 4,
+          "rounds": 88,
+          "large_gap_additions": 0,
+          "max_mantissa_bits": 18,
+          "max_temporary_bits": 36,
+          "max_exponent_bits": 6,
+          "max_abs_exponent": 34,
+          "instrumented_integer_bits": 5676,
+          "integer_multiplications": 52,
+          "integer_divmods": 24,
+          "integer_additions": 12
+         },
+         "replay": {
+          "precision_bits": 18,
+          "source_conversions": 8,
+          "adds": 12,
+          "mults": 26,
+          "divisions": 4,
+          "rounds": 88,
+          "large_gap_additions": 0,
+          "max_mantissa_bits": 18,
+          "max_temporary_bits": 36,
+          "max_exponent_bits": 6,
+          "max_abs_exponent": 34,
+          "instrumented_integer_bits": 5676,
+          "integer_multiplications": 52,
+          "integer_divmods": 24,
+          "integer_additions": 12
+         },
+         "producer_s": 0.0002967529999295948,
+         "replay_s": 0.00021333900031095254,
+         "elapsed_s": 0.0007367910002358258,
+         "output_coordinates": 4,
+         "independent_replay": true,
+         "certificate_coordinates": 4,
+         "certificate_s": 2.6640000214683823e-06
+        },
+        "certificate": {
+         "arithmetic": "directed p-bit significands with unbounded binary exponents",
+         "precision_choice": "two structural label passes; p>=1+ceil(log2(16*K/epsilon))",
+         "source_occurrences_consumed": 3,
+         "parallel_factors": "radix grouped; multiplied in scaled outward arithmetic",
+         "query_recovery": "both directed tree messages; prefix/suffix neighbor exclusions; all original rows",
+         "replay": "fresh source validation and opposite-root traversal; shared qualified arithmetic",
+         "publication": "direct dyadic grid conversion and bulk simplex mass allocation",
+         "tolerance": "1/200",
+         "scaled_producer_endpoints": [
+          [
+           [
+            245411,
+            -19,
+            245412,
+            -19,
+            23
+           ],
+           [
+            139438,
+            -18,
+            139439,
+            -18,
+            23
+           ]
+          ],
+          [
+           [
+            245411,
+            -20,
+            245412,
+            -20,
+            25
+           ],
+           [
+            200791,
+            -18,
+            200792,
+            -18,
+            25
+           ]
+          ]
+         ],
+         "counter_scope": "interval source/add/mul/div calls; actual significand multiply/divmod/add calls; cumulative bit lengths at rounding and division instrumentation, not a complete bit-operation count",
+         "machine_scope": "Theta(n) word operations only under Theorem 4 bounded-domain/occurrence/input-word assumptions; arbitrary integer bits and Python timings remain separately charged"
+        }
+       }
+      ]
+     },
+     "certificate": null,
+     "reduction_certificate": null,
+     "decoder": [
+      {
+       "kind": "identity",
+       "variable": 0
+      },
+      {
+       "kind": "identity",
+       "variable": 1
+      }
+     ],
+     "normalizer": "not supplied by this marginal-only adapter"
+    },
+    "answers": [
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1917/4096",
+      "hi": "959/2048",
+      "point": "959/2048"
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1089/2048",
+      "hi": "2179/4096",
+      "point": "1089/2048"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "479/2048",
+      "hi": "959/4096",
+      "point": "959/4096"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "3137/4096",
+      "hi": "1569/2048",
+      "point": "3137/4096"
+     }
+    ],
+    "positive_mass_witness": true
+   }
+  },
+  "worker_stream": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm.backends.worker",
+    "--backend",
+    "structural",
+    "--input",
+    "fixtures/bip4.uai",
+    "--output",
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/worker_stream.json",
+    "--deadline",
+    "2285.895391546",
+    "--memory-mib",
+    "1024",
+    "--structural-route",
+    "stream"
+   ],
+   "returncode": 0,
+   "seconds": 0.389,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": "",
+   "result": {
+    "outcome": "COMPLETE",
+    "guarantee": "DETERMINISTIC",
+    "published": 8,
+    "K": 8,
+    "policy": "accepted",
+    "policy_version": null,
+    "attempts": [],
+    "mechanism": {
+     "route": "structural",
+     "structural_route": "stream",
+     "stats": {
+      "reduction": {
+       "source_entries_read": 12,
+       "initial_positive_rows": 11,
+       "support_rows_visited": 11,
+       "states_removed": 0,
+       "aliases": 0,
+       "alias_rows_visited": 0,
+       "scalar_factors_cancelled": 0,
+       "incidence_entries_built": 6,
+       "dense_entries_materialized": 12,
+       "arc_passes": 1,
+       "initial_arc_forced_beyond_evidence": 0,
+       "forced_original_variables_beyond_evidence": 0,
+       "remaining_variables": 4,
+       "elapsed_s": 0.0006053040001461341
+      },
+      "split_s": 0.00065979500004687,
+      "total_s": 0.3511027389999981,
+      "components": [
+       {
+        "variables": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "route": "stream",
+        "discovery": [
+         {
+          "kind": "support",
+          "stats": {
+           "order_pair_visits": 3,
+           "order_capped": false,
+           "planning_s": 4.780099970957963e-05,
+           "scalar_forecast": 153,
+           "dense_bag_rows": 14,
+           "peak_bag": 4
+          }
+         },
+         {
+          "kind": "stream",
+          "conditioned_variables": 2,
+          "scalar_forecast": 156
+         },
+         {
+          "candidate_selection": "minimum scalar forecast; not a bit-work or global optimum",
+          "candidates": [
+           [
+            153,
+            "support"
+           ],
+           [
+            156,
+            "stream"
+           ]
+          ],
+          "planning_wall_s": 0.0001167750001513923
+         }
+        ],
+        "execution_wall_s": 0.34999481399972865,
+        "stats": {
+         "solver": "certified_binary64_product_tree_stream",
+         "build_s": 0.3464215280000644,
+         "configurations": 4,
+         "adds": 24,
+         "mults": 72,
+         "tree_updates": 15,
+         "source_conversions_checked": 20,
+         "recognition_s": 9.051500001078239e-05,
+         "conversion_s": 0.0001384869997309579,
+         "execution_s": 3.0745999993087025e-05,
+         "publication_s": 0.00010627899973769672,
+         "source_entries_validated": 12,
+         "sliced_entries": 12,
+         "denominator_lcm_steps": 12,
+         "denominator_clear_divisions": 12,
+         "denominator_clear_multiplications": 12,
+         "parallel_factor_multiplications": 0,
+         "graph_vertices": 4,
+         "graph_edges": 3,
+         "components": 1,
+         "conditioning_configurations_planned": 4,
+         "native_event_counter_bound": 232,
+         "native_allocation_bound_bytes": 2432,
+         "elapsed_s": 0.34691707800038785
+        },
+        "certificate": {
+         "method": "current-leaf product trees, per-operation error exponents, runtime range guards",
+         "components": [
+          {
+           "conditioned": [
+            0,
+            2
+           ],
+           "independent": [
+            1,
+            3
+           ],
+           "normalizer_float": 2.2666666666666666,
+           "normalizer_exponent": 23,
+           "numerator_exponents": [
+            21,
+            21,
+            23,
+            23
+           ],
+           "max_delta": "23/4503599627370496",
+           "configurations": 4
+          }
+         ],
+         "build": {
+          "source_sha256": "c4ce53fce1c89c3121bb2bc062174cff3711b2b3a8e8c41b1456e1cf42dde786",
+          "binary_sha256": "e23428b4743b8227a9285c584fa7e413d64547095c95c6befac0c1f6e10d43f8",
+          "compiler_flags": [
+           "-O3",
+           "-std=c++17",
+           "-shared",
+           "-fPIC",
+           "-fno-fast-math",
+           "-ffp-contract=off",
+           "-frounding-math"
+          ],
+          "loaded_binary_path": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural/stream_e23428b4743b8227a9285c584fa7e413d64547095c95c6befac0c1f6e10d43f8.so",
+          "loader_binding": "immutable binary SHA256 pathname; bytes verified before dlopen"
+         },
+         "independent_numeric_replay_performed": false,
+         "clock_contract": "Linux CLOCK_MONOTONIC absolute deadline from Python, checked before/during construction and stream and after completion; wrapper final deadline remains authoritative.",
+         "input_gauge": "Each exact merged unary/pair is divided by its positive maximum; these constants cancel from normalized marginals.",
+         "cost": "Source validation/clearing/graph recognition + exact gauge/conversion checks + O(m*n+(n*log(m+1)+m+n)*2**m) binary64 work per component + exact-rational publication. Dense missing-edge identity slots are charged O(m*n). External parser and separate verifier are caller costs."
+        }
+       }
+      ],
+      "root_discovery": [
+       {
+        "kind": "representation_selection",
+        "chosen": "reduced_components",
+        "identity_forecast": null,
+        "reduced_forecast": 156,
+        "selection_scope": "heuristic scalar forecast; all discovery charged"
+       }
+      ]
+     },
+     "certificate": null,
+     "reduction_certificate": {
+      "state_removals": [],
+      "aliases": [],
+      "positive_scalar_rule": "positive source-dependent constants cancel in normalized queries"
+     },
+     "decoder": [
+      {
+       "kind": "alias",
+       "variable": 0,
+       "state_map": [
+        0,
+        1
+       ]
+      },
+      {
+       "kind": "alias",
+       "variable": 1,
+       "state_map": [
+        0,
+        1
+       ]
+      },
+      {
+       "kind": "alias",
+       "variable": 2,
+       "state_map": [
+        0,
+        1
+       ]
+      },
+      {
+       "kind": "alias",
+       "variable": 3,
+       "state_map": [
+        0,
+        1
+       ]
+      }
+     ],
+     "normalizer": "not supplied by this marginal-only adapter"
+    },
+    "answers": [
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "431940204522208347249507858781/638520302337179081210450704733",
+      "hi": "1295820613566637426647498845207/1915560907011546601110577872896",
+      "point": "1945285744132557888665982101907280539994999041/2875639795674216156306304003209573078891757568"
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "619740293444909174463079027689/1915560907011546601110577872896",
+      "hi": "206580097814970733960942845952/638520302337179081210450704733",
+      "point": "930354051541658267640321901302292538896758527/2875639795674216156306304003209573078891757568"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "9465124481704053754763608029049/11493365442069220909748323841913",
+      "hi": "75720995853632982479663155013227/91946923536554236853307737899008",
+      "point": "682034097421084515581709569463193979573972552803/828184261154174069122368479815883340105350381568"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "16225927682921254373644582885781/91946923536554236853307737899008",
+      "hi": "2028240960365167154984715812864/11493365442069220909748323841913",
+      "point": "146150163733089553540658910352689360531377828765/828184261154174069122368479815883340105350381568"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "619740293444902844403602779159/1915560907011537243631352114199",
+      "hi": "309870146722459265971152393193/957780453505773300555288936448",
+      "point": "1395531077312487401460482851901972672603464957/4313459693511324234459456004814359618337636352"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "647910306783314034584136543255/957780453505773300555288936448",
+      "hi": "1295820613566634399227749335040/1915560907011537243631352114199",
+      "point": "2917928616198836832998973152912386945734171395/4313459693511324234459456004814359618337636352"
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "9014404268289572383691986401145/11493365442069220909748323841913",
+      "hi": "144230468292634299851617316698697/183893847073108473706615475798016",
+      "point": "1299112566516351483362430117783185551820833260401/1656368522308348138244736959631766680210700763136"
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "39663378780474173854998159099319/183893847073108473706615475798016",
+      "hi": "2478961173779648526056337440768/11493365442069220909748323841913",
+      "point": "357255955791996654882306841848581128389867502735/1656368522308348138244736959631766680210700763136"
+     }
+    ],
+    "positive_mass_witness": true
+   }
+  },
+  "worker_block": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm.backends.worker",
+    "--backend",
+    "block",
+    "--input",
+    "fixtures/cyc3_card3.uai",
+    "--output",
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/worker_block.json",
+    "--deadline",
+    "2286.292330292",
+    "--memory-mib",
+    "1024"
+   ],
+   "returncode": 0,
+   "seconds": 0.073,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": "",
+   "result": {
+    "outcome": "COMPLETE",
+    "guarantee": "EXACT",
+    "published": 8,
+    "K": 8,
+    "policy": "accepted",
+    "policy_version": null,
+    "attempts": [],
+    "mechanism": {
+     "anytime_return": {
+      "compute_deadline_monotonic": 2286.1423302919998,
+      "return_deadline_monotonic": 2286.292330292,
+      "reserved_return_s": 0.15000000000009095,
+      "construction_anchor_budget_s": 24.9420220789998,
+      "policy": "separate compute and return deadlines; measured complete-batch/check admission; hard publication guard remains authoritative",
+      "retained_checkpoint_coordinates": [
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "retained_checkpoint_count": 8,
+      "retained_checkpoint_coordinates_sha256": "c7e9bac16e19d8354f95933c18b341259eee1b118c86ec02d3b90bc64ff0bdd4"
+     },
+     "evidence_expansion": {
+      "status": "NOT_APPLICABLE: nonbinary variable",
+      "recognition_s": 1.0145000032935059e-05
+     },
+     "ancestral_response": {
+      "status": "NOT_APPLICABLE: no exact multiplexer factor",
+      "recognition_s": 3.0455999876721762e-05
+     },
+     "layered_contraction": {
+      "status": "NOT_APPLICABLE: no exact symmetric binary channel factor",
+      "recognition_s": 1.7936999938683584e-05
+     },
+     "support_closure": {
+      "status": "IDENTITY",
+      "seconds": 0.0003069389999836858,
+      "rounds": 1,
+      "deleted_states": 0,
+      "fixed_nonobserved_variables": 0,
+      "bijection_relations": 0,
+      "cycle_removed_states": 0,
+      "exact_local_entry_checks": 21,
+      "representatives": 3,
+      "reduced_factors": 3,
+      "reduced_query_coordinates": 8,
+      "scalar": "1",
+      "live_bytes_estimate": 8608,
+      "byte_ceiling": 134217728,
+      "trace": [
+       {
+        "iteration": 0,
+        "gac": {
+         "rounds": 1,
+         "deleted_states": 0
+        },
+        "quotient": {
+         "bijection_relations": 0,
+         "constant_factors": 0,
+         "constant_multiplier": "1",
+         "cycle_removed_root_states": 0,
+         "removed_inconsistent_rows": 0,
+         "exact_local_entry_checks": 21
+        },
+        "largest_component": 1
+       }
+      ]
+     },
+     "blocks": 0,
+     "separator_vars": 0,
+     "eliminated_vars": 3,
+     "elim_work": 50,
+     "const_blocks": 1,
+     "factorless": 0,
+     "N_S_log2": 0.0
+    },
+    "answers": [
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 0,
+      "guarantee": "EXACT",
+      "lo": "193/580",
+      "hi": "193/580",
+      "point": "193/580"
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 1,
+      "guarantee": "EXACT",
+      "lo": "97/290",
+      "hi": "97/290",
+      "point": "97/290"
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 2,
+      "guarantee": "EXACT",
+      "lo": "193/580",
+      "hi": "193/580",
+      "point": "193/580"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 0,
+      "guarantee": "EXACT",
+      "lo": "193/580",
+      "hi": "193/580",
+      "point": "193/580"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 1,
+      "guarantee": "EXACT",
+      "lo": "97/290",
+      "hi": "97/290",
+      "point": "97/290"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 2,
+      "guarantee": "EXACT",
+      "lo": "193/580",
+      "hi": "193/580",
+      "point": "193/580"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 0,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 1,
+      "guarantee": "EXACT",
+      "lo": "1/2",
+      "hi": "1/2",
+      "point": "1/2"
+     }
+    ],
+    "positive_mass_witness": true
+   }
+  },
+  "worker_quotient": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm.backends.worker",
+    "--backend",
+    "quotient",
+    "--input",
+    "fixtures/cyc3_card3.uai",
+    "--output",
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/worker_quotient.json",
+    "--deadline",
+    "2286.373812909",
+    "--memory-mib",
+    "1024",
+    "--mode",
+    "deterministic",
+    "--delta",
+    "0"
+   ],
+   "returncode": 0,
+   "seconds": 0.085,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": "",
+   "result": {
+    "outcome": "COMPLETE",
+    "guarantee": "DETERMINISTIC",
+    "published": 8,
+    "K": 8,
+    "policy": "accepted",
+    "policy_version": null,
+    "attempts": [],
+    "mechanism": {
+     "native_attempts": 1,
+     "positive_mass_witness": true,
+     "structural": {
+      "evidence_expansion": {
+       "status": "NOT_APPLICABLE: nonbinary variable",
+       "recognition_s": 4.97699966217624e-06
+      },
+      "layered_contraction": {
+       "status": "NOT_APPLICABLE: no exact symmetric binary channel factor",
+       "recognition_s": 2.4997000309667783e-05
+      },
+      "ancestral_response": {
+       "status": "NOT_APPLICABLE: no exact multiplexer factor",
+       "recognition_s": 8.572999831812922e-06
+      },
+      "support_closure": {
+       "status": "IDENTITY",
+       "seconds": 0.00024855199990270194,
+       "rounds": 1,
+       "deleted_states": 0,
+       "fixed_nonobserved_variables": 0,
+       "bijection_relations": 0,
+       "cycle_removed_states": 0,
+       "exact_local_entry_checks": 21,
+       "representatives": 3,
+       "reduced_factors": 3,
+       "reduced_query_coordinates": 8,
+       "scalar": "1",
+       "live_bytes_estimate": 8608,
+       "byte_ceiling": 134217728,
+       "trace": [
+        {
+         "iteration": 0,
+         "gac": {
+          "rounds": 1,
+          "deleted_states": 0
+         },
+         "quotient": {
+          "bijection_relations": 0,
+          "constant_factors": 0,
+          "constant_multiplier": "1",
+          "cycle_removed_root_states": 0,
+          "removed_inconsistent_rows": 0,
+          "exact_local_entry_checks": 21
+         },
+         "largest_component": 1
+        }
+       ]
+      }
+     },
+     "structural_info": {
+      "route": null
+     },
+     "canonical": {
+      "variables": 3,
+      "factors": 3,
+      "entries": 21,
+      "removed_fixed": 0,
+      "scalar_bits": 2
+     },
+     "features": {
+      "E": 29,
+      "A": 50,
+      "G": 15,
+      "Ddist": 114,
+      "ell": 1,
+      "B_bits": 4,
+      "n": 3
+     },
+     "exploration_account_s": 0.013468764233391198,
+     "estimation_refusals": [],
+     "joint_offer": {
+      "kind": "global",
+      "mode": "global",
+      "refused": null,
+      "created": false
+     },
+     "scheduling_policy": {
+      "old_policy": false,
+      "policy8": false,
+      "exploration_frac": 4,
+      "allowance_rule": {
+       "frac": 0.2,
+       "max_s": 4.0
+      },
+      "primary_probe": null,
+      "optional_deferrals": 0,
+      "min_work_s": 8.0,
+      "slice_s": 0.1,
+      "max_batches": 4
+     },
+     "exploration_used_s": 0.0,
+     "streams_created": 0,
+     "live_memory_named_bytes": {
+      "constructor_live": 1256,
+      "streams_retained": 0
+     },
+     "lift_only_candidates": [],
+     "note": "complete after lower of identity",
+     "constructor_budget_peak_bytes": 2752,
+     "constructor_budget_cumulative_bytes": 4412,
+     "constructor_live_at_end_bytes": 1256,
+     "constructor_live_ledger_identity": true,
+     "polls": 20,
+     "exact_discoveries": 0,
+     "fast_discoveries": 0,
+     "refinements": 0,
+     "rational_bit_peak": 4,
+     "representations_solved": [
+      "identity"
+     ],
+     "termination": "COMPLETE"
+    },
+    "answers": [
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1498611600142243/4503599627370496",
+      "hi": "374652900035565/1125899906842624",
+      "point": "374652900035565/1125899906842624"
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1506376427085985/4503599627370496",
+      "hi": "753188213543001/2251799813685248",
+      "point": "1506376427085993/4503599627370496"
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 2,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1498611600142243/4503599627370496",
+      "hi": "374652900035565/1125899906842624",
+      "point": "1498611600142243/4503599627370496"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1498611600142245/4503599627370496",
+      "hi": "1498611600142257/4503599627370496",
+      "point": "1498611600142257/4503599627370496"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1506376427085987/4503599627370496",
+      "hi": "94148526692875/281474976710656",
+      "point": "753188213542997/2251799813685248"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 2,
+      "guarantee": "DETERMINISTIC",
+      "lo": "1498611600142245/4503599627370496",
+      "hi": "1498611600142257/4503599627370496",
+      "point": "1498611600142245/4503599627370496"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 0,
+      "guarantee": "DETERMINISTIC",
+      "lo": "281474976710655/562949953421312",
+      "hi": "281474976710657/562949953421312",
+      "point": "281474976710657/562949953421312"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 1,
+      "guarantee": "DETERMINISTIC",
+      "lo": "281474976710655/562949953421312",
+      "hi": "281474976710657/562949953421312",
+      "point": "281474976710655/562949953421312"
+     }
+    ],
+    "positive_mass_witness": true
+   }
+  },
+  "worker_response": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-m",
+    "pgm.backends.worker",
+    "--backend",
+    "response",
+    "--input",
+    "fixtures/pos4.uai",
+    "--output",
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/worker_response.json",
+    "--deadline",
+    "2286.474393534",
+    "--memory-mib",
+    "1024"
+   ],
+   "returncode": 0,
+   "seconds": 24.113,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "stdout_full": "",
+   "result": {
+    "outcome": "COMPLETE",
+    "guarantee": "PAC",
+    "published": 8,
+    "K": 8,
+    "policy": "accepted",
+    "policy_version": null,
+    "attempts": [],
+    "mechanism": {
+     "route": "spectral_heatbath_response",
+     "policy": "revised",
+     "refusal": null,
+     "canonical_charge_bytes": 1312,
+     "canonical_scalar": "1",
+     "witness": {
+      "eligible": true,
+      "refusal": null,
+      "l": -0.395653547620182,
+      "u": 0.2700536524373946,
+      "width": 0.6657072000575767,
+      "width_exact": "11992314792468633/18014398509481984",
+      "margin_m": 0.6671463999712116,
+      "gap_g": 0.1667865999928029,
+      "m_exact": "24036482226495335/36028797018963968",
+      "g_exact": "24036482226495335/144115188075855872",
+      "dimension": 8,
+      "n": 4,
+      "proposal": {
+       "lambda_min_float": -0.39565354661918195,
+       "lambda_max_float": 0.27005365143639454,
+       "radius_norm": 4.163336342344337e-17,
+       "l": -0.395653547620182,
+       "u": 0.2700536524373946,
+       "margin": 1.0010000416333636e-09
+      },
+      "policy": "revised",
+      "attempts": [
+       {
+        "attempt": 0,
+        "extra_margin": 0.0,
+        "l": -0.395653547620182,
+        "u": 0.2700536524373946,
+        "width_float": 0.6657072000575766,
+        "lower_ok": true,
+        "upper_ok": true,
+        "min_pivot_lower": 7.821159664356255e-09,
+        "seconds": 0.0006695609999951557,
+        "gap_g_float": 0.16678659999280293
+       }
+      ],
+      "proof": {
+       "lower": {
+        "ok": true,
+        "min_pivot_lower": 2.5202415321334816e-08,
+        "failed_column": null,
+        "seconds": 0.00035314800015839864,
+        "max_factor_width": 2.409228792756967e-10
+       },
+       "upper": {
+        "ok": true,
+        "min_pivot_lower": 7.821159664356255e-09,
+        "failed_column": null,
+        "seconds": 0.0002478500000506756,
+        "max_factor_width": 1.3150079034582665e-10
+       },
+       "seconds_verify": 0.0006695609999951557
+      },
+      "seconds": 0.0017190180001307453,
+      "seconds_construct": 0.0008072050000009767,
+      "bytes": 1344,
+      "retained_bytes": 1448,
+      "cache": {
+       "entries": 3,
+       "hits": 21,
+       "misses": 3,
+       "bytes_charged": 131072
+      },
+      "pairs": 4,
+      "blocks": 4,
+      "log_width_max": 8.271806125530277e-25,
+      "matrix_width_max": 3.308722450212111e-24,
+      "seconds_verify": 0.0006695609999951557
+     },
+     "x0": {
+      "rule": "per variable the argmax of the unary weight (ties: smallest state)",
+      "state": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "p0": {
+      "log2_p0_lower": -4.2630344058337934,
+      "ln_p0_lower": -2.954910279033736,
+      "log2_Z_upper_canonical": 14.339850002884624,
+      "ln_W_x0_lower": 6.984716320118266
+     },
+     "burn_in": {
+      "steps": 84,
+      "beta": "1/2000000",
+      "log_num_lower": -15.292965697481142,
+      "log_den_upper": -0.18246548714279387,
+      "rule": "t = ceil([ln(2 beta) + ln(p0) / 2] / ln(1 - g)) with 1 / p0 - 1 < 1 / p0"
+     },
+     "certificate_cache": {
+      "entries": 4,
+      "hits": 29,
+      "misses": 4,
+      "bytes_charged": 131072
+     },
+     "response": {
+      "eta": "24036482226495335/60065279245459303",
+      "eta_float": 0.40017265429282756,
+      "eta_rule": "eta = n g / (1 + n g) (exact rational from the exact gap lower bound; theory section 4)",
+      "n_active": 4,
+      "n_q": 4,
+      "Q": 8,
+      "local_plan_rule": "M_j = ceil(2^14 (5/4)^(j - 1)), j = 1..64 (exact integers, strictly increasing; frozen before sampling)",
+      "local_plan_head": [
+       16384,
+       20480,
+       25600,
+       32000
+      ],
+      "local_plan_J": 64,
+      "local_plan_last": 20880974298,
+      "centers": {
+       "2": 2147483648
+      },
+      "B": {
+       "2": "1/4"
+      },
+      "risks": {
+       "beta": "1/2000000",
+       "raw_total": "1/4000000",
+       "moment_total": "1/8000000",
+       "mean_total": "1/8000000",
+       "weights": "w_j = 1 / (j (j + 1))",
+       "per_variable_moment": "delta w_j / (8 n_q)",
+       "per_coordinate_mean": "delta w_j / (8 Q)",
+       "declared_total": "129/130000000",
+       "declared_total_le_delta": true
+      },
+      "tilts": "81 exact rationals alpha = 2^k (1 + j / 8), k = -6..3, j = 0..7, plus 16; moment tilt -eta alpha on the normalized observable Y / B in [0, 1]; mean tilt +eta alpha on the centered response (C = 1)",
+      "checker": "checked_tilt.py = dgp10_theory/reference_checked_tilt.py (byte-identical copy; sha256 in FREEZE.json)",
+      "tail_s": 0.22999999999999998,
+      "tail_rule": "reserved finalization tail before sampling: tail_s = tail_base_s + tail_per_group_s x min(tail_groups_cap, 2 x distinct cardinalities); FROZEN from the development cost data (controls/dev/cost: certificate 0.012-0.015 s per group, snapshot read < 1 ms, intersection ~2 ms, publication ~20 ms at K = 256) with margins >= 2.5x",
+      "unavailable": null,
+      "observer_state": {
+       "configured": true,
+       "observing": false,
+       "valid": true,
+       "invalid_code": 0,
+       "invalid_reason": null,
+       "committed": 448542820,
+       "snapshots": 160,
+       "nq": 4,
+       "Q": 8
+      },
+      "executed": true,
+      "snapshots": [
+       {
+        "site": 0,
+        "var": 0,
+        "k": 2,
+        "j": 40,
+        "M": 98607614,
+        "count": 98607614,
+        "center": 2147483648
+       },
+       {
+        "site": 1,
+        "var": 1,
+        "k": 2,
+        "j": 40,
+        "M": 98607614,
+        "count": 98607614,
+        "center": 2147483648
+       },
+       {
+        "site": 2,
+        "var": 2,
+        "k": 2,
+        "j": 40,
+        "M": 98607614,
+        "count": 98607614,
+        "center": 2147483648
+       },
+       {
+        "site": 3,
+        "var": 3,
+        "k": 2,
+        "j": 40,
+        "M": 98607614,
+        "count": 98607614,
+        "center": 2147483648
+       }
+      ],
+      "local_counts": {
+       "min": 98607614,
+       "max": 98607614,
+       "completed_j": [
+        40
+       ],
+       "sites_without_checkpoint": 0
+      },
+      "groups": [
+       {
+        "M": 98607614,
+        "eta": "24036482226495335/60065279245459303",
+        "y_upper_norm": "46574354553540250131889/2030122119617342649401344",
+        "B": "1/4",
+        "delta_m": "1/52480000000",
+        "delta_b": "1/104960000000",
+        "available": true,
+        "reason": null,
+        "moment": {
+         "U_norm": "1723166686435754321/73786976294838206464",
+         "U": "1723166686435754321/295147905179352825856",
+         "U_float": 0.005838315828088415,
+         "alpha": "1/64",
+         "tilt": "-24036482226495335/3844177871709395392",
+         "rho": "1152755197284037225/1152921504606846976",
+         "mode": "checked",
+         "proof": {
+          "accepted": true,
+          "upper_mean": "1723166686435754321/73786976294838206464",
+          "rho": "1152755197284037225/1152921504606846976",
+          "log_probability_upper": "-2906382094797665005744172838272225077172495/36307233471099231460788405144973595377664",
+          "log_delta_lower": "-29840759813504283078935225/1208925819614629174706176",
+          "proof": {
+           "accepted": true,
+           "diagonal_slack_0": "40779550501553392812567638060525143/4432035335827542902928272112423534592",
+           "diagonal_slack_1": "185849847792064861809075286418421551092433032346540996272783272699/471125972309625608304385795807609917531428276225295475428584062976",
+           "determinant_slack": "38282855767959366417175883717958508289277457272369271390010427164764713857/104288882852078838069957772337361317469859547853187533458636435797831522268693598830592",
+           "exp_0": {
+            "lo": "1",
+            "hi": "1"
+           },
+           "exp_1": {
+            "lo": "20282409603651670423947251286016/20409626690523277399656403379153",
+            "hi": "20282409603651670423947251286016/20409626690523277399656403379151"
+           },
+           "rho": "1152755197284037225/1152921504606846976",
+           "steps": 166
+          },
+          "steps": 1484
+         },
+         "attempts": [
+          {
+           "k": 0,
+           "U_norm": "6704928740995153/288230376151711744",
+           "alpha": "1/64",
+           "accepted": false,
+           "reason": null
+          },
+          {
+           "k": 1,
+           "U_norm": "1723166686435754321/73786976294838206464",
+           "alpha": "1/64",
+           "accepted": true,
+           "reason": null
+          }
+         ]
+        },
+        "mean": {
+         "v": "1723166686435754321/295147905179352825856",
+         "alpha": "1/64",
+         "tilt": "24036482226495335/3844177871709395392",
+         "rho": "1152922037125343745/1152921504606846976",
+         "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+         "R_float": 0.00011615261501404145,
+         "R_float_proposed": 0.00011615246955760178,
+         "proof": {
+          "accepted": true,
+          "radius_upper": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+          "rho": "1152922037125343745/1152921504606846976",
+          "log_rho_upper": "69798248289084861/151115727451828646838272",
+          "log_two_over_delta_upper": "31516686860248285561575041/1208925819614629174706176",
+          "supplied_radius": null,
+          "proof": {
+           "accepted": true,
+           "diagonal_slack_0": "122994312893695772523233897928693895722646251410450561612449367053560334538887484573/52123856070443949152547202759178233775197598556347908801159399987740701251484654764032",
+           "diagonal_slack_1": "142524046556686245807928374439346006604055022139233488112523291683257/361668704097264745065163633102503115920578339139958969820175554052096",
+           "determinant_slack": "11550774353822996165857853784649790545841606764512592009262405400402190838397204489923630632066592712307/32036284816440296186304812514861107617666158002856386470554984084415227638476187389763887395218066620607730091556864",
+           "exp_0": {
+            "lo": "10141204801825835211973625643008/10141575015536957493337686633389",
+            "hi": "2535301200456458802993406410752/2535393753884239373334421658347"
+           },
+           "exp_1": {
+            "lo": "20409626690523277399656403379151/20282409603651670423947251286016",
+            "hi": "20409626690523277399656403379153/20282409603651670423947251286016"
+           },
+           "rho": "1152922037125343745/1152921504606846976",
+           "steps": 241
+          },
+          "steps": 1175
+         }
+        },
+        "j": 40,
+        "k": 2,
+        "C": 2147483648,
+        "sites": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "n_sites": 4,
+        "w_j": "1/1640",
+        "y_max": "46574354553540250131889/2030122119617342649401344",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960"
+       }
+      ],
+      "n_groups": 1,
+      "n_certified": 1,
+      "checker_calls": 3,
+      "unavailable_sites": [],
+      "variables_with_response": 4,
+      "variables_raw_only": 0,
+      "conflicts": [],
+      "per_coordinate": [
+       {
+        "var": 0,
+        "state": 0,
+        "lo": "22379498198766634923897018183584960952421549001/44771437408495999566040881840032410646830120960",
+        "hi": "22389898874748441953736411307744872628739144759/44771437408495999566040881840032410646830120960",
+        "mean_lo": "211748588160046733/423516477266591744",
+        "mean_hi": "211748588509253931/423516477266591744",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 8.245421766204007e-10,
+        "y_upper": 0.003728353720527515
+       },
+       {
+        "var": 0,
+        "state": 1,
+        "lo": "22381538533747557612304470532287538018090976201/44771437408495999566040881840032410646830120960",
+        "hi": "22391939209729364642143863656447449694408571959/44771437408495999566040881840032410646830120960",
+        "mean_lo": "211767888757337813/423516477266591744",
+        "mean_hi": "211767889106545011/423516477266591744",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 8.245421766204007e-10,
+        "y_upper": 0.003728353720527515
+       },
+       {
+        "var": 1,
+        "state": 0,
+        "lo": "22380500558357052327006826699418385211068220361/44771437408495999566040881840032410646830120960",
+        "hi": "3198700176334245951772938616902177785115915857/6395919629785142795148697405718915806690017280",
+        "mean_lo": "105879035002219081/211758238633295872",
+        "mean_hi": "211758070353653517/423516477266591744",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 8.245614367919356e-10,
+        "y_upper": 0.0037276812306927857
+       },
+       {
+        "var": 1,
+        "state": 1,
+        "lo": "3197219453450896843375758788816738021574101423/6395919629785142795148697405718915806690017280",
+        "hi": "22390936850138947239034055140614025435761900599/44771437408495999566040881840032410646830120960",
+        "mean_lo": "211758406912938227/423516477266591744",
+        "mean_hi": "105879203631076791/211758238633295872",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 8.245614367919356e-10,
+        "y_upper": 0.0037276812306927857
+       },
+       {
+        "var": 2,
+        "state": 0,
+        "lo": "22380776184477732577584321169287771727896216521/44771437408495999566040881840032410646830120960",
+        "hi": "22391176854816088923585572842750431774870109239/44771437408495999566040881840032410646830120960",
+        "mean_lo": "211760677296283811/423516477266591744",
+        "mean_hi": "211760677592106653/423516477266591744",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 6.984919309616089e-10,
+        "y_upper": 0.005735412922144684
+       },
+       {
+        "var": 2,
+        "state": 1,
+        "lo": "22380260553679910642455308997281978871960011721/44771437408495999566040881840032410646830120960",
+        "hi": "22390661224018266988456560670744638918933904439/44771437408495999566040881840032410646830120960",
+        "mean_lo": "211755799674485091/423516477266591744",
+        "mean_hi": "211755799970307933/423516477266591744",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 6.984919309616089e-10,
+        "y_upper": 0.005735412922144684
+       },
+       {
+        "var": 3,
+        "state": 0,
+        "lo": "22380489888619196130144686372202299661052773321/44771437408495999566040881840032410646830120960",
+        "hi": "22390890558957552476145938045664959708026666039/44771437408495999566040881840032410646830120960",
+        "mean_lo": "211757969073799081/423516477266591744",
+        "mean_hi": "211757969369621923/423516477266591744",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 6.984919309616089e-10,
+        "y_upper": 0.002066115740963743
+       },
+       {
+        "var": 3,
+        "state": 1,
+        "lo": "22380546849538447089894943794367450938803454921/44771437408495999566040881840032410646830120960",
+        "hi": "22390947519876803435896195467830110985777347639/44771437408495999566040881840032410646830120960",
+        "mean_lo": "211758507896969821/423516477266591744",
+        "mean_hi": "211758508192792663/423516477266591744",
+        "R": "5200319532934289307035228058783158057073719/44771437408495999566040881840032410646830120960",
+        "arith_width": 6.984919309616089e-10,
+        "y_upper": 0.002066115740963743
+       }
+      ],
+      "radius": {
+       "response_worst": 0.00011615302729475985,
+       "response_median": 0.00011615302728512976,
+       "raw_worst": 0.0005658810915709547,
+       "intersected_worst": 0.00011615302729475985,
+       "statistical_R_by_group": {
+        "40/2": 0.00011615261501404145
+       },
+       "arithmetic_width_max": 8.245614367919356e-10
+      },
+      "publication": {
+       "variables": 4,
+       "variables_published": 4,
+       "point_policy": {
+        "J_normalized": 4
+       },
+       "simplex_violations": 0,
+       "endpoint_violations": 0
+      }
+     },
+     "rate_model": {
+      "source": "absent: conservative default (no rate file requested)",
+      "steps_per_s": 2000000.0
+     },
+     "native_build": {
+      "source_sha256": "af6ba910827dd126c47f8ed94eb6f58b43701c72c70596e2f2fac8c809fd08d4",
+      "binary_sha256": "44550994fa5f4c8c27b8b4e5018fdd0d6875e331d404c376197611ba96fca4f0",
+      "compiler": "/workspace/scratch/226d1e4428b0/switchboard-repair/toolchain/usr/bin/clang-19",
+      "compiler_version": "Debian clang version 19.1.7 (3+b1)",
+      "library": "heatbath_9298e6cfa2eea4ec.dylib",
+      "range_floor_log2": -900
+     },
+     "chain": "native",
+     "bytes": {
+      "witness": 1344,
+      "witness_retained": 1448,
+      "kernel": 5024,
+      "observer": 5540,
+      "occupation": 128,
+      "peak_admitted": 147424
+     },
+     "checkpoint_plan": {
+      "policy": "revised",
+      "N_floor": 47516825,
+      "N_1": 5939604,
+      "rho_N": "5/4",
+      "J_max": 64,
+      "plan": [
+       5939604,
+       7424505,
+       9280632,
+       11600790,
+       14500987,
+       18126233,
+       22657792,
+       28322239,
+       35402799,
+       44253499,
+       55316873,
+       69146092,
+       86432614,
+       108040768,
+       135050960,
+       168813700,
+       211017124,
+       263771405,
+       329714256,
+       412142820,
+       515178525,
+       643973157,
+       804966446,
+       1006208057,
+       1257760071,
+       1572200089,
+       1965250111,
+       2456562638,
+       3070703297,
+       3838379122,
+       4797973902,
+       5997467377,
+       7496834221,
+       9371042777,
+       11713803471,
+       14642254338,
+       18302817923,
+       22878522403,
+       28598153004,
+       35747691255,
+       44684614068,
+       55855767585,
+       69819709482,
+       87274636852,
+       109093296065,
+       136366620081,
+       170458275101,
+       213072843876,
+       266341054845,
+       332926318556,
+       416157898195,
+       520197372744,
+       650246715930,
+       812808394912,
+       1016010493640,
+       1270013117050,
+       1587516396313,
+       1984395495391,
+       2480494369238,
+       3100617961548,
+       3875772451935,
+       4844715564918,
+       6055894456148,
+       7569868070184
+      ],
+      "delta_j": [
+       "1/8000000",
+       "1/24000000",
+       "1/48000000",
+       "1/80000000",
+       "1/120000000",
+       "1/168000000",
+       "1/224000000",
+       "1/288000000",
+       "1/360000000",
+       "1/440000000",
+       "1/528000000",
+       "1/624000000",
+       "1/728000000",
+       "1/840000000",
+       "1/960000000",
+       "1/1088000000",
+       "1/1224000000",
+       "1/1368000000",
+       "1/1520000000",
+       "1/1680000000",
+       "1/1848000000",
+       "1/2024000000",
+       "1/2208000000",
+       "1/2400000000",
+       "1/2600000000",
+       "1/2808000000",
+       "1/3024000000",
+       "1/3248000000",
+       "1/3480000000",
+       "1/3720000000",
+       "1/3968000000",
+       "1/4224000000",
+       "1/4488000000",
+       "1/4760000000",
+       "1/5040000000",
+       "1/5328000000",
+       "1/5624000000",
+       "1/5928000000",
+       "1/6240000000",
+       "1/6560000000",
+       "1/6888000000",
+       "1/7224000000",
+       "1/7568000000",
+       "1/7920000000",
+       "1/8280000000",
+       "1/8648000000",
+       "1/9024000000",
+       "1/9408000000",
+       "1/9800000000",
+       "1/10200000000",
+       "1/10608000000",
+       "1/11024000000",
+       "1/11448000000",
+       "1/11880000000",
+       "1/12320000000",
+       "1/12768000000",
+       "1/13224000000",
+       "1/13688000000",
+       "1/14160000000",
+       "1/14640000000",
+       "1/15128000000",
+       "1/15624000000",
+       "1/16128000000",
+       "1/16640000000"
+      ],
+      "beta": "1/2000000",
+      "delta_sample": "1/4000000",
+      "rate_steps_per_s": 2000000.0,
+      "rule": "N_j = ceil(rho_N^(j - 1) N_1), j = 1..J_max (finite, increasing; N_1 and rho_N frozen from development cost data before scoring)",
+      "risk_rule": "delta_sample / (j (j + 1)) (summable: sum_j < delta_sample)",
+      "risk_sum": "1/4062500",
+      "N1_rule": "N_1 = ceil(N_floor / 8) with N_floor = frozen rate x available sampling seconds (the DGP8 first checkpoint)",
+      "response_tail_s": 0.22999999999999998
+     },
+     "checkpoint_interrupted": {
+      "index": 21,
+      "reason": "deadline expired heat-bath batch checkpoint 21 (36400000 / 103035705)",
+      "steps_done": 448542820
+     },
+     "checkpoints": [
+      {
+       "index": 1,
+       "N": 5939604,
+       "delta_j": "1/8000000",
+       "radius": 0.004156001975153129,
+       "max_width": 0.008312003950306257,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 0.30574738799987244,
+       "checkpoint_overhead_s": 0.0007260750003297289,
+       "counters": {
+        "resolved": 5939688,
+        "unresolved": 0,
+        "null_moves": 3015306,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 2,
+       "N": 7424505,
+       "delta_j": "1/24000000",
+       "radius": 0.003825060084483448,
+       "max_width": 0.007650120168966896,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 0.38335330400013845,
+       "checkpoint_overhead_s": 0.0005160109999451379,
+       "counters": {
+        "resolved": 7424589,
+        "unresolved": 0,
+        "null_moves": 3768707,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 3,
+       "N": 9280632,
+       "delta_j": "1/48000000",
+       "radius": 0.0034807076539370794,
+       "max_width": 0.006961415307874159,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 0.480458525999893,
+       "checkpoint_overhead_s": 0.0004208589998597745,
+       "counters": {
+        "resolved": 9280716,
+        "unresolved": 0,
+        "null_moves": 4710404,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 4,
+       "N": 11600790,
+       "delta_j": "1/80000000",
+       "radius": 0.003151865470686995,
+       "max_width": 0.00630373094137399,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 0.6021610930001771,
+       "checkpoint_overhead_s": 0.00044001700007356703,
+       "counters": {
+        "resolved": 11600874,
+        "unresolved": 0,
+        "null_moves": 5888080,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 5,
+       "N": 14500987,
+       "delta_j": "1/120000000",
+       "radius": 0.002846238049366232,
+       "max_width": 0.005692476098732464,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 0.7634123960001489,
+       "checkpoint_overhead_s": 0.0005015090000597411,
+       "counters": {
+        "resolved": 14501071,
+        "unresolved": 0,
+        "null_moves": 7359182,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 6,
+       "N": 18126233,
+       "delta_j": "1/168000000",
+       "radius": 0.0025657108140068855,
+       "max_width": 0.005131421628013771,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 0.9540471609998349,
+       "checkpoint_overhead_s": 0.0004687310001827427,
+       "counters": {
+        "resolved": 18126317,
+        "unresolved": 0,
+        "null_moves": 9198398,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 7,
+       "N": 22657792,
+       "delta_j": "1/224000000",
+       "radius": 0.00230999462779124,
+       "max_width": 0.00461998925558248,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 1.191422816999875,
+       "checkpoint_overhead_s": 0.00044820899984188145,
+       "counters": {
+        "resolved": 22657876,
+        "unresolved": 0,
+        "null_moves": 11498632,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 8,
+       "N": 28322239,
+       "delta_j": "1/288000000",
+       "radius": 0.0020778897194341063,
+       "max_width": 0.004155779438868213,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 1.4865367510001306,
+       "checkpoint_overhead_s": 0.0005983539999760978,
+       "counters": {
+        "resolved": 28322323,
+        "unresolved": 0,
+        "null_moves": 14372932,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 9,
+       "N": 35402799,
+       "delta_j": "1/360000000",
+       "radius": 0.0018678168499912504,
+       "max_width": 0.0037356336999825007,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 1.8795009820000814,
+       "checkpoint_overhead_s": 0.0016942610000114655,
+       "counters": {
+        "resolved": 35402883,
+        "unresolved": 0,
+        "null_moves": 17966522,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 10,
+       "N": 44253499,
+       "delta_j": "1/440000000",
+       "radius": 0.0016780680546891603,
+       "max_width": 0.0033561361093783207,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 2.3750521030001437,
+       "checkpoint_overhead_s": 0.00046898100026737666,
+       "counters": {
+        "resolved": 44253583,
+        "unresolved": 0,
+        "null_moves": 22458464,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 11,
+       "N": 55316873,
+       "delta_j": "1/528000000",
+       "radius": 0.001506931797759881,
+       "max_width": 0.003013863595519762,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 3.0218646960001934,
+       "checkpoint_overhead_s": 0.0005639430000883294,
+       "counters": {
+        "resolved": 55316957,
+        "unresolved": 0,
+        "null_moves": 28070380,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 12,
+       "N": 69146092,
+       "delta_j": "1/624000000",
+       "radius": 0.0013527572149364423,
+       "max_width": 0.0027055144298728847,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 3.7992834649999168,
+       "checkpoint_overhead_s": 0.0021488299998964067,
+       "counters": {
+        "resolved": 69146176,
+        "unresolved": 0,
+        "null_moves": 35088802,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 13,
+       "N": 86432614,
+       "delta_j": "1/728000000",
+       "radius": 0.0012139864571272705,
+       "max_width": 0.002427972914254541,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 4.707517532000111,
+       "checkpoint_overhead_s": 0.00047114400013015256,
+       "counters": {
+        "resolved": 86432698,
+        "unresolved": 0,
+        "null_moves": 43862498,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 14,
+       "N": 108040768,
+       "delta_j": "1/840000000",
+       "radius": 0.0010891692097744232,
+       "max_width": 0.0021783384195488463,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 5.854639929999848,
+       "checkpoint_overhead_s": 0.002956215000267548,
+       "counters": {
+        "resolved": 108040852,
+        "unresolved": 0,
+        "null_moves": 54834601,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 15,
+       "N": 135050960,
+       "delta_j": "1/960000000",
+       "radius": 0.0009769675036188695,
+       "max_width": 0.001953935007237739,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 7.2557789940001385,
+       "checkpoint_overhead_s": 0.00046047800015003304,
+       "counters": {
+        "resolved": 135051044,
+        "unresolved": 0,
+        "null_moves": 68547453,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 16,
+       "N": 168813700,
+       "delta_j": "1/1088000000",
+       "radius": 0.0008761546984569883,
+       "max_width": 0.0017523093969139766,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 9.09452383100006,
+       "checkpoint_overhead_s": 0.003889938999691367,
+       "counters": {
+        "resolved": 168813784,
+        "unresolved": 0,
+        "null_moves": 85689205,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 17,
+       "N": 211017124,
+       "delta_j": "1/1224000000",
+       "radius": 0.0007856113313658279,
+       "max_width": 0.0015712226627316557,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 11.31972166100013,
+       "checkpoint_overhead_s": 0.0029542029997173813,
+       "counters": {
+        "resolved": 211017208,
+        "unresolved": 0,
+        "null_moves": 107115082,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 18,
+       "N": 263771405,
+       "delta_j": "1/1368000000",
+       "radius": 0.0007043191895554548,
+       "max_width": 0.0014086383791109096,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 14.162038784999822,
+       "checkpoint_overhead_s": 0.003498674999718787,
+       "counters": {
+        "resolved": 263771489,
+        "unresolved": 0,
+        "null_moves": 133893983,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 19,
+       "N": 329714256,
+       "delta_j": "1/1520000000",
+       "radius": 0.0006313545506643002,
+       "max_width": 0.0012627091013286003,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 17.600128265999956,
+       "checkpoint_overhead_s": 0.00272053299977415,
+       "counters": {
+        "resolved": 329714340,
+        "unresolved": 0,
+        "null_moves": 167364433,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      },
+      {
+       "index": 20,
+       "N": 412142820,
+       "delta_j": "1/1680000000",
+       "radius": 0.0005658810915709547,
+       "max_width": 0.0011317621831419093,
+       "published_rows": 8,
+       "variables_published": 4,
+       "enclosures": 0,
+       "completed": true,
+       "seconds": 21.84460531600007,
+       "checkpoint_overhead_s": 0.002590568999949028,
+       "counters": {
+        "resolved": 412142904,
+        "unresolved": 0,
+        "null_moves": 209212143,
+        "site_rejections": 0,
+        "exact_fallbacks": 0,
+        "fallback_extra_bits": 0,
+        "poll_returns": 0
+       }
+      }
+     ],
+     "checkpoints_declared": 64,
+     "checkpoints_completed": 20,
+     "sampling_stop": "work clock expired inside checkpoint 21",
+     "transitions": {
+      "total": 448542904,
+      "burn_in": 84,
+      "recorded": 448542820,
+      "native_resolved": 448542904,
+      "exact_fallbacks": 0,
+      "null_moves": 227693471,
+      "poll_returns": 0,
+      "steps_per_second": 18873828.952968337
+     },
+     "certificate": {
+      "type": "markov_heatbath_response",
+      "N": 412142820,
+      "radius": 0.0005658810915709547,
+      "checkpoint_index": 20,
+      "delta_j": "1/1680000000",
+      "beta": "1/2000000",
+      "total_failure_probability": "259/260000000",
+      "worst_radius_on_inventory": 0.00011615302729475985,
+      "publication": {
+       "variables": 4,
+       "variables_published": 4,
+       "point_policy": {
+        "J_normalized": 4
+       },
+       "simplex_violations": 0,
+       "endpoint_violations": 0
+      },
+      "note": "dependent-sample certificate; never mixed with the IID importance certificate; the union bound covers every DECLARED checkpoint (raw global + response local)"
+     },
+     "chain_record": {
+      "bytes_admitted": 5024,
+      "bytes_actual": 1064,
+      "owner_bytes": 10564,
+      "range": {
+       "floor_log2": -900,
+       "min_weight_log2_lower": -4.0,
+       "max_weight_log2_upper": 0.0,
+       "admitted": true,
+       "per_variable_min_log2": [
+        -3,
+        -3,
+        -4,
+        -2
+       ],
+       "n_variables": 4,
+       "exact_products_formed": 0,
+       "bound": "exact integer floor(log2) sums (a rigorous lower bound of the exact per-variable product; the exact product itself only where the floor / ceiling sums straddle 2^-900)",
+       "rule": "every scaled entry < 1 (no overflow; prefix products nonincreasing); min over variables of psi_min x prod min_f >= 2^-900 (exact comparison) -> every weight, prefix, cumulative sum and nonzero threshold product normal"
+      },
+      "scales": {
+       "unary_distinct": 1,
+       "pair_distinct": 1,
+       "unary_min": 1,
+       "unary_max": 1,
+       "pair_min": 3,
+       "pair_max": 3
+      },
+      "observer": {
+       "sites": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "centers": [
+        2147483648,
+        2147483648,
+        2147483648,
+        2147483648
+       ],
+       "plan": [
+        16384,
+        20480,
+        25600,
+        32000,
+        40000,
+        50000,
+        62500,
+        78125,
+        97657,
+        122071,
+        152588,
+        190735,
+        238419,
+        298024,
+        372530,
+        465662,
+        582077,
+        727596,
+        909495,
+        1136869,
+        1421086,
+        1776357,
+        2220447,
+        2775558,
+        3469447,
+        4336809,
+        5421011,
+        6776264,
+        8470330,
+        10587912,
+        13234890,
+        16543613,
+        20679516,
+        25849395,
+        32311743,
+        40389679,
+        50487098,
+        63108873,
+        78886091,
+        98607614,
+        123259517,
+        154074396,
+        192592995,
+        240741244,
+        300926554,
+        376158193,
+        470197741,
+        587747176,
+        734683970,
+        918354962,
+        1147943702,
+        1434929628,
+        1793662035,
+        2242077543,
+        2802596929,
+        3503246161,
+        4379057702,
+        5473822127,
+        6842277658,
+        8552847073,
+        10691058841,
+        13363823551,
+        16704779439,
+        20880974298
+       ],
+       "nq": 4,
+       "Q": 8,
+       "J": 64,
+       "bytes_admitted": 5540,
+       "bytes_actual": 1444,
+       "state": {
+        "configured": true,
+        "observing": false,
+        "valid": true,
+        "invalid_code": 0,
+        "invalid_reason": null,
+        "committed": 448542820,
+        "snapshots": 160,
+        "nq": 4,
+        "Q": 8
+       }
+      }
+     },
+     "constructor_live_at_end_bytes": 1312,
+     "constructor_live_ledger_identity": true
+    },
+    "answers": [
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 0,
+      "guarantee": "PAC",
+      "lo": "22379498198766634923897018183584960952421549001/44771437408495999566040881840032410646830120960",
+      "hi": "22389898874748441953736411307744872628739144759/44771437408495999566040881840032410646830120960",
+      "point": "22389898874748441953736411307744872628739144759/44771437408495999566040881840032410646830120960"
+     },
+     {
+      "var": 0,
+      "variable": 0,
+      "state": 1,
+      "guarantee": "PAC",
+      "lo": "22381538533747557612304470532287538018090976201/44771437408495999566040881840032410646830120960",
+      "hi": "22391939209729364642143863656447449694408571959/44771437408495999566040881840032410646830120960",
+      "point": "22381538533747557612304470532287538018090976201/44771437408495999566040881840032410646830120960"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 0,
+      "guarantee": "PAC",
+      "lo": "22380500558357052327006826699418385211068220361/44771437408495999566040881840032410646830120960",
+      "hi": "3198700176334245951772938616902177785115915857/6395919629785142795148697405718915806690017280",
+      "point": "3198700176334245951772938616902177785115915857/6395919629785142795148697405718915806690017280"
+     },
+     {
+      "var": 1,
+      "variable": 1,
+      "state": 1,
+      "guarantee": "PAC",
+      "lo": "3197219453450896843375758788816738021574101423/6395919629785142795148697405718915806690017280",
+      "hi": "22390936850138947239034055140614025435761900599/44771437408495999566040881840032410646830120960",
+      "point": "3197219453450896843375758788816738021574101423/6395919629785142795148697405718915806690017280"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 0,
+      "guarantee": "PAC",
+      "lo": "22380776184477732577584321169287771727896216521/44771437408495999566040881840032410646830120960",
+      "hi": "22391176854816088923585572842750431774870109239/44771437408495999566040881840032410646830120960",
+      "point": "22391176854816088923585572842750431774870109239/44771437408495999566040881840032410646830120960"
+     },
+     {
+      "var": 2,
+      "variable": 2,
+      "state": 1,
+      "guarantee": "PAC",
+      "lo": "22380260553679910642455308997281978871960011721/44771437408495999566040881840032410646830120960",
+      "hi": "22390661224018266988456560670744638918933904439/44771437408495999566040881840032410646830120960",
+      "point": "22380260553679910642455308997281978871960011721/44771437408495999566040881840032410646830120960"
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 0,
+      "guarantee": "PAC",
+      "lo": "22380489888619196130144686372202299661052773321/44771437408495999566040881840032410646830120960",
+      "hi": "22390890558957552476145938045664959708026666039/44771437408495999566040881840032410646830120960",
+      "point": "22390890558957552476145938045664959708026666039/44771437408495999566040881840032410646830120960"
+     },
+     {
+      "var": 3,
+      "variable": 3,
+      "state": 1,
+      "guarantee": "PAC",
+      "lo": "22380546849538447089894943794367450938803454921/44771437408495999566040881840032410646830120960",
+      "hi": "22390947519876803435896195467830110985777347639/44771437408495999566040881840032410646830120960",
+      "point": "22380546849538447089894943794367450938803454921/44771437408495999566040881840032410646830120960"
+     }
+    ],
+    "positive_mass_witness": true
+   }
+  },
+  "specialists": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-c",
+    "\nimport json, time\nfrom fractions import Fraction as Fr\nfrom pgm.specialists import cbi, sf, h4a, cqr\nout = {}\napi, model = cbi.modules()\nobj = {\"d\": 1, \"blocks\": [{\"id\": 0, \"rows\": [0, 1], \"weights\": [1, 2]}, {\"id\": 1, \"rows\": [0, 1], \"weights\": [3, 1]}], \"edges\": [{\"u\": 0, \"v\": 1, \"r\": \"1/2\"}]}\nres = api.solve(obj, \"all\", \"1/100\"); ver = api.verify(obj, res)\nout[\"cbi\"] = dict(status=res[\"status\"], verified=bool(ver[\"accepted\"]), queries=sorted(res[\"intervals\"]), origin=api.__file__)\ncore, routes, check = sf.modules()\nlaw = core.Law(3, [(1, 1), (2, 2)], [(4, 1), (3, 1)]); sym, how = law.antipodal(); Pint, _ = law.overlap_int(); r = Fr(1, 2); eps = Fr(1, 100)\nt_end = time.monotonic() + 60\ndef dl():\n    if time.monotonic() > t_end: raise RuntimeError(\"cooperative deadline\")\nroute, params, dec = core.select(law, r, eps, sym, Pint); rr = routes.run_route(law, r, route, params, sym, deadline=dl)\nrr[\"published\"] = [core.publish(lo, hi) for lo, hi in rr[\"intervals\"]]          # the checker reads the published grid enclosures (as sf.invoke does)\ntry:\n    chk = check.check(core.Law(3, [(1, 1), (2, 2)], [(4, 1), (3, 1)]), r, rr, sym); status = \"VERIFIED\"\nexcept check.CheckFailure as e:\n    status = \"FAILED: \" + str(e)\nout[\"sf\"] = dict(route=route, route_status=rr[\"status\"], checker=status, intervals=[(str(a), str(b)) for a, b in rr.get(\"intervals\", [])], origin=core.__file__)\nfrom pathlib import Path\nimport hashlib, os, subprocess\nfrom fractions import Fraction as F\nfrom pgm.algorithms.h4 import kernels\nos.environ[\"PGM_NATIVE_CACHE\"] = str(Path(\"h4_native_cache\").resolve())\nsource = Path(kernels.__file__).parent\nbefore = {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob(\"*\") if p.is_file() and \"__pycache__\" not in p.parts}\nkernels.build_all()\ndef run_tiny_witness(directory):\n    \"\"\"Exercise all native roles and their containment checks without a private packet.\"\"\"\n    from pgm.algorithms.h4.model import Model, NodeProblem\n    from pgm.algorithms.h4.grid import Grid\n    from pgm.algorithms.h4.emit import Cache, write_point_witness, write_rect_witness\n    from pgm.algorithms.h4.build import producer_tables, checker_tables\n    from pgm.algorithms.h4 import certs\n\n    directory = Path(directory); directory.mkdir(parents=True, exist_ok=True)\n    model = Model(4, 0)\n    problem = NodeProblem(model, 0, 1, 2, [0, 0])\n    grid = Grid([dict(h=\"1/2\", J=0, a=2, R_tot=1, c_max=1, s=1, t=1)] * 2,\n                representatives_expected=1)\n    producer, checker = producer_tables(problem, 256), checker_tables(problem, 320)\n    pc, cc = Cache(model, grid, 256), Cache(model, grid, 320)\n    write_point_witness(directory / \"p.txt\", problem, grid, pc, producer, \"producer\")\n    write_point_witness(directory / \"c.txt\", problem, grid, cc, checker, \"checker\")\n    write_rect_witness(directory / \"rp.txt\", problem, grid, pc, producer, 256, \"producer\")\n    write_rect_witness(directory / \"rc.txt\", problem, grid, cc, checker, 320, \"checker\")\n    for name, stem, extra in [(\"h4point\", \"p\", []), (\"h4pcheck\", \"c\", []),\n                              (\"h4rect\", \"rp\", [\"--prec\", \"256\"]),\n                              (\"h4rect\", \"rc\", [\"--prec\", \"320\", \"--forward\"])]:\n        result = subprocess.run([str(kernels.kernel_path(name)), \"--in\", str(directory / (stem + \".txt\")),\n                                 \"--out\", str(directory / (stem + \".json\")), \"--expect-freq\", \"1\", *extra],\n                                capture_output=True, text=True, timeout=10)\n        assert result.returncode == 0, result.stderr\n    checks = {}\n    for arm, prod, chk in [(\"C\", \"rp\", \"rc\"), (\"PI\", \"p\", \"rc\"), (\"PP\", \"p\", \"c\")]:\n        checks[arm] = certs.verify_node(arm, directory / (prod + \".json\"),\n                                       directory / (chk + \".json\"), pc, cc, grid, problem)\n        assert checks[arm][\"verdict\"] == \"VERIFIED\", checks[arm]\n    # At zero frequency the marker masses form a probability distribution.\n    point = json.loads((directory / \"p.json\").read_text())\n    assert abs(sum((certs.fb(row[\"re\"]) for row in point[\"channels\"]), F(0)) - 1) <= 2 * certs.E_CH\n    return dict(all_ok=True, roles=4, verdicts={arm: result[\"verdict\"] for arm, result in checks.items()})\nwitness = run_tiny_witness(\"h4_witness\")\nafter = {str(p.relative_to(source)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob(\"*\") if p.is_file() and \"__pycache__\" not in p.parts}\nout[\"h4a\"] = dict(h4a.available(), witness=witness, source_unchanged=before == after)\n\nfrom pathlib import Path\nfrom pgm.algorithms.cqr import task as task_module, checker\nmodel_path = Path(\"cqr_exact.uai\")\nmodel_path.write_text(\"MARKOV\\n2\\n2 2\\n1\\n2 0 1\\n4\\n1 2 3 4\\n\")\nchecks = {}\nfor label, queries, normalizer, expected in (\n    (\"queries\", [dict(kind=\"joint\", assign={\"0\": 1, \"1\": 1}), dict(kind=\"parity\", variables=[0, 1], bit=1), dict(kind=\"conditional\", event={\"0\": 1}, given={\"1\": 0})], False, [Fr(2, 5), Fr(1, 2), Fr(3, 4)]),\n    (\"normalizer\", [], True, [Fr(10)]),\n):\n    Path(str(model_path) + \".query.json\").write_text(json.dumps(dict(mode=\"EXACT_RATIONAL\", epsilon=\"1/200\", delta=\"0\", queries=queries, normalizer_task=normalizer)))\n    task = cqr.load_task(model_path); arm = \"N1_NO_STRUCTURAL\"\n    result = cqr.solve(task, time.monotonic() + 5, arm, \"wheel\")\n    assert result[\"outcome\"] == \"PUBLISHED\", result\n    pub = result[\"publication\"]; names = [\"Z\"] if normalizer else [q.name for q in task[\"queries\"]]\n    worker = dict(result, status=\"COMPLETED\", arm=arm, binding=task[\"binding\"], task_identity=task_module.task_identity(task), mode=task[\"mode\"], epsilon=str(task[\"epsilon\"]), delta=str(task[\"delta\"]), route=pub[\"route\"], exact=bool(pub.get(\"exact\")), answers=[dict(query=name, lo=str(lo), hi=str(hi), point=str(point), status=\"OK\") for name, (lo, hi), point in zip(names, pub[\"bounds\"], pub[\"point\"])])\n    failures, _ = checker.check_worker_output(str(model_path), json.loads(json.dumps(worker, default=str)), arm=arm, deadline=time.monotonic() + 5)\n    assert failures == [], failures\n    assert list(pub[\"point\"]) == expected and list(pub[\"bounds\"]) == [(v, v) for v in expected]\n    checks[label] = dict(verified=True, points=[str(v) for v in pub[\"point\"]])\nout[\"cqr\"] = dict(kind=\"VERIFIED\", origin=task_module.__file__, cases=checks)\nimport pgm\nout[\"method_registry\"] = {name: dict(module=pgm.method(name).api.__name__, status=pgm.method(name).metadata[\"status\"]) for name in (\"cbi\", \"sf\", \"cqr\", \"h4\")}\nprint(json.dumps(out))\n"
+   ],
+   "returncode": 0,
+   "seconds": 2.161,
+   "stdout_tail": "{\"cbi\": {\"status\": \"CERTIFIED\", \"verified\": true, \"queries\": [\"0\", \"1\"], \"origin\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/cbi/api.py\"}, \"sf\": {\"route\": \"E\", \"route_status\": \"OK\", \"checker\": \"VERIFIED\", \"intervals\": [[\"1/3\", \"1/3\"], [\"2/3\", \"2/3\"], [\"0\", \"0\"]], \"origin\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/sf/core.py\"}, \"h4a\": {\"available\": true, \"build_dir\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/h4_native_cache/h4/8334584aef51421f7e9c6960771ebe5746239f662b834f26dfb2e7e6279a3a4e\", \"missing_kernels\": [], \"scope\": \"fixed H4 arithmetic specialist; not a generic UAI backend\", \"witness\": {\"all_ok\": true, \"roles\": 4, \"verdicts\": {\"C\": \"VERIFIED\", \"PI\": \"VERIFIED\", \"PP\": \"VERIFIED\"}}, \"source_unchanged\": true}, \"cqr\": {\"kind\": \"VERIFIED\", \"origin\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/cqr/task.py\", \"cases\": {\"queries\": {\"verified\": true, \"points\": [\"2/5\", \"1/2\", \"3/4\"]}, \"normalizer\": {\"verified\": true, \"points\": [\"10\"]}}}, \"method_registry\": {\"cbi\": {\"module\": \"pgm.specialists.cbi\", \"status\": \"specialist\"}, \"sf\": {\"module\": \"pgm.specialists.sf\", \"status\": \"specialist\"}, \"cqr\": {\"module\": \"pgm.specialists.cqr\", \"status\": \"specialist\"}, \"h4\": {\"module\": \"pgm.specialists.h4a\", \"status\": \"reference\"}}}\n",
+   "stderr_tail": "",
+   "stdout_full": "{\"cbi\": {\"status\": \"CERTIFIED\", \"verified\": true, \"queries\": [\"0\", \"1\"], \"origin\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/cbi/api.py\"}, \"sf\": {\"route\": \"E\", \"route_status\": \"OK\", \"checker\": \"VERIFIED\", \"intervals\": [[\"1/3\", \"1/3\"], [\"2/3\", \"2/3\"], [\"0\", \"0\"]], \"origin\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/sf/core.py\"}, \"h4a\": {\"available\": true, \"build_dir\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/h4_native_cache/h4/8334584aef51421f7e9c6960771ebe5746239f662b834f26dfb2e7e6279a3a4e\", \"missing_kernels\": [], \"scope\": \"fixed H4 arithmetic specialist; not a generic UAI backend\", \"witness\": {\"all_ok\": true, \"roles\": 4, \"verdicts\": {\"C\": \"VERIFIED\", \"PI\": \"VERIFIED\", \"PP\": \"VERIFIED\"}}, \"source_unchanged\": true}, \"cqr\": {\"kind\": \"VERIFIED\", \"origin\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/cqr/task.py\", \"cases\": {\"queries\": {\"verified\": true, \"points\": [\"2/5\", \"1/2\", \"3/4\"]}, \"normalizer\": {\"verified\": true, \"points\": [\"10\"]}}}, \"method_registry\": {\"cbi\": {\"module\": \"pgm.specialists.cbi\", \"status\": \"specialist\"}, \"sf\": {\"module\": \"pgm.specialists.sf\", \"status\": \"specialist\"}, \"cqr\": {\"module\": \"pgm.specialists.cqr\", \"status\": \"specialist\"}, \"h4\": {\"module\": \"pgm.specialists.h4a\", \"status\": \"reference\"}}}\n",
+   "result": {
+    "cbi": {
+     "status": "CERTIFIED",
+     "verified": true,
+     "queries": [
+      "0",
+      "1"
+     ],
+     "origin": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/cbi/api.py"
+    },
+    "sf": {
+     "route": "E",
+     "route_status": "OK",
+     "checker": "VERIFIED",
+     "intervals": [
+      [
+       "1/3",
+       "1/3"
+      ],
+      [
+       "2/3",
+       "2/3"
+      ],
+      [
+       "0",
+       "0"
+      ]
+     ],
+     "origin": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/sf/core.py"
+    },
+    "h4a": {
+     "available": true,
+     "build_dir": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/h4_native_cache/h4/8334584aef51421f7e9c6960771ebe5746239f662b834f26dfb2e7e6279a3a4e",
+     "missing_kernels": [],
+     "scope": "fixed H4 arithmetic specialist; not a generic UAI backend",
+     "witness": {
+      "all_ok": true,
+      "roles": 4,
+      "verdicts": {
+       "C": "VERIFIED",
+       "PI": "VERIFIED",
+       "PP": "VERIFIED"
+      }
+     },
+     "source_unchanged": true
+    },
+    "cqr": {
+     "kind": "VERIFIED",
+     "origin": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/lib/python3.12/site-packages/pgm/algorithms/cqr/task.py",
+     "cases": {
+      "queries": {
+       "verified": true,
+       "points": [
+        "2/5",
+        "1/2",
+        "3/4"
+       ]
+      },
+      "normalizer": {
+       "verified": true,
+       "points": [
+        "10"
+       ]
+      }
+     }
+    },
+    "method_registry": {
+     "cbi": {
+      "module": "pgm.specialists.cbi",
+      "status": "specialist"
+     },
+     "sf": {
+      "module": "pgm.specialists.sf",
+      "status": "specialist"
+     },
+     "cqr": {
+      "module": "pgm.specialists.cqr",
+      "status": "specialist"
+     },
+     "h4": {
+      "module": "pgm.specialists.h4a",
+      "status": "reference"
+     }
+    }
+   }
+  },
+  "native_cache_override": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-c",
+    "\nimport hashlib, json, os\nimport pgm.algorithms.structural.cex_executor as CX, pgm.algorithms.structural.stream_float as SF, pgm.runtime.resources as R\nprov = CX.build(); CX.load(prov); path = prov[\"loaded_binary_path\"]\nsp = SF.build(); SF._load_verified(sp); spath = os.path.join(R.native_cache_dir(os.path.dirname(SF.__file__)), \"stream_\" + sp[\"binary_sha256\"] + \".so\")\nprint(json.dumps(dict(cache_dir=R.native_cache_dir(os.path.dirname(CX.__file__)), loaded=path, under_override=path.startswith(os.environ[\"PGM_NATIVE_CACHE\"]),\n      identity_ok=(hashlib.sha256(open(path, \"rb\").read()).hexdigest() == prov[\"binary_sha256\"]), stream_loaded=spath, stream_under_override=(os.path.exists(spath) and spath.startswith(os.environ[\"PGM_NATIVE_CACHE\"])), record=str(CX.RECORD))))\n"
+   ],
+   "returncode": 0,
+   "seconds": 1.645,
+   "stdout_tail": "{\"cache_dir\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural\", \"loaded\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/cex_9c7338f10680baf638acf5178a7f3e79381880e9895a7381fc9cc18906cd943d.dylib\", \"under_override\": true, \"identity_ok\": true, \"stream_loaded\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/stream_e23428b4743b8227a9285c584fa7e413d64547095c95c6befac0c1f6e10d43f8.so\", \"stream_under_override\": true, \"record\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/cex_build.json\"}\n",
+   "stderr_tail": "",
+   "stdout_full": "{\"cache_dir\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural\", \"loaded\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/cex_9c7338f10680baf638acf5178a7f3e79381880e9895a7381fc9cc18906cd943d.dylib\", \"under_override\": true, \"identity_ok\": true, \"stream_loaded\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/stream_e23428b4743b8227a9285c584fa7e413d64547095c95c6befac0c1f6e10d43f8.so\", \"stream_under_override\": true, \"record\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/cex_build.json\"}\n",
+   "result": {
+    "cache_dir": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural",
+    "loaded": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/cex_9c7338f10680baf638acf5178a7f3e79381880e9895a7381fc9cc18906cd943d.dylib",
+    "under_override": true,
+    "identity_ok": true,
+    "stream_loaded": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/stream_e23428b4743b8227a9285c584fa7e413d64547095c95c6befac0c1f6e10d43f8.so",
+    "stream_under_override": true,
+    "record": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/alt_cache/structural/cex_build.json"
+   }
+  },
+  "native_build_locations": {
+   "cmd": [
+    "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/venv/bin/python",
+    "-I",
+    "-c",
+    "\nfrom pathlib import Path\nimport hashlib, json, pgm\nimport pgm.algorithms.structural.cex_executor as CX, pgm.algorithms.structural.stream_float as SF, pgm.algorithms.response.heatbath_native as HN\nfrom pgm.runtime.resources import native_cache_dir\npackage = Path(pgm.__file__).parent.resolve()\npaths = {\"cex_lib\": Path(CX.LIB), \"stream_lib\": Path(SF.LIB), \"heat_record\": Path(HN.RECORD)}\nowners = {\"cex_lib\": CX.BASE, \"stream_lib\": SF.BASE, \"heat_record\": HN.HERE}\nsnapshot = {str(p.relative_to(package)): hashlib.sha256(p.read_bytes()).hexdigest() for p in package.rglob(\"*\") if p.is_file() and \"__pycache__\" not in p.parts}\nprint(json.dumps(dict(**{name: str(path) for name, path in paths.items()}, **{name + \"_exists\": path.is_file() for name, path in paths.items()},\n    declared_caches={name: native_cache_dir(owners[name]) for name in paths},\n    outside_package=all(not path.resolve().is_relative_to(package) for path in paths.values()),\n    under_declared_cache=all(path.resolve().is_relative_to(Path(native_cache_dir(owners[name])).resolve()) for name, path in paths.items()),\n    source_unchanged=snapshot == json.loads(Path(\"installed_snapshot.json\").read_text()))))\n"
+   ],
+   "returncode": 0,
+   "seconds": 0.035,
+   "stdout_tail": "{\"cex_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural/libcex_kernel.dylib\", \"stream_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural/libstream_kernel.so\", \"heat_record\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/response/heatbath_build.json\", \"cex_lib_exists\": true, \"stream_lib_exists\": true, \"heat_record_exists\": true, \"declared_caches\": {\"cex_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural\", \"stream_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural\", \"heat_record\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/response\"}, \"outside_package\": true, \"under_declared_cache\": true, \"source_unchanged\": true}\n",
+   "stderr_tail": "",
+   "stdout_full": "{\"cex_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural/libcex_kernel.dylib\", \"stream_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural/libstream_kernel.so\", \"heat_record\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/response/heatbath_build.json\", \"cex_lib_exists\": true, \"stream_lib_exists\": true, \"heat_record_exists\": true, \"declared_caches\": {\"cex_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural\", \"stream_lib\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural\", \"heat_record\": \"/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/response\"}, \"outside_package\": true, \"under_declared_cache\": true, \"source_unchanged\": true}\n",
+   "result": {
+    "cex_lib": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural/libcex_kernel.dylib",
+    "stream_lib": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural/libstream_kernel.so",
+    "heat_record": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/response/heatbath_build.json",
+    "cex_lib_exists": true,
+    "stream_lib_exists": true,
+    "heat_record_exists": true,
+    "declared_caches": {
+     "cex_lib": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural",
+     "stream_lib": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/structural",
+     "heat_record": "/workspace/scratch/226d1e4428b0/switchboard-repair/qualification-final/relocation/pgm-relocation-eauor4jp/default_cache/pgm/native_cache/response"
+    },
+    "outside_package": true,
+    "under_declared_cache": true,
+    "source_unchanged": true
+   }
+  }
+ },
+ "verdict": "PASS",
+ "failures": []
+}

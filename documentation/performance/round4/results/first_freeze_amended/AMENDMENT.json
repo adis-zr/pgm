@@ -1,0 +1,13 @@
+{
+  "schema": "ROUND4_ANALYSIS_AMENDMENT_1",
+  "engine_commit": "259b8ac46177fcd49839f644727da4c04a2417fb",
+  "analyzer_commit": "72ce63c",
+  "scope": "Analysis only. Optional checkpoint fields, candidate provenance eligibility, partial simplex verification, separately reported strict original-model exact cohort. No raw cell, engine outcome, contract, overhead/completion gate or frozen report modified.",
+  "original_outputs": {
+    "FREEZE.json": "bef702777350cdc6ea13ef4f0633d4c69b41a7700cdd5d9509d12767d94c0432",
+    "ANALYSIS.json": "d33a401234eb7ecbe9e2d0b5df7b06a2f53e733348ac395b5ed563483d704993",
+    "REPORT.md": "19428322ed641408a3c5da128d715dab8e23227d2351ca5da213705e046cbe2a",
+    "PAIRS.csv": "6938c6157f6e4fd7f6731bf8ed71f65019e459a6094d18e8c87c791363e79ef4",
+    "RECEIPTS.jsonl": "d079fa25ab4849b16727857ef9a3db8baa18ee0f3124494bd55d9b9c4a433357"
+  }
+}

@@ -1,0 +1,1830 @@
+{
+  "analysis_sha256": "28233f4af971340eb5ba1a4d5c133d3ab6425b3b610c355ad54411588a1b670f",
+  "classification_counts": {
+    "DETERMINISTIC_MODEL_APPROXIMATION": 1,
+    "EXACT_ALGORITHM_ENCLOSURE": 9,
+    "PAC": 9,
+    "STRICT_EXACT": 1
+  },
+  "cohort": [
+    {
+      "cells": [
+        {
+          "K": 158,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012852810999902431
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 158,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 158,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_12__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "9f8b3faa1948b806a68e5c24745ac4b32459d3347719168f6618c9efde159413",
+          "wall_s": 8.693541182000445
+        },
+        {
+          "K": 158,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012623295000594226
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 158,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 158,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_12__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "e79efdbe1130d290200a5e4069c41f6b4d56eb07158a9adde1b442934258dcd5",
+          "wall_s": 8.603091442000732
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "BN_12"
+    },
+    {
+      "cells": [
+        {
+          "K": 232,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.01283938200049306
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 232,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 232,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_13__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "5d1b47860054dbaabd83f679c57a36edc2f32f8e8042c0840e9040d554da4768",
+          "wall_s": 13.34201004500028
+        },
+        {
+          "K": 232,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012627793999854475
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 232,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 232,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_13__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "73e28e82e1db8d97abcff97eaf09864bb3d0bf7da8c55198551b65a250baf2dc",
+          "wall_s": 13.890201710999463
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "BN_13"
+    },
+    {
+      "cells": [
+        {
+          "K": 202,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.01271786899997096
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 200,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 2,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 202,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_15__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "89b24a2b4eb8272311c0d8e5967c6b46989d9c37aff8bbfb7876adaa7cc7be91",
+          "wall_s": 10.063524711000355
+        },
+        {
+          "K": 202,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.023391302998788888
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 200,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 2,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 202,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_15__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "4a610728a394aec456b31846f982d34bd937acfffbca42c0a59a6e2fae2adc68",
+          "wall_s": 10.002558063999459
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "BN_15"
+    },
+    {
+      "cells": [
+        {
+          "K": 2072,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.4926079110000501
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 678,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "native_exact"
+            },
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 1394,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 2072,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_31__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "99c1b8cf60c0ea4a003ed7489250d678938b5ad8159f04b20accc4a75b04b51a",
+          "wall_s": 0.4206631200004267
+        },
+        {
+          "K": 2072,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.4395424149988685
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 678,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "native_exact"
+            },
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 1394,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 2072,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/BN_31__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "19ad18017ecb0e9374c246f1f576d20afacc293a86bbd3e0cb9cb6817d7dd8e3",
+          "wall_s": 0.40087185300035344
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "BN_31"
+    },
+    {
+      "cells": [
+        {
+          "K": 202,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012511077000453952
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 92,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 110,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 202,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/CSP_11__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "91ff7579d636b9664e31b6ac63c07d7569b9562d50ffbf73ba1b28e7845a3027",
+          "wall_s": 5.307388483000068
+        },
+        {
+          "K": 202,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012760173000060604
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 92,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 110,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 202,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/CSP_11__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "0104cd16494f859a5f614833ce9e55bef168974f664223e76661d35ffe73c8b7",
+          "wall_s": 5.316560769999342
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "CSP_11"
+    },
+    {
+      "cells": [
+        {
+          "K": 88,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012877357999968808
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "stream"
+              ],
+              "count": 88,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "stream"
+            }
+          ],
+          "published": 88,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/DBN_16__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "c3a225d6c5e24bb46721e83542520d3e480c8e728e5aae48c3a296063c62704a",
+          "wall_s": 4.4435502679998535
+        },
+        {
+          "K": 88,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.013057827000011457
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "stream"
+              ],
+              "count": 88,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "stream"
+            }
+          ],
+          "published": 88,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/DBN_16__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "09d693cb070847664ed8775b722b8571bbb3b641764fdf69f750297259ddd649",
+          "wall_s": 4.322734128001684
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "DBN_16"
+    },
+    {
+      "cells": [
+        {
+          "K": 992,
+          "classification": "DETERMINISTIC_MODEL_APPROXIMATION",
+          "dag_deltas": [
+            {
+              "attempt": 0,
+              "component": 0,
+              "delta_decimal": 5.046599999708433e-07,
+              "delta_exact": "37094553906064746119919273187182628545582917014775622916969197599954535694284708225360698447585439210353682489632550817737210090325575451218038750176398073142885385200850136423070069157931351229/73504050069765556979748472912415131376593163228164208414408198882878680499802020391101012749624355218400635556404251334518965986869658400852673781961249823601926857114614799149863576929930842068648771"
+            }
+          ],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012767311000061454
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "dag"
+              ],
+              "count": 992,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "source_dag_fallback"
+            }
+          ],
+          "published": 992,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/MUNIN1__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "8050de8205fdc41a88825da2cfd413ca3eef1ab5b9a7bbeba31178a2f4c082f1",
+          "wall_s": 1.2489923789999011
+        },
+        {
+          "K": 992,
+          "classification": "DETERMINISTIC_MODEL_APPROXIMATION",
+          "dag_deltas": [
+            {
+              "attempt": 0,
+              "component": 0,
+              "delta_decimal": 5.046599999708433e-07,
+              "delta_exact": "37094553906064746119919273187182628545582917014775622916969197599954535694284708225360698447585439210353682489632550817737210090325575451218038750176398073142885385200850136423070069157931351229/73504050069765556979748472912415131376593163228164208414408198882878680499802020391101012749624355218400635556404251334518965986869658400852673781961249823601926857114614799149863576929930842068648771"
+            }
+          ],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012458432998755598
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "dag"
+              ],
+              "count": 992,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "source_dag_fallback"
+            }
+          ],
+          "published": 992,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/MUNIN1__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "ffed6546d447e3e99d3ecb228182b08b71f86bb40385592c2d13c0d4e40147d9",
+          "wall_s": 1.255584597998677
+        }
+      ],
+      "classification_both_repeats": "DETERMINISTIC_MODEL_APPROXIMATION",
+      "task": "MUNIN1"
+    },
+    {
+      "cells": [
+        {
+          "K": 1260,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.01328704099978495
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 1200,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 1260,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_24__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "0f6ee09974206fa4b89cef7e74884bfc4f94f852f8987060099ec17cae86fe40",
+          "wall_s": 16.905876677999913
+        },
+        {
+          "K": 1260,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012727604000247084
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 1200,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 1260,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_24__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "d591ca97452bb2c57ad30a7578b2d222f3818d50c5b164fb8dd68a25ba6bb11b",
+          "wall_s": 16.826396595000915
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "ObjectDetection_24"
+    },
+    {
+      "cells": [
+        {
+          "K": 660,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.01265746900025988
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 600,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 660,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_30__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "5803a9f10d891f2fd17bf346f685cbcae02795a6d3ef05da56ac8141d6278ba2",
+          "wall_s": 8.60816245100068
+        },
+        {
+          "K": 660,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.0150439520002692
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 600,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 660,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_30__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "487406fb52980b3b43edd019b8a9deb2069625d2e1dd263e37835ba9c8e0f73d",
+          "wall_s": 8.6349777359992
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "ObjectDetection_30"
+    },
+    {
+      "cells": [
+        {
+          "K": 960,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012745871999868541
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 900,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 960,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_39__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "15dc2db32dab7f72cd131c94231d5951c43b716e4c40959ea0b67fe3a47902a7",
+          "wall_s": 11.736945191999439
+        },
+        {
+          "K": 960,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.015721850999398157
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 900,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 960,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_39__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "0c1c3be1b81ed0f731976244581cff97271b9369751e1cab7320bcbd2f64f394",
+          "wall_s": 11.049400112999137
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "ObjectDetection_39"
+    },
+    {
+      "cells": [
+        {
+          "K": 960,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.0127611589996377
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 900,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 960,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_43__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "82fec079d9c95fa88c88a9e70d813539371a8ece165e88584f7d1ace14455b0f",
+          "wall_s": 10.514165257000059
+        },
+        {
+          "K": 960,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.012739944000713876
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 60,
+              "label": "EXACT",
+              "route": "pac",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 900,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 960,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/ObjectDetection_43__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "171a914c4c31831e8fdec7c7f0c38f4344cb9fde4f4718cfd7cabfbedda71485",
+          "wall_s": 10.079379360999155
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "ObjectDetection_43"
+    },
+    {
+      "cells": [
+        {
+          "K": 732,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.03356759599955694
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 732,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 732,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/Promedus_18__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "eee071b6ae4d5c1a3b3cfed2fb7bdd8d18a49f5545e56e5474abea5dac809858",
+          "wall_s": 0.3914932810002938
+        },
+        {
+          "K": 732,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.02344843600076274
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 732,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 732,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/Promedus_18__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "e137a433483a7230fe35f22652a8e303d1a0329ef1a98fb8ac1504efd37742ce",
+          "wall_s": 0.437073588000203
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "Promedus_18"
+    },
+    {
+      "cells": [
+        {
+          "K": 9144,
+          "classification": "STRICT_EXACT",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "TIMEOUT_KILL",
+            "complete_within_contract": false,
+            "receipt_outcome": "TIMEOUT_KILL",
+            "returncode": -9,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "wall_s": 20.001979325999855
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [],
+              "count": 9144,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 9144,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/blockmap_10_01-0009__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "7a0a871ac9667eca32595c85a2e7b7c99aa25f47595dd06847247e4ba8022f76",
+          "wall_s": 0.9924252919990977
+        },
+        {
+          "K": 9144,
+          "classification": "STRICT_EXACT",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "TIMEOUT_KILL",
+            "complete_within_contract": false,
+            "receipt_outcome": "TIMEOUT_KILL",
+            "returncode": -9,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "wall_s": 20.00519427799918
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [],
+              "count": 9144,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 9144,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/blockmap_10_01-0009__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "a2a43e83ecf7a87bad491eea89604ad20778ff43178bb2e3c08ad0a7d33953a4",
+          "wall_s": 0.9879726260005555
+        }
+      ],
+      "classification_both_repeats": "STRICT_EXACT",
+      "task": "blockmap_10_01-0009"
+    },
+    {
+      "cells": [
+        {
+          "K": 210,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.018183432999649085
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 210,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 210,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/fs-07__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "7e439b268338ce349869658258ab1fe522c256b27301ed3eb3e916feee027a7d",
+          "wall_s": 8.06743083999936
+        },
+        {
+          "K": 210,
+          "classification": "PAC",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.03194156700010353
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 210,
+              "label": "PAC",
+              "route": "pac",
+              "structural_route": null
+            }
+          ],
+          "published": 210,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/fs-07__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "c1f5ba92614888534d462d7290f0c2ac015d73074125847d40a0091a8c4bc167",
+          "wall_s": 9.171136379000018
+        }
+      ],
+      "classification_both_repeats": "PAC",
+      "task": "fs-07"
+    },
+    {
+      "cells": [
+        {
+          "K": 2158,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.12490044299920555
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 179,
+              "label": "EXACT",
+              "route": "layered_contraction",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 1979,
+              "label": "DETERMINISTIC",
+              "route": "layered_contraction",
+              "structural_route": null
+            }
+          ],
+          "published": 2158,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/linkage_13__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "50090169111073a19860a3f0b031350f8e12df287c9504a32cba7d296ecb1fc0",
+          "wall_s": 6.679860021000422
+        },
+        {
+          "K": 2158,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.11480853100147215
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 179,
+              "label": "EXACT",
+              "route": "layered_contraction",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 1979,
+              "label": "DETERMINISTIC",
+              "route": "layered_contraction",
+              "structural_route": null
+            }
+          ],
+          "published": 2158,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/linkage_13__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "7e3b440df4efef2503598d8826784ce97e8ed4437437de84ead0e15a04efd735",
+          "wall_s": 5.572713519000899
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "linkage_13"
+    },
+    {
+      "cells": [
+        {
+          "K": 7294,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 5.991397462999885
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 1267,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "native_exact"
+            },
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 6027,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 7294,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/mastermind_03_08_05-0003__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "853e9769ea74068d462efb305b28f5f2a9d22e2ba221fbf103809fd65b16a257",
+          "wall_s": 0.8016296349996992
+        },
+        {
+          "K": 7294,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 5.824024321998877
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 1267,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "native_exact"
+            },
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 6027,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 7294,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/mastermind_03_08_05-0003__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "7e0f70dede822ba716ac8f64d045fae1fbef35cbd286c7ef30ba670c8cae085e",
+          "wall_s": 0.8953695849995711
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "mastermind_03_08_05-0003"
+    },
+    {
+      "cells": [
+        {
+          "K": 3178,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.8896195449997322
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 2198,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            },
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 980,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 3178,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/mastermind_05_08_03-0002__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "a229355d69709ffb98d0737451cd9915c7490221c97015cd39fe8571ddde643a",
+          "wall_s": 0.9405483129994536
+        },
+        {
+          "K": 3178,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.9895430270007637
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 2198,
+              "label": "EXACT",
+              "route": "structural",
+              "structural_route": "native_exact"
+            },
+            {
+              "attempt": 0,
+              "backend": "structural",
+              "components": [
+                "support"
+              ],
+              "count": 980,
+              "label": "DETERMINISTIC",
+              "route": "structural",
+              "structural_route": "native_exact"
+            }
+          ],
+          "published": 3178,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/mastermind_05_08_03-0002__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "ee7e7893b464d6a9ba2c0bc3b3b938f32f0768573f62b9cd31f0898871121694",
+          "wall_s": 0.8615176399998745
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "mastermind_05_08_03-0002"
+    },
+    {
+      "cells": [
+        {
+          "K": 2138,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.06614445400009572
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 2136,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 2,
+              "label": "EXACT",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 2138,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/or_chain_186.fg__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "c1d97ce0d81e86b2553700a18ab9c7d57c2f3888668d6030cffee2f44a6b1675",
+          "wall_s": 1.0657200810001086
+        },
+        {
+          "K": 2138,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.06350234600176918
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 2136,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            },
+            {
+              "attempt": 1,
+              "backend": "block",
+              "components": [],
+              "count": 2,
+              "label": "EXACT",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 2138,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/or_chain_186.fg__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "d13cdf242b976d0eac55fa10611db4f2bd0939df5a606e636af78c2c9dc94424",
+          "wall_s": 0.9987439960004849
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "or_chain_186.fg"
+    },
+    {
+      "cells": [
+        {
+          "K": 2100,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.06380682199960575
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 2100,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 2100,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/or_chain_188.fg__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "3bde65e034fa2db6f92755cb7f73968e83ebb5faa1d3bc0b643659c0a0c4c078",
+          "wall_s": 8.00784656200085
+        },
+        {
+          "K": 2100,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.06383732299946132
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 2100,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 2100,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/or_chain_188.fg__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "ddaefa011e4735dec64c0a8d1f8bb911e71c27fe924f1bdb125fc4b7a19da3b9",
+          "wall_s": 8.293871666999621
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "or_chain_188.fg"
+    },
+    {
+      "cells": [
+        {
+          "K": 1698,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.06368977700003597
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 1698,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 1698,
+          "replicate": 1,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/or_chain_209.fg__PGM_AUTOMATIC__r1/result.json",
+          "result_sha256": "15c384e5f0794b1e849087cc135f1251fd973a3d8147cb8dc7cb7cf8bc70bd09",
+          "wall_s": 2.7469909619994723
+        },
+        {
+          "K": 1698,
+          "classification": "EXACT_ALGORITHM_ENCLOSURE",
+          "dag_deltas": [],
+          "jt": {
+            "classification": "ADMISSION_REFUSED",
+            "complete_within_contract": false,
+            "receipt_outcome": "NONZERO_EXIT",
+            "returncode": -6,
+            "stderr_sha256": "599097c7b89ceb5bb0d92a7fa18f8e4bf0c4909c5fdd577b6a2da80742261553",
+            "wall_s": 0.06340839400036202
+          },
+          "outcome": "COMPLETE",
+          "producer_counts": [
+            {
+              "attempt": 0,
+              "backend": "block",
+              "components": [],
+              "count": 1698,
+              "label": "DETERMINISTIC",
+              "route": "signed_evidence_expansion",
+              "structural_route": null
+            }
+          ],
+          "published": 1698,
+          "replicate": 2,
+          "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/or_chain_209.fg__PGM_AUTOMATIC__r2/result.json",
+          "result_sha256": "532085d191c3f618ccb2f30bfb0c21f02925567336c3fba0428e5e545049f7dd",
+          "wall_s": 2.7140735590000986
+        }
+      ],
+      "classification_both_repeats": "EXACT_ALGORITHM_ENCLOSURE",
+      "task": "or_chain_209.fg"
+    }
+  ],
+  "csp12": {
+    "cells": [
+      {
+        "K": 192,
+        "adapter_s": 9.67216735599959,
+        "arm": "BASE_ACCEPTED",
+        "attempt_outcome": "DEADLINE",
+        "mechanism": {
+          "blocks": 0,
+          "const_blocks": 12,
+          "elim_work": 23991670,
+          "eliminated_vars": 67,
+          "separator_vars": 0
+        },
+        "outcome": "DEADLINE",
+        "published": 0,
+        "published_labels": {},
+        "replicate": 1,
+        "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/CSP_12__BASE_ACCEPTED__r1/result.json",
+        "result_sha256": "0ab587bbb85f406f8d50daacf84ffefba2be6bf46f847424da4e3f43dde50f4f",
+        "retained_checkpoint_count": null,
+        "wall_s": 9.817874661000133
+      },
+      {
+        "K": 192,
+        "adapter_s": 9.721033188000547,
+        "arm": "PGM_ACCEPTED",
+        "attempt_outcome": "DEADLINE",
+        "mechanism": {
+          "blocks": 0,
+          "const_blocks": 12,
+          "elim_work": 23991670,
+          "eliminated_vars": 67,
+          "separator_vars": 0
+        },
+        "outcome": "DEADLINE",
+        "published": 0,
+        "published_labels": {},
+        "replicate": 1,
+        "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/CSP_12__PGM_ACCEPTED__r1/result.json",
+        "result_sha256": "5048da739e79d4a37ff9a4b61a2308405209c63815775f8c5385e18d70cc7007",
+        "retained_checkpoint_count": 0,
+        "wall_s": 9.870629327999268
+      },
+      {
+        "K": 192,
+        "adapter_s": 9.53112110300026,
+        "arm": "BASE_ACCEPTED",
+        "attempt_outcome": "PARTIAL_EXACT",
+        "mechanism": {
+          "blocks": 0,
+          "const_blocks": 12,
+          "elim_work": 23991670,
+          "eliminated_vars": 67,
+          "separator_vars": 0
+        },
+        "outcome": "PARTIAL",
+        "published": 148,
+        "published_labels": {
+          "EXACT": 148
+        },
+        "replicate": 2,
+        "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/CSP_12__BASE_ACCEPTED__r2/result.json",
+        "result_sha256": "7c407822c7ff902969636e76f202625d6cb63148ad3f709cc57d8f153a79ab81",
+        "retained_checkpoint_count": null,
+        "wall_s": 9.70720091000112
+      },
+      {
+        "K": 192,
+        "adapter_s": 9.671133525998812,
+        "arm": "PGM_ACCEPTED",
+        "attempt_outcome": "DEADLINE",
+        "mechanism": {
+          "blocks": 0,
+          "const_blocks": 12,
+          "elim_work": 23991670,
+          "eliminated_vars": 67,
+          "separator_vars": 0
+        },
+        "outcome": "DEADLINE",
+        "published": 0,
+        "published_labels": {},
+        "replicate": 2,
+        "result_file": "/workspace/scratch/226d1e4428b0/switchboard-repair/primary2/runs/CSP_12__PGM_ACCEPTED__r2/result.json",
+        "result_sha256": "48dc85d33364d490d7657c2fae1359f360d401e3a4efdba7223a6b0b9ec5bf09",
+        "retained_checkpoint_count": 0,
+        "wall_s": 9.827810171000237
+      }
+    ],
+    "confirmed_both_repeat_lost_coordinates": [],
+    "gate": "PASS",
+    "lost_coordinates_by_repeat": {
+      "1": [],
+      "2": [
+        "0:0",
+        "0:1",
+        "10:0",
+        "10:1",
+        "11:0",
+        "11:1",
+        "12:0",
+        "12:1",
+        "13:0",
+        "13:1",
+        "13:2",
+        "13:3",
+        "14:0",
+        "14:1",
+        "14:2",
+        "14:3",
+        "15:0",
+        "15:1",
+        "15:2",
+        "15:3",
+        "16:0",
+        "16:1",
+        "16:2",
+        "16:3",
+        "17:0",
+        "17:1",
+        "17:2",
+        "17:3",
+        "18:0",
+        "18:1",
+        "19:0",
+        "19:1",
+        "1:0",
+        "1:1",
+        "20:0",
+        "20:1",
+        "21:0",
+        "21:1",
+        "22:0",
+        "22:1",
+        "23:0",
+        "23:1",
+        "24:0",
+        "24:1",
+        "25:0",
+        "25:1",
+        "25:2",
+        "25:3",
+        "26:0",
+        "26:1",
+        "26:2",
+        "26:3",
+        "27:0",
+        "27:1",
+        "29:0",
+        "29:1",
+        "2:0",
+        "2:1",
+        "35:0",
+        "35:1",
+        "36:0",
+        "36:1",
+        "36:2",
+        "36:3",
+        "37:0",
+        "37:1",
+        "37:2",
+        "37:3",
+        "38:0",
+        "38:1",
+        "38:2",
+        "38:3",
+        "39:0",
+        "39:1",
+        "3:0",
+        "3:1",
+        "40:0",
+        "40:1",
+        "41:0",
+        "41:1",
+        "41:2",
+        "41:3",
+        "42:0",
+        "42:1",
+        "42:2",
+        "42:3",
+        "43:0",
+        "43:1",
+        "44:0",
+        "44:1",
+        "44:2",
+        "44:3",
+        "45:0",
+        "45:1",
+        "45:2",
+        "45:3",
+        "46:0",
+        "46:1",
+        "4:0",
+        "4:1",
+        "52:0",
+        "52:1",
+        "53:0",
+        "53:1",
+        "54:0",
+        "54:1",
+        "55:0",
+        "55:1",
+        "55:2",
+        "55:3",
+        "56:0",
+        "56:1",
+        "57:0",
+        "57:1",
+        "58:0",
+        "58:1",
+        "59:0",
+        "59:1",
+        "5:0",
+        "5:1",
+        "60:0",
+        "60:1",
+        "61:0",
+        "61:1",
+        "62:0",
+        "62:1",
+        "62:2",
+        "62:3",
+        "63:0",
+        "63:1",
+        "64:0",
+        "64:1",
+        "64:2",
+        "64:3",
+        "65:0",
+        "65:1",
+        "65:2",
+        "65:3",
+        "66:0",
+        "66:1",
+        "6:0",
+        "6:1",
+        "7:0",
+        "7:1",
+        "8:0",
+        "8:1",
+        "9:0",
+        "9:1"
+      ]
+    }
+  },
+  "interpretation": [
+    "Cohort derived from raw cell complete_within_contract flags; producer classifications independently derived from raw final row sources, labels and producing attempt mechanisms. Full contract/geometry qualification is covered by the parent audit.",
+    "JT Out of memory at clustergraph.h:252 VarElim is an admission refusal, not observed RSS exhaustion or a completed latency. None of these twenty JT tasks completed in either repeat.",
+    "Nine exact-algorithm enclosures plus one strict exact task, nine PAC tasks and one normalized-DAG model approximation explain the twenty coverage differences. No censored cell is a timing-ratio denominator.",
+    "CSP_12 repeat2 loses 148 exact coordinates; repeat1 loses none, so the frozen same-coordinate intersection across both repeats is empty. PASS does not mean no individual coordinate loss occurred.",
+    "CSP_12 raw mechanisms show constant-block recovery before PAC. The source uses the inherited half-budget construction/recovery deadline; raw attempt records lack individual recovery timings, so this audit does not establish overhead versus host-variation causation.",
+    "Read-only raw JSON/stderr inspection and small summary calculations only; no inference, tests, builds, or engine/raw-output edits. Only these two external audit artifacts were written."
+  ],
+  "schema": "PRIMARY2_NARROW_COVERAGE_AND_PARTIAL_AUDIT_V1",
+  "task_count": 20
+}

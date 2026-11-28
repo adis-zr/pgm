@@ -1,4 +1,6 @@
-# Automatic routing and anytime return
+# First-freeze note: automatic routing and anytime return
+
+This historical note describes the first freeze at259b8ac, whose outcome was HOLD. See REPORT.md and REPAIR_ADDENDUM_1.md for the corrected implementation and measurements.
 
 This round repairs general selection and return boundaries. It does not change the probability model, native arithmetic, confidence-sequence updates, or prospective risk shares. Accepted remains the default; automatic is opt-in, now policy `structural-portfolio-4`.
 

@@ -1,0 +1,15 @@
+{
+  "all_ok": true,
+  "artifacts": {
+    "primary": {
+      "distinct_files": 15,
+      "references": 24
+    },
+    "primary2": {
+      "distinct_files": 15,
+      "references": 24
+    }
+  },
+  "manifest_sha256": "504fc7e953f56be27882459e49441868bd98b59b125e496f974263441e1658af",
+  "verified_members": 12847
+}

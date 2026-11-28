@@ -1,0 +1,257 @@
+{
+  "automatic_material_gains": {
+    "by_family": {
+      "CSP": 1,
+      "GridBN": 1,
+      "Pedigree": 1,
+      "bnlearn": 5,
+      "mastermind": 1,
+      "unknown": 3
+    },
+    "count": 12,
+    "tasks": [
+      {
+        "family": "bnlearn",
+        "ratios_per_repeat": [
+          0.22140162969061578,
+          0.22378892302247655
+        ],
+        "saved_seconds": [
+          0.9805479049991845,
+          0.9738502480013267
+        ],
+        "task": "ANDES"
+      },
+      {
+        "family": "unknown",
+        "ratios_per_repeat": [
+          0.6645467330932592,
+          0.680886495377032
+        ],
+        "saved_seconds": [
+          0.5661190719984006,
+          0.5295461259993317
+        ],
+        "task": "Alchemy_11"
+      },
+      {
+        "family": "bnlearn",
+        "ratios_per_repeat": [
+          0.1864878238780566,
+          0.19489085880807247
+        ],
+        "saved_seconds": [
+          9.274928951999755,
+          9.11561831600011
+        ],
+        "task": "BARLEY"
+      },
+      {
+        "family": "GridBN",
+        "ratios_per_repeat": [
+          0.6064474862983388,
+          0.5354130314859824
+        ],
+        "saved_seconds": [
+          0.27298823399905814,
+          0.3478433060008683
+        ],
+        "task": "BN_31"
+      },
+      {
+        "family": "CSP",
+        "ratios_per_repeat": [
+          0.7991236188878738,
+          0.7790499455165967
+        ],
+        "saved_seconds": [
+          2.44547115900059,
+          2.728234051999607
+        ],
+        "task": "CSP_13"
+      },
+      {
+        "family": "bnlearn",
+        "ratios_per_repeat": [
+          0.31698509682322185,
+          0.32186261712174385
+        ],
+        "saved_seconds": [
+          7.783010873999956,
+          7.919332385999951
+        ],
+        "task": "DIABETES"
+      },
+      {
+        "family": "bnlearn",
+        "ratios_per_repeat": [
+          0.4645732255036338,
+          0.5218913318126597
+        ],
+        "saved_seconds": [
+          0.179959297998721,
+          0.14291517499987094
+        ],
+        "task": "INSURANCE"
+      },
+      {
+        "family": "bnlearn",
+        "ratios_per_repeat": [
+          0.37485692236680185,
+          0.36748869172417514
+        ],
+        "saved_seconds": [
+          4.995791990999351,
+          5.126663078999627
+        ],
+        "task": "MILDEW"
+      },
+      {
+        "family": "Pedigree",
+        "ratios_per_repeat": [
+          0.017191266106336138,
+          0.01654859109120874
+        ],
+        "saved_seconds": [
+          14.738953059999403,
+          14.718310236003163
+        ],
+        "task": "Pedigree_13"
+      },
+      {
+        "family": "unknown",
+        "ratios_per_repeat": [
+          0.4711992521794179,
+          0.3976155460050589
+        ],
+        "saved_seconds": [
+          0.6872038319997955,
+          0.8405527400009305
+        ],
+        "task": "mastermind_03_08_04-0003"
+      },
+      {
+        "family": "unknown",
+        "ratios_per_repeat": [
+          0.39592513573875293,
+          0.4377586053972594
+        ],
+        "saved_seconds": [
+          1.2230703969999013,
+          1.1499804640006914
+        ],
+        "task": "mastermind_03_08_05-0003"
+      },
+      {
+        "family": "mastermind",
+        "ratios_per_repeat": [
+          0.4038731317731501,
+          0.3970483452447612
+        ],
+        "saved_seconds": [
+          1.3882728910011792,
+          1.3082877510005346
+        ],
+        "task": "mastermind_05_08_03-0002"
+      }
+    ]
+  },
+  "automatic_policy": "structural-portfolio-5",
+  "baseline_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "both_repeat_completions": {
+    "BASE_ACCEPTED": 45,
+    "BASE_AUTOMATIC": 54,
+    "LIBDAI_BP": 61,
+    "LIBDAI_JT": 34,
+    "PGM_ACCEPTED": 45,
+    "PGM_AUTOMATIC": 54
+  },
+  "bundle_prerequisite": "a862f8e25ce214f5dbbe66b457e15a349c9004c1",
+  "caveats": [
+    "All 61 inputs exposed; no unseen claim.",
+    "CSP_12 accepted repeat 2 loses 148 exact partial coordinates; unconfirmed across repeats, timing cause unresolved.",
+    "CSP_13 automatic versus accepted remains approximately 1.30x slower, although it improves versus old automatic.",
+    "Exact/JT median 2.3\u20132.4x is same-order typical cost, not broad dominance; tails remain.",
+    "Private 51 inherited controls and 6 specialist instances unavailable on this host.",
+    "Linux benchmark; Mac qualification/benchmark are separate."
+  ],
+  "cells_per_freeze": 732,
+  "default_policy": "accepted",
+  "first_freeze_commit": "259b8ac46177fcd49839f644727da4c04a2417fb",
+  "geometry": {
+    "jt_coordinate_comparisons": 179420,
+    "jt_outside": 0,
+    "published_coordinate_instances": 468415
+  },
+  "primary_charges_seconds": [
+    3328.402574393005,
+    3241.3109823370196
+  ],
+  "prior_failure_preserved": true,
+  "release": {
+    "confirmed_cost_flags": {
+      "accepted_preservation": [],
+      "automatic_vs_automatic": []
+    },
+    "decision": "ELIGIBLE",
+    "gates": {
+      "accepted_preservation": "PASS",
+      "accepted_preservation_cost": "PASS",
+      "automatic_union_preservation": "PASS",
+      "automatic_vs_automatic_cost": "PASS",
+      "bn13_anytime_return": "PASS",
+      "full_matrix": "PASS",
+      "partial_coordinate_preservation": "PASS",
+      "strict_validity": "PASS"
+    },
+    "interpretation": "Eligibility is for the round-4 repair. Historical52 restoration, prior HOLD and JT same-order research remain separate; no mandatory speed win or default promotion."
+  },
+  "scored_commit": "72ce63ca7b579b7cbe6b5e69d11ce9f36296cc52",
+  "strict_original_model_exact_jt": {
+    "by_repeat": {
+      "1": {
+        "count": 33,
+        "geometric_mean_ratio": 2.1271355170913564,
+        "maximum_excess_seconds": 3.204816793999271,
+        "maximum_ratio": 50.37478933551601,
+        "median_excess_seconds": 0.15404102499996952,
+        "median_ratio": 2.4058164921195724,
+        "over_10": [
+          "ALARM",
+          "ANDES",
+          "ASIA",
+          "CHILD",
+          "HAILFINDER",
+          "INSURANCE",
+          "MILDEW",
+          "Promedus_33",
+          "Promedus_36",
+          "WIN95PTS"
+        ],
+        "over_100": [],
+        "p90_ratio": 15.511674114424492
+      },
+      "2": {
+        "count": 33,
+        "geometric_mean_ratio": 1.90623974922765,
+        "maximum_excess_seconds": 3.3282048250002845,
+        "maximum_ratio": 16.959850397575597,
+        "median_excess_seconds": 0.1326870750017406,
+        "median_ratio": 2.3281023340798095,
+        "over_10": [
+          "ALARM",
+          "CHILD",
+          "HAILFINDER",
+          "INSURANCE",
+          "MILDEW",
+          "Promedus_33",
+          "WIN95PTS"
+        ],
+        "over_100": [],
+        "p90_ratio": 14.433337795708109
+      }
+    },
+    "faster_both": 12,
+    "tasks": 33
+  }
+}

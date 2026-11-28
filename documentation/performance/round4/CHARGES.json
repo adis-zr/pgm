@@ -1,0 +1,106 @@
+{
+  "accounting_rule": "Root supervised receipts only; nested jobs already charged by their parent are not charged twice. Failures and superseded measurements are included. Git restore, hashing, source inspection, writing and packaging are non-inference work excluded under the declared rule.",
+  "all_within_ceiling": true,
+  "closed_after": "Restored three-view replay and complete evidence verification before and after; no later inference or test workload authorized by this closed ledger.",
+  "contingency_used_s": 0,
+  "ledgers": [
+    {
+      "path": "accounting/development/RECEIPTS.jsonl",
+      "phase": "development",
+      "receipts": 12,
+      "sha256": "077323d1802de778f3af9ef2cf7d7b04dbe1ec41e52ea1141d3d4c4183eeb79e",
+      "wall_s": 14.938568517000931
+    },
+    {
+      "path": "development/DEVELOPMENT_RECEIPTS.jsonl",
+      "phase": "development",
+      "receipts": 26,
+      "sha256": "0edde522c142c235020fc3bf85f4b77d5349935bb4234522cea36e1d930031ae",
+      "wall_s": 169.33072317100005
+    },
+    {
+      "path": "boundary/BOUNDARY_RECEIPTS.jsonl",
+      "phase": "development",
+      "receipts": 8,
+      "sha256": "bf57106f07d0414db1b28e90850635d0a0a6f674b52ad9565df05191f040f083",
+      "wall_s": 75.11007002100064
+    },
+    {
+      "path": "development2/DEVELOPMENT_RECEIPTS.jsonl",
+      "phase": "development",
+      "receipts": 14,
+      "sha256": "deb8066145bcf8cda47f062b2b557da1963c32276cfa12259b7bed917ce5e0d1",
+      "wall_s": 64.81957409200095
+    },
+    {
+      "path": "accounting/qualification/RECEIPTS.jsonl",
+      "phase": "qualification",
+      "receipts": 17,
+      "sha256": "276b922fe4cdb67d1790a75cfdd88964b33425cfa94a1adee831c2a71bfbe5c6",
+      "wall_s": 496.6022783089991
+    },
+    {
+      "path": "helpers/independent_audit_receipts.jsonl",
+      "phase": "qualification",
+      "receipts": 1,
+      "sha256": "8330e7d00e3134b0ad2f28ddda2a4402fd5de28e8e6b3c992c89c87773fe9a3c",
+      "wall_s": 10.851361818000441
+    },
+    {
+      "path": "helpers/independent_primary2_audit_receipts.jsonl",
+      "phase": "qualification",
+      "receipts": 1,
+      "sha256": "f1e56899b6acb5faef93d0aa14e986dffab68a2737982348365f95c22ef93bd5",
+      "wall_s": 11.252617017000375
+    },
+    {
+      "path": "primary/RECEIPTS.jsonl",
+      "phase": "primary",
+      "receipts": 732,
+      "sha256": "d079fa25ab4849b16727857ef9a3db8baa18ee0f3124494bd55d9b9c4a433357",
+      "wall_s": 3328.402574393005
+    },
+    {
+      "path": "primary2/RECEIPTS.jsonl",
+      "phase": "primary",
+      "receipts": 732,
+      "sha256": "ea05c3d1e0c81cb1f34d7068512a9700f94df428c64055051981b36f5e01a0cd",
+      "wall_s": 3241.3109823370196
+    }
+  ],
+  "phases": {
+    "development": {
+      "ceiling_s": 1200,
+      "outcomes": {
+        "COMPLETED": 58,
+        "NONZERO_EXIT": 2
+      },
+      "receipts": 60,
+      "wall_s": 324.19893580100256
+    },
+    "primary": {
+      "ceiling_s": 14640,
+      "outcomes": {
+        "COMPLETED": 1356,
+        "NONZERO_EXIT": 104,
+        "TIMEOUT_KILL": 4
+      },
+      "receipts": 1464,
+      "wall_s": 6569.713556730025
+    },
+    "qualification": {
+      "ceiling_s": 1200,
+      "outcomes": {
+        "COMPLETED": 16,
+        "NONZERO_EXIT": 3
+      },
+      "receipts": 19,
+      "wall_s": 518.7062571439999
+    }
+  },
+  "schema": "PGM_ROUND4_FINAL_ACCOUNTING_1",
+  "total_ceiling_s": 18000,
+  "total_receipts": 1543,
+  "total_wall_s": 7412.618749675027,
+  "unique_receipt_ids": 1543
+}
