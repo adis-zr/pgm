@@ -11,3 +11,6 @@ if os.environ.get('PGM_BN13_TRACE') and is_worker(sys.orig_argv):
     from pathlib import Path
     from observer import install
     install(Path(os.environ['PGM_BN13_TRACE']))
+    if os.environ.get('PGM_BN13_ENGINE_RESERVE'):
+        from reserve_observer import install as reserve_install
+        reserve_install(Path(os.environ['PGM_BN13_TRACE']), float(os.environ['PGM_BN13_ENGINE_RESERVE']))

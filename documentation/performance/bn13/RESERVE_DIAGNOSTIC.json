@@ -1,0 +1,13 @@
+{
+  "schema": "BN13_RESERVE_COUNTERFACTUAL_1",
+  "timing": "Declared after all24 planned inference cells and offline checkpoint analysis, before any reserve cell.",
+  "trigger_evidence": "All four observed20s workers retained162-166 internal coordinates but returned0. All four30s workers completed. All shared equal-draw accumulator comparisons are bitwise equal. This supports testing whether an earlier engine stop can deliver retained results.",
+  "change": "In an observer-only worker startup hook, reduce integrated.solve's engine budget by exactly0.25s, retaining the original public request, outer deadline, worker deadline, cleanup and publication checks. Install observation before wrapping the solve. No production source changes.",
+  "construction_effect": "The half-budget construction cutoff also advances by0.125s. Require unchanged construction/response metadata and bitwise state matches at shared draws before attributing recovered rows to finalization.",
+  "cells":4,
+  "schedule":"Automatic policy, baseline/candidate, seeds1/2, one cell each; arm order baseline/candidate forseed1 and reversed forseed2. All at20s outer/19.5s public allowance/3GiB/epsilon1/200/delta1e-6.",
+  "reserve_s":0.25,
+  "interpretation":"Once-frozen causal mechanism probe, neither a tuned value nor a proven universal production reserve. No new completion required or claimed; valid delivered partial coordinates are the endpoint. No retuning or retry after outcomes.",
+  "budget":"Allocate90s from the declared440s contingency:80s inference plus10s new reserve-wrapper qualification. Final offline analysis remains within the120s analysis allocation. Original total1200s ceiling unchanged.",
+  "release":"Original historical gate and HOLD unchanged. This round makes no production library modification."
+}
