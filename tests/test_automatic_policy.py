@@ -153,15 +153,16 @@ def test_hard_zeros_alone_do_not_preempt_the_incumbent():
     meta = metadata(work=None, memory=None)
     meta.update(hard_zero_entries=100, zero_fraction=0.99, support_reduction_hint=False)
     first = automatic.candidates(meta, request(), 20)[0]
-    assert first["backend"] == "structural"
-    assert first["configuration"]["native_exact"]["identity"] is None
-    assert first["configuration"]["native_exact"]["source_dag_fallback"] is True
+    assert first["backend"] == "block"
 
 
 def test_native_plan_requires_an_explicit_order_and_exact_mode_keeps_rational_path():
     meta = metadata()
     meta["native_forecast"].pop("order")
-    assert automatic.candidates(meta, request(), 20)[0]["backend"] == "block"
+    first = automatic.candidates(meta, request(), 20)[0]
+    assert first["backend"] == "structural"
+    assert first["configuration"]["native_exact"]["identity"] is None
+    assert first["configuration"]["native_exact"]["source_dag_fallback"] is True
     meta["support_reduction_hint"] = True
     exact = automatic.candidates(meta, request("exact"), 20)
     assert all("native_exact" not in choice.get("configuration", {}) for choice in exact)
