@@ -14,3 +14,5 @@ Replaying this valid HOLD returns exit 1 with `replay_ok: true`; exit 2 means a 
 
 - [Independent final review](review/independent_final_review.md) and [BN_13 diagnosis](review/BN13_DIAGNOSIS.md).
 - [Full comparison figure](performance_round3_summary.png).
+
+- [Restore test](restore_test/RESTORE_TEST.json) and [analysis replay](restore_test/REPLAY_RECEIPT.json): fresh bundle import, original roots unavailable, byte-identical reports and the unchanged HOLD. Final delivery adds only this evidence and documentation to the restored record commit.

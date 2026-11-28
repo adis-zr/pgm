@@ -17,4 +17,4 @@ Re-execution is a different experiment: use the scored commit23a1136 and basea86
 
 The plotting script can be run against the frozen ANALYSIS.json to regenerate the summary figure. Its invocation and hashes are in summary_figure_receipt.json. The independent artifact audit has its own command-line interface in review/audit_round3.py; it does not import the repository's analyzer.
 
-Accounting/CHARGES.json is authoritative for recorded execution charges. Qualification archives retain point-in-time ledger snapshots; these are not extra executions and may precede final packaging receipts. The accounting sidecars retain the later terminal records. Unmetered supplemental read-only review is disclosed explicitly.
+accounting/CHARGES.json is authoritative for recorded execution charges. Qualification archives retain point-in-time ledger snapshots; these are not extra executions and may precede final packaging receipts. The accounting sidecars retain the later terminal records. Unmetered supplemental read-only review is disclosed explicitly.

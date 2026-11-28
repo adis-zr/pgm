@@ -261,8 +261,8 @@
       ]
     },
     "qualification_analysis_packaging": {
-      "receipts": 6,
-      "wall_s": 360.93433019099393,
+      "receipts": 7,
+      "wall_s": 385.68791421499554,
       "jobs": [
         {
           "jid": "round3-native-setup|20261128T073916Z|2",
@@ -296,6 +296,13 @@
           "jid": "round3-records-archive|20261128T090947Z|2",
           "job": "round3-records-archive",
           "wall_s": 6.979409270999895,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "round3-bundle-restore-replay|20261128T091719Z|2",
+          "job": "round3-bundle-restore-replay",
+          "wall_s": 24.75358402400161,
           "outcome": "COMPLETED",
           "returncode": 0
         },
@@ -5522,7 +5529,7 @@
       }
     ]
   },
-  "measured_total_s": 4861.4336156470345,
+  "measured_total_s": 4886.187199671036,
   "ceilings_s": {
     "development": 1200,
     "qualification_analysis_packaging": 1200,
