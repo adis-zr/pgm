@@ -1,0 +1,20 @@
+{
+  "schema": "PGM_SWITCHBOARD_REPAIR_BUDGET_4",
+  "declared_date": "2026-11-28",
+  "base_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "starting_delivery_commit": "230824f4ba4d41a1b05c968cf57adc04eafbdf80",
+  "authorization": "Repair general switchboard selection and anytime publication, then measure against the full external libDAI suite.",
+  "ceilings_seconds": {
+    "development": 1200,
+    "qualification": 1200,
+    "primary": 14640,
+    "contingency": 960,
+    "total": 18000
+  },
+  "accounting": "Every inference, test, calibration, qualification and benchmark command is supervised and retained, including failures. Source inspection, implementation, dependency download and packaging are logged separately. Serial performance cells; no concurrent tests, builds or other inference load.",
+  "development": "Use bounded mechanism controls and exposed external inputs to validate concrete identified defects. No task-name dispatch, per-instance parameters, unseen claim or tuning on the primary results. Record development choices and all attempted measurements before the primary freeze.",
+  "primary": "61 existing external tasks, six arms, two repeats, 732 cells, same 20-second outer and 19.5-second PGM contracts. Immutable committed source, plan and native identities before every scored cell. Failures remain and any repair requires a new labelled freeze.",
+  "separate_claims": "Same-host repair eligibility, historical coverage restoration, exact-algorithm cost versus JT, certified approximation and PAC are separate verdicts. The earlier historical HOLD and recorded validity incidents are immutable.",
+  "reassignment": "Any use of contingency or transfer between phases must be recorded prospectively before the affected work. No retrospective budget alteration.",
+  "default": "Accepted remains default; automatic remains opt-in. No remote publication or default promotion in this round."
+}
