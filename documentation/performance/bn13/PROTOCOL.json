@@ -1,0 +1,17 @@
+{
+  "schema": "BN13_DIAGNOSTIC_1",
+  "question": "Distinguish sampling difficulty, throughput, certificate check cadence and worker return loss behind the shared BN_13 historical miss.",
+  "scope": "Separate exposed-input diagnostic. Original 732-cell results and HOLD are immutable. No production implementation change or release-gate waiver.",
+  "base": "a862f8e25ce214f5dbbe66b457e15a349c9004c1",
+  "candidate": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "model_sha256": "07db088fd73cbd972eae8e00cdbcbccf7d0c5a839944bfa30f8629848f41ae22",
+  "evidence_sha256": "7f0778ad3e60c7001a54e47761cc181c635b5fcd345f0e7fe04c2d44f9b17745",
+  "contract": {"outer_s": 20, "inner_s": 19.5, "memory_mib": 3072, "epsilon": "1/200", "delta": "1/1000000"},
+  "unobserved": {"seeds": [1,2], "policies": ["accepted","automatic"], "arms": ["baseline","candidate"], "replicates": [1,2], "cells": 16, "ordering": "policy then seed, paired arm order reversed in replicate2; serial fresh processes"},
+  "observed": {"policy": "automatic", "seeds": [1,2], "arms": ["baseline","candidate"], "contracts": [{"outer_s":20,"inner_s":19.5},{"outer_s":30,"inner_s":29.5}], "cells": 8, "interpretation": "Instrumented mechanism diagnostics, never replacements for primary cells or production timing denominators. Longer contract is diagnostic only.", "observer": "Existing Certificate.sets calls recorded without extra inversion during inference. Exact accumulator snapshots every16384 draws; offline sets replay at shared draw counts. The worker-only opt-in sitecustomize moves integrated import earlier inside the same absolute attempt allowance; this and all observer overhead are explicit diagnostic differences."},
+  "expected_discriminants": ["Identical certificate hashes at fixed draws establish unchanged stream/certificate state across source arms, within measured contexts.","Fixed-draw width curves distinguish seed requirements from throughput.","Last natural check records separate internally certified coordinates from externally published rows.","CPU and wall timing distinguish observed scheduling contention from computational work; no retrospective claim about an unobserved historical worker.","Longer observed requests expose final completion draw counts and plan identity, without relabelling short-contract failures."],
+  "ceilings_s": {"setup_controls":120,"unobserved":320,"observed":200,"analysis":120,"contingency":440,"total":1200},
+  "discipline": "Commit diagnostic source and declaration before running tests/inference. Freeze source/input/native/runtime hashes before first cell, verify before/after each cell. Preserve failed attempts. No launched cell rerun. A required source repair gets an explicit prospective amendment and new identities; no outcome-driven tuning. All inference serial and supervised; read-only inspection and source editing are not charged.",
+  "environment": "Restored session; same Python/dependency versions checked against archived freeze. Archived verified native binaries reused, not rebuilt. Historical compiler path is provenance and need not be installed when no build occurs. Record current host; do not equate new timings with archived host timings.",
+  "release": "Original HOLD retained. Report diagnosis and a concrete general remedy if supported; do not push or merge main."
+}
