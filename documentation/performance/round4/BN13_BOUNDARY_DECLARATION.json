@@ -1,0 +1,19 @@
+{
+  "schema": "PGM_BN13_BOUNDARY_DIAGNOSTIC_4",
+  "purpose": "Real-input boundary intervention for the general anytime-return repair; not primary scoring or a new benchmark completion claim.",
+  "motivation": "All eight original-contract BN_13 development cells completed on the current host, around 13 to 14 seconds, so those cells do not exercise the repaired cutoff. Fix the intervention at half the standard 20-second outer window minus the unchanged 0.5-second CLI allowance: 9.5 seconds. This is one prospective intervention, not a search over reserves, seeds or budgets.",
+  "baseline_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "candidate_commit": "33d2d8cb61036c132695b00fdbf14ca5cbfd9270",
+  "task": "BN_13",
+  "exposure": "Exposed development diagnostic; model and evidence bytes unchanged.",
+  "policies": ["accepted", "automatic"],
+  "arms": ["BASE_ACCEPTED", "PGM_ACCEPTED", "BASE_AUTOMATIC", "PGM_AUTOMATIC"],
+  "replicates": [1, 2],
+  "cells": 8,
+  "contract": {"outer_seconds": 20, "pgm_seconds": 9.5, "memory_mib": 3072, "epsilon": "1/200", "delta": "1/1000000", "grace_seconds": 0},
+  "budget": {"scope": "development", "diagnostic_ceiling_seconds": 160, "development_ceiling_seconds": 1200, "rule": "Bind previously charged development seconds at diagnostic freeze. Require enough remaining allowance for all eight 20-second cells; charge every actual terminal receipt, including failures."},
+  "identity": "Reuse the immutable development freeze and its exact baseline/candidate source checkouts, native artifacts, interpreter and policy contracts. Freeze this separate helper and declaration before any diagnostic cell; existing development helper/freeze and original receipts are unchanged.",
+  "execution": "Eight serial fresh-process cells. Reverse baseline/candidate order by policy index plus repeat. No concurrent test, build or inference. No silent retry of a launched cell.",
+  "validation": "Retain independent original-coordinate publication, epsilon geometry, delta allocation, witness, cleanup and identity checks. Every published/completing output must have CLI wall <=9.5 and valid recorded API timing. Typed late empty DEADLINE refusals remain valid nonanswers under the existing rule. Record candidate row producers and retained-coordinate count/hash/subset consistency; this metadata is not independent proof of durable earlier checkpoints.",
+  "outcome": "Report each policy/seed's valid delivered original coordinates, exact keys, widths/guarantees, producer, retained draws/checkpoints, stop reason and timing. A candidate positive valid partial against a zero-row baseline demonstrates delivery contrast under this intervention; report zero/positive, partial/complete and every gain/loss explicitly. If the candidate produces zero or the cutoff is not exercised, report that result without retuning. No primary release gate, unseen claim, new 20-second completion claim or old-record relabelling follows from these cells."
+}

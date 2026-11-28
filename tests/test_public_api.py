@@ -273,7 +273,10 @@ def test_nested_supervisor_receipt_survives_request_directory_cleanup(tmp_path):
     assert receipt["outcome"] == "COMPLETED" and receipt["nested_groups_registered"] == 1
     assert receipt["nested_receipts_written_by_parent"] == 0
     registrations = switchboard._ledger_records(Path(receipt["owner_dir"]) / "groups.jsonl")
-    nested = [r for r in registrations if r["jid"] != receipt["jid"]]
+    # The test may itself run under a charging supervisor. That enclosing
+    # owner directory also contains sibling tests and the charging root;
+    # this assertion concerns only the API worker owned by this receipt.
+    nested = [r for r in registrations if r.get("parent_jid") == receipt["jid"]]
     assert len(nested) == 1 and Path(nested[0]["ledger"]).is_file()
     assert switchboard._ledger_records(Path(nested[0]["ledger"]))[-1]["outcome"] == "COMPLETED"
 
