@@ -28,15 +28,15 @@ else:
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-BASELINE_COMMIT = "f664ee7aa06851c77e9876cea409d4a04a9e4b21"
-ARMS = ("BASE_ACCEPTED", "PGM_ACCEPTED", "BASE_EXPERIMENTAL", "PGM_AUTOMATIC", "LIBDAI_JT", "LIBDAI_BP")
-POLICIES = {"BASE_ACCEPTED": "accepted", "PGM_ACCEPTED": "accepted", "BASE_EXPERIMENTAL": "experimental", "PGM_AUTOMATIC": "automatic"}
+BASELINE_COMMIT = "a862f8e25ce214f5dbbe66b457e15a349c9004c1"
+ARMS = ("BASE_ACCEPTED", "PGM_ACCEPTED", "BASE_AUTOMATIC", "PGM_AUTOMATIC", "LIBDAI_JT", "LIBDAI_BP")
+POLICIES = {"BASE_ACCEPTED": "accepted", "PGM_ACCEPTED": "accepted", "BASE_AUTOMATIC": "automatic", "PGM_AUTOMATIC": "automatic"}
 ROOT_KEYS = {a: "baseline" if a.startswith("BASE_") else "candidate" for a in POLICIES}
 HOST_OVERLAYS = frozenset("src/pgm/algorithms/structural/" + n for n in (
     "libcex_kernel.dylib", "cex_build.json", "libstream_kernel.so", "stream_build.json"))
-PROTOCOL_PATH = HERE / "PERFORMANCE_ROUND2_PLAN.json"
+PROTOCOL_PATH = HERE / "PERFORMANCE_ROUND3_PLAN.json"
 MANIFEST_NAMES = ("INPUT_MANIFEST.json", "HOLDOUT_FREEZE.json", "EXPOSURE_HISTORY.json")
-HARNESS_NAMES = ("run_performance.py", "analyze_performance.py", "benchmark_validity.py", "PERFORMANCE_ROUND2_PLAN.json", "PERFORMANCE_ROUND2_PLAN.md", "run_suite.py", "strict_supervisor.py")
+HARNESS_NAMES = ("run_performance.py", "analyze_performance.py", "benchmark_validity.py", "PERFORMANCE_ROUND3_PLAN.json", "PERFORMANCE_ROUND3_PLAN.md", "run_suite.py", "strict_supervisor.py", "replay_performance3.py", "run_development3.py")
 sha = checks.sha
 
 
@@ -89,7 +89,7 @@ def source_manifest(root):
 def environment(config, key="candidate"):
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PGM_NATIVE_CACHE", "GBIDI_OWNER_DIR", "GBIDI_JID", "GBIDI_PARENT_JID")}
     root = Path(config["roots"][key]["path"])
-    paths = (root / "src", root / "code") if key == "baseline" else (root / "src",)
+    paths = (root / "src",)  # Both round-3 roots have the consolidated package layout.
     env.update(PYTHONPATH=os.pathsep.join(map(str, paths)),
                PGM_NATIVE_CACHE=config["roots"][key]["native_cache"],
                CC=config["compilers"]["CC"], CXX=config["compilers"]["CXX"],
@@ -157,7 +157,7 @@ def schedule(frozen):
 
 
 def contract(arm):
-    if arm == "PGM_AUTOMATIC":
+    if POLICIES.get(arm) == "automatic":
         return dict(checks.CONTRACTS["PGM_EXPERIMENTAL"], policy="automatic", policy_version="structural-portfolio-3")
     return checks.CONTRACTS["PGM_" + POLICIES[arm].upper()] if arm in POLICIES else None
 
@@ -227,7 +227,7 @@ def read_cell(config, task, arm, replicate, folder, receipt, identity_ok):
 def config_from_args(args):
     baseline = Path(args.baseline_root).expanduser().resolve()
     if git(baseline, "rev-parse", "HEAD") != BASELINE_COMMIT:
-        raise RuntimeError("Baseline must be the consolidated f664ee7 commit")
+        raise RuntimeError("Baseline must be the qualified a862f8e commit")
     binary = Path(args.libdai).expanduser().resolve()
     qualification_path = Path(args.qualification).expanduser().resolve()
     qualification = json.loads(qualification_path.read_text())
@@ -283,17 +283,17 @@ def setup(args):
         raise RuntimeError("Setup smoke failed")
 
 
-def freeze(args):
-    path = args.run_dir / "FREEZE.json"
-    if path.exists():
-        raise RuntimeError("Freeze exists; it is immutable")
-    config = json.loads((args.run_dir / "setup/SETUP.json").read_text())
+def frozen_config(setup_root):
+    """Bind one qualified setup to committed source; no run directory is written."""
+    setup_root = Path(setup_root)
+    config = json.loads((setup_root / "setup/SETUP.json").read_text())
     if config.get("smoke_all_valid") is not True:
         raise RuntimeError("All setup arms must pass")
     protocol = json.loads(PROTOCOL_PATH.read_text())
     if config.get("protocol") != protocol or config.get("protocol_sha256") != sha(PROTOCOL_PATH):
         raise RuntimeError("Protocol changed after setup qualification")
-    if (protocol.get("arms") != list(ARMS) or protocol.get("replicates") != [1, 2]
+    if (protocol.get("schema") != "PGM_UNTUNED_PERFORMANCE_PLAN_3" or protocol.get("baseline_commit") != BASELINE_COMMIT
+            or protocol.get("arms") != list(ARMS) or protocol.get("replicates") != [1, 2]
             or protocol.get("tasks") != 61 or protocol.get("expected_cells") != 732
             or protocol.get("contract") != dict(outer_seconds=20, pgm_seconds=19.5,
                 memory_mib=3072, epsilon="1/200", delta="1/1000000", sample_interval_seconds=0.01,
@@ -307,32 +307,46 @@ def freeze(args):
         root["sources"] = source_manifest(Path(root["path"]))
         if native_manifest(config, key) != root["natives"]:
             raise RuntimeError("Native bytes changed after setup")
-    historical_path = REPO / "documentation/consolidation/step2/supplement/ANALYSIS.json"
+    historical_path = REPO / "documentation/performance/round2/results/ANALYSIS.json"
     historical = json.loads(historical_path.read_text())["complete_both"]
     tasks = task_inventory()
-    previous_dir = REPO / "documentation/performance/round1/results"
+    previous_dir = REPO / "documentation/performance/round2/results"
     previous_analysis = previous_dir / "ANALYSIS.json"
     previous_freeze = previous_dir / "FREEZE.json"
     previous = json.loads(previous_analysis.read_text())
-    if previous["freeze_sha256"] != sha(previous_freeze) or len(previous["complete_both"]["PGM_AUTOMATIC"]) != 50:
-        raise RuntimeError("Round-1 candidate coverage reference is not the recorded 50-task set")
-    config.update(schema="PGM_UNTUNED_PERFORMANCE_2", frozen_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    old_freeze = json.loads(previous_freeze.read_text())
+    known = previous["complete_both"]["PGM_AUTOMATIC"]
+    if (previous["freeze_sha256"] != sha(previous_freeze) or len(known) != 52 or len(set(known)) != 52
+            or previous.get("validity") != "PASS" or previous.get("completeness") != "PASS"
+            or previous.get("recorded_cells") != 732
+            or old_freeze["roots"]["candidate"]["commit"] != "f14d407f50024ee29c5e8ae6bad52705bc01ec4e"):
+        raise RuntimeError("Round-2 candidate coverage reference is not the valid recorded 52-task set")
+    bindings = lambda records: {t["name"]: (t["model_sha256"], t["evidence_sha256"]) for t in records}
+    if bindings(old_freeze["tasks"]) != bindings(tasks) or len(old_freeze["tasks"]) != len(tasks):
+        raise RuntimeError("Round-2 reference input identities differ")
+    config.update(schema="PGM_UNTUNED_PERFORMANCE_3", frozen_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                   tasks=tasks, arms=list(ARMS), replicates=[1, 2], expected_cells=732,
                   budget_s=20, pgm_allowance_s=19.5, memory_mib=3072, epsilon="1/200", delta="1/1000000", scored_ceiling_s=14640,
                   protocol=protocol, protocol_sha256=sha(PROTOCOL_PATH),
                   previous_candidate_reference=dict(analysis_path=str(previous_analysis), analysis_sha256=sha(previous_analysis),
                       freeze_path=str(previous_freeze), freeze_sha256=sha(previous_freeze), arm="PGM_AUTOMATIC",
-                      engine_commit="d33d40aec7a05ec43cd52ff2793e544f9edc4cf0"),
+                      engine_commit="f14d407f50024ee29c5e8ae6bad52705bc01ec4e"),
                   harness_files={name: sha(HERE / name) for name in HARNESS_NAMES},
                   input_manifests={name: sha(HERE / name) for name in MANIFEST_NAMES},
-                  setup_sha256=sha(args.run_dir / "setup/SETUP.json"),
+                  setup_sha256=sha(setup_root / "setup/SETUP.json"),
                   historical_reference=dict(path=str(historical_path), sha256=sha(historical_path),
-                      sets={"accepted": historical["PGM_ACCEPTED"], "experimental": historical["PGM_EXPERIMENTAL"]}),
+                      kind="prior_round2", sets={"accepted": historical["PGM_ACCEPTED"], "automatic": historical["PGM_AUTOMATIC"]}),
                   host=dict(platform=platform.platform(), machine=platform.machine(), python=sys.version),
                   dependencies=subprocess.check_output([config["runtime_python"], "-m", "pip", "freeze"], text=True).splitlines())
+    return config
+
+
+def archive_native_artifacts(config, target):
+    """Keep the actual executed bytes with either scored or development evidence."""
+    packet_root = Path(target)
     # Preserve executed native bytes, build records, source and comparator in
     # the run packet. Paths in the identity record still bind the active files.
-    artifact_dir = args.run_dir / "artifacts"
+    artifact_dir = packet_root / "artifacts"
     artifact_dir.mkdir()
     artifact_paths = {config["libdai_binary"], config["libdai_qualification_path"]}
     for root in config["roots"].values():
@@ -342,7 +356,15 @@ def freeze(args):
         target = artifact_dir / (sha(source) + "_" + Path(source).name)
         if not target.exists():
             shutil.copyfile(source, target)
-        config["archived_artifacts"][source] = dict(path=str(target.relative_to(args.run_dir)), sha256=sha(target))
+        config["archived_artifacts"][source] = dict(path=str(target.relative_to(packet_root)), sha256=sha(target))
+
+
+def freeze(args):
+    path = args.run_dir / "FREEZE.json"
+    if path.exists():
+        raise RuntimeError("Freeze exists; it is immutable")
+    config = frozen_config(args.run_dir)
+    archive_native_artifacts(config, args.run_dir)
     verify_identity(config)
     atomic_json(path, config)
     print(json.dumps(dict(frozen=True, commits={k: v["commit"] for k, v in config["roots"].items()}, cells=732, ceiling_s=14640)), flush=True)
@@ -443,8 +465,8 @@ def run(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("setup", "freeze", "run", "analyze"))
-    parser.add_argument("--run-dir", type=Path, default=Path(os.environ.get("PGM_PERFORMANCE_RUN_DIR", REPO / "benchmark_runs/untuned-runtime-2")))
-    parser.add_argument("--baseline-root", default=os.environ.get("PGM_PERFORMANCE_BASELINE_ROOT", str(REPO.parent / "pgm-performance-baseline")))
+    parser.add_argument("--run-dir", type=Path, default=Path(os.environ.get("PGM_PERFORMANCE_RUN_DIR", REPO / "benchmark_runs/untuned-runtime-3")))
+    parser.add_argument("--baseline-root", default=os.environ.get("PGM_PERFORMANCE_BASELINE_ROOT", str(REPO.parent / "pgm-performance-baseline-3")))
     parser.add_argument("--libdai", default=os.environ.get("PGM_LIBDAI", str(REPO / "benchmarks/external/comparators/libdai/libdai_mar")))
     parser.add_argument("--qualification", default=os.environ.get("PGM_LIBDAI_QUALIFICATION", str(HERE / "provenance/LIBDAI_QUALIFICATION.json")))
     parser.add_argument("--max-cells", type=int, help="Pause after this many new cells; resume under the same freeze")

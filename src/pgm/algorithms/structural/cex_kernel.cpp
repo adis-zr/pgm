@@ -1,4 +1,5 @@
-// cex_kernel.cpp -- compiled nonnegative bucket contraction + all-singleton reverse recovery (certified executor pass, 11 Nov 2026) -- v1.4 (v1.2 repair after
+// cex_kernel.cpp -- compiled nonnegative bucket contraction + all-singleton reverse recovery -- v1.5 dense incremental addressing (arithmetic / ABI unchanged).
+// The v1.4 checked arithmetic and metadata contract remains in force (v1.2 repair after
 // the adversarial review of 11 Nov 2026: checked arithmetic by OPERAND PROVENANCE, checked integer dimensions, one enforceable allocation boundary,
 // deadline checks at entry / phase boundaries / return, exact-rescaling round-trip check, plan format 2 with Python-side exact power-of-two source scaling).
 //
@@ -54,6 +55,13 @@ static const double DMIN = std::numeric_limits<double>::min();
 static const int64_t VOL_LIMIT = int64_t(1) << 62;
 static const int64_t PLAN_FORMAT = 2;
 static const int64_t META_LIMIT = int64_t(1) << 40;     // ABI precondition on source labels / exponents
+#ifdef CEX_DENSE_CURSOR_TEST
+static uint64_t test_dense_cursor_enabled = 0, test_dense_cursor_fallback = 0;
+static bool test_dense_cursor_bad_alloc = false;
+#define CURSOR_TEST_NOTE(name) (++test_dense_cursor_##name)
+#else
+#define CURSOR_TEST_NOTE(name) ((void)0)
+#endif
 
 // ---------------- the allocation boundary
 struct Ledger { int64_t cap = 0, live = 0, peak = 0, refused_request = 0; uint64_t allocs = 0; bool exceeded = false; };
@@ -147,6 +155,56 @@ struct Exec {
     static inline int64_t rel_index(const Rel& r, const vec<int>& bagpos_of_relaxis, const int64_t* d) { int64_t k = 0; for (size_t i = 0; i < r.scope.size(); ++i) k += d[bagpos_of_relaxis[i]] * r.stride[i]; return k; }
     static inline int64_t sparse_find(const Rel& r, uint64_t k) { auto it = std::lower_bound(r.keys.begin(), r.keys.end(), k); if (it == r.keys.end() || *it != k) return -1; return (int64_t)(it - r.keys.begin()); }
     static inline void digits(const Bag& b, int64_t idx, int64_t* d) { for (size_t i = 0; i < b.vars.size(); ++i) { d[i] = (idx / b.stride[i]) % b.card[i]; } }
+    // Optional dense addressing, never a volume-sized index cache.  data[0:k]
+    // are the current projected indices; data[k + a*k + j] is the change in
+    // input j's index when digit a increments and every following digit wraps.
+    // Mandatory bucket buffers are allocated BEFORE this one buffer.  Dense
+    // traversal allocates nothing; release it before any later allocation.
+    struct DenseCursor {
+        vec<int64_t> data; size_t k = 0;
+        bool enabled() const { return !data.empty(); }
+        void release() { vec<int64_t>().swap(data); }
+        void advance(const Bag& b, int64_t* d) {
+            int a = (int)b.vars.size() - 1;
+            while (d[a] == b.card[a] - 1) { d[a] = 0; --a; }
+            ++d[a];
+            const int64_t* delta = data.data() + k + (size_t)a * k;
+            // Each sum is exactly rel_index at the next valid bag assignment,
+            // hence in [0, input.vol); checked source volumes are <= 2^62.
+            for (size_t j = 0; j < k; ++j) data[j] += delta[j];
+        }
+    };
+    bool dense_cursor(const vec<Rel*>& ins, const Bag& b, int64_t* d, DenseCursor& cursor) {
+        int64_t count, bytes;
+        if (ins.size() > (size_t)std::numeric_limits<int64_t>::max() ||
+            !mul_i((int64_t)ins.size(), (int64_t)b.vars.size() + 1, count) ||
+            !mul_i(count, (int64_t)sizeof(int64_t), bytes) ||
+            bytes > g_ledger->cap - g_ledger->live || (uint64_t)count > cursor.data.max_size()) { CURSOR_TEST_NOTE(fallback); return true; } // old addressing needs no extra admission
+        try {
+#ifdef CEX_DENSE_CURSOR_TEST
+            if (test_dense_cursor_bad_alloc) throw std::bad_alloc();
+#endif
+            cursor.data.assign((size_t)count, 0);
+        }
+        catch (std::bad_alloc&) { CURSOR_TEST_NOTE(fallback); return true; } // optional optimization; no mandatory allocation has failed
+        cursor.k = ins.size();
+        for (size_t j = 0; j < ins.size(); ++j) {
+            int64_t tail = 0;
+            for (int a = (int)b.vars.size() - 1; a >= 0; --a) {
+                int64_t stride = 0;
+                for (size_t t = 0; t < ins[j]->scope.size(); ++t)
+                    if (ins[j]->scope[t] == b.vars[a] && !add_i(stride, ins[j]->stride[t], stride)) { cursor.release(); CURSOR_TEST_NOTE(fallback); return true; }
+                int64_t delta, reset;
+                if (__builtin_sub_overflow(stride, tail, &delta) ||
+                    !mul_i(b.card[a] - 1, stride, reset) || !add_i(tail, reset, tail)) { cursor.release(); CURSOR_TEST_NOTE(fallback); return true; }
+                cursor.data[cursor.k + (size_t)a * cursor.k + j] = delta;
+                if (!poll(1)) return false;
+            }
+        }
+        std::fill(d, d + b.vars.size(), 0);
+        CURSOR_TEST_NOTE(enabled);
+        return true;
+    }
     // sparse support of a bucket: every bag row compatible with all SPARSE inputs (dense inputs are total -> no constraint except exact zeros, applied at evaluation);
     // produced as sorted bag keys (eliminated variable innermost). Hash-join over shared coordinates, smallest relation first. All containers are charged.
     bool support_rows(const vec<Rel*>& ins, const Bag& b, vec<uint64_t>& out, int64_t row_cap) {
@@ -202,12 +260,14 @@ struct Exec {
             int64_t lab_in = 0, exp_in = 0; for (auto r : ins) { if (!addl(lab_in, r->label, lab_in, "label sum") || !addl(exp_in, r->exp2, exp_in, "exponent sum")) return false; } int k = (int)ins.size();
             if (all_dense) {
                 ++C.buckets_dense; out.vals.assign((size_t)sepvol, 0.0); out.dense = true;
+                DenseCursor cursor; if (!dense_cursor(ins, b, d.data(), cursor)) return false;
                 for (int64_t sidx = 0; sidx < sepvol; ++sidx) {
                     double acc = 0.0;
                     for (int64_t x = 0; x < cx; ++x) {
-                        int64_t idx = sidx * cx + x; digits(b, idx, d.data()); double w = 1.0; bool z = false;
-                        for (size_t j = 0; j < ins.size(); ++j) { double f = ins[j]->vals[rel_index(*ins[j], bp[j], d.data())]; if (f == 0.0) { z = true; break; } if (!mul(w, f, w)) return false; }
+                        int64_t idx = sidx * cx + x; if (!cursor.enabled()) digits(b, idx, d.data()); double w = 1.0; bool z = false;
+                        for (size_t j = 0; j < ins.size(); ++j) { double f = ins[j]->vals[cursor.enabled() ? cursor.data[j] : rel_index(*ins[j], bp[j], d.data())]; if (f == 0.0) { z = true; break; } if (!mul(w, f, w)) return false; }
                         ++C.forward_rows; ++C.dense_rows;
+                        if (cursor.enabled() && idx + 1 < b.vol) cursor.advance(b, d.data());
                         if (z) continue; if (!add(acc, w, acc)) return false;
                     }
                     out.vals[sidx] = acc; if (!poll(cx)) return false;
@@ -275,12 +335,13 @@ struct Exec {
             for (size_t j = 0; j < ins.size(); ++j) { Rel* r = ins[j]; if (!r->is_message) continue; Rel& gc = ctx[r->child]; if (!gc.vals.empty()) continue; gc.scope = r->scope; gc.card = r->card; gc.stride = r->stride; gc.vol = r->vol; gc.dense = r->dense; if (!r->dense) gc.keys = r->keys; gc.vals.assign(r->vals.size(), 0.0); int64_t ge; if (!addl(gexp, exp_in, ge, "context exponent") || !subl(ge, r->exp2, gc.exp2, "context exponent")) return false; gc.label = 0; C.contexts_entries += gc.vals.size(); }
             if (!addl(gexp, exp_in, Nexp[v], "numerator exponent")) return false; int64_t termlab, t1; if (!addl(lab_in, (int64_t)k + 1, t1, "term label") || !addl(g.label, t1, termlab, "term label")) return false;   // prefix product of k factors from 1.0: k multiplications (+k); times g: +1
             vec<double> fv(k), pre_(k + 1), suf_(k + 1); vec<int64_t> ridx(k);
+            DenseCursor cursor;
             // iterate the bag rows: dense if all dense, else the sparse support (recomputed: counted as reverse join work)
             auto visit = [&](int64_t idx) -> bool {
-                digits(b, idx, d.data()); double gv; int64_t sk = idx / cx;
+                if (!cursor.enabled()) digits(b, idx, d.data()); double gv; int64_t sk = idx / cx;
                 if (g.dense) gv = g.vals[sk]; else { int64_t p = sparse_find(g, (uint64_t)sk); gv = p < 0 ? 0.0 : g.vals[p]; }
                 ++C.reverse_rows; if (gv == 0.0) return poll(1);
-                for (int j = 0; j < k; ++j) { const Rel& r = *ins[j]; int64_t ri = rel_index(r, bp[j], d.data()); ridx[j] = ri; double f; if (r.dense) f = r.vals[ri]; else { int64_t p = sparse_find(r, (uint64_t)ri); f = p < 0 ? 0.0 : r.vals[p]; } fv[j] = f; }
+                for (int j = 0; j < k; ++j) { const Rel& r = *ins[j]; int64_t ri = cursor.enabled() ? cursor.data[j] : rel_index(r, bp[j], d.data()); ridx[j] = ri; double f; if (r.dense) f = r.vals[ri]; else { int64_t p = sparse_find(r, (uint64_t)ri); f = p < 0 ? 0.0 : r.vals[p]; } fv[j] = f; }
                 // zero-safe prefix / suffix exclusion products: EVERY product is checked by operand provenance (an exact zero operand propagates; a nonzero x nonzero product must be normal)
                 pre_[0] = 1.0; for (int j = 0; j < k; ++j) if (!mul(pre_[j], fv[j], pre_[j + 1])) return false;
                 suf_[k] = 1.0; for (int j = k - 1; j >= 0; --j) if (!mul(suf_[j + 1], fv[j], suf_[j])) return false;
@@ -293,8 +354,9 @@ struct Exec {
             };
             bool all_dense = true; for (auto r : ins) all_dense = all_dense && r->dense;
             int64_t rows_visited = 0;
-            if (all_dense) { for (int64_t idx = 0; idx < b.vol; ++idx) { if (!visit(idx)) return false; ++rows_visited; } }
+            if (all_dense) { if (!dense_cursor(ins, b, d.data(), cursor)) return false; for (int64_t idx = 0; idx < b.vol; ++idx) { if (!visit(idx)) return false; ++rows_visited; if (cursor.enabled() && idx + 1 < b.vol) cursor.advance(b, d.data()); } }
             else { vec<uint64_t> rows; if (!support_rows(ins, b, rows, cap_bytes / 16)) return false; for (uint64_t key : rows) { if (!visit((int64_t)key)) return false; ++rows_visited; } }
+            cursor.release(); // no optional metadata retained at subsequent mandatory allocations
             if (!addl(termlab, std::max<int64_t>(0, rows_visited - 1), Nlab[v], "numerator label")) return false;   // sequential accumulation bound: at most rows_visited terms into one numerator entry
             for (size_t j = 0; j < ins.size(); ++j) { Rel* r = ins[j]; if (!r->is_message) continue; Rel& gc = ctx[r->child]; int64_t tl, t2; if (!subl(lab_in, r->label, t2, "context label") || !addl(t2, (int64_t)k + 1, t2, "context label") || !addl(g.label, t2, tl, "context label") || !addl(tl, std::max<int64_t>(0, rows_visited - 1), tl, "context label")) return false; gc.label = std::max(gc.label, tl); if ((int64_t)gc.label > (int64_t)C.max_label) C.max_label = gc.label; }
             if (Nlab[v] > (int64_t)C.max_label) C.max_label = Nlab[v];
@@ -361,5 +423,5 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
     std::strncpy(reason_out, reason, (size_t)std::max<int64_t>(0, reason_len - 1)); if (reason_len > 0) reason_out[reason_len - 1] = 0;
     return stop;
 }
-const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-all-singleton-reverse/v1.4-checked-metadata-abi-bounds"; }
+const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-all-singleton-reverse/v1.5-dense-incremental-addressing"; }
 }

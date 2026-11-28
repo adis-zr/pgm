@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 import csv
 from fractions import Fraction as F
 import json
+import math
 from pathlib import Path
 import statistics
 
@@ -23,9 +24,10 @@ else:
     from benchmark_validity import censored_comparator, censored_fields, check_public_output
 
 ALLOWANCE = F(5, 10_000_000_000)
-PUBLIC_ARMS = ("BASE_ACCEPTED", "PGM_ACCEPTED", "BASE_EXPERIMENTAL", "PGM_AUTOMATIC")
+PUBLIC_ARMS = ("BASE_ACCEPTED", "PGM_ACCEPTED", "BASE_EXPERIMENTAL", "BASE_AUTOMATIC", "PGM_AUTOMATIC")
 PAIRS = {
     "accepted_preservation": ("PGM_ACCEPTED", "BASE_ACCEPTED"),
+    "automatic_vs_automatic": ("PGM_AUTOMATIC", "BASE_AUTOMATIC"),
     "automatic_vs_experimental": ("PGM_AUTOMATIC", "BASE_EXPERIMENTAL"),
     "automatic_vs_accepted": ("PGM_AUTOMATIC", "BASE_ACCEPTED"),
     "accepted_vs_jt": ("PGM_ACCEPTED", "LIBDAI_JT"),
@@ -82,7 +84,7 @@ def preservation_decisions(sets, missing=()):
     out = {}
     comparisons = {
         "accepted": ("PGM_ACCEPTED", ["BASE_ACCEPTED"]),
-        "automatic": ("PGM_AUTOMATIC", ["BASE_ACCEPTED", "BASE_EXPERIMENTAL"]),
+        "automatic": ("PGM_AUTOMATIC", ["BASE_ACCEPTED", "BASE_AUTOMATIC" if "BASE_AUTOMATIC" in sets else "BASE_EXPERIMENTAL"]),
     }
     for policy, (candidate, baselines) in comparisons.items():
         if candidate not in sets or any(base not in sets for base in baselines): continue
@@ -155,7 +157,10 @@ def _historical(frozen, sets, issues):
     old = json.loads(path.read_text())["complete_both"]
     result = dict(status="RECORDED_SEPARATELY", source_sha256=ref["sha256"],
                   interpretation="Historical completion targets on another host; this is not the same-host regression gate.", policies={})
-    for policy in ("ACCEPTED", "EXPERIMENTAL"):
+    policies = ("ACCEPTED", "AUTOMATIC") if ref.get("kind") == "prior_round2" else ("ACCEPTED", "EXPERIMENTAL")
+    if ref.get("kind") == "prior_round2":
+        result["interpretation"] = "Historical round-2 completion targets; separate from current same-host comparisons and never a timing denominator."
+    for policy in policies:
         prior = set(old["PGM_" + policy]); current = set(sets.get("PGM_ACCEPTED" if policy == "ACCEPTED" else "PGM_AUTOMATIC", []))
         baseline = set(sets.get("BASE_" + policy, []))
         result["policies"][policy.lower()] = dict(previous_count=len(prior), previous=sorted(prior),
@@ -166,7 +171,9 @@ def _historical(frozen, sets, issues):
 
 
 def previous_candidate_target(frozen, sets, missing, issues):
-    """Bind the known first-round completion set to its freeze and model bytes."""
+    """Bind the prior completion set to its freeze and model bytes."""
+    round3 = (frozen.get("protocol") or {}).get("schema") == "PGM_UNTUNED_PERFORMANCE_PLAN_3"
+    expected_count = 52 if round3 else 50
     reference = frozen.get("previous_candidate_reference")
     if not reference:
         issues.append("Missing previous-candidate preservation reference")
@@ -191,27 +198,29 @@ def previous_candidate_target(frozen, sets, missing, issues):
             if any(task[k] != current_tasks[name][k] for k in ("model_sha256", "evidence_sha256")):
                 raise ValueError("task input hash mismatch: " + name)
         names = analysis["complete_both"][reference["arm"]]
-        if len(names) != 50 or len(set(names)) != 50 or not set(names) <= set(old_tasks):
-            raise ValueError("previous candidate must bind exactly 50 known completions")
+        if len(names) != expected_count or len(set(names)) != expected_count or not set(names) <= set(old_tasks):
+            raise ValueError("previous candidate must bind exactly %d known completions" % expected_count)
         if analysis.get("completeness") != "PASS" or analysis.get("recorded_cells") != 732:
             raise ValueError("previous candidate evidence is not the complete 732-cell round")
+        if round3 and analysis.get("validity") != "PASS":
+            raise ValueError("round-2 coverage reference did not pass validity")
         current = set(sets.get("PGM_AUTOMATIC", [])); prior = set(names)
         lost = sorted(prior - current)
-        return dict(decision="INCOMPLETE" if missing else "FAIL" if lost else "PASS", previous_count=50,
+        return dict(decision="INCOMPLETE" if missing else "FAIL" if lost else "PASS", previous_count=expected_count,
                     previous=sorted(prior), retained=sorted(prior & current), lost=lost, gained=sorted(current - prior),
                     source_engine_commit=reference["engine_commit"], source_analysis_sha256=reference["analysis_sha256"],
                     source_freeze_sha256=reference["freeze_sha256"],
-                    interpretation="Known first-round completion target; the original round's validity verdict is unchanged.")
+                    interpretation=("Known round-2 completion target; historical coverage only." if round3 else "Known first-round completion target; the original round's validity verdict is unchanged."))
     except (OSError, KeyError, TypeError, ValueError) as error:
         issues.append("Previous-candidate preservation reference invalid: " + str(error))
         return dict(decision="FAIL", reason=str(error))
 
 
-def partial_coordinate_changes(rows, published, tasks, replicates):
+def partial_coordinate_changes(rows, published, tasks, replicates, *, round3=False):
     """Report delivered coordinates on non-mutual-completion cells separately."""
     bykey = {(r["task"], r["arm"], r["replicate"]): r for r in rows}
     out = {}
-    for name in ("accepted_preservation", "automatic_vs_experimental", "automatic_vs_accepted"):
+    for name in ("accepted_preservation", "automatic_vs_automatic" if round3 else "automatic_vs_experimental", "automatic_vs_accepted"):
         candidate, comparator = PAIRS[name]; comparisons = []
         for task in sorted(tasks):
             for replicate in replicates:
@@ -236,6 +245,127 @@ def partial_coordinate_changes(rows, published, tasks, replicates):
     return out
 
 
+def confirmed_partial_losses(rows, delivered, tasks, replicates, missing=()):
+    """The same original coordinate must be lost in every paired incomplete repeat."""
+    bykey = {(row["task"], row["arm"], row["replicate"]): row for row in rows}
+    pairs = {}
+    for name in ("accepted_preservation", "automatic_vs_automatic"):
+        candidate, baseline = PAIRS[name]
+        losses = []; per_repeat = []
+        for task in sorted(tasks):
+            eligible = []
+            lost_sets = []
+            for repeat in replicates:
+                ak, bk = (task, candidate, repeat), (task, baseline, repeat)
+                if ak not in bykey or bk not in bykey:
+                    continue
+                lost = set(delivered.get(bk, {})) - set(delivered.get(ak, {}))
+                mutual_incomplete = not bykey[ak].get("complete_within_contract") and not bykey[bk].get("complete_within_contract")
+                if lost:
+                    per_repeat.append(dict(task=task, replicate=repeat, coordinates=sorted(lost), mutual_incomplete=mutual_incomplete))
+                if mutual_incomplete:
+                    eligible.append(repeat); lost_sets.append(lost)
+            confirmed = set.intersection(*lost_sets) if len(eligible) == len(replicates) and lost_sets else set()
+            if confirmed:
+                losses.append(dict(task=task, coordinates=sorted(confirmed), replicates=list(replicates)))
+        pairs[name] = dict(candidate=candidate, comparator=baseline, confirmed_losses=losses,
+                           all_per_replicate_losses=per_repeat,
+                           decision="INCOMPLETE" if missing else "FAIL" if losses else "PASS")
+    return dict(decision="INCOMPLETE" if missing else "FAIL" if any(p["confirmed_losses"] for p in pairs.values()) else "PASS",
+                pairs=pairs,
+                definition="A baseline original variable:state coordinate absent in candidate in both repeats, with both arms incomplete in each repeat. Every per-replicate loss is retained separately.")
+
+
+def material_end_to_end_gains(pairs, tasks):
+    result = {}
+    for name in ("accepted_preservation", "automatic_vs_automatic"):
+        pair = pairs.get(name, {})
+        gains = []
+        for row in pair.get("per_task", []):
+            if (all(ratio <= 0.8 for ratio in row["ratios_per_repeat"])
+                    and all(saved <= -0.1 for saved in row["differences_s"])):
+                gains.append(dict(task=row["task"], family=tasks[row["task"]].get("family", "unknown"),
+                                  ratios_per_repeat=row["ratios_per_repeat"],
+                                  saved_seconds=[-value for value in row["differences_s"]]))
+        result[name] = dict(count=len(gains), tasks=gains,
+                            by_family=dict(sorted(Counter(row["family"] for row in gains).items())))
+    return dict(decision="PASS" if any(pair["count"] for pair in result.values()) else "FAIL",
+                pairs=result, unique_tasks=sorted({row["task"] for pair in result.values() for row in pair["tasks"]}),
+                criterion="Same-policy candidate/base <=0.8 and >=0.1 seconds saved in both repeats of a full mutual completion.")
+
+
+def selected_kernel_work(raw):
+    """Selected component records only; discovery duplicates never count twice."""
+    signature = []; kernels = []; issues = []
+    counts = ("forward_rows", "reverse_rows", "multiplications", "additions")
+    for index, attempt in enumerate(raw.get("attempts", [])):
+        mechanism = attempt.get("mechanism") or {}
+        signature.append(dict(attempt=index, backend=attempt.get("backend"), outcome=attempt.get("outcome"),
+                              route=mechanism.get("route"), structural_route=attempt.get("structural_route")))
+        components = (mechanism.get("stats") or {}).get("components", [])
+        for component_index, component in enumerate(components):
+            stats = component.get("stats") or {}
+            identity = dict(attempt=index, component=component_index, route=component.get("route"))
+            signature.append(dict(identity))
+            if "kernel_s" not in stats:
+                continue
+            wall = stats["kernel_s"]
+            counters = stats.get("counters") or {}
+            if (type(wall) not in (int, float) or not math.isfinite(wall) or wall <= 0
+                    or stats.get("kernel_status") != "OK" or not stats.get("semantic_plan_sha256")
+                    or any(type(counters.get(name)) is not int or counters[name] < 0 for name in counts)):
+                issues.append(dict(component=identity, reason="missing or invalid completed kernel time/plan/counts"))
+                continue
+            identity.update(semantic_plan_sha256=stats["semantic_plan_sha256"],
+                            counters={name: counters[name] for name in counts})
+            kernels.append(dict(identity=identity, seconds=wall))
+    if not kernels:
+        issues.append(dict(reason="no selected completed kernel record"))
+    return dict(route_signature=signature, kernels=kernels, issues=issues,
+                seconds=sum(record["seconds"] for record in kernels))
+
+
+def kernel_mechanism(frozen, rows, raw_results):
+    spec = frozen["protocol"]["mechanism"]
+    cohort = spec["cohort"]
+    bykey = {(row["task"], row["arm"], row["replicate"]): row for row in rows}
+    result = {}
+    for pair_name in (spec["primary_pair"], spec["secondary_pair"]):
+        candidate, baseline = PAIRS[pair_name]
+        comparisons = []; unmatched = []; medians = {}
+        for repeat in frozen["replicates"]:
+            ratios = []
+            for task in cohort:
+                ak, bk = (task, candidate, repeat), (task, baseline, repeat)
+                reason = None; aa = bb = None
+                if not all(bykey.get(key, {}).get("complete_within_contract") for key in (ak, bk)):
+                    reason = "not a mutual full completion"
+                elif ak not in raw_results or bk not in raw_results:
+                    reason = "missing public result"
+                else:
+                    aa, bb = selected_kernel_work(raw_results[ak]), selected_kernel_work(raw_results[bk])
+                    if aa["issues"] or bb["issues"]:
+                        reason = "kernel record unavailable or incomplete"
+                    elif aa["route_signature"] != bb["route_signature"]:
+                        reason = "attempt/component route sequence differs"
+                    elif [record["identity"] for record in aa["kernels"]] != [record["identity"] for record in bb["kernels"]]:
+                        reason = "selected semantic plans or operation counts differ"
+                if reason:
+                    unmatched.append(dict(task=task, replicate=repeat, reason=reason, candidate=aa, baseline=bb))
+                else:
+                    ratio = aa["seconds"] / bb["seconds"]; ratios.append(ratio)
+                    comparisons.append(dict(task=task, replicate=repeat, candidate_kernel_seconds=aa["seconds"],
+                                            baseline_kernel_seconds=bb["seconds"], ratio=ratio,
+                                            matched_kernels=len(aa["kernels"])))
+            medians[str(repeat)] = median(ratios)
+        comparable = not unmatched and len(comparisons) == len(cohort) * len(frozen["replicates"])
+        verdict = ("INCONCLUSIVE" if not comparable else "SUPPORTED" if all(value <= 0.8 for value in medians.values()) else "NOT_SUPPORTED")
+        result[pair_name] = dict(verdict=verdict, all_cohort_comparable=comparable,
+                                median_kernel_ratio_by_repeat=medians, comparisons=comparisons, unmatched=unmatched)
+    return dict(verdict=result[spec["primary_pair"]]["verdict"], primary_pair=spec["primary_pair"],
+                cohort=cohort, pairs=result, criterion=spec["supported"])
+
+
 def release_decision(result):
     """All predeclared release gates must pass; research speed wins cannot waive one."""
     full = (result["completeness"] == "PASS" and result["expected_cells"] == 732
@@ -244,8 +374,13 @@ def release_decision(result):
                  accepted_preservation=result["same_host_preservation"].get("accepted", {}).get("decision", "INCOMPLETE"),
                  automatic_union_preservation=result["same_host_preservation"].get("automatic", {}).get("decision", "INCOMPLETE"),
                  previous_automatic50=result["previous_candidate_preservation"]["decision"])
+    round3 = result.get("schema") == "UNTUNED_RUNTIME_ANALYSIS_V3"
+    if round3:
+        gates["previous_automatic52"] = gates.pop("previous_automatic50")
+        gates["partial_coordinate_preservation"] = result["partial_preservation"]["decision"]
+        gates["material_end_to_end_gain"] = result["material_gain"]["decision"]
     flags = {}
-    for name in ("accepted_preservation", "automatic_vs_experimental"):
+    for name in ("accepted_preservation", "automatic_vs_automatic" if round3 else "automatic_vs_experimental"):
         pair = result["pairs"].get(name)
         flags[name] = None if pair is None else pair["cost_flags"]
         gates[name + "_cost"] = "INCOMPLETE" if not full or pair is None else "FAIL" if pair["cost_flags"] else "PASS"
@@ -374,8 +509,10 @@ def analyze(root):
     pairs = {name: compare_pair(rows, tasks, reps, *arms_) for name, arms_ in PAIRS.items() if all(a in arms for a in arms_)}
     preservation = preservation_decisions(sets, missing)
     historical = _historical(frozen, sets, issues)
-    round2 = (frozen.get("protocol") or {}).get("schema") == "PGM_UNTUNED_PERFORMANCE_PLAN_2"
-    previous = previous_candidate_target(frozen, sets, missing, issues) if round2 else None
+    plan_schema = (frozen.get("protocol") or {}).get("schema")
+    round2 = plan_schema == "PGM_UNTUNED_PERFORMANCE_PLAN_2"
+    round3 = plan_schema == "PGM_UNTUNED_PERFORMANCE_PLAN_3"
+    previous = previous_candidate_target(frozen, sets, missing, issues) if round2 or round3 else None
     route_counts = {}; dispatch_counts = {}; phases = {}; outcomes = {}; scaling = {}; families = {}
     for arm in arms:
         armrows = [r for r in rows if r["arm"] == arm]
@@ -441,11 +578,15 @@ def analyze(root):
                                "Timeouts and missing outputs are censored; no speed ratio uses a failed task.",
                                "Size-group comparisons are descriptive on mutual completions, not a scaling theorem.",
                                "Phase timings are diagnostic and not necessarily disjoint; end-to-end supervised wall is authoritative."])
-    if round2:
-        result.update(schema="UNTUNED_RUNTIME_ANALYSIS_V2", previous_candidate_preservation=previous,
+    if round2 or round3:
+        result.update(schema="UNTUNED_RUNTIME_ANALYSIS_V3" if round3 else "UNTUNED_RUNTIME_ANALYSIS_V2", previous_candidate_preservation=previous,
                       censored_comparator_outputs=censored,
                       late_empty_deadline_refusals=late_refusals,
-                      partial_coordinates=partial_coordinate_changes(rows, delivered, tasks, reps))
+                      partial_coordinates=partial_coordinate_changes(rows, delivered, tasks, reps, round3=round3))
+        if round3:
+            result["partial_preservation"] = confirmed_partial_losses(rows, delivered, tasks, reps, missing)
+            result["material_gain"] = material_end_to_end_gains(pairs, tasks)
+            result["kernel_mechanism"] = kernel_mechanism(frozen, rows, raw_results)
         result["release"] = release_decision(result)
         result["research_outcome"] = dict(automatic_vs_jt=pairs.get("automatic_vs_jt"),
             interpretation="Coverage, mutual-completion latency and descriptive size groups quantify the external result. No universal dominance or scaling theorem is inferred, and these metrics do not override a release hold.")
@@ -474,7 +615,7 @@ def write_report(root, result):
     for name, p in result["pairs"].items():
         ratio = "—" if p["median_wall_ratio"] is None else f"{p['median_wall_ratio']:.3f}"
         lines.append(f"| {name} | {len(p['mutual_both'])} | {ratio} | {p['faster_every_repeat']} | {p['slower_every_repeat']} | {len(p['cost_flags'])} |")
-    lines += ["", "Historical completion targets (separate host):", ""]
+    lines += ["", "Historical round-2 completion targets (separate campaign):" if result.get("schema") == "UNTUNED_RUNTIME_ANALYSIS_V3" else "Historical completion targets (separate host):", ""]
     for policy, d in result["historical_reference"].get("policies", {}).items():
         lines.append(f"- {policy}: retained {len(d['retained'])}/{d['previous_count']}; candidate losses {d['lost']}; same-host baseline historical losses {d['baseline_lost']}.")
     if "release" in result:
@@ -482,12 +623,21 @@ def write_report(root, result):
         lines += [f"| {name} | {decision} |" for name, decision in result["release"]["gates"].items()]
         previous = result["previous_candidate_preservation"]
         lines += ["", f"Release: **{result['release']['decision']}**. Previous automatic target: "
-                  f"{len(previous.get('retained', []))}/50 retained; losses {previous.get('lost', [])}.", "",
+                  f"{len(previous.get('retained', []))}/{previous.get('previous_count', 50)} retained; losses {previous.get('lost', [])}.", "",
                   f"Censored resource-killed comparator outputs: {len(result['censored_comparator_outputs'])}. "
                   f"Typed late empty deadline refusals: {len(result['late_empty_deadline_refusals'])}. "
                   "Both are nonanswers; neither contributes a completion or latency ratio.", "", "Partial-coordinate diagnostics:", ""]
         for name, comparison in result["partial_coordinates"].items():
             lines.append(f"- {name}: {comparison['gained_coordinate_instances']} gained and {comparison['lost_coordinate_instances']} lost coordinate instances across {comparison['cells']} cells with at least one incomplete arm. Separate from completion preservation.")
+    if "material_gain" in result:
+        lines += ["", f"Kernel mechanism: **{result['kernel_mechanism']['verdict']}** (primary {result['kernel_mechanism']['primary_pair']}).", ""]
+        for name, pair in result["kernel_mechanism"]["pairs"].items():
+            lines.append(f"- {name}: median kernel ratios by repeat {pair['median_kernel_ratio_by_repeat']}; all ten comparable in both repeats: {pair['all_cohort_comparable']}; unmatched cases: {pair['unmatched']}.")
+        for name, pair in result["material_gain"]["pairs"].items():
+            lines.append(f"- Confirmed material end-to-end gains, {name}: {pair['count']}; by family {pair['by_family']}; tasks {pair['tasks']}.")
+    if "partial_preservation" in result:
+        for name, pair in result["partial_preservation"]["pairs"].items():
+            lines.append(f"- Confirmed original-coordinate losses, {name}: {pair['confirmed_losses']}; all per-replicate losses: {pair['all_per_replicate_losses']}.")
     lines += ["", f"Published coordinate instances: {result['geometry']['published_coordinate_instances']}; JT comparisons: {result['geometry']['jt_coordinate_comparisons']}; exclusions after allowance: {result['geometry']['jt_outside']}; deterministic conflicts: {len(result['deterministic_conflicts'])}.", "", "Limitations:", ""]
     lines += ["- " + text for text in result["limitations"]]
     if result["validation_issues"]:

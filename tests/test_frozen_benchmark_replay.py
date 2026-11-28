@@ -29,7 +29,7 @@ def test_each_frozen_analysis_dependency_must_match(tmp_path):
         (directory / name).write_text(name)
 
 
-def test_candidate_uses_only_installed_source_root_but_old_baseline_keeps_legacy_path():
+def test_both_round3_roots_use_only_installed_source_root():
     config = {"roots": {key: {"path": "/" + key, "native_cache": "/cache"} for key in ("candidate", "baseline")}, "compilers": {"CC": "/cc", "CXX": "/cxx"}}
     assert campaign.environment(config)["PYTHONPATH"] == "/candidate/src"
-    assert campaign.environment(config, "baseline")["PYTHONPATH"] == "/baseline/src:/baseline/code"
+    assert campaign.environment(config, "baseline")["PYTHONPATH"] == "/baseline/src"

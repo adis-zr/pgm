@@ -1,0 +1,115 @@
+{
+  "binary": "/workspace/scratch/226d1e4428b0/performance_toolchain/libdai_mar",
+  "exists": true,
+  "executable": true,
+  "sha256": "beb2850290bdbdf353e08e8e8e9695fc8b39f5c3baa693032303e88ac9474a8a",
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "qualification_path": "/workspace/scratch/226d1e4428b0/performance_toolchain/LIBDAI_QUALIFICATION.json",
+  "qualification": {
+    "all_ok": true,
+    "n": 11,
+    "checks": [
+      {
+        "case": "asymmetric_chain",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 4.409228537838317e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "asymmetric_chain",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 4.409228537838317e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "asymmetric_evidence",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 4.285716226348768e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "asymmetric_evidence",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 4.285716226348768e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "isolated_and_fixed",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "isolated_and_fixed",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "hard_zeros",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "hard_zeros",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "positive_scalar",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 0.0,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "positive_scalar",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 0.0,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "impossible_evidence",
+        "returncode": 5,
+        "pass_": true
+      }
+    ],
+    "binary_sha256": "beb2850290bdbdf353e08e8e8e9695fc8b39f5c3baa693032303e88ac9474a8a",
+    "binary": "/workspace/scratch/226d1e4428b0/performance_toolchain/libdai_mar",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "qualified_utc": "2026-11-28T01:47:20Z"
+  },
+  "dynamic_libraries": "\tlinux-vdso.so.1 (0x00007f9b9bed7000)\n\tlibgmpxx.so.4 => /lib/x86_64-linux-gnu/libgmpxx.so.4 (0x00007f9b9bd18000)\n\tlibgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007f9b9bc8e000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f9b9ba28000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f9b9b938000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f9b9b909000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f9b9b715000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f9b9bed9000)\n",
+  "elf": "/workspace/scratch/226d1e4428b0/performance_toolchain/libdai_mar: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=ffe3bc2abc0abe256aeb9ee3702d183597084001, for GNU/Linux 3.2.0, not stripped\n"
+}
