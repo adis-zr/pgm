@@ -1,0 +1,96 @@
+{
+  "schema": "ROUND3_INDEPENDENT_STATIC_REVIEW_V1",
+  "status": "PASS_STATIC_AND_RECORDED_QUALIFICATION_NOT_RELEASE_APPROVAL",
+  "source_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "baseline_commit": "a862f8e25ce214f5dbbe66b457e15a349c9004c1",
+  "clean_at_review": true,
+  "source_scope": {
+    "tracked_src_files": 141,
+    "unchanged_files": 140,
+    "changed_files": [
+      "src/pgm/algorithms/structural/cex_kernel.cpp"
+    ]
+  },
+  "reviewed_sha256": {
+    "src/pgm/algorithms/structural/cex_kernel.cpp": "7626aae6aa0d5b16c9fd33bfad0b2cc242a8b88c6cfc2684cced23b10ba35a7c",
+    "tests/test_dense_cursor_kernel.py": "782ede62e923505c0ca9df0f2f8a6dffa338ff35547cb3e0a40bccc137fbe5f0",
+    "benchmarks/external/run_performance.py": "8a0aadb174b420dc4395364d779dcd306f7acba7fd265f6557adcfd9607ce14d",
+    "benchmarks/external/analyze_performance.py": "400efe956ee46662569bdbf8c22c993d3dc282fe1682af3484ffec1bcfde0541",
+    "benchmarks/external/run_development3.py": "36ae069bc0451fac47f9355b0b2fbdb6b3a096be247b55dbc594ad6fb44290b0",
+    "benchmarks/external/replay_performance3.py": "9187272b2e616d8d2f90f47810d36e1ed6cd4580ad6897e7d8397050fc55b6b3",
+    "benchmarks/external/PERFORMANCE_ROUND3_PLAN.json": "1fa7d40e8fc0933c458f4428483708cf76dbdf3ef1616628edf15a4ae48284ad",
+    "documentation/performance/round3/DEVELOPMENT_PLAN.json": "95305eea9e42491ac5bc864aaf659b67d7e2884edd887a2583535f92f504630e",
+    "tests/test_performance_round3.py": "925f25bbd9ac2c77354339fe32b199b73a6d64c097e26b14212f265f6ef51535"
+  },
+  "controls_summary_sha256": "40b98d94ec76a58a5aacd3d61abdcd38f29018a63ef2877715eb97c959cbad54",
+  "findings": [],
+  "evidence": [
+    "Independent mixed-radix address recurrence checked against existing relation indexing; integer ranges bounded by checked input volumes.",
+    "Dense row order, floating arithmetic order, labels, sparse paths and production ABI preserved.",
+    "Optional charged cursor allocations follow mandatory workspace and are released before later mandatory allocations; old addressing fallback retained.",
+    "Executed eight strict-FP controls include raw differential arithmetic and rational truth, optimization/fallback witnesses, allocation failure and setup expiry.",
+    "Round-3 analyzer uses own-policy comparisons, exact coordinate-loss intersections, historical52 identity binding, material-gain release gate and all-ten comparable mechanism gate.",
+    "Development launcher uses separate 32-cell declaration/freeze/receipts, same contracts and identity checks, rejects silent resume reruns, and emits no primary release verdict."
+  ],
+  "pending": [
+    "Declared development32 diagnosis and full primary732 benchmark.",
+    "Independent raw-result review of final release gates and claims."
+  ],
+  "caveats": [
+    "All61 external tasks are exposed; no unseen generalization claim.",
+    "Passing implementation gates does not establish broad libDAI latency dominance.",
+    "Synthetic fixtures support correctness only, not external performance claims."
+  ],
+  "qualification": {
+    "source_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+    "evidence": {
+      "QUALIFICATION.json": {
+        "sha256": "eee3e1944d5e41d607a06ac6e6e9d138a5d8138fe587a04121f76129e3e00ca0",
+        "summary": {
+          "overall": "PASS",
+          "failed": {
+            "required_steps": [],
+            "specialist_collection_errors": 0,
+            "specialist_failed": [],
+            "pytest_failed": []
+          }
+        }
+      },
+      "hp.json": {
+        "sha256": "8f090f96e4803c4a3893b9da09cdd1a998369b3babdb0c910660f571203a4ae5",
+        "summary": {
+          "all_ok": true,
+          "n_ok": 80,
+          "n": 80
+        }
+      },
+      "unified.json": {
+        "sha256": "968fb9ee17d2f974b77dc39fa2e19ef67f974abf85591f8b965e852c06890554",
+        "summary": {
+          "all_ok": true,
+          "n_ok": 57,
+          "n": 57
+        }
+      },
+      "revision.json": {
+        "sha256": "29af8c9d2cacd27bab0c279da7641121816fc250cb470cb91426d65b86cfb635",
+        "summary": {
+          "all_ok": true,
+          "n_ok": 31,
+          "n": 31
+        }
+      },
+      "clean_wheel_relocation.json": {
+        "sha256": "59c1f80d5b7634bb4f3408308bf6e6098ecf82f77b3571609ad3b177f9c9c6c0",
+        "summary": {
+          "verdict": "PASS"
+        }
+      }
+    },
+    "portable_tests": "385 passed,6 private-dependency skips,47 subtests passed",
+    "parity": "IDENTICAL",
+    "inherited": "39 portable,51 private-dependency blocked",
+    "first_attempt": "Preserved FAIL: inherited qualification ownership environment made standalone nested-registry cardinality assertion see unrelated prior registrations. No engine change; labelled full retry isolates GBIDI_OWNER_DIR/PARENT_JID.",
+    "retry_scope_note": "Clearing inherited ownership variables isolates standalone tests. The outer qualification launcher still samples child-tree RSS but no longer shares every nested ownership registration; inner tests continue to exercise owned cleanup."
+  }
+}

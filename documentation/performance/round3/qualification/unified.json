@@ -1,0 +1,966 @@
+{
+ "checks": [
+  {
+   "name": "A_identity_truth_identity",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 15,
+   "K": 15,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_identity_truth_unified",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 15,
+   "K": 15,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "ALIAS_OF_IDENTITY"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "B_cheap_identity_bypasses_discovery_on_tiny_exact_clones",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ]
+  },
+  {
+   "name": "B_exact_quotient_selected_decoded",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "exact",
+     "COMPLETE"
+    ]
+   ],
+   "published": 24,
+   "detail": "ok",
+   "cands": [
+    [
+     "identity",
+     24
+    ],
+    [
+     "exact",
+     12
+    ]
+   ]
+  },
+  {
+   "name": "B_approx_quotient_selected_decoded",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "ALIAS_OF_IDENTITY"
+    ],
+    [
+     "discover_fast",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "approx(identity)",
+     "COMPLETE"
+    ]
+   ],
+   "published": 24,
+   "max_width": 0.0004418863904493975,
+   "detail": "ok",
+   "solved": [
+    "approx(identity)"
+   ]
+  },
+  {
+   "name": "B_same_publisher_identity_vs_approx_consistent",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "C_composition_exact_then_approx_native",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "READY"
+    ],
+    [
+     "discover_fast",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "approx(exact)",
+     "COMPLETE"
+    ]
+   ],
+   "published": 36,
+   "K": 36,
+   "exact_states": 16,
+   "approx_states": 8,
+   "solved": [
+    "approx(exact)"
+   ],
+   "Z": {
+    "lo": "2285665280734691725335320820327/2115620184325601055735808",
+    "hi": "34943142862991136811683861836898561000310090005217280/32321793715579470245100433702994584992802666781",
+    "positive": true
+   },
+   "detail": "ok",
+   "note": "8 -> 4 exact (2 clones per class) -> 2 approx; the factorless zero-mass states publish EXACT 0 through the fixed-row map; the scalar 3/7 enters once"
+  },
+  {
+   "name": "C_composition_plain_run_sound",
+   "ok": true,
+   "solved": [
+    "identity"
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "C_exact_stage_reduces_8_to_4",
+   "ok": true,
+   "ccards": [
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  {
+   "name": "C_two_stage_lift_sandwich",
+   "ok": true,
+   "Z": 1080686.1983296794,
+   "Z_L": 19866.33250375489,
+   "Z_U": 137638135.72774327
+  },
+  {
+   "name": "D_unknown_quality_not_impossible",
+   "ok": true,
+   "unknown_candidates": [],
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "detail": "ok",
+   "note": "identity wins on this tiny generic model; approx quality is recorded as unknown, never impossible"
+  },
+  {
+   "name": "D_unknown_quality_useful_query_specific_bound",
+   "ok": true,
+   "R": 180.26666666666668,
+   "worst_width_bound": 0.9889665318131666,
+   "min_row_width": 0.000126056445150678,
+   "max_row_width": 0.9876805360260064,
+   "published_rows": 0,
+   "note": "global worst-case bound fails 2 eps, yet the one-solve interval of the improbable coordinate is far inside the contract: quality UNKNOWN is the right label"
+  },
+  {
+   "name": "D_bounded_probe_under_pessimistic_identity",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "ALIAS_OF_IDENTITY"
+    ],
+    [
+     "discover_fast",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "approx(identity)",
+     "PARTIAL"
+    ],
+    [
+     "solve_upper",
+     "approx(identity)",
+     "PARTIAL"
+    ],
+    [
+     "refine",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "refine1(identity)",
+     "PARTIAL"
+    ],
+    [
+     "solve_upper",
+     "refine1(identity)",
+     "PARTIAL"
+    ],
+    [
+     "refine",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "refine2(identity)",
+     "PARTIAL"
+    ],
+    [
+     "solve_upper",
+     "refine2(identity)",
+     "PARTIAL"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "decisions": [
+    "exploration with no affordable incumbent (step 5, P0)",
+    "exploration with no affordable incumbent (step 5, P0)",
+    "exploration with no affordable incumbent (step 5, P0)",
+    "exploration with no affordable incumbent (step 5, P0)"
+   ],
+   "detail": "ok",
+   "outcome": "COMPLETE"
+  },
+  {
+   "name": "E_tolerance_1/20",
+   "ok": true,
+   "eps": "1/20",
+   "solved": [
+    "approx(identity)"
+   ],
+   "approx_promising": [
+    [
+     "approx(identity)",
+     true
+    ]
+   ],
+   "max_width": 0.0004418863904493975,
+   "max_point_radius": 0.0004418863904493975,
+   "detail": "ok"
+  },
+  {
+   "name": "E_tolerance_1/200",
+   "ok": true,
+   "eps": "1/200",
+   "solved": [
+    "approx(identity)"
+   ],
+   "approx_promising": [
+    [
+     "approx(identity)",
+     true
+    ]
+   ],
+   "max_width": 0.0004418863904493975,
+   "max_point_radius": 0.0004418863904493975,
+   "detail": "ok"
+  },
+  {
+   "name": "E_tolerance_1/2000",
+   "ok": true,
+   "eps": "1/2000",
+   "solved": [
+    "approx(identity)"
+   ],
+   "approx_promising": [
+    [
+     "approx(identity)",
+     true
+    ]
+   ],
+   "max_width": 0.0004418863904493975,
+   "max_point_radius": 0.0004418863904493975,
+   "detail": "ok"
+  },
+  {
+   "name": "F_upper_refusal_retains_lower_identity_can_win",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "ALIAS_OF_IDENTITY"
+    ],
+    [
+     "discover_fast",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "approx(identity)",
+     "PARTIAL"
+    ],
+    [
+     "solve_upper",
+     "approx(identity)",
+     "REFUSED_MEMORY"
+    ],
+    [
+     "refine",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "refine1(identity)",
+     "PARTIAL"
+    ],
+    [
+     "solve_upper",
+     "refine1(identity)",
+     "REFUSED_MEMORY"
+    ],
+    [
+     "refine",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "refine2(identity)",
+     "PARTIAL"
+    ],
+    [
+     "solve_upper",
+     "refine2(identity)",
+     "REFUSED_MEMORY"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "outcome": "COMPLETE",
+   "detail": "ok"
+  },
+  {
+   "name": "G_exact_allowance_expiry_other_candidates_usable",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "REFUSED_ALLOWANCE_EXPIRED"
+    ],
+    [
+     "discover_fast",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "approx(identity)",
+     "COMPLETE"
+    ]
+   ],
+   "detail": "ok",
+   "solved": [
+    "approx(identity)"
+   ],
+   "note": "the slow exact discovery is CALLED, expires at its allowance, is NOT an executable candidate, and the remaining candidates (identity / FAST) complete the task"
+  },
+  {
+   "name": "G_profile_byte_refusal_identity_usable",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "ALIAS_OF_IDENTITY"
+    ],
+    [
+     "discover_fast",
+     "identity",
+     "REFUSED_MEMORY"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "detail": "ok",
+   "note": "FAST discovery is CALLED and refused on bytes; identity then completes"
+  },
+  {
+   "name": "G_numeric_range_typed",
+   "ok": true,
+   "outcome": "REFUSED",
+   "refusal": null,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "ALIAS_OF_IDENTITY"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "REFUSED_RANGE"
+    ],
+    [
+     "discover_fast",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "approx(identity)",
+     "REFUSED_RANGE"
+    ]
+   ]
+  },
+  {
+   "name": "H_optional_cannot_spend_reserved_allowance",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "KILLED_GLOBAL_DEADLINE"
+    ]
+   ],
+   "outcome": "DEADLINE",
+   "note": "the injected 5 s construction exceeds its allowance and the admission stop: nothing is published late; with a real clock identity would still be run"
+  },
+  {
+   "name": "H_forecast_miss_charged_and_recorded",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "REFUSED_ALLOWANCE_EXPIRED"
+    ],
+    [
+     "discover_fast",
+     null,
+     "READY"
+    ],
+    [
+     "solve_lower",
+     "approx(identity)",
+     "COMPLETE"
+    ]
+   ],
+   "discover_actual_s": 0.20000718099981896,
+   "estimate_s": 0.001698311883956194,
+   "wall": 0.20527125700027682,
+   "detail": "ok"
+  },
+  {
+   "name": "H_identical_action_not_rerun_alias",
+   "ok": true,
+   "native": 1,
+   "solved": [
+    "identity"
+   ],
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ]
+  },
+  {
+   "name": "H_absolute_budget_never_restarts",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "wall": 10.000072498998634
+  },
+  {
+   "name": "I_point_error_repro_unified",
+   "ok": true,
+   "published": 12,
+   "max_point_error": 4.445271418523527e-15,
+   "radius": 8.881784197001252e-15,
+   "solved": [
+    "identity"
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "I_point_error_repro_identity",
+   "ok": true,
+   "published": 12,
+   "max_point_error": 4.445271418523527e-15,
+   "radius": 8.881784197001252e-15,
+   "solved": [
+    "identity"
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "I_J_box",
+   "ok": true
+  },
+  {
+   "name": "I_midpoint_fallback",
+   "ok": true
+  },
+  {
+   "name": "J_expired_entry",
+   "ok": true,
+   "outcome": "DEADLINE"
+  },
+  {
+   "name": "J_crossing_during_recovery_refused",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "discover_exact",
+     null,
+     "ALIAS_OF_IDENTITY"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "SOLVED_RECOVERY_DEADLINE"
+    ]
+   ]
+  },
+  {
+   "name": "J_crossing_in_final_assembly_refused",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "late": "hard deadline expired before the final sample"
+  },
+  {
+   "name": "J_early_refusal_before_canonicalization",
+   "ok": true,
+   "refusal": {
+    "kind": "MEMORY",
+    "reason": "constructor budget: 0 live + 328 for unary weights > 1"
+   }
+  },
+  {
+   "name": "J_genuine_zero_evidence",
+   "ok": true,
+   "outcome": "ZERO_EVIDENCE",
+   "solved": [
+    "identity"
+   ],
+   "Z": {
+    "lo": "0",
+    "hi": "0",
+    "positive": false
+   }
+  },
+  {
+   "name": "J_zero_lower_positive_upper_no_witness",
+   "ok": true,
+   "statuses": [
+    "LOWER_ZERO_MASS",
+    "UPPER_SOLVED_NO_LOWER_WITNESS"
+   ],
+   "positive_mass_witness": null,
+   "Z": "2",
+   "Z_U_lo": "9007199254740987/2251799813685248",
+   "mixed": true,
+   "R": null,
+   "identity": "COMPLETE",
+   "note": "Z_L = 0 < Z = 2 <= Z_U = 4: both solves run, no witness, no row, no defect; identity completes"
+  },
+  {
+   "name": "K_multi_candidate_accounting",
+   "ok": true,
+   "peak": 82816,
+   "cumulative": 146400,
+   "live_end": 80584,
+   "ledger_identity": true,
+   "charges": [
+    [
+     "identity",
+     0
+    ],
+    [
+     "exact_quotient(=identity)",
+     26304
+    ],
+    [
+     "approx(identity)",
+     28928
+    ],
+    [
+     "refine1(identity)",
+     10568
+    ],
+    [
+     "refine2(identity)",
+     12384
+    ]
+   ]
+  },
+  {
+   "name": "K_two_refinements_retain_and_charge",
+   "ok": true,
+   "charges": [
+    [
+     "identity",
+     0
+    ],
+    [
+     "approx(identity)",
+     28928
+    ],
+    [
+     "refine1(identity)",
+     10568
+    ],
+    [
+     "refine2(identity)",
+     12384
+    ]
+   ],
+   "live": [
+    31328,
+    41896,
+    54280
+   ],
+   "ledger_identity": true
+  },
+  {
+   "name": "K_single_guarded_order_volume_pass",
+   "ok": true,
+   "charged_peak": 2894456,
+   "traced_peak": 2501984,
+   "order_identical": true
+  },
+  {
+   "name": "K_optimistic_estimate_guarded",
+   "ok": true,
+   "refusal": "DEADLINE",
+   "traced": 4306
+  },
+  {
+   "name": "K_optimistic_estimate_memory_admitted",
+   "ok": true,
+   "refusal": null,
+   "charged": 71800,
+   "traced": 51568,
+   "note": "along the ADMITTED leaf-first identity order the star needs no hub clique: the pass is cheap and its charge covers the traced bytes (the reviewer's natural-order clique is no longer built); a refusal is the other acceptable outcome"
+  },
+  {
+   "name": "K_optimistic_estimate_refuses_under_tiny_cap",
+   "ok": true,
+   "refusal": "MEMORY"
+  },
+  {
+   "name": "K_8x8x8x8_profile_refusal_reused",
+   "ok": true
+  },
+  {
+   "name": "K_expired_150_clique_refuses_at_entry",
+   "ok": true
+  },
+  {
+   "name": "R4_api_success_boundary_enforces_hard_deadline",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "late": "deadline expired at the final assembly entry"
+  },
+  {
+   "name": "R5_reserve_only_for_usable_alternative",
+   "ok": true,
+   "unusable": "execute b (step 6: no usable alternative after the allowance: remaining work deadline)",
+   "usable": "execute b (step 6: reserved 2 T_b, a usable alternative remains)"
+  },
+  {
+   "name": "C1_construction_refusal_releases_temporaries_identity_completes",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 16,
+   "refusals": [
+    [
+     "discover_exact",
+     null,
+     "REFUSED_MEMORY"
+    ],
+    [
+     "discover_fast",
+     "identity",
+     "REFUSED_MEMORY"
+    ]
+   ],
+   "estimation_refusals": [],
+   "ledger_identity": true,
+   "live_end": 2400,
+   "detail": "ok",
+   "note": "the reviewer's 28,960 B cap fixture: discoveries refuse MEMORY, their temporaries are released, an estimator refusal is isolated, identity completes 16 / 16 (v0.2 returned REFUSED 0 / 16)"
+  },
+  {
+   "name": "C1_refused_discovery_leaves_live_unchanged",
+   "ok": true,
+   "probes": [
+    {
+     "extra_cap": 2000,
+     "refusal": "MEMORY",
+     "live_before": 2400,
+     "live_after": 2400,
+     "cumulative": 2400,
+     "charged_before_refusal": 0
+    },
+    {
+     "extra_cap": 8000,
+     "refusal": "MEMORY",
+     "live_before": 2400,
+     "live_after": 2400,
+     "cumulative": 2400,
+     "charged_before_refusal": 0
+    },
+    {
+     "extra_cap": 16000,
+     "refusal": "MEMORY",
+     "live_before": 2400,
+     "live_after": 2400,
+     "cumulative": 15456,
+     "charged_before_refusal": 13056
+    },
+    {
+     "extra_cap": 26560,
+     "refusal": "MEMORY",
+     "live_before": 2400,
+     "live_after": 2400,
+     "cumulative": 28512,
+     "charged_before_refusal": 26112
+    }
+   ]
+  },
+  {
+   "name": "C1_graph_pass_releases_charge_on_refusal",
+   "ok": true,
+   "refusal": "MEMORY",
+   "live_after": 0,
+   "cumulative": 299896
+  },
+  {
+   "name": "C2_factorless_rows_not_published_after_expiry",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "suppressed": null,
+   "late": "deadline expired at the final assembly entry"
+  },
+  {
+   "name": "C2_single_authoritative_final_sample",
+   "ok": true,
+   "direct_clock_reads_in_fin": 1,
+   "outcome": "DEADLINE",
+   "wall_s": 10.001,
+   "respected": false,
+   "note": "wall_s, in_process_total_s and hard_deadline_respected come from ONE sample; a crossing at that sample suppresses every row"
+  },
+  {
+   "name": "C2_empty_query_success_boundary",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "note": "a collapsed (no retained variable) task entered after its hard deadline publishes nothing"
+  },
+  {
+   "name": "C3_inadmissible_alternative_does_not_cut_incumbent",
+   "ok": true,
+   "inadmissible": "execute b (step 6: no usable alternative after the allowance: remaining work deadline)",
+   "admitted": "execute b (step 6: reserved 2 T_b, a usable alternative remains)",
+   "optional_f1": [
+    {
+     "name": "solve_lower_unknown",
+     "cand": "approx(memory_inadmissible)",
+     "D_s": 0.1,
+     "S_s": 0.0,
+     "q_s": 0.025,
+     "eligible": false,
+     "admitted": false
+    }
+   ]
+  },
+  {
+   "name": "C2b_expiry_during_final_diagnostics_2vars",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "K": 4,
+   "diagnostics_cleared": true,
+   "fired": 24
+  },
+  {
+   "name": "C2b_expiry_during_final_diagnostics_3vars",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "K": 6,
+   "diagnostics_cleared": true,
+   "fired": 36
+  },
+  {
+   "name": "L_mismatched_decoder_rejected",
+   "ok": true
+  },
+  {
+   "name": "L_cross_candidate_coordinate_sets_rejected",
+   "ok": true,
+   "note": "the accumulator refuses to join different original coordinate sets (Defect)"
+  },
+  {
+   "name": "L_permutation_0",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "L_permutation_1",
+   "ok": true,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "COMPLETE"
+    ]
+   ],
+   "detail": "ok"
+  }
+ ],
+ "all_ok": true,
+ "utc": "2026-11-28T07:45:49Z",
+ "wall_s": 1.5544869449986436,
+ "n": 57,
+ "n_ok": 57
+}

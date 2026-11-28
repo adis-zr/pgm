@@ -1,0 +1,20 @@
+[
+  {
+    "file": "PRIMARY_RUN.zip",
+    "sha256": "cfd8aaa5cd5ba669b5a964e7a66cca720ff4ede5291abfc6752fafb79137349b",
+    "bytes": 44056283,
+    "members": 5904
+  },
+  {
+    "file": "DEVELOPMENT_RUN.zip",
+    "sha256": "c11cfec7f0a093c5d81640e76833a14ead811912f06d27b9d479f756fa0de61e",
+    "bytes": 5611594,
+    "members": 286
+  },
+  {
+    "file": "QUALIFICATION_EVIDENCE.zip",
+    "sha256": "80763ba0305511bcbddc757e34019372ec0cf3e6a62138361c560b9cb0df5ffd",
+    "bytes": 1366081,
+    "members": 204
+  }
+]

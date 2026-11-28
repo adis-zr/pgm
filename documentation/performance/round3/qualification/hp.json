@@ -1,0 +1,889 @@
+{
+ "checks": [
+  {
+   "name": "A_exact_cycle6_c4_FAST",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 1.354472090042691e-14,
+   "wall": 0.019,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_cycle6_c4_FIT",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 1.354472090042691e-14,
+   "wall": 0.02,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_identity_exact_cycle6_c4",
+   "ok": true,
+   "coarse_cards": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "reduced": true
+  },
+  {
+   "name": "A_exact_quotient_reduces_exact_cycle6_c4",
+   "ok": true,
+   "coarse_cards": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "name": "A_perturbed_cycle6_c4_FAST",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 0.0004271600269489806,
+   "wall": 0.023,
+   "witnesses": [
+    [
+     "fast_baseline",
+     "COMPLETE_ONE_SOLVE"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_perturbed_cycle6_c4_FIT",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 0.0004271600269489806,
+   "wall": 0.024,
+   "witnesses": [
+    [
+     "fast_baseline",
+     "COMPLETE_ONE_SOLVE"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_identity_perturbed_cycle6_c4",
+   "ok": true,
+   "coarse_cards": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "reduced": false
+  },
+  {
+   "name": "A_generic_cycle6_c4_FAST",
+   "ok": true,
+   "outcome": "REFUSED",
+   "published": 0,
+   "K": 24,
+   "max_width": 0.0,
+   "wall": 0.037,
+   "witnesses": [
+    [
+     "fast_baseline",
+     "PARTIAL"
+    ],
+    [
+     "refinement_1",
+     "PARTIAL"
+    ],
+    [
+     "refinement_2",
+     "PARTIAL"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_generic_cycle6_c4_FIT",
+   "ok": true,
+   "outcome": "REFUSED",
+   "published": 0,
+   "K": 24,
+   "max_width": 0.0,
+   "wall": 0.324,
+   "witnesses": [
+    [
+     "fast_baseline",
+     "PARTIAL"
+    ],
+    [
+     "fit_gauge",
+     "PARTIAL"
+    ],
+    [
+     "refinement_1",
+     "PARTIAL"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_identity_generic_cycle6_c4",
+   "ok": true,
+   "coarse_cards": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "reduced": false
+  },
+  {
+   "name": "A_exact_grid2x3_c4_FAST",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 1.176836406102666e-14,
+   "wall": 0.02,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_grid2x3_c4_FIT",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 1.176836406102666e-14,
+   "wall": 0.02,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_identity_exact_grid2x3_c4",
+   "ok": true,
+   "coarse_cards": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "reduced": true
+  },
+  {
+   "name": "A_exact_quotient_reduces_exact_grid2x3_c4",
+   "ok": true,
+   "coarse_cards": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "name": "A_exact_cycle4_c6_k3_FAST",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 1.4210854715202004e-14,
+   "wall": 0.019,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_cycle4_c6_k3_FIT",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 24,
+   "K": 24,
+   "max_width": 1.4210854715202004e-14,
+   "wall": 0.019,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_identity_exact_cycle4_c6_k3",
+   "ok": true,
+   "coarse_cards": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "reduced": true
+  },
+  {
+   "name": "A_exact_quotient_reduces_exact_cycle4_c6_k3",
+   "ok": true,
+   "coarse_cards": [
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "name": "A_perturbed_cycle5_c6_k3_FAST",
+   "ok": true,
+   "outcome": "PARTIAL",
+   "published": 6,
+   "K": 30,
+   "max_width": 0.0046928099313316984,
+   "wall": 0.042,
+   "witnesses": [
+    [
+     "fast_baseline",
+     "PARTIAL"
+    ],
+    [
+     "refinement_1",
+     "PARTIAL"
+    ],
+    [
+     "refinement_2",
+     "PARTIAL"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_perturbed_cycle5_c6_k3_FIT",
+   "ok": true,
+   "outcome": "REFUSED",
+   "published": 0,
+   "K": 30,
+   "max_width": 0.0,
+   "wall": 0.338,
+   "witnesses": [
+    [
+     "fast_baseline",
+     "PARTIAL"
+    ],
+    [
+     "fit_gauge",
+     "PARTIAL"
+    ],
+    [
+     "refinement_1",
+     "PARTIAL"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_identity_perturbed_cycle5_c6_k3",
+   "ok": true,
+   "coarse_cards": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "reduced": false
+  },
+  {
+   "name": "A_exact_cycle5_c4_nounary_FAST",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 20,
+   "K": 20,
+   "max_width": 1.199040866595169e-14,
+   "wall": 0.021,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_cycle5_c4_nounary_FIT",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 20,
+   "K": 20,
+   "max_width": 1.199040866595169e-14,
+   "wall": 0.019,
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "A_exact_identity_exact_cycle5_c4_nounary",
+   "ok": true,
+   "coarse_cards": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "reduced": true
+  },
+  {
+   "name": "A_exact_quotient_reduces_exact_cycle5_c4_nounary",
+   "ok": true,
+   "coarse_cards": [
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "name": "B_structure_mix_FAST",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 13,
+   "K": 13,
+   "detail": "ok",
+   "guarantee": "DETERMINISTIC",
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ]
+  },
+  {
+   "name": "B_structure_mix_FIT",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 13,
+   "K": 13,
+   "detail": "ok",
+   "guarantee": "DETERMINISTIC",
+   "witnesses": [
+    [
+     "exact_quotient",
+     "SOLVED"
+    ]
+   ]
+  },
+  {
+   "name": "B_repeated_occurrence_diagonal",
+   "ok": true,
+   "outcome": "REFUSED",
+   "published": 0,
+   "detail": "ok",
+   "canonical_Z_equals_enumerated": true
+  },
+  {
+   "name": "C_zero_global_mass_xor3",
+   "ok": true,
+   "outcome": "REFUSED",
+   "witness": null,
+   "note": "no approximate proposer (factor 0 has a zero entry: the positive-log proposer is unavailable)"
+  },
+  {
+   "name": "C_hard_xor4",
+   "ok": true,
+   "outcome": "REFUSED",
+   "published": 0,
+   "proposals": {
+    "fit": {
+     "attempted": false,
+     "status": "NOT_REACHED"
+    },
+    "approximate": {
+     "status": "SKIPPED",
+     "reason": "factor 0 has a zero entry: the positive-log proposer is unavailable"
+    }
+   },
+   "detail": "ok"
+  },
+  {
+   "name": "C_mixed_zero_cells",
+   "ok": true,
+   "outcome": "REFUSED",
+   "published": 0,
+   "exact_quotient_cards": [
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "detail": "ok",
+   "proposals": {
+    "fit": {
+     "attempted": false,
+     "status": "NOT_REACHED"
+    },
+    "approximate": {
+     "status": "SKIPPED",
+     "reason": "factor 0 has a zero entry: the positive-log proposer is unavailable"
+    }
+   }
+  },
+  {
+   "name": "C_mixed_cell_envelope_sandwich",
+   "ok": true,
+   "Z_L": 0.5331550911068916,
+   "Z": 63.39028431172483,
+   "Z_U": 792.8726265504956
+  },
+  {
+   "name": "D_source_gauge_identity",
+   "ok": true
+  },
+  {
+   "name": "D_envelope_equality_and_sandwich",
+   "ok": true,
+   "rho": 0.999565179519404,
+   "R": 1.0006105383316275
+  },
+  {
+   "name": "D_decoder_composition_numerators",
+   "ok": true
+  },
+  {
+   "name": "D_one_solve_finite_R_bound",
+   "ok": true,
+   "max_width": 0.0003051659908151574,
+   "bound": 0.0003051760049892281
+  },
+  {
+   "name": "D_two_solve_inside_one_solve",
+   "ok": true
+  },
+  {
+   "name": "D_singleton_refinement_exact",
+   "ok": true
+  },
+  {
+   "name": "D_perturbed_end_to_end",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 20,
+   "max_width": 0.00030516599082242024,
+   "detail": "ok"
+  },
+  {
+   "name": "E_class_constant_gauge_invariance",
+   "ok": true
+  },
+  {
+   "name": "E_cross_ratio_obstruction_rho_1_8",
+   "ok": true,
+   "rho": "1/8"
+  },
+  {
+   "name": "E_hard_xor_log_fit_refusal",
+   "ok": true,
+   "proposals": {
+    "fit": {
+     "attempted": false,
+     "status": "NOT_REACHED"
+    },
+    "approximate": {
+     "status": "SKIPPED",
+     "reason": "factor 0 has a zero entry: the positive-log proposer is unavailable"
+    }
+   },
+   "outcome": "REFUSED"
+  },
+  {
+   "name": "E_generic3_fit_attempted_sound_retains_intersection",
+   "ok": true,
+   "fit": {
+    "attempted": true,
+    "refused": null,
+    "kept": [
+     "fit",
+     "fit",
+     "fit"
+    ],
+    "R_fast": 994.9591315244767,
+    "R_fit": 434.6257258805706
+   },
+   "fast_witness": {
+    "local_R": 994.9591315244767,
+    "actual_rho": 0.00687672997191802,
+    "max_width": 0.9863647434506726,
+    "status": "PARTIAL"
+   },
+   "fit_witness": {
+    "local_R": 434.6257258805706,
+    "actual_rho": 0.007945065234694737,
+    "max_width": 0.984185908704911,
+    "status": "PARTIAL"
+   },
+   "detail": [
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "name": "E_generic3_surrogate_vs_actual_reported",
+   "ok": true,
+   "local_R_better": true,
+   "actual_rho_fit": 0.007945065234694737,
+   "actual_rho_fast": 0.00687672997191802,
+   "intersection_width_fit_run": 0.984185908704911,
+   "fast_width": 0.9863647434506726
+  },
+  {
+   "name": "E_generic3_fixed_partition_surrogate_vs_actual",
+   "ok": true,
+   "local_R_centering": 3263.6893490851435,
+   "local_R_lp": 1245.9859761875246,
+   "rho_centering": 0.004613660470732497,
+   "rho_lp": 0.0028882282354439756,
+   "lp_better_surrogate": true,
+   "lp_worse_actual_rho": true,
+   "max_width_centering": 0.9908038285587502,
+   "max_width_lp": 0.9942615895046193,
+   "max_width_intersection": 0.9908038285587502
+  },
+  {
+   "name": "F_forward_constant_child_coupling_8_1_1_8",
+   "ok": true,
+   "truth_Y1": "40/47",
+   "outcome": "REFUSED",
+   "published": 0,
+   "detail": "ok"
+  },
+  {
+   "name": "F_forward_constant_child_coupling_1_8_8_1",
+   "ok": true,
+   "truth_Y1": "5/61",
+   "outcome": "REFUSED",
+   "published": 0,
+   "detail": "ok"
+  },
+  {
+   "name": "G_permutation_0",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 20,
+   "detail": "ok"
+  },
+  {
+   "name": "G_permutation_1",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 20,
+   "detail": "ok"
+  },
+  {
+   "name": "G_permutation_2",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 20,
+   "detail": "ok"
+  },
+  {
+   "name": "H_zero_scale_rejected",
+   "ok": true,
+   "err": "invalid scale on factor 0 axis 0"
+  },
+  {
+   "name": "H_noncanonical_partition_rejected",
+   "ok": true
+  },
+  {
+   "name": "H_corrupted_decoder_detected",
+   "ok": true
+  },
+  {
+   "name": "H_corrupted_extrema_detected",
+   "ok": true
+  },
+  {
+   "name": "H_binding_matches_file",
+   "ok": true
+  },
+  {
+   "name": "I_deadline_refusal_no_late_publication",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "wall": 0.0522,
+   "refusal": {
+    "kind": "DEADLINE",
+    "reason": "deadline expired in the refinement scan"
+   }
+  },
+  {
+   "name": "I_bit_cap_refusal",
+   "ok": true,
+   "refusal": {
+    "kind": "BITS",
+    "reason": "rational quotient would exceed 40 bits"
+   }
+  },
+  {
+   "name": "I_constructor_byte_refusal",
+   "ok": true,
+   "refusal": {
+    "kind": "MEMORY",
+    "reason": "constructor budget: 3000 live + 15104 for exact profile signatures of factor 0 (2 axes x 16 entries retained simultaneously) > 4096"
+   }
+  },
+  {
+   "name": "J_feature_intervals_contain_truth",
+   "ok": true,
+   "n": 3
+  },
+  {
+   "name": "J_feature_width_theorem",
+   "ok": true
+  },
+  {
+   "name": "J_feature_one_solve_sharper_bound",
+   "ok": true
+  },
+  {
+   "name": "J_gradient_box_linear_max_equals_corners",
+   "ok": true
+  },
+  {
+   "name": "J_descent_step_sufficient_condition_checked",
+   "ok": true,
+   "certified_descent": true,
+   "bound": "-88316156129680082973560136631556272831475977801327796445853684886022765098950727993658098303610663514669865011998531077998601853853927485624526965242588771168782474049865320796742903776645944812778642641809291109230064705072257752773080799154862535/3955151098488993407442092727394064042205616998723909887998742007708380616788218316978157844819863428057528629472664994149042861310427430215700871948356882482205696245476130061822276915649167898906806025049942223477228262026668337509854331319418241024",
+   "beta": "65/4"
+  },
+  {
+   "name": "K_lp_fit_within_allowance",
+   "ok": true,
+   "fit": {
+    "attempted": true,
+    "refused": null,
+    "worker_setup_s": 0.2522414819977712,
+    "proposal_s": 0.26575371399667347,
+    "elapsed_s": 0.26901926699792966,
+    "kept_per_factor": [
+     "fit",
+     "fit",
+     "fit",
+     "fit",
+     "fit",
+     "fit"
+    ],
+    "local_R_fast": 9059.680770617928,
+    "local_R_fit": 2778.2638496949216
+   },
+   "factors": [
+    [
+     "ok",
+     0.0025472909983363934
+    ],
+    [
+     "ok",
+     0.00224672700278461
+    ],
+    [
+     "ok",
+     0.0013492739999492187
+    ],
+    [
+     "ok",
+     0.0012368149982648902
+    ],
+    [
+     "ok",
+     0.0012210909990244545
+    ],
+    [
+     "ok",
+     0.0012689830000454094
+    ]
+   ]
+  },
+  {
+   "name": "L_point_error_repro_epsilon_safe",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 12,
+   "max_point_error": 0.0014381525317747165,
+   "detail": "ok"
+  },
+  {
+   "name": "L_already_expired_factorless_refused",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "refusal": {
+    "kind": "DEADLINE",
+    "reason": "deadline expired at the compiler entry"
+   }
+  },
+  {
+   "name": "L_fresh_1ms_factorless_2000",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "wall_s": 0.0025246260011044797,
+   "polls": 5,
+   "note": "diagnostic timing fixture; the deterministic clock checks below establish the invariant"
+  },
+  {
+   "name": "L_clock_crossing_in_final_assembly_refused",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "wall_s": 2.0,
+   "late": "deadline expired before committing the published rows"
+  },
+  {
+   "name": "L_clock_crossing_before_publication_refused",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "published": 0,
+   "wall_s": 0.0
+  },
+  {
+   "name": "L_early_constructor_refusal_typed",
+   "ok": true,
+   "outcome": "REFUSED",
+   "refusal": {
+    "kind": "MEMORY",
+    "reason": "constructor budget: 0 live + 328 for unary weights > 1"
+   }
+  },
+  {
+   "name": "L_early_deadline_refusal_typed",
+   "ok": true,
+   "outcome": "DEADLINE",
+   "refusal": {
+    "kind": "DEADLINE",
+    "reason": "deadline expired at the compiler entry"
+   }
+  },
+  {
+   "name": "L_numeric_proposal_contained",
+   "ok": true,
+   "outcome": "REFUSED",
+   "refusal": {
+    "kind": "RANGE",
+    "reason": "source conversion out of the supported binary64 range after exact scaling (the dynamic range inside one factor exceeds binary64)"
+   },
+   "published": 0
+  },
+  {
+   "name": "L_wide_table_admissible_sound",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "published": 4,
+   "detail": "ok",
+   "refusal": null
+  },
+  {
+   "name": "L_exact_profile_admission",
+   "ok": true,
+   "refused_under_600000B": "MEMORY",
+   "traced_before_refusal_bytes": 1888,
+   "charged_peak_128MiB": 5651712,
+   "traced_peak_128MiB": 4025064,
+   "coverage_ratio": 1.4,
+   "classes": 4
+  },
+  {
+   "name": "L_expired_graph_refuses_before_materialization",
+   "ok": true,
+   "status": "DEADLINE",
+   "polls": 1,
+   "traced_bytes": 2345
+  },
+  {
+   "name": "L_graph_charge_covers_traced",
+   "ok": true,
+   "charged_peak": 2894456,
+   "traced_peak": 2501524,
+   "ratio": 1.16
+  },
+  {
+   "name": "L_approximate_profiles_precharged",
+   "ok": true,
+   "charged": 104448,
+   "traced": 64048
+  },
+  {
+   "name": "L_approximate_profiles_expired_refuse",
+   "ok": true
+  },
+  {
+   "name": "L_J_box_normalization",
+   "ok": true,
+   "pts": [
+    "1/200",
+    "199/200"
+   ],
+   "how": "J_normalized"
+  },
+  {
+   "name": "L_J_box_midpoint_fallback",
+   "ok": true,
+   "pts": [
+    "1/200",
+    "1/200",
+    "199/200"
+   ],
+   "how": "midpoints"
+  }
+ ],
+ "all_ok": true,
+ "utc": "2026-11-28T07:45:44Z",
+ "wall_s": 4.477821352000319,
+ "n": 80,
+ "n_ok": 80
+}

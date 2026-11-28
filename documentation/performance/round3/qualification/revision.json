@@ -1,0 +1,328 @@
+{
+ "checks": [
+  {
+   "name": "S1_P0_skips_constructor_over_quarter",
+   "ok": true,
+   "chosen": "solve_lower",
+   "exact_optional": {
+    "name": "discover_exact",
+    "cand": null,
+    "D_s": 0.9,
+    "S_s": 0.0547,
+    "q_s": 0.25,
+    "eligible": false,
+    "admitted": true,
+    "forecast_bypassed": false
+   },
+   "why": "bounded attempt of the cheapest admitted exact / promising solve on the remaining work dea"
+  },
+  {
+   "name": "S1_P1_attempts_constructor_over_quarter_and_completes",
+   "ok": true,
+   "first": {
+    "chosen": "discover_exact",
+    "allowance": 0.25,
+    "bypassed": true,
+    "why": "exploration with no affordable incumbent (step 5, P1; the time forecast D > W/4 is bypassed for this"
+   },
+   "second": {
+    "chosen": "solve_lower",
+    "cand": "exact"
+   },
+   "solved": [
+    "exact"
+   ]
+  },
+  {
+   "name": "S2_allowance_expiry_local_release_attempt_consumed",
+   "ok": true,
+   "status": "REFUSED_ALLOWANCE_EXPIRED",
+   "live_before": 3600,
+   "live_after": 3600,
+   "n_exact_disc": 1,
+   "allowance": 0.15
+  },
+  {
+   "name": "S2_identity_still_available_after_expiry",
+   "ok": true,
+   "chosen": "identity"
+  },
+  {
+   "name": "S3_estimation_refusal_unavailable_under_P1",
+   "ok": true,
+   "optional": [
+    "discover_exact"
+   ],
+   "refusals": [
+    {
+     "action": "discover_fast",
+     "kind": "MEMORY",
+     "reason": "injected estimator refusal",
+     "t_s": 0.0006
+    },
+    {
+     "action": "discover_fast",
+     "kind": "MEMORY",
+     "reason": "injected estimator refusal",
+     "t_s": 0.0006
+    }
+   ]
+  },
+  {
+   "name": "S3_failed_constructor_unavailable_under_P1",
+   "ok": true,
+   "optional": []
+  },
+  {
+   "name": "S4_unknown_quality_solve_over_quarter_ineligible",
+   "ok": true,
+   "unknown": [
+    {
+     "name": "solve_lower_unknown",
+     "cand": "approx(identity)",
+     "D_s": 0.9,
+     "S_s": 0.0,
+     "q_s": 0.25,
+     "eligible": false,
+     "admitted": true,
+     "forecast_bypassed": false
+    }
+   ],
+   "chosen": "identity",
+   "why": "bounded attempt of the cheapest admitted exact / promising solve on the remainin"
+  },
+  {
+   "name": "S4_inadmissible_alternative_no_cut_P1",
+   "ok": true,
+   "why": "execute b (step 6: no usable alternative after the allowance: remaining work deadline)"
+  },
+  {
+   "name": "S4_admitted_alternative_cuts_P1",
+   "ok": true,
+   "competing": [
+    "solve_lower_unknown"
+   ]
+  },
+  {
+   "name": "S4_speculative_constructor_cannot_newly_cut_affordable_incumbent",
+   "ok": true,
+   "optional": [
+    [
+     "discover_exact",
+     false,
+     0.025
+    ],
+    [
+     "discover_fast",
+     false,
+     0.025
+    ]
+   ],
+   "why": "execute b (step 6: no usable alternative after the allowance: remaining work deadline)"
+  },
+  {
+   "name": "S5_selection_by_D_plus_S",
+   "ok": true,
+   "chosen": "discover_fast",
+   "exact_DS": 1.4,
+   "fast_DS": 1.05
+  },
+  {
+   "name": "S5_attempt_caps_include_failures_no_restart",
+   "ok": true,
+   "optional": [],
+   "why": "bounded attempt of the cheapest admitted exact / promising solve on the remaining work dea"
+  },
+  {
+   "name": "S6_identical_counts_identical_estimates",
+   "ok": true,
+   "estimate": 0.055470000000000005
+  },
+  {
+   "name": "S6_affine_fit_recovers_intercept_slope",
+   "ok": true,
+   "intercept": 0.009999999999999998,
+   "slope": 3e-07,
+   "residual_norm": 3.1130208807213496e-18
+  },
+  {
+   "name": "S6_timeout_excluded_from_completed_fit",
+   "ok": true,
+   "completed": 2,
+   "censored": [
+    {
+     "file": "m1.json",
+     "kind": "native",
+     "censored": "DEADLINE",
+     "seconds": 0.6
+    }
+   ]
+  },
+  {
+   "name": "S7_full_estimate_composition_one_tail",
+   "ok": true,
+   "parts": {
+    "native_host": 0.0046,
+    "native_kernel": 0.00025,
+    "recovery": 0.00062,
+    "final_tail": 0.05
+   },
+   "with_upper": {
+    "native_host": 0.0046,
+    "native_kernel": 0.00025,
+    "recovery": 0.0006839999999999999,
+    "final_tail": 0.05
+   }
+  },
+  {
+   "name": "S7_constructor_D_excludes_solve_and_tail",
+   "ok": true,
+   "parts": {
+    "intercept": 0.002,
+    "A_ell": 0.000432,
+    "G": 4.8e-05
+   }
+  },
+  {
+   "name": "S8_switches_off_reproduce_P0_R0",
+   "ok": true,
+   "p0": "solve_lower",
+   "ref": "solve_lower"
+  },
+  {
+   "name": "S8_invariants_P0_R1",
+   "ok": true,
+   "late": "DEADLINE",
+   "ledger": true,
+   "outcome": "COMPLETE",
+   "detail": "ok"
+  },
+  {
+   "name": "S8_invariants_P1_R0",
+   "ok": true,
+   "late": "DEADLINE",
+   "ledger": true,
+   "outcome": "COMPLETE",
+   "detail": "ok"
+  },
+  {
+   "name": "S8_invariants_P1_R1",
+   "ok": true,
+   "late": "DEADLINE",
+   "ledger": true,
+   "outcome": "COMPLETE",
+   "detail": "ok"
+  },
+  {
+   "name": "S10_feature_pass_expired_entry_refuses",
+   "ok": true,
+   "refusal": "DEADLINE",
+   "polls": 1,
+   "traced": 3855
+  },
+  {
+   "name": "S10_feature_pass_polls_across_many_small_factors",
+   "ok": true,
+   "refusal": "DEADLINE",
+   "where": "injected after 3 polls (in the feature scope pass)",
+   "n_factors": 11175
+  },
+  {
+   "name": "S10_feature_pass_polls_unary_scan",
+   "ok": true,
+   "polls": 9,
+   "unary_polls": 3,
+   "scope_polls": 3,
+   "retained_vars": 200
+  },
+  {
+   "name": "S10_feature_pass_exhausted_headroom_refuses_and_releases",
+   "ok": true,
+   "refusal": "MEMORY",
+   "live_after": 0
+  },
+  {
+   "name": "S10_feature_pass_scratch_charged_then_released",
+   "ok": true,
+   "peak": 5456,
+   "live": 0
+  },
+  {
+   "name": "S10_feature_pass_in_planner_zero_headroom_refuses",
+   "ok": true,
+   "outcome": "REFUSED",
+   "refusal": {
+    "kind": "MEMORY",
+    "reason": "constructor budget: 3600 live + 272 for feature-pass per-variable scratch (6 ints) > 3600"
+   },
+   "live": 3600,
+   "cap": 3600,
+   "cumulative": 3600
+  },
+  {
+   "name": "S10_native_measurement_preserved_on_recovery_refusal",
+   "ok": true,
+   "native": {
+    "completed": true,
+    "native_total_s": 0.0011,
+    "recovery": false,
+    "censored": "DEADLINE"
+   },
+   "status": "SOLVED_RECOVERY_DEADLINE"
+  },
+  {
+   "name": "S10_status_from_final_validated_snapshot",
+   "ok": true,
+   "outcome": "COMPLETE",
+   "termination": "DEADLINE_PARTIAL",
+   "published": 24,
+   "K": 24,
+   "actions": [
+    [
+     "price",
+     "identity",
+     "PRICED"
+    ],
+    [
+     "solve_lower",
+     "identity",
+     "SOLVED_RECOVERY_DEADLINE"
+    ]
+   ],
+   "detail": "ok"
+  },
+  {
+   "name": "S10_output_timing_persisted",
+   "ok": true,
+   "sidecar": {
+    "output_s": 0.0002924309992522467,
+    "hard_deadline_respected_at_commit": true,
+    "wall_s": null,
+    "in_process_total_s": null,
+    "outcome": "COMPLETE",
+    "published": 1
+   }
+  },
+  {
+   "name": "S10_calibration_dedup_no_repeated_native_dispatch",
+   "ok": true,
+   "dispatched": 2,
+   "skipped": [
+    [
+     "approx(identity)",
+     "exact"
+    ],
+    [
+     "approx(exact)",
+     "exact"
+    ]
+   ],
+   "recovery_only": 2
+  }
+ ],
+ "all_ok": true,
+ "utc": "2026-11-28T07:45:50Z",
+ "wall_s": 0.8126341839997622,
+ "n": 31,
+ "n_ok": 31
+}

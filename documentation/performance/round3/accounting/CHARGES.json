@@ -1,0 +1,5534 @@
+{
+  "schema": "ROUND3_MEASURED_EXECUTION_CHARGES_V1",
+  "scope": "Supervised development, qualification, scoring, primary analysis, independent artifact audit and recorded artifact generation. Interactive inspection, editing, git operations and the disclosed supplemental review analysis are not metered. This is not total labor time.",
+  "phases": {
+    "development": {
+      "receipts": 36,
+      "wall_s": 253.41887920299268,
+      "jobs": [
+        {
+          "jid": "dense-cursor-controls-01|20261128T073422Z|6",
+          "job": "dense-cursor-controls-01",
+          "wall_s": 0.2934921550004219,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "dense-cursor-controls-02|20261128T073455Z|6",
+          "job": "dense-cursor-controls-02",
+          "wall_s": 5.517499040997791,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "round3_harness_controls_1|20261128T073721Z|2",
+          "job": "round3_harness_controls_1",
+          "wall_s": 0.5477680399999372,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "round3_round2_analysis_1|20261128T073748Z|2",
+          "job": "round3_round2_analysis_1",
+          "wall_s": 18.74878723599977,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__BASE_AUTOMATIC__r1|20261128T074603Z|51",
+          "job": "ASIA__BASE_AUTOMATIC__r1",
+          "wall_s": 0.16839636900112964,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__PGM_AUTOMATIC__r1|20261128T074604Z|75",
+          "job": "ASIA__PGM_AUTOMATIC__r1",
+          "wall_s": 0.1569303719988966,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__PGM_AUTOMATIC__r2|20261128T074604Z|99",
+          "job": "ASIA__PGM_AUTOMATIC__r2",
+          "wall_s": 0.15719521199935116,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__BASE_AUTOMATIC__r2|20261128T074604Z|123",
+          "job": "ASIA__BASE_AUTOMATIC__r2",
+          "wall_s": 0.15777074899961008,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__PGM_AUTOMATIC__r1|20261128T074605Z|147",
+          "job": "Grids_11__PGM_AUTOMATIC__r1",
+          "wall_s": 2.387367756000458,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__BASE_AUTOMATIC__r1|20261128T074607Z|171",
+          "job": "Grids_11__BASE_AUTOMATIC__r1",
+          "wall_s": 5.9591798069996,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__BASE_AUTOMATIC__r2|20261128T074613Z|195",
+          "job": "Grids_11__BASE_AUTOMATIC__r2",
+          "wall_s": 5.932443464000244,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__PGM_AUTOMATIC__r2|20261128T074619Z|219",
+          "job": "Grids_11__PGM_AUTOMATIC__r2",
+          "wall_s": 2.202410289999534,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__BASE_AUTOMATIC__r1|20261128T074622Z|243",
+          "job": "Segmentation_13__BASE_AUTOMATIC__r1",
+          "wall_s": 3.083545466997748,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__PGM_AUTOMATIC__r1|20261128T074625Z|267",
+          "job": "Segmentation_13__PGM_AUTOMATIC__r1",
+          "wall_s": 1.2532056870004453,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__PGM_AUTOMATIC__r2|20261128T074626Z|291",
+          "job": "Segmentation_13__PGM_AUTOMATIC__r2",
+          "wall_s": 1.2569067619988346,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__BASE_AUTOMATIC__r2|20261128T074628Z|315",
+          "job": "Segmentation_13__BASE_AUTOMATIC__r2",
+          "wall_s": 3.1050605049968,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__PGM_AUTOMATIC__r1|20261128T074631Z|339",
+          "job": "ObjectDetection_56__PGM_AUTOMATIC__r1",
+          "wall_s": 4.46447492399966,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__BASE_AUTOMATIC__r1|20261128T074636Z|363",
+          "job": "ObjectDetection_56__BASE_AUTOMATIC__r1",
+          "wall_s": 6.3428130649990635,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__BASE_AUTOMATIC__r2|20261128T074642Z|387",
+          "job": "ObjectDetection_56__BASE_AUTOMATIC__r2",
+          "wall_s": 6.44413643399821,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__PGM_AUTOMATIC__r2|20261128T074649Z|411",
+          "job": "ObjectDetection_56__PGM_AUTOMATIC__r2",
+          "wall_s": 4.40205841200077,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r1|20261128T074653Z|435",
+          "job": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r1",
+          "wall_s": 1.929495822001627,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r1|20261128T074656Z|459",
+          "job": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r1",
+          "wall_s": 1.884242144999007,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r2|20261128T074658Z|483",
+          "job": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r2",
+          "wall_s": 1.9742281079998065,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r2|20261128T074700Z|507",
+          "job": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r2",
+          "wall_s": 1.852115921999939,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__PGM_AUTOMATIC__r1|20261128T074702Z|531",
+          "job": "Pedigree_13__PGM_AUTOMATIC__r1",
+          "wall_s": 15.066081807002774,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__BASE_AUTOMATIC__r1|20261128T074717Z|559",
+          "job": "Pedigree_13__BASE_AUTOMATIC__r1",
+          "wall_s": 15.138369396001508,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__BASE_AUTOMATIC__r2|20261128T074733Z|587",
+          "job": "Pedigree_13__BASE_AUTOMATIC__r2",
+          "wall_s": 15.050793854003132,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__PGM_AUTOMATIC__r2|20261128T074748Z|615",
+          "job": "Pedigree_13__PGM_AUTOMATIC__r2",
+          "wall_s": 15.073365070002183,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__BASE_ACCEPTED__r1|20261128T074803Z|643",
+          "job": "Segmentation_12__BASE_ACCEPTED__r1",
+          "wall_s": 16.92000377599834,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__PGM_ACCEPTED__r1|20261128T074820Z|667",
+          "job": "Segmentation_12__PGM_ACCEPTED__r1",
+          "wall_s": 10.536858133997157,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__PGM_ACCEPTED__r2|20261128T074831Z|691",
+          "job": "Segmentation_12__PGM_ACCEPTED__r2",
+          "wall_s": 10.32212405899918,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__BASE_ACCEPTED__r2|20261128T074841Z|715",
+          "job": "Segmentation_12__BASE_ACCEPTED__r2",
+          "wall_s": 15.963731992000248,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__PGM_ACCEPTED__r1|20261128T074857Z|739",
+          "job": "DIABETES__PGM_ACCEPTED__r1",
+          "wall_s": 14.60269204100041,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__BASE_ACCEPTED__r1|20261128T074912Z|763",
+          "job": "DIABETES__BASE_ACCEPTED__r1",
+          "wall_s": 14.761163123999722,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__BASE_ACCEPTED__r2|20261128T074927Z|787",
+          "job": "DIABETES__BASE_ACCEPTED__r2",
+          "wall_s": 14.941922927999258,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__PGM_ACCEPTED__r2|20261128T074942Z|811",
+          "job": "DIABETES__PGM_ACCEPTED__r2",
+          "wall_s": 14.82024927800012,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        }
+      ]
+    },
+    "qualification_analysis_packaging": {
+      "receipts": 6,
+      "wall_s": 360.93433019099393,
+      "jobs": [
+        {
+          "jid": "round3-native-setup|20261128T073916Z|2",
+          "job": "round3-native-setup",
+          "wall_s": 6.792378387999634,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "round3-full-qualification|20261128T073957Z|2",
+          "job": "round3-full-qualification",
+          "wall_s": 157.62742002899904,
+          "outcome": "NONZERO_EXIT",
+          "returncode": 1
+        },
+        {
+          "jid": "round3-full-qualification-isolated|20261128T074312Z|2",
+          "job": "round3-full-qualification-isolated",
+          "wall_s": 158.84210584300308,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "round3-frozen-analysis|20261128T090322Z|2",
+          "job": "round3-frozen-analysis",
+          "wall_s": 18.179142385997693,
+          "outcome": "NONZERO_EXIT",
+          "returncode": 1
+        },
+        {
+          "jid": "round3-records-archive|20261128T090947Z|2",
+          "job": "round3-records-archive",
+          "wall_s": 6.979409270999895,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "independent-audit-v1|20261128T090527Z|2",
+          "job": "independent-audit-v1",
+          "wall_s": 12.513874273994588,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        }
+      ]
+    },
+    "scoring": {
+      "receipts": 732,
+      "wall_s": 4243.762017329045,
+      "jobs": [
+        {
+          "jid": "BN_12__BASE_ACCEPTED__r1|20261128T075014Z|51",
+          "job": "BN_12__BASE_ACCEPTED__r1",
+          "wall_s": 12.08826396600125,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__PGM_ACCEPTED__r1|20261128T075026Z|75",
+          "job": "BN_12__PGM_ACCEPTED__r1",
+          "wall_s": 11.831399457998486,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__BASE_AUTOMATIC__r1|20261128T075038Z|99",
+          "job": "BN_12__BASE_AUTOMATIC__r1",
+          "wall_s": 11.815802403001726,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__PGM_AUTOMATIC__r1|20261128T075050Z|123",
+          "job": "BN_12__PGM_AUTOMATIC__r1",
+          "wall_s": 11.872517004998372,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__LIBDAI_JT__r1|20261128T075102Z|147",
+          "job": "BN_12__LIBDAI_JT__r1",
+          "wall_s": 0.013361084998905426,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_12__LIBDAI_BP__r1|20261128T075102Z|169",
+          "job": "BN_12__LIBDAI_BP__r1",
+          "wall_s": 0.012974621997273061,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__LIBDAI_BP__r1|20261128T075103Z|191",
+          "job": "BN_13__LIBDAI_BP__r1",
+          "wall_s": 0.013261033996968763,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__LIBDAI_JT__r1|20261128T075103Z|213",
+          "job": "BN_13__LIBDAI_JT__r1",
+          "wall_s": 0.023103764000552474,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_13__PGM_AUTOMATIC__r1|20261128T075103Z|235",
+          "job": "BN_13__PGM_AUTOMATIC__r1",
+          "wall_s": 19.429449898998428,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__BASE_AUTOMATIC__r1|20261128T075122Z|259",
+          "job": "BN_13__BASE_AUTOMATIC__r1",
+          "wall_s": 19.426938586999313,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__PGM_ACCEPTED__r1|20261128T075142Z|283",
+          "job": "BN_13__PGM_ACCEPTED__r1",
+          "wall_s": 19.430390633999195,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__BASE_ACCEPTED__r1|20261128T075202Z|307",
+          "job": "BN_13__BASE_ACCEPTED__r1",
+          "wall_s": 19.4330428630019,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__BASE_ACCEPTED__r1|20261128T075221Z|331",
+          "job": "BN_15__BASE_ACCEPTED__r1",
+          "wall_s": 15.071999629999482,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__PGM_ACCEPTED__r1|20261128T075236Z|355",
+          "job": "BN_15__PGM_ACCEPTED__r1",
+          "wall_s": 13.320788921999338,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__BASE_AUTOMATIC__r1|20261128T075250Z|379",
+          "job": "BN_15__BASE_AUTOMATIC__r1",
+          "wall_s": 13.93075098999907,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__PGM_AUTOMATIC__r1|20261128T075304Z|403",
+          "job": "BN_15__PGM_AUTOMATIC__r1",
+          "wall_s": 13.885727545999544,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__LIBDAI_JT__r1|20261128T075318Z|427",
+          "job": "BN_15__LIBDAI_JT__r1",
+          "wall_s": 0.023231076000229223,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_15__LIBDAI_BP__r1|20261128T075318Z|449",
+          "job": "BN_15__LIBDAI_BP__r1",
+          "wall_s": 0.013411271000222769,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__LIBDAI_BP__r1|20261128T075318Z|471",
+          "job": "BN_31__LIBDAI_BP__r1",
+          "wall_s": 0.06443241600209149,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__LIBDAI_JT__r1|20261128T075319Z|493",
+          "job": "BN_31__LIBDAI_JT__r1",
+          "wall_s": 0.5564391580010124,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_31__PGM_AUTOMATIC__r1|20261128T075319Z|515",
+          "job": "BN_31__PGM_AUTOMATIC__r1",
+          "wall_s": 0.9905554850010958,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__BASE_AUTOMATIC__r1|20261128T075320Z|539",
+          "job": "BN_31__BASE_AUTOMATIC__r1",
+          "wall_s": 0.9539677190005023,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__PGM_ACCEPTED__r1|20261128T075322Z|563",
+          "job": "BN_31__PGM_ACCEPTED__r1",
+          "wall_s": 0.6559465040008945,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__BASE_ACCEPTED__r1|20261128T075322Z|587",
+          "job": "BN_31__BASE_ACCEPTED__r1",
+          "wall_s": 0.6022398450004403,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__BASE_ACCEPTED__r1|20261128T075323Z|611",
+          "job": "Grids_11__BASE_ACCEPTED__r1",
+          "wall_s": 15.638423368000076,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__PGM_ACCEPTED__r1|20261128T075339Z|635",
+          "job": "Grids_11__PGM_ACCEPTED__r1",
+          "wall_s": 8.824536576001265,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__BASE_AUTOMATIC__r1|20261128T075348Z|659",
+          "job": "Grids_11__BASE_AUTOMATIC__r1",
+          "wall_s": 5.935089664999396,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__PGM_AUTOMATIC__r1|20261128T075354Z|683",
+          "job": "Grids_11__PGM_AUTOMATIC__r1",
+          "wall_s": 2.1173651149983925,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__LIBDAI_JT__r1|20261128T075356Z|707",
+          "job": "Grids_11__LIBDAI_JT__r1",
+          "wall_s": 1.6767463840005803,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__LIBDAI_BP__r1|20261128T075358Z|729",
+          "job": "Grids_11__LIBDAI_BP__r1",
+          "wall_s": 3.548548386999755,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__LIBDAI_BP__r1|20261128T075402Z|751",
+          "job": "Grids_14__LIBDAI_BP__r1",
+          "wall_s": 0.11553866100075538,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__LIBDAI_JT__r1|20261128T075402Z|773",
+          "job": "Grids_14__LIBDAI_JT__r1",
+          "wall_s": 1.2379932529984217,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__PGM_AUTOMATIC__r1|20261128T075404Z|795",
+          "job": "Grids_14__PGM_AUTOMATIC__r1",
+          "wall_s": 2.1353686879992893,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__BASE_AUTOMATIC__r1|20261128T075406Z|819",
+          "job": "Grids_14__BASE_AUTOMATIC__r1",
+          "wall_s": 6.021484323999175,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__PGM_ACCEPTED__r1|20261128T075412Z|843",
+          "job": "Grids_14__PGM_ACCEPTED__r1",
+          "wall_s": 11.901493169996684,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__BASE_ACCEPTED__r1|20261128T075424Z|867",
+          "job": "Grids_14__BASE_ACCEPTED__r1",
+          "wall_s": 17.591875111000263,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__BASE_ACCEPTED__r1|20261128T075442Z|891",
+          "job": "Grids_15__BASE_ACCEPTED__r1",
+          "wall_s": 19.478854503999173,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__PGM_ACCEPTED__r1|20261128T075501Z|915",
+          "job": "Grids_15__PGM_ACCEPTED__r1",
+          "wall_s": 19.478087969000626,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__BASE_AUTOMATIC__r1|20261128T075521Z|939",
+          "job": "Grids_15__BASE_AUTOMATIC__r1",
+          "wall_s": 19.483177766000153,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__PGM_AUTOMATIC__r1|20261128T075541Z|965",
+          "job": "Grids_15__PGM_AUTOMATIC__r1",
+          "wall_s": 19.4805597270024,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__LIBDAI_JT__r1|20261128T075600Z|991",
+          "job": "Grids_15__LIBDAI_JT__r1",
+          "wall_s": 0.05434425599742099,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Grids_15__LIBDAI_BP__r1|20261128T075601Z|1013",
+          "job": "Grids_15__LIBDAI_BP__r1",
+          "wall_s": 1.4049353240006894,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__LIBDAI_BP__r1|20261128T075602Z|1035",
+          "job": "Grids_17__LIBDAI_BP__r1",
+          "wall_s": 10.76511667199884,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__LIBDAI_JT__r1|20261128T075613Z|1057",
+          "job": "Grids_17__LIBDAI_JT__r1",
+          "wall_s": 0.05428623799889465,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Grids_17__PGM_AUTOMATIC__r1|20261128T075613Z|1079",
+          "job": "Grids_17__PGM_AUTOMATIC__r1",
+          "wall_s": 19.46084170800168,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__BASE_AUTOMATIC__r1|20261128T075633Z|1105",
+          "job": "Grids_17__BASE_AUTOMATIC__r1",
+          "wall_s": 19.446218084001885,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__PGM_ACCEPTED__r1|20261128T075652Z|1131",
+          "job": "Grids_17__PGM_ACCEPTED__r1",
+          "wall_s": 19.44980501399914,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__BASE_ACCEPTED__r1|20261128T075712Z|1155",
+          "job": "Grids_17__BASE_ACCEPTED__r1",
+          "wall_s": 19.44451703699815,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__BASE_ACCEPTED__r1|20261128T075732Z|1179",
+          "job": "Pedigree_11__BASE_ACCEPTED__r1",
+          "wall_s": 9.962610561000474,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__PGM_ACCEPTED__r1|20261128T075742Z|1203",
+          "job": "Pedigree_11__PGM_ACCEPTED__r1",
+          "wall_s": 9.912690403001761,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__BASE_AUTOMATIC__r1|20261128T075752Z|1227",
+          "job": "Pedigree_11__BASE_AUTOMATIC__r1",
+          "wall_s": 0.4675638830012758,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__PGM_AUTOMATIC__r1|20261128T075753Z|1251",
+          "job": "Pedigree_11__PGM_AUTOMATIC__r1",
+          "wall_s": 0.43767534300059197,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__LIBDAI_JT__r1|20261128T075753Z|1275",
+          "job": "Pedigree_11__LIBDAI_JT__r1",
+          "wall_s": 0.41606597200006945,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__LIBDAI_BP__r1|20261128T075754Z|1297",
+          "job": "Pedigree_11__LIBDAI_BP__r1",
+          "wall_s": 12.201947647001361,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__LIBDAI_BP__r1|20261128T075806Z|1319",
+          "job": "Pedigree_12__LIBDAI_BP__r1",
+          "wall_s": 0.03400832500119577,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__LIBDAI_JT__r1|20261128T075806Z|1341",
+          "job": "Pedigree_12__LIBDAI_JT__r1",
+          "wall_s": 0.6239860740024596,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__PGM_AUTOMATIC__r1|20261128T075807Z|1363",
+          "job": "Pedigree_12__PGM_AUTOMATIC__r1",
+          "wall_s": 0.4165020270011155,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__BASE_AUTOMATIC__r1|20261128T075808Z|1387",
+          "job": "Pedigree_12__BASE_AUTOMATIC__r1",
+          "wall_s": 0.43601676099933684,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__PGM_ACCEPTED__r1|20261128T075808Z|1411",
+          "job": "Pedigree_12__PGM_ACCEPTED__r1",
+          "wall_s": 9.851164627998514,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__BASE_ACCEPTED__r1|20261128T075818Z|1435",
+          "job": "Pedigree_12__BASE_ACCEPTED__r1",
+          "wall_s": 9.897447321000072,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__BASE_ACCEPTED__r1|20261128T075828Z|1459",
+          "job": "Pedigree_13__BASE_ACCEPTED__r1",
+          "wall_s": 9.857864347999566,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__PGM_ACCEPTED__r1|20261128T075838Z|1483",
+          "job": "Pedigree_13__PGM_ACCEPTED__r1",
+          "wall_s": 9.875745238998206,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__BASE_AUTOMATIC__r1|20261128T075848Z|1507",
+          "job": "Pedigree_13__BASE_AUTOMATIC__r1",
+          "wall_s": 15.096495367000898,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__PGM_AUTOMATIC__r1|20261128T075904Z|1535",
+          "job": "Pedigree_13__PGM_AUTOMATIC__r1",
+          "wall_s": 15.08391427099923,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__LIBDAI_JT__r1|20261128T075919Z|1563",
+          "job": "Pedigree_13__LIBDAI_JT__r1",
+          "wall_s": 0.19762971599993762,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__LIBDAI_BP__r1|20261128T075919Z|1585",
+          "job": "Pedigree_13__LIBDAI_BP__r1",
+          "wall_s": 0.0851730789981957,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__LIBDAI_BP__r1|20261128T075919Z|1607",
+          "job": "Promedus_33__LIBDAI_BP__r1",
+          "wall_s": 0.012976685000467114,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__LIBDAI_JT__r1|20261128T075920Z|1629",
+          "job": "Promedus_33__LIBDAI_JT__r1",
+          "wall_s": 0.023825322001357563,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__PGM_AUTOMATIC__r1|20261128T075920Z|1651",
+          "job": "Promedus_33__PGM_AUTOMATIC__r1",
+          "wall_s": 0.35560607399747823,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__BASE_AUTOMATIC__r1|20261128T075920Z|1675",
+          "job": "Promedus_33__BASE_AUTOMATIC__r1",
+          "wall_s": 0.3225787669980491,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__PGM_ACCEPTED__r1|20261128T075921Z|1699",
+          "job": "Promedus_33__PGM_ACCEPTED__r1",
+          "wall_s": 0.29138565200264566,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__BASE_ACCEPTED__r1|20261128T075921Z|1723",
+          "job": "Promedus_33__BASE_ACCEPTED__r1",
+          "wall_s": 0.3131947930014576,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__BASE_ACCEPTED__r1|20261128T075922Z|1747",
+          "job": "Promedus_14__BASE_ACCEPTED__r1",
+          "wall_s": 19.423867053999857,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__PGM_ACCEPTED__r1|20261128T075941Z|1771",
+          "job": "Promedus_14__PGM_ACCEPTED__r1",
+          "wall_s": 19.426332589002413,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__BASE_AUTOMATIC__r1|20261128T080001Z|1795",
+          "job": "Promedus_14__BASE_AUTOMATIC__r1",
+          "wall_s": 19.451098405002995,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__PGM_AUTOMATIC__r1|20261128T080020Z|1819",
+          "job": "Promedus_14__PGM_AUTOMATIC__r1",
+          "wall_s": 19.431829971999832,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__LIBDAI_JT__r1|20261128T080040Z|1843",
+          "job": "Promedus_14__LIBDAI_JT__r1",
+          "wall_s": 0.03361107700038701,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Promedus_14__LIBDAI_BP__r1|20261128T080040Z|1865",
+          "job": "Promedus_14__LIBDAI_BP__r1",
+          "wall_s": 0.02341013600016595,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__LIBDAI_BP__r1|20261128T080040Z|1887",
+          "job": "Promedus_12__LIBDAI_BP__r1",
+          "wall_s": 0.0540021019987762,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__LIBDAI_JT__r1|20261128T080041Z|1909",
+          "job": "Promedus_12__LIBDAI_JT__r1",
+          "wall_s": 1.9116446030020597,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__PGM_AUTOMATIC__r1|20261128T080043Z|1931",
+          "job": "Promedus_12__PGM_AUTOMATIC__r1",
+          "wall_s": 0.38790093699935824,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__BASE_AUTOMATIC__r1|20261128T080043Z|1955",
+          "job": "Promedus_12__BASE_AUTOMATIC__r1",
+          "wall_s": 0.3732094459992368,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__PGM_ACCEPTED__r1|20261128T080044Z|1979",
+          "job": "Promedus_12__PGM_ACCEPTED__r1",
+          "wall_s": 0.3805787169985706,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__BASE_ACCEPTED__r1|20261128T080044Z|2003",
+          "job": "Promedus_12__BASE_ACCEPTED__r1",
+          "wall_s": 0.3345905079986551,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__BASE_ACCEPTED__r1|20261128T080045Z|2027",
+          "job": "Promedus_37__BASE_ACCEPTED__r1",
+          "wall_s": 0.5185745390008378,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__PGM_ACCEPTED__r1|20261128T080046Z|2051",
+          "job": "Promedus_37__PGM_ACCEPTED__r1",
+          "wall_s": 0.5554849910004123,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__BASE_AUTOMATIC__r1|20261128T080046Z|2075",
+          "job": "Promedus_37__BASE_AUTOMATIC__r1",
+          "wall_s": 0.6921530070030713,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__PGM_AUTOMATIC__r1|20261128T080047Z|2099",
+          "job": "Promedus_37__PGM_AUTOMATIC__r1",
+          "wall_s": 0.692673787001695,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__LIBDAI_JT__r1|20261128T080048Z|2123",
+          "job": "Promedus_37__LIBDAI_JT__r1",
+          "wall_s": 3.3107435359997908,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__LIBDAI_BP__r1|20261128T080051Z|2145",
+          "job": "Promedus_37__LIBDAI_BP__r1",
+          "wall_s": 0.05470935800258303,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__LIBDAI_BP__r1|20261128T080052Z|2167",
+          "job": "CSP_12__LIBDAI_BP__r1",
+          "wall_s": 0.03368507900086115,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__LIBDAI_JT__r1|20261128T080052Z|2189",
+          "job": "CSP_12__LIBDAI_JT__r1",
+          "wall_s": 0.1994727140008763,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__PGM_AUTOMATIC__r1|20261128T080052Z|2211",
+          "job": "CSP_12__PGM_AUTOMATIC__r1",
+          "wall_s": 0.48842208000132814,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__BASE_AUTOMATIC__r1|20261128T080053Z|2235",
+          "job": "CSP_12__BASE_AUTOMATIC__r1",
+          "wall_s": 0.6838735649980663,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__PGM_ACCEPTED__r1|20261128T080054Z|2259",
+          "job": "CSP_12__PGM_ACCEPTED__r1",
+          "wall_s": 9.933821663002163,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__BASE_ACCEPTED__r1|20261128T080104Z|2283",
+          "job": "CSP_12__BASE_ACCEPTED__r1",
+          "wall_s": 9.867032386002393,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__BASE_ACCEPTED__r1|20261128T080114Z|2307",
+          "job": "CSP_11__BASE_ACCEPTED__r1",
+          "wall_s": 7.257127229000616,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__PGM_ACCEPTED__r1|20261128T080121Z|2331",
+          "job": "CSP_11__PGM_ACCEPTED__r1",
+          "wall_s": 7.367853791998641,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__BASE_AUTOMATIC__r1|20261128T080129Z|2355",
+          "job": "CSP_11__BASE_AUTOMATIC__r1",
+          "wall_s": 7.51852498000153,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__PGM_AUTOMATIC__r1|20261128T080137Z|2381",
+          "job": "CSP_11__PGM_AUTOMATIC__r1",
+          "wall_s": 7.604062300000805,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__LIBDAI_JT__r1|20261128T080144Z|2407",
+          "job": "CSP_11__LIBDAI_JT__r1",
+          "wall_s": 0.023309554999286775,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "CSP_11__LIBDAI_BP__r1|20261128T080144Z|2429",
+          "job": "CSP_11__LIBDAI_BP__r1",
+          "wall_s": 0.0647562240010302,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__LIBDAI_BP__r1|20261128T080145Z|2451",
+          "job": "CSP_13__LIBDAI_BP__r1",
+          "wall_s": 0.11567751099937595,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__LIBDAI_JT__r1|20261128T080145Z|2473",
+          "job": "CSP_13__LIBDAI_JT__r1",
+          "wall_s": 20.023579247997986,
+          "outcome": "TIMEOUT_KILL",
+          "returncode": -9
+        },
+        {
+          "jid": "CSP_13__PGM_AUTOMATIC__r1|20261128T080205Z|2495",
+          "job": "CSP_13__PGM_AUTOMATIC__r1",
+          "wall_s": 15.546994648997497,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__BASE_AUTOMATIC__r1|20261128T080221Z|2521",
+          "job": "CSP_13__BASE_AUTOMATIC__r1",
+          "wall_s": 15.620130637998955,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__PGM_ACCEPTED__r1|20261128T080237Z|2547",
+          "job": "CSP_13__PGM_ACCEPTED__r1",
+          "wall_s": 10.184015707996878,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__BASE_ACCEPTED__r1|20261128T080247Z|2571",
+          "job": "CSP_13__BASE_ACCEPTED__r1",
+          "wall_s": 10.224791933000233,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__BASE_ACCEPTED__r1|20261128T080257Z|2595",
+          "job": "DBN_11__BASE_ACCEPTED__r1",
+          "wall_s": 19.44108216099994,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__PGM_ACCEPTED__r1|20261128T080317Z|2619",
+          "job": "DBN_11__PGM_ACCEPTED__r1",
+          "wall_s": 13.653213199002494,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__BASE_AUTOMATIC__r1|20261128T080331Z|2643",
+          "job": "DBN_11__BASE_AUTOMATIC__r1",
+          "wall_s": 1.4255451999997604,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__PGM_AUTOMATIC__r1|20261128T080332Z|2667",
+          "job": "DBN_11__PGM_AUTOMATIC__r1",
+          "wall_s": 1.4710014480006066,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__LIBDAI_JT__r1|20261128T080334Z|2691",
+          "job": "DBN_11__LIBDAI_JT__r1",
+          "wall_s": 8.051176252000005,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__LIBDAI_BP__r1|20261128T080342Z|2713",
+          "job": "DBN_11__LIBDAI_BP__r1",
+          "wall_s": 0.15705125600288738,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__LIBDAI_BP__r1|20261128T080342Z|2735",
+          "job": "DBN_12__LIBDAI_BP__r1",
+          "wall_s": 1.0572426400030963,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__LIBDAI_JT__r1|20261128T080344Z|2757",
+          "job": "DBN_12__LIBDAI_JT__r1",
+          "wall_s": 19.283945857998333,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__PGM_AUTOMATIC__r1|20261128T080403Z|2779",
+          "job": "DBN_12__PGM_AUTOMATIC__r1",
+          "wall_s": 2.9099342380031885,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__BASE_AUTOMATIC__r1|20261128T080406Z|2803",
+          "job": "DBN_12__BASE_AUTOMATIC__r1",
+          "wall_s": 3.055700518001686,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__PGM_ACCEPTED__r1|20261128T080409Z|2827",
+          "job": "DBN_12__PGM_ACCEPTED__r1",
+          "wall_s": 19.440924460999668,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__BASE_ACCEPTED__r1|20261128T080429Z|2851",
+          "job": "DBN_12__BASE_ACCEPTED__r1",
+          "wall_s": 19.42878224100059,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__BASE_ACCEPTED__r1|20261128T080449Z|2875",
+          "job": "DBN_15__BASE_ACCEPTED__r1",
+          "wall_s": 19.435885810999025,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__PGM_ACCEPTED__r1|20261128T080508Z|2899",
+          "job": "DBN_15__PGM_ACCEPTED__r1",
+          "wall_s": 19.477550699000858,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__BASE_AUTOMATIC__r1|20261128T080528Z|2923",
+          "job": "DBN_15__BASE_AUTOMATIC__r1",
+          "wall_s": 2.8970367389993044,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__PGM_AUTOMATIC__r1|20261128T080531Z|2947",
+          "job": "DBN_15__PGM_AUTOMATIC__r1",
+          "wall_s": 2.8400627100018028,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__LIBDAI_JT__r1|20261128T080534Z|2971",
+          "job": "DBN_15__LIBDAI_JT__r1",
+          "wall_s": 20.04128615100126,
+          "outcome": "TIMEOUT_KILL",
+          "returncode": -9
+        },
+        {
+          "jid": "DBN_15__LIBDAI_BP__r1|20261128T080554Z|2993",
+          "job": "DBN_15__LIBDAI_BP__r1",
+          "wall_s": 0.023458818999642972,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__LIBDAI_BP__r1|20261128T080554Z|3015",
+          "job": "DBN_16__LIBDAI_BP__r1",
+          "wall_s": 0.023562014001072384,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__LIBDAI_JT__r1|20261128T080554Z|3037",
+          "job": "DBN_16__LIBDAI_JT__r1",
+          "wall_s": 0.023858751999796368,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "DBN_16__PGM_AUTOMATIC__r1|20261128T080555Z|3059",
+          "job": "DBN_16__PGM_AUTOMATIC__r1",
+          "wall_s": 5.690234876998147,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__BASE_AUTOMATIC__r1|20261128T080600Z|3083",
+          "job": "DBN_16__BASE_AUTOMATIC__r1",
+          "wall_s": 5.719593933001306,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__PGM_ACCEPTED__r1|20261128T080606Z|3107",
+          "job": "DBN_16__PGM_ACCEPTED__r1",
+          "wall_s": 19.44686078799714,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__BASE_ACCEPTED__r1|20261128T080626Z|3131",
+          "job": "DBN_16__BASE_ACCEPTED__r1",
+          "wall_s": 19.43046997300189,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__BASE_ACCEPTED__r1|20261128T080645Z|3155",
+          "job": "ObjectDetection_34__BASE_ACCEPTED__r1",
+          "wall_s": 10.656962818000466,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__PGM_ACCEPTED__r1|20261128T080656Z|3179",
+          "job": "ObjectDetection_34__PGM_ACCEPTED__r1",
+          "wall_s": 8.585152232997643,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__BASE_AUTOMATIC__r1|20261128T080705Z|3203",
+          "job": "ObjectDetection_34__BASE_AUTOMATIC__r1",
+          "wall_s": 5.9102117649999855,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__PGM_AUTOMATIC__r1|20261128T080711Z|3227",
+          "job": "ObjectDetection_34__PGM_AUTOMATIC__r1",
+          "wall_s": 3.7331648409999616,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__LIBDAI_JT__r1|20261128T080715Z|3251",
+          "job": "ObjectDetection_34__LIBDAI_JT__r1",
+          "wall_s": 6.044381126997905,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__LIBDAI_BP__r1|20261128T080721Z|3273",
+          "job": "ObjectDetection_34__LIBDAI_BP__r1",
+          "wall_s": 0.023609325999132125,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__LIBDAI_BP__r1|20261128T080721Z|3295",
+          "job": "ObjectDetection_56__LIBDAI_BP__r1",
+          "wall_s": 0.03404881000096793,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__LIBDAI_JT__r1|20261128T080722Z|3317",
+          "job": "ObjectDetection_56__LIBDAI_JT__r1",
+          "wall_s": 4.824364571999467,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__PGM_AUTOMATIC__r1|20261128T080727Z|3339",
+          "job": "ObjectDetection_56__PGM_AUTOMATIC__r1",
+          "wall_s": 4.517002886997943,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__BASE_AUTOMATIC__r1|20261128T080731Z|3363",
+          "job": "ObjectDetection_56__BASE_AUTOMATIC__r1",
+          "wall_s": 6.42328180000186,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__PGM_ACCEPTED__r1|20261128T080738Z|3387",
+          "job": "ObjectDetection_56__PGM_ACCEPTED__r1",
+          "wall_s": 9.30561850000231,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__BASE_ACCEPTED__r1|20261128T080747Z|3411",
+          "job": "ObjectDetection_56__BASE_ACCEPTED__r1",
+          "wall_s": 10.301439173999825,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__BASE_ACCEPTED__r1|20261128T080758Z|3435",
+          "job": "ObjectDetection_39__BASE_ACCEPTED__r1",
+          "wall_s": 15.079336134000187,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__PGM_ACCEPTED__r1|20261128T080813Z|3459",
+          "job": "ObjectDetection_39__PGM_ACCEPTED__r1",
+          "wall_s": 14.68849335899722,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__BASE_AUTOMATIC__r1|20261128T080828Z|3483",
+          "job": "ObjectDetection_39__BASE_AUTOMATIC__r1",
+          "wall_s": 15.811694490999798,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__PGM_AUTOMATIC__r1|20261128T080844Z|3507",
+          "job": "ObjectDetection_39__PGM_AUTOMATIC__r1",
+          "wall_s": 15.847350444000767,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__LIBDAI_JT__r1|20261128T080900Z|3531",
+          "job": "ObjectDetection_39__LIBDAI_JT__r1",
+          "wall_s": 0.013168334000511095,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_39__LIBDAI_BP__r1|20261128T080900Z|3553",
+          "job": "ObjectDetection_39__LIBDAI_BP__r1",
+          "wall_s": 0.034093624002707656,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__LIBDAI_BP__r1|20261128T080900Z|3575",
+          "job": "ObjectDetection_24__LIBDAI_BP__r1",
+          "wall_s": 0.04419974100164836,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__LIBDAI_JT__r1|20261128T080900Z|3597",
+          "job": "ObjectDetection_24__LIBDAI_JT__r1",
+          "wall_s": 0.023204414999781875,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_24__PGM_AUTOMATIC__r1|20261128T080901Z|3619",
+          "job": "ObjectDetection_24__PGM_AUTOMATIC__r1",
+          "wall_s": 19.440256890000455,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__BASE_AUTOMATIC__r1|20261128T080920Z|3643",
+          "job": "ObjectDetection_24__BASE_AUTOMATIC__r1",
+          "wall_s": 19.44968979100304,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__PGM_ACCEPTED__r1|20261128T080940Z|3667",
+          "job": "ObjectDetection_24__PGM_ACCEPTED__r1",
+          "wall_s": 19.431656715998542,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__BASE_ACCEPTED__r1|20261128T080959Z|3691",
+          "job": "ObjectDetection_24__BASE_ACCEPTED__r1",
+          "wall_s": 19.432722432000446,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__BASE_ACCEPTED__r1|20261128T081019Z|3715",
+          "job": "Segmentation_11__BASE_ACCEPTED__r1",
+          "wall_s": 8.564869543002715,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__PGM_ACCEPTED__r1|20261128T081028Z|3739",
+          "job": "Segmentation_11__PGM_ACCEPTED__r1",
+          "wall_s": 5.96634008899855,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__BASE_AUTOMATIC__r1|20261128T081034Z|3763",
+          "job": "Segmentation_11__BASE_AUTOMATIC__r1",
+          "wall_s": 1.3474014359999273,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__PGM_AUTOMATIC__r1|20261128T081035Z|3787",
+          "job": "Segmentation_11__PGM_AUTOMATIC__r1",
+          "wall_s": 0.7349588239994773,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__LIBDAI_JT__r1|20261128T081036Z|3811",
+          "job": "Segmentation_11__LIBDAI_JT__r1",
+          "wall_s": 0.12664526099979412,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__LIBDAI_BP__r1|20261128T081037Z|3833",
+          "job": "Segmentation_11__LIBDAI_BP__r1",
+          "wall_s": 0.023582625999551965,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__LIBDAI_BP__r1|20261128T081037Z|3855",
+          "job": "Segmentation_12__LIBDAI_BP__r1",
+          "wall_s": 0.023610599000676302,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__LIBDAI_JT__r1|20261128T081037Z|3877",
+          "job": "Segmentation_12__LIBDAI_JT__r1",
+          "wall_s": 0.10564233900004183,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__PGM_AUTOMATIC__r1|20261128T081037Z|3899",
+          "job": "Segmentation_12__PGM_AUTOMATIC__r1",
+          "wall_s": 0.7855152550000639,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__BASE_AUTOMATIC__r1|20261128T081038Z|3923",
+          "job": "Segmentation_12__BASE_AUTOMATIC__r1",
+          "wall_s": 1.356091239998932,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__PGM_ACCEPTED__r1|20261128T081040Z|3947",
+          "job": "Segmentation_12__PGM_ACCEPTED__r1",
+          "wall_s": 11.175889892998384,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__BASE_ACCEPTED__r1|20261128T081051Z|3971",
+          "job": "Segmentation_12__BASE_ACCEPTED__r1",
+          "wall_s": 15.867795333997492,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__BASE_ACCEPTED__r1|20261128T081107Z|3995",
+          "job": "Segmentation_16__BASE_ACCEPTED__r1",
+          "wall_s": 12.559978378998494,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__PGM_ACCEPTED__r1|20261128T081120Z|4019",
+          "job": "Segmentation_16__PGM_ACCEPTED__r1",
+          "wall_s": 9.32957179100049,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__BASE_AUTOMATIC__r1|20261128T081129Z|4043",
+          "job": "Segmentation_16__BASE_AUTOMATIC__r1",
+          "wall_s": 1.5285062709990598,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__PGM_AUTOMATIC__r1|20261128T081131Z|4067",
+          "job": "Segmentation_16__PGM_AUTOMATIC__r1",
+          "wall_s": 0.7961383649999334,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__LIBDAI_JT__r1|20261128T081132Z|4091",
+          "job": "Segmentation_16__LIBDAI_JT__r1",
+          "wall_s": 0.2546585310010414,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__LIBDAI_BP__r1|20261128T081132Z|4113",
+          "job": "Segmentation_16__LIBDAI_BP__r1",
+          "wall_s": 0.06418400199981988,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__LIBDAI_BP__r1|20261128T081133Z|4135",
+          "job": "Segmentation_13__LIBDAI_BP__r1",
+          "wall_s": 0.03335745400181622,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__LIBDAI_JT__r1|20261128T081133Z|4157",
+          "job": "Segmentation_13__LIBDAI_JT__r1",
+          "wall_s": 0.15819835000002058,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__PGM_AUTOMATIC__r1|20261128T081133Z|4179",
+          "job": "Segmentation_13__PGM_AUTOMATIC__r1",
+          "wall_s": 1.2391219880009885,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__BASE_AUTOMATIC__r1|20261128T081134Z|4203",
+          "job": "Segmentation_13__BASE_AUTOMATIC__r1",
+          "wall_s": 3.1788577410006837,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__PGM_ACCEPTED__r1|20261128T081138Z|4227",
+          "job": "Segmentation_13__PGM_ACCEPTED__r1",
+          "wall_s": 13.815795663002064,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__BASE_ACCEPTED__r1|20261128T081152Z|4251",
+          "job": "Segmentation_13__BASE_ACCEPTED__r1",
+          "wall_s": 19.448624476997793,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__BASE_ACCEPTED__r1|20261128T081211Z|4275",
+          "job": "1qt9__BASE_ACCEPTED__r1",
+          "wall_s": 19.43226965699796,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__PGM_ACCEPTED__r1|20261128T081231Z|4299",
+          "job": "1qt9__PGM_ACCEPTED__r1",
+          "wall_s": 19.429960933000984,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__BASE_AUTOMATIC__r1|20261128T081251Z|4323",
+          "job": "1qt9__BASE_AUTOMATIC__r1",
+          "wall_s": 19.446957169999223,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__PGM_AUTOMATIC__r1|20261128T081310Z|4347",
+          "job": "1qt9__PGM_AUTOMATIC__r1",
+          "wall_s": 19.429113811998832,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__LIBDAI_JT__r1|20261128T081330Z|4371",
+          "job": "1qt9__LIBDAI_JT__r1",
+          "wall_s": 0.02331065600083093,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1qt9__LIBDAI_BP__r1|20261128T081330Z|4393",
+          "job": "1qt9__LIBDAI_BP__r1",
+          "wall_s": 0.03379891499935184,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__LIBDAI_BP__r1|20261128T081330Z|4415",
+          "job": "1jer__LIBDAI_BP__r1",
+          "wall_s": 0.033324485000775894,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__LIBDAI_JT__r1|20261128T081330Z|4437",
+          "job": "1jer__LIBDAI_JT__r1",
+          "wall_s": 0.02329638500305009,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1jer__PGM_AUTOMATIC__r1|20261128T081330Z|4459",
+          "job": "1jer__PGM_AUTOMATIC__r1",
+          "wall_s": 19.455326057999628,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__BASE_AUTOMATIC__r1|20261128T081350Z|4487",
+          "job": "1jer__BASE_AUTOMATIC__r1",
+          "wall_s": 19.430628784000874,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__PGM_ACCEPTED__r1|20261128T081410Z|4515",
+          "job": "1jer__PGM_ACCEPTED__r1",
+          "wall_s": 3.45402322299924,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__BASE_ACCEPTED__r1|20261128T081413Z|4539",
+          "job": "1jer__BASE_ACCEPTED__r1",
+          "wall_s": 3.243703520998679,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__BASE_ACCEPTED__r1|20261128T081417Z|4563",
+          "job": "1aie__BASE_ACCEPTED__r1",
+          "wall_s": 1.5841878510000242,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__PGM_ACCEPTED__r1|20261128T081418Z|4587",
+          "job": "1aie__PGM_ACCEPTED__r1",
+          "wall_s": 1.6243325130017183,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__BASE_AUTOMATIC__r1|20261128T081420Z|4611",
+          "job": "1aie__BASE_AUTOMATIC__r1",
+          "wall_s": 19.52552907000063,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__PGM_AUTOMATIC__r1|20261128T081440Z|4639",
+          "job": "1aie__PGM_AUTOMATIC__r1",
+          "wall_s": 19.52628997499778,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__LIBDAI_JT__r1|20261128T081500Z|4667",
+          "job": "1aie__LIBDAI_JT__r1",
+          "wall_s": 0.023666032000619452,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1aie__LIBDAI_BP__r1|20261128T081500Z|4689",
+          "job": "1aie__LIBDAI_BP__r1",
+          "wall_s": 0.033953852998820366,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__LIBDAI_BP__r1|20261128T081500Z|4711",
+          "job": "1npl__LIBDAI_BP__r1",
+          "wall_s": 0.04389347400137922,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__LIBDAI_JT__r1|20261128T081500Z|4733",
+          "job": "1npl__LIBDAI_JT__r1",
+          "wall_s": 0.025981553000747226,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1npl__PGM_AUTOMATIC__r1|20261128T081500Z|4755",
+          "job": "1npl__PGM_AUTOMATIC__r1",
+          "wall_s": 19.480037211000308,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__BASE_AUTOMATIC__r1|20261128T081520Z|4783",
+          "job": "1npl__BASE_AUTOMATIC__r1",
+          "wall_s": 19.494120478000696,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__PGM_ACCEPTED__r1|20261128T081540Z|4811",
+          "job": "1npl__PGM_ACCEPTED__r1",
+          "wall_s": 3.2681954999970912,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__BASE_ACCEPTED__r1|20261128T081543Z|4835",
+          "job": "1npl__BASE_ACCEPTED__r1",
+          "wall_s": 3.2623074980001547,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__BASE_ACCEPTED__r1|20261128T081547Z|4859",
+          "job": "ASIA__BASE_ACCEPTED__r1",
+          "wall_s": 0.19866174800336012,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__PGM_ACCEPTED__r1|20261128T081547Z|4883",
+          "job": "ASIA__PGM_ACCEPTED__r1",
+          "wall_s": 0.19943067799977143,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__BASE_AUTOMATIC__r1|20261128T081547Z|4907",
+          "job": "ASIA__BASE_AUTOMATIC__r1",
+          "wall_s": 0.15835469699959503,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__PGM_AUTOMATIC__r1|20261128T081548Z|4931",
+          "job": "ASIA__PGM_AUTOMATIC__r1",
+          "wall_s": 0.15754006899805972,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__LIBDAI_JT__r1|20261128T081548Z|4955",
+          "job": "ASIA__LIBDAI_JT__r1",
+          "wall_s": 0.01280321299782372,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__LIBDAI_BP__r1|20261128T081548Z|4977",
+          "job": "ASIA__LIBDAI_BP__r1",
+          "wall_s": 0.012864767002611188,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__LIBDAI_BP__r1|20261128T081548Z|4999",
+          "job": "CHILD__LIBDAI_BP__r1",
+          "wall_s": 0.012894611001684098,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__LIBDAI_JT__r1|20261128T081549Z|5021",
+          "job": "CHILD__LIBDAI_JT__r1",
+          "wall_s": 0.01326746399718104,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__PGM_AUTOMATIC__r1|20261128T081549Z|5043",
+          "job": "CHILD__PGM_AUTOMATIC__r1",
+          "wall_s": 0.15690243799690506,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__BASE_AUTOMATIC__r1|20261128T081549Z|5067",
+          "job": "CHILD__BASE_AUTOMATIC__r1",
+          "wall_s": 0.15865055299946107,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__PGM_ACCEPTED__r1|20261128T081549Z|5091",
+          "job": "CHILD__PGM_ACCEPTED__r1",
+          "wall_s": 0.22007382300216705,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__BASE_ACCEPTED__r1|20261128T081550Z|5115",
+          "job": "CHILD__BASE_ACCEPTED__r1",
+          "wall_s": 0.2094311770015338,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__BASE_ACCEPTED__r1|20261128T081550Z|5139",
+          "job": "INSURANCE__BASE_ACCEPTED__r1",
+          "wall_s": 0.35403768600008334,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__PGM_ACCEPTED__r1|20261128T081551Z|5163",
+          "job": "INSURANCE__PGM_ACCEPTED__r1",
+          "wall_s": 0.377462544998707,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__BASE_AUTOMATIC__r1|20261128T081551Z|5187",
+          "job": "INSURANCE__BASE_AUTOMATIC__r1",
+          "wall_s": 0.3845248619982158,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__PGM_AUTOMATIC__r1|20261128T081552Z|5211",
+          "job": "INSURANCE__PGM_AUTOMATIC__r1",
+          "wall_s": 0.38540160399861634,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__LIBDAI_JT__r1|20261128T081552Z|5235",
+          "job": "INSURANCE__LIBDAI_JT__r1",
+          "wall_s": 0.013391551998211071,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__LIBDAI_BP__r1|20261128T081552Z|5257",
+          "job": "INSURANCE__LIBDAI_BP__r1",
+          "wall_s": 0.013016245000471827,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__LIBDAI_BP__r1|20261128T081553Z|5279",
+          "job": "WATER__LIBDAI_BP__r1",
+          "wall_s": 0.022955291002290323,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__LIBDAI_JT__r1|20261128T081553Z|5301",
+          "job": "WATER__LIBDAI_JT__r1",
+          "wall_s": 0.15762802199969883,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__PGM_AUTOMATIC__r1|20261128T081553Z|5323",
+          "job": "WATER__PGM_AUTOMATIC__r1",
+          "wall_s": 0.312197647002904,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__BASE_AUTOMATIC__r1|20261128T081554Z|5347",
+          "job": "WATER__BASE_AUTOMATIC__r1",
+          "wall_s": 0.32356017399797565,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__PGM_ACCEPTED__r1|20261128T081554Z|5371",
+          "job": "WATER__PGM_ACCEPTED__r1",
+          "wall_s": 0.34300767600143445,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__BASE_ACCEPTED__r1|20261128T081555Z|5395",
+          "job": "WATER__BASE_ACCEPTED__r1",
+          "wall_s": 0.40175671399993007,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__BASE_ACCEPTED__r1|20261128T081555Z|5419",
+          "job": "MILDEW__BASE_ACCEPTED__r1",
+          "wall_s": 4.10286753499895,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__PGM_ACCEPTED__r1|20261128T081559Z|5443",
+          "job": "MILDEW__PGM_ACCEPTED__r1",
+          "wall_s": 4.14073350399849,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__BASE_AUTOMATIC__r1|20261128T081604Z|5467",
+          "job": "MILDEW__BASE_AUTOMATIC__r1",
+          "wall_s": 8.82284032499956,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__PGM_AUTOMATIC__r1|20261128T081613Z|5493",
+          "job": "MILDEW__PGM_AUTOMATIC__r1",
+          "wall_s": 8.819813604000956,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__LIBDAI_JT__r1|20261128T081622Z|5519",
+          "job": "MILDEW__LIBDAI_JT__r1",
+          "wall_s": 0.2796654560006573,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__LIBDAI_BP__r1|20261128T081622Z|5541",
+          "job": "MILDEW__LIBDAI_BP__r1",
+          "wall_s": 0.23859818299752078,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__LIBDAI_BP__r1|20261128T081623Z|5563",
+          "job": "ALARM__LIBDAI_BP__r1",
+          "wall_s": 0.012717253997834632,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__LIBDAI_JT__r1|20261128T081623Z|5585",
+          "job": "ALARM__LIBDAI_JT__r1",
+          "wall_s": 0.01320042299994384,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__PGM_AUTOMATIC__r1|20261128T081623Z|5607",
+          "job": "ALARM__PGM_AUTOMATIC__r1",
+          "wall_s": 0.16821759400045266,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__BASE_AUTOMATIC__r1|20261128T081623Z|5631",
+          "job": "ALARM__BASE_AUTOMATIC__r1",
+          "wall_s": 0.17814822700165678,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__PGM_ACCEPTED__r1|20261128T081623Z|5655",
+          "job": "ALARM__PGM_ACCEPTED__r1",
+          "wall_s": 0.23191259300074307,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__BASE_ACCEPTED__r1|20261128T081624Z|5679",
+          "job": "ALARM__BASE_ACCEPTED__r1",
+          "wall_s": 0.21919211499698577,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__BASE_ACCEPTED__r1|20261128T081624Z|5703",
+          "job": "BARLEY__BASE_ACCEPTED__r1",
+          "wall_s": 9.430430213000363,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__PGM_ACCEPTED__r1|20261128T081634Z|5727",
+          "job": "BARLEY__PGM_ACCEPTED__r1",
+          "wall_s": 8.54508687499765,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__BASE_AUTOMATIC__r1|20261128T081643Z|5751",
+          "job": "BARLEY__BASE_AUTOMATIC__r1",
+          "wall_s": 13.998838292001892,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__PGM_AUTOMATIC__r1|20261128T081657Z|5777",
+          "job": "BARLEY__PGM_AUTOMATIC__r1",
+          "wall_s": 13.51359428899741,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__LIBDAI_JT__r1|20261128T081710Z|5803",
+          "job": "BARLEY__LIBDAI_JT__r1",
+          "wall_s": 1.1652563820025534,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__LIBDAI_BP__r1|20261128T081712Z|5825",
+          "job": "BARLEY__LIBDAI_BP__r1",
+          "wall_s": 0.1672489560005488,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__LIBDAI_BP__r1|20261128T081712Z|5847",
+          "job": "HAILFINDER__LIBDAI_BP__r1",
+          "wall_s": 0.01545584400446387,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__LIBDAI_JT__r1|20261128T081712Z|5869",
+          "job": "HAILFINDER__LIBDAI_JT__r1",
+          "wall_s": 0.012824475998058915,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__PGM_AUTOMATIC__r1|20261128T081712Z|5891",
+          "job": "HAILFINDER__PGM_AUTOMATIC__r1",
+          "wall_s": 0.2918744609996793,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__BASE_AUTOMATIC__r1|20261128T081713Z|5915",
+          "job": "HAILFINDER__BASE_AUTOMATIC__r1",
+          "wall_s": 0.3026556900003925,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__PGM_ACCEPTED__r1|20261128T081713Z|5939",
+          "job": "HAILFINDER__PGM_ACCEPTED__r1",
+          "wall_s": 0.39045317999989493,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__BASE_ACCEPTED__r1|20261128T081714Z|5963",
+          "job": "HAILFINDER__BASE_ACCEPTED__r1",
+          "wall_s": 0.36388287899899296,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__BASE_ACCEPTED__r1|20261128T081714Z|5987",
+          "job": "WIN95PTS__BASE_ACCEPTED__r1",
+          "wall_s": 0.3537538470045547,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__PGM_ACCEPTED__r1|20261128T081715Z|6011",
+          "job": "WIN95PTS__PGM_ACCEPTED__r1",
+          "wall_s": 0.37558446200273465,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__BASE_AUTOMATIC__r1|20261128T081715Z|6035",
+          "job": "WIN95PTS__BASE_AUTOMATIC__r1",
+          "wall_s": 0.19958730800135527,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__PGM_AUTOMATIC__r1|20261128T081716Z|6059",
+          "job": "WIN95PTS__PGM_AUTOMATIC__r1",
+          "wall_s": 0.2088538600000902,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__LIBDAI_JT__r1|20261128T081716Z|6083",
+          "job": "WIN95PTS__LIBDAI_JT__r1",
+          "wall_s": 0.013104307996400166,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__LIBDAI_BP__r1|20261128T081716Z|6105",
+          "job": "WIN95PTS__LIBDAI_BP__r1",
+          "wall_s": 0.012956254999153316,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__LIBDAI_BP__r1|20261128T081717Z|6127",
+          "job": "MUNIN1__LIBDAI_BP__r1",
+          "wall_s": 0.0241914549987996,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__LIBDAI_JT__r1|20261128T081717Z|6149",
+          "job": "MUNIN1__LIBDAI_JT__r1",
+          "wall_s": 0.012580168004205916,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "MUNIN1__PGM_AUTOMATIC__r1|20261128T081717Z|6171",
+          "job": "MUNIN1__PGM_AUTOMATIC__r1",
+          "wall_s": 1.7300292670042836,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__BASE_AUTOMATIC__r1|20261128T081719Z|6195",
+          "job": "MUNIN1__BASE_AUTOMATIC__r1",
+          "wall_s": 1.7230761629980407,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__PGM_ACCEPTED__r1|20261128T081721Z|6219",
+          "job": "MUNIN1__PGM_ACCEPTED__r1",
+          "wall_s": 19.430703890000586,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__BASE_ACCEPTED__r1|20261128T081740Z|6243",
+          "job": "MUNIN1__BASE_ACCEPTED__r1",
+          "wall_s": 19.431314383000426,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__BASE_ACCEPTED__r1|20261128T081800Z|6267",
+          "job": "ANDES__BASE_ACCEPTED__r1",
+          "wall_s": 9.918861728001502,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__PGM_ACCEPTED__r1|20261128T081810Z|6291",
+          "job": "ANDES__PGM_ACCEPTED__r1",
+          "wall_s": 9.934479003000888,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__BASE_AUTOMATIC__r1|20261128T081820Z|6315",
+          "job": "ANDES__BASE_AUTOMATIC__r1",
+          "wall_s": 1.6026675819957745,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__PGM_AUTOMATIC__r1|20261128T081822Z|6339",
+          "job": "ANDES__PGM_AUTOMATIC__r1",
+          "wall_s": 1.6187827590038069,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__LIBDAI_JT__r1|20261128T081824Z|6363",
+          "job": "ANDES__LIBDAI_JT__r1",
+          "wall_s": 0.03401613599999109,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__LIBDAI_BP__r1|20261128T081824Z|6385",
+          "job": "ANDES__LIBDAI_BP__r1",
+          "wall_s": 0.012870115002442617,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__LIBDAI_BP__r1|20261128T081824Z|6407",
+          "job": "DIABETES__LIBDAI_BP__r1",
+          "wall_s": 0.28618189100234304,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__LIBDAI_JT__r1|20261128T081824Z|6429",
+          "job": "DIABETES__LIBDAI_JT__r1",
+          "wall_s": 0.6627563760048361,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__PGM_AUTOMATIC__r1|20261128T081825Z|6451",
+          "job": "DIABETES__PGM_AUTOMATIC__r1",
+          "wall_s": 14.600693079999473,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__BASE_AUTOMATIC__r1|20261128T081840Z|6475",
+          "job": "DIABETES__BASE_AUTOMATIC__r1",
+          "wall_s": 14.82975758399698,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__PGM_ACCEPTED__r1|20261128T081855Z|6499",
+          "job": "DIABETES__PGM_ACCEPTED__r1",
+          "wall_s": 14.813445329004026,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__BASE_ACCEPTED__r1|20261128T081910Z|6523",
+          "job": "DIABETES__BASE_ACCEPTED__r1",
+          "wall_s": 14.813036371997441,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__BASE_ACCEPTED__r1|20261128T081925Z|6547",
+          "job": "Alchemy_11__BASE_ACCEPTED__r1",
+          "wall_s": 2.633947429996624,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__PGM_ACCEPTED__r1|20261128T081928Z|6571",
+          "job": "Alchemy_11__PGM_ACCEPTED__r1",
+          "wall_s": 2.1717430189964944,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__BASE_AUTOMATIC__r1|20261128T081931Z|6595",
+          "job": "Alchemy_11__BASE_AUTOMATIC__r1",
+          "wall_s": 2.993788833999133,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__PGM_AUTOMATIC__r1|20261128T081934Z|6619",
+          "job": "Alchemy_11__PGM_AUTOMATIC__r1",
+          "wall_s": 2.357912851999572,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__LIBDAI_JT__r1|20261128T081936Z|6643",
+          "job": "Alchemy_11__LIBDAI_JT__r1",
+          "wall_s": 2.1634917019982822,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__LIBDAI_BP__r1|20261128T081939Z|6665",
+          "job": "Alchemy_11__LIBDAI_BP__r1",
+          "wall_s": 0.27291033400251763,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__LIBDAI_BP__r1|20261128T081939Z|6687",
+          "job": "DBN_14__LIBDAI_BP__r1",
+          "wall_s": 0.022938344001886435,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__LIBDAI_JT__r1|20261128T081939Z|6709",
+          "job": "DBN_14__LIBDAI_JT__r1",
+          "wall_s": 8.437086417994578,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__PGM_AUTOMATIC__r1|20261128T081948Z|6731",
+          "job": "DBN_14__PGM_AUTOMATIC__r1",
+          "wall_s": 1.5607782329971087,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__BASE_AUTOMATIC__r1|20261128T081950Z|6755",
+          "job": "DBN_14__BASE_AUTOMATIC__r1",
+          "wall_s": 1.4748904330044752,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__PGM_ACCEPTED__r1|20261128T081951Z|6779",
+          "job": "DBN_14__PGM_ACCEPTED__r1",
+          "wall_s": 13.712871699004609,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__BASE_ACCEPTED__r1|20261128T082005Z|6803",
+          "job": "DBN_14__BASE_ACCEPTED__r1",
+          "wall_s": 19.43526412099891,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__BASE_ACCEPTED__r1|20261128T082025Z|6827",
+          "job": "mastermind_03_08_04-0003__BASE_ACCEPTED__r1",
+          "wall_s": 1.872166355002264,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__PGM_ACCEPTED__r1|20261128T082027Z|6851",
+          "job": "mastermind_03_08_04-0003__PGM_ACCEPTED__r1",
+          "wall_s": 1.9729840060026618,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r1|20261128T082029Z|6875",
+          "job": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r1",
+          "wall_s": 1.9241874809958972,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r1|20261128T082031Z|6899",
+          "job": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r1",
+          "wall_s": 1.8900322580011562,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__LIBDAI_JT__r1|20261128T082033Z|6923",
+          "job": "mastermind_03_08_04-0003__LIBDAI_JT__r1",
+          "wall_s": 9.848133325001982,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__LIBDAI_BP__r1|20261128T082043Z|6945",
+          "job": "mastermind_03_08_04-0003__LIBDAI_BP__r1",
+          "wall_s": 0.04463406599825248,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__LIBDAI_BP__r1|20261128T082044Z|6967",
+          "job": "ObjectDetection_43__LIBDAI_BP__r1",
+          "wall_s": 0.023653424002986867,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__LIBDAI_JT__r1|20261128T082044Z|6989",
+          "job": "ObjectDetection_43__LIBDAI_JT__r1",
+          "wall_s": 0.013430949999019504,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_43__PGM_AUTOMATIC__r1|20261128T082044Z|7011",
+          "job": "ObjectDetection_43__PGM_AUTOMATIC__r1",
+          "wall_s": 14.12145729099575,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__BASE_AUTOMATIC__r1|20261128T082058Z|7035",
+          "job": "ObjectDetection_43__BASE_AUTOMATIC__r1",
+          "wall_s": 13.65201211800013,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__PGM_ACCEPTED__r1|20261128T082112Z|7059",
+          "job": "ObjectDetection_43__PGM_ACCEPTED__r1",
+          "wall_s": 12.954561951002688,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__BASE_ACCEPTED__r1|20261128T082125Z|7083",
+          "job": "ObjectDetection_43__BASE_ACCEPTED__r1",
+          "wall_s": 12.926061537997157,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__BASE_ACCEPTED__r1|20261128T082138Z|7107",
+          "job": "mastermind_03_08_05-0003__BASE_ACCEPTED__r1",
+          "wall_s": 2.826585178998357,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__PGM_ACCEPTED__r1|20261128T082141Z|7131",
+          "job": "mastermind_03_08_05-0003__PGM_ACCEPTED__r1",
+          "wall_s": 2.9299524469970493,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__BASE_AUTOMATIC__r1|20261128T082145Z|7155",
+          "job": "mastermind_03_08_05-0003__BASE_AUTOMATIC__r1",
+          "wall_s": 2.8646175200046855,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__PGM_AUTOMATIC__r1|20261128T082148Z|7179",
+          "job": "mastermind_03_08_05-0003__PGM_AUTOMATIC__r1",
+          "wall_s": 2.899212181000621,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__LIBDAI_JT__r1|20261128T082151Z|7203",
+          "job": "mastermind_03_08_05-0003__LIBDAI_JT__r1",
+          "wall_s": 8.266660278997733,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__LIBDAI_BP__r1|20261128T082159Z|7225",
+          "job": "mastermind_03_08_05-0003__LIBDAI_BP__r1",
+          "wall_s": 0.07509839800331974,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__LIBDAI_BP__r1|20261128T082200Z|7247",
+          "job": "or_chain_186.fg__LIBDAI_BP__r1",
+          "wall_s": 0.06931175300269388,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__LIBDAI_JT__r1|20261128T082200Z|7269",
+          "job": "or_chain_186.fg__LIBDAI_JT__r1",
+          "wall_s": 0.08641025900578825,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "or_chain_186.fg__PGM_AUTOMATIC__r1|20261128T082200Z|7291",
+          "job": "or_chain_186.fg__PGM_AUTOMATIC__r1",
+          "wall_s": 1.2169118029996753,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__BASE_AUTOMATIC__r1|20261128T082202Z|7315",
+          "job": "or_chain_186.fg__BASE_AUTOMATIC__r1",
+          "wall_s": 1.2569418940038304,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__PGM_ACCEPTED__r1|20261128T082203Z|7339",
+          "job": "or_chain_186.fg__PGM_ACCEPTED__r1",
+          "wall_s": 1.0536753389969817,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__BASE_ACCEPTED__r1|20261128T082204Z|7363",
+          "job": "or_chain_186.fg__BASE_ACCEPTED__r1",
+          "wall_s": 1.0512426029963535,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__BASE_ACCEPTED__r1|20261128T082206Z|7387",
+          "job": "or_chain_209.fg__BASE_ACCEPTED__r1",
+          "wall_s": 3.532902807004575,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__PGM_ACCEPTED__r1|20261128T082209Z|7411",
+          "job": "or_chain_209.fg__PGM_ACCEPTED__r1",
+          "wall_s": 3.42286285499722,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__BASE_AUTOMATIC__r1|20261128T082213Z|7435",
+          "job": "or_chain_209.fg__BASE_AUTOMATIC__r1",
+          "wall_s": 3.5069436119956663,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__PGM_AUTOMATIC__r1|20261128T082217Z|7459",
+          "job": "or_chain_209.fg__PGM_AUTOMATIC__r1",
+          "wall_s": 3.553593901997374,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__LIBDAI_JT__r1|20261128T082220Z|7483",
+          "job": "or_chain_209.fg__LIBDAI_JT__r1",
+          "wall_s": 0.0746000869985437,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "or_chain_209.fg__LIBDAI_BP__r1|20261128T082220Z|7505",
+          "job": "or_chain_209.fg__LIBDAI_BP__r1",
+          "wall_s": 0.05421551800100133,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__LIBDAI_BP__r1|20261128T082221Z|7527",
+          "job": "linkage_13__LIBDAI_BP__r1",
+          "wall_s": 19.01879503500095,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__LIBDAI_JT__r1|20261128T082240Z|7549",
+          "job": "linkage_13__LIBDAI_JT__r1",
+          "wall_s": 0.15682682800252223,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "linkage_13__PGM_AUTOMATIC__r1|20261128T082240Z|7571",
+          "job": "linkage_13__PGM_AUTOMATIC__r1",
+          "wall_s": 8.422145889999229,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__BASE_AUTOMATIC__r1|20261128T082249Z|7595",
+          "job": "linkage_13__BASE_AUTOMATIC__r1",
+          "wall_s": 19.457234145003895,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__PGM_ACCEPTED__r1|20261128T082308Z|7619",
+          "job": "linkage_13__PGM_ACCEPTED__r1",
+          "wall_s": 7.318160105998686,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__BASE_ACCEPTED__r1|20261128T082316Z|7643",
+          "job": "linkage_13__BASE_ACCEPTED__r1",
+          "wall_s": 19.43189509399963,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__BASE_ACCEPTED__r1|20261128T082336Z|7667",
+          "job": "Promedus_36__BASE_ACCEPTED__r1",
+          "wall_s": 0.33318265400157543,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__PGM_ACCEPTED__r1|20261128T082336Z|7691",
+          "job": "Promedus_36__PGM_ACCEPTED__r1",
+          "wall_s": 0.31472153500362765,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__BASE_AUTOMATIC__r1|20261128T082337Z|7715",
+          "job": "Promedus_36__BASE_AUTOMATIC__r1",
+          "wall_s": 0.38389213499613106,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__PGM_AUTOMATIC__r1|20261128T082337Z|7739",
+          "job": "Promedus_36__PGM_AUTOMATIC__r1",
+          "wall_s": 0.40287042900308734,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__LIBDAI_JT__r1|20261128T082338Z|7763",
+          "job": "Promedus_36__LIBDAI_JT__r1",
+          "wall_s": 0.03631801799929235,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__LIBDAI_BP__r1|20261128T082338Z|7785",
+          "job": "Promedus_36__LIBDAI_BP__r1",
+          "wall_s": 0.05462196499865968,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__LIBDAI_BP__r1|20261128T082338Z|7807",
+          "job": "ObjectDetection_30__LIBDAI_BP__r1",
+          "wall_s": 0.03387831500003813,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__LIBDAI_JT__r1|20261128T082338Z|7829",
+          "job": "ObjectDetection_30__LIBDAI_JT__r1",
+          "wall_s": 0.012928843003464863,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_30__PGM_AUTOMATIC__r1|20261128T082339Z|7851",
+          "job": "ObjectDetection_30__PGM_AUTOMATIC__r1",
+          "wall_s": 10.83983568000258,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__BASE_AUTOMATIC__r1|20261128T082350Z|7875",
+          "job": "ObjectDetection_30__BASE_AUTOMATIC__r1",
+          "wall_s": 10.959953395999037,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__PGM_ACCEPTED__r1|20261128T082401Z|7899",
+          "job": "ObjectDetection_30__PGM_ACCEPTED__r1",
+          "wall_s": 10.433194992001518,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__BASE_ACCEPTED__r1|20261128T082411Z|7923",
+          "job": "ObjectDetection_30__BASE_ACCEPTED__r1",
+          "wall_s": 10.84111175500584,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__BASE_ACCEPTED__r1|20261128T082422Z|7947",
+          "job": "Promedus_18__BASE_ACCEPTED__r1",
+          "wall_s": 0.5205439970013686,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__PGM_ACCEPTED__r1|20261128T082423Z|7971",
+          "job": "Promedus_18__PGM_ACCEPTED__r1",
+          "wall_s": 0.5787501559971133,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__BASE_AUTOMATIC__r1|20261128T082424Z|7995",
+          "job": "Promedus_18__BASE_AUTOMATIC__r1",
+          "wall_s": 0.5494365759950597,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__PGM_AUTOMATIC__r1|20261128T082425Z|8019",
+          "job": "Promedus_18__PGM_AUTOMATIC__r1",
+          "wall_s": 0.5298772750029457,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__LIBDAI_JT__r1|20261128T082425Z|8043",
+          "job": "Promedus_18__LIBDAI_JT__r1",
+          "wall_s": 0.033762946994102094,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Promedus_18__LIBDAI_BP__r1|20261128T082425Z|8065",
+          "job": "Promedus_18__LIBDAI_BP__r1",
+          "wall_s": 0.023465600999770686,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__LIBDAI_BP__r1|20261128T082426Z|8087",
+          "job": "blockmap_10_01-0009__LIBDAI_BP__r1",
+          "wall_s": 0.30030662399803987,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__LIBDAI_JT__r1|20261128T082426Z|8109",
+          "job": "blockmap_10_01-0009__LIBDAI_JT__r1",
+          "wall_s": 20.004724311002064,
+          "outcome": "TIMEOUT_KILL",
+          "returncode": -9
+        },
+        {
+          "jid": "blockmap_10_01-0009__PGM_AUTOMATIC__r1|20261128T082446Z|8131",
+          "job": "blockmap_10_01-0009__PGM_AUTOMATIC__r1",
+          "wall_s": 1.1664607200000319,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__BASE_AUTOMATIC__r1|20261128T082448Z|8155",
+          "job": "blockmap_10_01-0009__BASE_AUTOMATIC__r1",
+          "wall_s": 1.191266704001464,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__PGM_ACCEPTED__r1|20261128T082449Z|8179",
+          "job": "blockmap_10_01-0009__PGM_ACCEPTED__r1",
+          "wall_s": 1.105656956002349,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__BASE_ACCEPTED__r1|20261128T082451Z|8203",
+          "job": "blockmap_10_01-0009__BASE_ACCEPTED__r1",
+          "wall_s": 1.1031943470006809,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__BASE_ACCEPTED__r1|20261128T082452Z|8227",
+          "job": "fs-07__BASE_ACCEPTED__r1",
+          "wall_s": 11.627947665998363,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__PGM_ACCEPTED__r1|20261128T082504Z|8251",
+          "job": "fs-07__PGM_ACCEPTED__r1",
+          "wall_s": 11.128125423005258,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__BASE_AUTOMATIC__r1|20261128T082515Z|8275",
+          "job": "fs-07__BASE_AUTOMATIC__r1",
+          "wall_s": 11.615792411997973,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__PGM_AUTOMATIC__r1|20261128T082527Z|8299",
+          "job": "fs-07__PGM_AUTOMATIC__r1",
+          "wall_s": 12.09568096500152,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__LIBDAI_JT__r1|20261128T082539Z|8323",
+          "job": "fs-07__LIBDAI_JT__r1",
+          "wall_s": 0.023853425998822786,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "fs-07__LIBDAI_BP__r1|20261128T082540Z|8345",
+          "job": "fs-07__LIBDAI_BP__r1",
+          "wall_s": 0.024787463997199666,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__LIBDAI_BP__r1|20261128T082540Z|8367",
+          "job": "mastermind_05_08_03-0002__LIBDAI_BP__r1",
+          "wall_s": 0.03505705600400688,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__LIBDAI_JT__r1|20261128T082540Z|8389",
+          "job": "mastermind_05_08_03-0002__LIBDAI_JT__r1",
+          "wall_s": 1.346099142996536,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__PGM_AUTOMATIC__r1|20261128T082542Z|8411",
+          "job": "mastermind_05_08_03-0002__PGM_AUTOMATIC__r1",
+          "wall_s": 3.0582570280021173,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__BASE_AUTOMATIC__r1|20261128T082545Z|8435",
+          "job": "mastermind_05_08_03-0002__BASE_AUTOMATIC__r1",
+          "wall_s": 4.759532800002489,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__PGM_ACCEPTED__r1|20261128T082550Z|8459",
+          "job": "mastermind_05_08_03-0002__PGM_ACCEPTED__r1",
+          "wall_s": 2.6804576530048507,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__BASE_ACCEPTED__r1|20261128T082553Z|8483",
+          "job": "mastermind_05_08_03-0002__BASE_ACCEPTED__r1",
+          "wall_s": 4.37032732800435,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__BASE_ACCEPTED__r1|20261128T082557Z|8507",
+          "job": "or_chain_188.fg__BASE_ACCEPTED__r1",
+          "wall_s": 10.10895222399995,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__PGM_ACCEPTED__r1|20261128T082608Z|8531",
+          "job": "or_chain_188.fg__PGM_ACCEPTED__r1",
+          "wall_s": 10.157973981004034,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__BASE_AUTOMATIC__r1|20261128T082618Z|8555",
+          "job": "or_chain_188.fg__BASE_AUTOMATIC__r1",
+          "wall_s": 10.293648692000716,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__PGM_AUTOMATIC__r1|20261128T082628Z|8579",
+          "job": "or_chain_188.fg__PGM_AUTOMATIC__r1",
+          "wall_s": 10.286461502997554,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__LIBDAI_JT__r1|20261128T082639Z|8603",
+          "job": "or_chain_188.fg__LIBDAI_JT__r1",
+          "wall_s": 0.08486360600363696,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "or_chain_188.fg__LIBDAI_BP__r1|20261128T082639Z|8625",
+          "job": "or_chain_188.fg__LIBDAI_BP__r1",
+          "wall_s": 0.08516929599863943,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__LIBDAI_BP__r2|20261128T082639Z|8647",
+          "job": "BN_12__LIBDAI_BP__r2",
+          "wall_s": 0.013591733004432172,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__LIBDAI_JT__r2|20261128T082640Z|8669",
+          "job": "BN_12__LIBDAI_JT__r2",
+          "wall_s": 0.01336706499569118,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_12__PGM_AUTOMATIC__r2|20261128T082640Z|8691",
+          "job": "BN_12__PGM_AUTOMATIC__r2",
+          "wall_s": 11.769997098002932,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__BASE_AUTOMATIC__r2|20261128T082652Z|8715",
+          "job": "BN_12__BASE_AUTOMATIC__r2",
+          "wall_s": 11.835889148998831,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__PGM_ACCEPTED__r2|20261128T082704Z|8739",
+          "job": "BN_12__PGM_ACCEPTED__r2",
+          "wall_s": 11.989151980997121,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_12__BASE_ACCEPTED__r2|20261128T082716Z|8763",
+          "job": "BN_12__BASE_ACCEPTED__r2",
+          "wall_s": 11.795687539000937,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__BASE_ACCEPTED__r2|20261128T082728Z|8787",
+          "job": "BN_13__BASE_ACCEPTED__r2",
+          "wall_s": 18.791311443004815,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__PGM_ACCEPTED__r2|20261128T082747Z|8811",
+          "job": "BN_13__PGM_ACCEPTED__r2",
+          "wall_s": 18.19611268400331,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__BASE_AUTOMATIC__r2|20261128T082805Z|8835",
+          "job": "BN_13__BASE_AUTOMATIC__r2",
+          "wall_s": 18.735714356000244,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__PGM_AUTOMATIC__r2|20261128T082824Z|8859",
+          "job": "BN_13__PGM_AUTOMATIC__r2",
+          "wall_s": 19.2929438200008,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_13__LIBDAI_JT__r2|20261128T082843Z|8883",
+          "job": "BN_13__LIBDAI_JT__r2",
+          "wall_s": 0.023698411001532804,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_13__LIBDAI_BP__r2|20261128T082844Z|8905",
+          "job": "BN_13__LIBDAI_BP__r2",
+          "wall_s": 0.01351738999801455,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__LIBDAI_BP__r2|20261128T082844Z|8927",
+          "job": "BN_15__LIBDAI_BP__r2",
+          "wall_s": 0.013341395002498757,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__LIBDAI_JT__r2|20261128T082844Z|8949",
+          "job": "BN_15__LIBDAI_JT__r2",
+          "wall_s": 0.022865013997943606,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_15__PGM_AUTOMATIC__r2|20261128T082844Z|8971",
+          "job": "BN_15__PGM_AUTOMATIC__r2",
+          "wall_s": 13.717124474998855,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__BASE_AUTOMATIC__r2|20261128T082858Z|8995",
+          "job": "BN_15__BASE_AUTOMATIC__r2",
+          "wall_s": 13.834649220007122,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__PGM_ACCEPTED__r2|20261128T082912Z|9019",
+          "job": "BN_15__PGM_ACCEPTED__r2",
+          "wall_s": 13.297729874000652,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_15__BASE_ACCEPTED__r2|20261128T082925Z|9043",
+          "job": "BN_15__BASE_ACCEPTED__r2",
+          "wall_s": 13.306113539998478,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__BASE_ACCEPTED__r2|20261128T082939Z|9067",
+          "job": "BN_31__BASE_ACCEPTED__r2",
+          "wall_s": 0.647657239002001,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__PGM_ACCEPTED__r2|20261128T082940Z|9091",
+          "job": "BN_31__PGM_ACCEPTED__r2",
+          "wall_s": 0.6503206440029317,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__BASE_AUTOMATIC__r2|20261128T082941Z|9115",
+          "job": "BN_31__BASE_AUTOMATIC__r2",
+          "wall_s": 0.9399706609983696,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__PGM_AUTOMATIC__r2|20261128T082942Z|9139",
+          "job": "BN_31__PGM_AUTOMATIC__r2",
+          "wall_s": 0.9775268809971749,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BN_31__LIBDAI_JT__r2|20261128T082943Z|9163",
+          "job": "BN_31__LIBDAI_JT__r2",
+          "wall_s": 0.5681871980050346,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "BN_31__LIBDAI_BP__r2|20261128T082944Z|9185",
+          "job": "BN_31__LIBDAI_BP__r2",
+          "wall_s": 0.054040715003793593,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__LIBDAI_BP__r2|20261128T082944Z|9207",
+          "job": "Grids_11__LIBDAI_BP__r2",
+          "wall_s": 3.6306189070019173,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__LIBDAI_JT__r2|20261128T082948Z|9229",
+          "job": "Grids_11__LIBDAI_JT__r2",
+          "wall_s": 2.059793724998599,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__PGM_AUTOMATIC__r2|20261128T082950Z|9251",
+          "job": "Grids_11__PGM_AUTOMATIC__r2",
+          "wall_s": 2.0822343149993685,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__BASE_AUTOMATIC__r2|20261128T082952Z|9275",
+          "job": "Grids_11__BASE_AUTOMATIC__r2",
+          "wall_s": 5.92710080499819,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__PGM_ACCEPTED__r2|20261128T082958Z|9299",
+          "job": "Grids_11__PGM_ACCEPTED__r2",
+          "wall_s": 9.052461314997345,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_11__BASE_ACCEPTED__r2|20261128T083007Z|9323",
+          "job": "Grids_11__BASE_ACCEPTED__r2",
+          "wall_s": 15.126688500997261,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__BASE_ACCEPTED__r2|20261128T083023Z|9347",
+          "job": "Grids_14__BASE_ACCEPTED__r2",
+          "wall_s": 17.666283915998065,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__PGM_ACCEPTED__r2|20261128T083041Z|9371",
+          "job": "Grids_14__PGM_ACCEPTED__r2",
+          "wall_s": 11.500480843002151,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__BASE_AUTOMATIC__r2|20261128T083052Z|9395",
+          "job": "Grids_14__BASE_AUTOMATIC__r2",
+          "wall_s": 5.960696930997074,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__PGM_AUTOMATIC__r2|20261128T083058Z|9419",
+          "job": "Grids_14__PGM_AUTOMATIC__r2",
+          "wall_s": 2.1298361999943154,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__LIBDAI_JT__r2|20261128T083101Z|9443",
+          "job": "Grids_14__LIBDAI_JT__r2",
+          "wall_s": 1.5161813619997702,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_14__LIBDAI_BP__r2|20261128T083102Z|9465",
+          "job": "Grids_14__LIBDAI_BP__r2",
+          "wall_s": 0.11587581599451369,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__LIBDAI_BP__r2|20261128T083103Z|9487",
+          "job": "Grids_15__LIBDAI_BP__r2",
+          "wall_s": 1.3332080120017054,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__LIBDAI_JT__r2|20261128T083104Z|9509",
+          "job": "Grids_15__LIBDAI_JT__r2",
+          "wall_s": 0.05410679299529875,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Grids_15__PGM_AUTOMATIC__r2|20261128T083104Z|9531",
+          "job": "Grids_15__PGM_AUTOMATIC__r2",
+          "wall_s": 19.5434311229983,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__BASE_AUTOMATIC__r2|20261128T083124Z|9557",
+          "job": "Grids_15__BASE_AUTOMATIC__r2",
+          "wall_s": 19.474801890995877,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__PGM_ACCEPTED__r2|20261128T083144Z|9583",
+          "job": "Grids_15__PGM_ACCEPTED__r2",
+          "wall_s": 19.488560708996374,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_15__BASE_ACCEPTED__r2|20261128T083203Z|9607",
+          "job": "Grids_15__BASE_ACCEPTED__r2",
+          "wall_s": 19.480240575998323,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__BASE_ACCEPTED__r2|20261128T083223Z|9631",
+          "job": "Grids_17__BASE_ACCEPTED__r2",
+          "wall_s": 19.542061490996275,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__PGM_ACCEPTED__r2|20261128T083243Z|9655",
+          "job": "Grids_17__PGM_ACCEPTED__r2",
+          "wall_s": 19.444058178996784,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__BASE_AUTOMATIC__r2|20261128T083302Z|9679",
+          "job": "Grids_17__BASE_AUTOMATIC__r2",
+          "wall_s": 19.445035660006397,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__PGM_AUTOMATIC__r2|20261128T083322Z|9705",
+          "job": "Grids_17__PGM_AUTOMATIC__r2",
+          "wall_s": 19.441732280996803,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Grids_17__LIBDAI_JT__r2|20261128T083341Z|9731",
+          "job": "Grids_17__LIBDAI_JT__r2",
+          "wall_s": 0.05472618200292345,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Grids_17__LIBDAI_BP__r2|20261128T083342Z|9753",
+          "job": "Grids_17__LIBDAI_BP__r2",
+          "wall_s": 10.967314793997502,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__LIBDAI_BP__r2|20261128T083353Z|9775",
+          "job": "Pedigree_11__LIBDAI_BP__r2",
+          "wall_s": 12.369147598998097,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__LIBDAI_JT__r2|20261128T083405Z|9797",
+          "job": "Pedigree_11__LIBDAI_JT__r2",
+          "wall_s": 0.6410389350057812,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__PGM_AUTOMATIC__r2|20261128T083406Z|9819",
+          "job": "Pedigree_11__PGM_AUTOMATIC__r2",
+          "wall_s": 0.42539497099642176,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__BASE_AUTOMATIC__r2|20261128T083407Z|9843",
+          "job": "Pedigree_11__BASE_AUTOMATIC__r2",
+          "wall_s": 0.4460189480014378,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__PGM_ACCEPTED__r2|20261128T083407Z|9867",
+          "job": "Pedigree_11__PGM_ACCEPTED__r2",
+          "wall_s": 9.902436634998594,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_11__BASE_ACCEPTED__r2|20261128T083418Z|9891",
+          "job": "Pedigree_11__BASE_ACCEPTED__r2",
+          "wall_s": 9.859498944999359,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__BASE_ACCEPTED__r2|20261128T083428Z|9915",
+          "job": "Pedigree_12__BASE_ACCEPTED__r2",
+          "wall_s": 9.950014011003077,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__PGM_ACCEPTED__r2|20261128T083438Z|9939",
+          "job": "Pedigree_12__PGM_ACCEPTED__r2",
+          "wall_s": 9.976385536996531,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__BASE_AUTOMATIC__r2|20261128T083448Z|9963",
+          "job": "Pedigree_12__BASE_AUTOMATIC__r2",
+          "wall_s": 0.43640068999957293,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__PGM_AUTOMATIC__r2|20261128T083448Z|9987",
+          "job": "Pedigree_12__PGM_AUTOMATIC__r2",
+          "wall_s": 0.4152768020067015,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__LIBDAI_JT__r2|20261128T083449Z|10011",
+          "job": "Pedigree_12__LIBDAI_JT__r2",
+          "wall_s": 0.5894108339998638,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_12__LIBDAI_BP__r2|20261128T083450Z|10033",
+          "job": "Pedigree_12__LIBDAI_BP__r2",
+          "wall_s": 0.0339764570016996,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__LIBDAI_BP__r2|20261128T083450Z|10055",
+          "job": "Pedigree_13__LIBDAI_BP__r2",
+          "wall_s": 0.08482938900124282,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__LIBDAI_JT__r2|20261128T083450Z|10077",
+          "job": "Pedigree_13__LIBDAI_JT__r2",
+          "wall_s": 0.14765316899865866,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__PGM_AUTOMATIC__r2|20261128T083451Z|10099",
+          "job": "Pedigree_13__PGM_AUTOMATIC__r2",
+          "wall_s": 15.061449597000319,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__BASE_AUTOMATIC__r2|20261128T083506Z|10127",
+          "job": "Pedigree_13__BASE_AUTOMATIC__r2",
+          "wall_s": 15.076413623995904,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__PGM_ACCEPTED__r2|20261128T083521Z|10155",
+          "job": "Pedigree_13__PGM_ACCEPTED__r2",
+          "wall_s": 9.881478521994723,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Pedigree_13__BASE_ACCEPTED__r2|20261128T083531Z|10179",
+          "job": "Pedigree_13__BASE_ACCEPTED__r2",
+          "wall_s": 9.838469234993681,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__BASE_ACCEPTED__r2|20261128T083541Z|10203",
+          "job": "Promedus_33__BASE_ACCEPTED__r2",
+          "wall_s": 0.292179935000604,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__PGM_ACCEPTED__r2|20261128T083542Z|10227",
+          "job": "Promedus_33__PGM_ACCEPTED__r2",
+          "wall_s": 0.30278495499806013,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__BASE_AUTOMATIC__r2|20261128T083542Z|10251",
+          "job": "Promedus_33__BASE_AUTOMATIC__r2",
+          "wall_s": 0.33333898200362455,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__PGM_AUTOMATIC__r2|20261128T083543Z|10275",
+          "job": "Promedus_33__PGM_AUTOMATIC__r2",
+          "wall_s": 0.30457427199871745,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__LIBDAI_JT__r2|20261128T083543Z|10299",
+          "job": "Promedus_33__LIBDAI_JT__r2",
+          "wall_s": 0.02300422400003299,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_33__LIBDAI_BP__r2|20261128T083543Z|10321",
+          "job": "Promedus_33__LIBDAI_BP__r2",
+          "wall_s": 0.012854111002525315,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__LIBDAI_BP__r2|20261128T083543Z|10343",
+          "job": "Promedus_14__LIBDAI_BP__r2",
+          "wall_s": 0.01371014100004686,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__LIBDAI_JT__r2|20261128T083544Z|10365",
+          "job": "Promedus_14__LIBDAI_JT__r2",
+          "wall_s": 0.03369599500001641,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Promedus_14__PGM_AUTOMATIC__r2|20261128T083544Z|10387",
+          "job": "Promedus_14__PGM_AUTOMATIC__r2",
+          "wall_s": 19.432821782997053,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__BASE_AUTOMATIC__r2|20261128T083603Z|10411",
+          "job": "Promedus_14__BASE_AUTOMATIC__r2",
+          "wall_s": 19.429771759998403,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__PGM_ACCEPTED__r2|20261128T083623Z|10435",
+          "job": "Promedus_14__PGM_ACCEPTED__r2",
+          "wall_s": 19.430895816003613,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_14__BASE_ACCEPTED__r2|20261128T083643Z|10459",
+          "job": "Promedus_14__BASE_ACCEPTED__r2",
+          "wall_s": 19.444049377001647,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__BASE_ACCEPTED__r2|20261128T083702Z|10483",
+          "job": "Promedus_12__BASE_ACCEPTED__r2",
+          "wall_s": 0.35595832200488076,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__PGM_ACCEPTED__r2|20261128T083703Z|10507",
+          "job": "Promedus_12__PGM_ACCEPTED__r2",
+          "wall_s": 0.3596819989979849,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__BASE_AUTOMATIC__r2|20261128T083703Z|10531",
+          "job": "Promedus_12__BASE_AUTOMATIC__r2",
+          "wall_s": 0.39444842399825575,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__PGM_AUTOMATIC__r2|20261128T083704Z|10555",
+          "job": "Promedus_12__PGM_AUTOMATIC__r2",
+          "wall_s": 0.37487153700203635,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__LIBDAI_JT__r2|20261128T083704Z|10579",
+          "job": "Promedus_12__LIBDAI_JT__r2",
+          "wall_s": 2.1069204489976983,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_12__LIBDAI_BP__r2|20261128T083707Z|10601",
+          "job": "Promedus_12__LIBDAI_BP__r2",
+          "wall_s": 0.054273312001896556,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__LIBDAI_BP__r2|20261128T083707Z|10623",
+          "job": "Promedus_37__LIBDAI_BP__r2",
+          "wall_s": 0.04734052999992855,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__LIBDAI_JT__r2|20261128T083707Z|10645",
+          "job": "Promedus_37__LIBDAI_JT__r2",
+          "wall_s": 3.1661712839995744,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__PGM_AUTOMATIC__r2|20261128T083710Z|10667",
+          "job": "Promedus_37__PGM_AUTOMATIC__r2",
+          "wall_s": 0.6735060670034727,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__BASE_AUTOMATIC__r2|20261128T083711Z|10691",
+          "job": "Promedus_37__BASE_AUTOMATIC__r2",
+          "wall_s": 0.705563039999106,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__PGM_ACCEPTED__r2|20261128T083712Z|10715",
+          "job": "Promedus_37__PGM_ACCEPTED__r2",
+          "wall_s": 0.5189177330030361,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_37__BASE_ACCEPTED__r2|20261128T083713Z|10739",
+          "job": "Promedus_37__BASE_ACCEPTED__r2",
+          "wall_s": 0.5619482699985383,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__BASE_ACCEPTED__r2|20261128T083714Z|10763",
+          "job": "CSP_12__BASE_ACCEPTED__r2",
+          "wall_s": 9.96935253799893,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__PGM_ACCEPTED__r2|20261128T083724Z|10787",
+          "job": "CSP_12__PGM_ACCEPTED__r2",
+          "wall_s": 9.873976638999011,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__BASE_AUTOMATIC__r2|20261128T083734Z|10811",
+          "job": "CSP_12__BASE_AUTOMATIC__r2",
+          "wall_s": 0.7451548249955522,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__PGM_AUTOMATIC__r2|20261128T083735Z|10835",
+          "job": "CSP_12__PGM_AUTOMATIC__r2",
+          "wall_s": 0.4683388929988723,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__LIBDAI_JT__r2|20261128T083736Z|10859",
+          "job": "CSP_12__LIBDAI_JT__r2",
+          "wall_s": 0.19996720300696325,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_12__LIBDAI_BP__r2|20261128T083736Z|10881",
+          "job": "CSP_12__LIBDAI_BP__r2",
+          "wall_s": 0.03360845499992138,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__LIBDAI_BP__r2|20261128T083736Z|10903",
+          "job": "CSP_11__LIBDAI_BP__r2",
+          "wall_s": 0.09034217999578686,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__LIBDAI_JT__r2|20261128T083736Z|10925",
+          "job": "CSP_11__LIBDAI_JT__r2",
+          "wall_s": 0.023529457997938152,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "CSP_11__PGM_AUTOMATIC__r2|20261128T083737Z|10947",
+          "job": "CSP_11__PGM_AUTOMATIC__r2",
+          "wall_s": 7.5314569949987344,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__BASE_AUTOMATIC__r2|20261128T083744Z|10973",
+          "job": "CSP_11__BASE_AUTOMATIC__r2",
+          "wall_s": 7.697006898000836,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__PGM_ACCEPTED__r2|20261128T083752Z|10999",
+          "job": "CSP_11__PGM_ACCEPTED__r2",
+          "wall_s": 7.402720019003027,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_11__BASE_ACCEPTED__r2|20261128T083800Z|11023",
+          "job": "CSP_11__BASE_ACCEPTED__r2",
+          "wall_s": 7.371418549002556,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__BASE_ACCEPTED__r2|20261128T083807Z|11047",
+          "job": "CSP_13__BASE_ACCEPTED__r2",
+          "wall_s": 10.805029169998306,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__PGM_ACCEPTED__r2|20261128T083818Z|11071",
+          "job": "CSP_13__PGM_ACCEPTED__r2",
+          "wall_s": 10.180392970003595,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__BASE_AUTOMATIC__r2|20261128T083829Z|11095",
+          "job": "CSP_13__BASE_AUTOMATIC__r2",
+          "wall_s": 15.67353567500686,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__PGM_AUTOMATIC__r2|20261128T083844Z|11121",
+          "job": "CSP_13__PGM_AUTOMATIC__r2",
+          "wall_s": 15.5378601659977,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CSP_13__LIBDAI_JT__r2|20261128T083900Z|11147",
+          "job": "CSP_13__LIBDAI_JT__r2",
+          "wall_s": 20.022697362001054,
+          "outcome": "TIMEOUT_KILL",
+          "returncode": -9
+        },
+        {
+          "jid": "CSP_13__LIBDAI_BP__r2|20261128T083920Z|11169",
+          "job": "CSP_13__LIBDAI_BP__r2",
+          "wall_s": 0.1155444100004388,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__LIBDAI_BP__r2|20261128T083921Z|11191",
+          "job": "DBN_11__LIBDAI_BP__r2",
+          "wall_s": 0.15763972899731016,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__LIBDAI_JT__r2|20261128T083921Z|11213",
+          "job": "DBN_11__LIBDAI_JT__r2",
+          "wall_s": 7.249640417001501,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__PGM_AUTOMATIC__r2|20261128T083928Z|11235",
+          "job": "DBN_11__PGM_AUTOMATIC__r2",
+          "wall_s": 1.4703403460007394,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__BASE_AUTOMATIC__r2|20261128T083930Z|11259",
+          "job": "DBN_11__BASE_AUTOMATIC__r2",
+          "wall_s": 1.4906916780018946,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__PGM_ACCEPTED__r2|20261128T083932Z|11283",
+          "job": "DBN_11__PGM_ACCEPTED__r2",
+          "wall_s": 13.89129832800245,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_11__BASE_ACCEPTED__r2|20261128T083946Z|11307",
+          "job": "DBN_11__BASE_ACCEPTED__r2",
+          "wall_s": 19.44876481100073,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__BASE_ACCEPTED__r2|20261128T084005Z|11331",
+          "job": "DBN_12__BASE_ACCEPTED__r2",
+          "wall_s": 19.425958845000423,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__PGM_ACCEPTED__r2|20261128T084025Z|11355",
+          "job": "DBN_12__PGM_ACCEPTED__r2",
+          "wall_s": 19.441024135994667,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__BASE_AUTOMATIC__r2|20261128T084044Z|11379",
+          "job": "DBN_12__BASE_AUTOMATIC__r2",
+          "wall_s": 3.0168385700017097,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__PGM_AUTOMATIC__r2|20261128T084048Z|11403",
+          "job": "DBN_12__PGM_AUTOMATIC__r2",
+          "wall_s": 2.933922281001287,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_12__LIBDAI_JT__r2|20261128T084051Z|11427",
+          "job": "DBN_12__LIBDAI_JT__r2",
+          "wall_s": 20.048921473004157,
+          "outcome": "TIMEOUT_KILL",
+          "returncode": -9
+        },
+        {
+          "jid": "DBN_12__LIBDAI_BP__r2|20261128T084111Z|11449",
+          "job": "DBN_12__LIBDAI_BP__r2",
+          "wall_s": 1.0757660189992748,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__LIBDAI_BP__r2|20261128T084112Z|11471",
+          "job": "DBN_15__LIBDAI_BP__r2",
+          "wall_s": 0.023384346000966616,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__LIBDAI_JT__r2|20261128T084112Z|11493",
+          "job": "DBN_15__LIBDAI_JT__r2",
+          "wall_s": 19.538502989002154,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__PGM_AUTOMATIC__r2|20261128T084132Z|11515",
+          "job": "DBN_15__PGM_AUTOMATIC__r2",
+          "wall_s": 2.747888108002371,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__BASE_AUTOMATIC__r2|20261128T084135Z|11539",
+          "job": "DBN_15__BASE_AUTOMATIC__r2",
+          "wall_s": 3.0517280679996475,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__PGM_ACCEPTED__r2|20261128T084138Z|11563",
+          "job": "DBN_15__PGM_ACCEPTED__r2",
+          "wall_s": 19.47742184499657,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_15__BASE_ACCEPTED__r2|20261128T084158Z|11587",
+          "job": "DBN_15__BASE_ACCEPTED__r2",
+          "wall_s": 19.44094156900246,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__BASE_ACCEPTED__r2|20261128T084217Z|11611",
+          "job": "DBN_16__BASE_ACCEPTED__r2",
+          "wall_s": 19.432412406997173,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__PGM_ACCEPTED__r2|20261128T084237Z|11635",
+          "job": "DBN_16__PGM_ACCEPTED__r2",
+          "wall_s": 19.431846804000088,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__BASE_AUTOMATIC__r2|20261128T084257Z|11659",
+          "job": "DBN_16__BASE_AUTOMATIC__r2",
+          "wall_s": 5.840270601001976,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__PGM_AUTOMATIC__r2|20261128T084303Z|11683",
+          "job": "DBN_16__PGM_AUTOMATIC__r2",
+          "wall_s": 5.481022320993361,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_16__LIBDAI_JT__r2|20261128T084308Z|11707",
+          "job": "DBN_16__LIBDAI_JT__r2",
+          "wall_s": 0.013072230001853313,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "DBN_16__LIBDAI_BP__r2|20261128T084309Z|11729",
+          "job": "DBN_16__LIBDAI_BP__r2",
+          "wall_s": 0.023375819000648335,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__LIBDAI_BP__r2|20261128T084309Z|11751",
+          "job": "ObjectDetection_34__LIBDAI_BP__r2",
+          "wall_s": 0.023453200003132224,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__LIBDAI_JT__r2|20261128T084309Z|11773",
+          "job": "ObjectDetection_34__LIBDAI_JT__r2",
+          "wall_s": 6.352387564998935,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__PGM_AUTOMATIC__r2|20261128T084315Z|11795",
+          "job": "ObjectDetection_34__PGM_AUTOMATIC__r2",
+          "wall_s": 3.845306820003316,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__BASE_AUTOMATIC__r2|20261128T084319Z|11819",
+          "job": "ObjectDetection_34__BASE_AUTOMATIC__r2",
+          "wall_s": 5.862357615995279,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__PGM_ACCEPTED__r2|20261128T084325Z|11843",
+          "job": "ObjectDetection_34__PGM_ACCEPTED__r2",
+          "wall_s": 8.835791913996218,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_34__BASE_ACCEPTED__r2|20261128T084334Z|11867",
+          "job": "ObjectDetection_34__BASE_ACCEPTED__r2",
+          "wall_s": 10.670962400996359,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__BASE_ACCEPTED__r2|20261128T084345Z|11891",
+          "job": "ObjectDetection_56__BASE_ACCEPTED__r2",
+          "wall_s": 10.517424759003916,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__PGM_ACCEPTED__r2|20261128T084356Z|11915",
+          "job": "ObjectDetection_56__PGM_ACCEPTED__r2",
+          "wall_s": 9.065925743998378,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__BASE_AUTOMATIC__r2|20261128T084405Z|11939",
+          "job": "ObjectDetection_56__BASE_AUTOMATIC__r2",
+          "wall_s": 6.429377847001888,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__PGM_AUTOMATIC__r2|20261128T084412Z|11963",
+          "job": "ObjectDetection_56__PGM_AUTOMATIC__r2",
+          "wall_s": 4.429401517001679,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__LIBDAI_JT__r2|20261128T084417Z|11987",
+          "job": "ObjectDetection_56__LIBDAI_JT__r2",
+          "wall_s": 6.906385763999424,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_56__LIBDAI_BP__r2|20261128T084424Z|12009",
+          "job": "ObjectDetection_56__LIBDAI_BP__r2",
+          "wall_s": 0.03391003200522391,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__LIBDAI_BP__r2|20261128T084424Z|12031",
+          "job": "ObjectDetection_39__LIBDAI_BP__r2",
+          "wall_s": 0.03366334000020288,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__LIBDAI_JT__r2|20261128T084424Z|12053",
+          "job": "ObjectDetection_39__LIBDAI_JT__r2",
+          "wall_s": 0.013015011994866654,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_39__PGM_AUTOMATIC__r2|20261128T084424Z|12075",
+          "job": "ObjectDetection_39__PGM_AUTOMATIC__r2",
+          "wall_s": 15.853810070999316,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__BASE_AUTOMATIC__r2|20261128T084440Z|12099",
+          "job": "ObjectDetection_39__BASE_AUTOMATIC__r2",
+          "wall_s": 15.814321970996389,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__PGM_ACCEPTED__r2|20261128T084456Z|12123",
+          "job": "ObjectDetection_39__PGM_ACCEPTED__r2",
+          "wall_s": 15.233156352005608,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_39__BASE_ACCEPTED__r2|20261128T084512Z|12147",
+          "job": "ObjectDetection_39__BASE_ACCEPTED__r2",
+          "wall_s": 15.326984624000033,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__BASE_ACCEPTED__r2|20261128T084527Z|12171",
+          "job": "ObjectDetection_24__BASE_ACCEPTED__r2",
+          "wall_s": 19.434274567000102,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__PGM_ACCEPTED__r2|20261128T084547Z|12195",
+          "job": "ObjectDetection_24__PGM_ACCEPTED__r2",
+          "wall_s": 19.435589246000745,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__BASE_AUTOMATIC__r2|20261128T084606Z|12219",
+          "job": "ObjectDetection_24__BASE_AUTOMATIC__r2",
+          "wall_s": 19.43039833999501,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__PGM_AUTOMATIC__r2|20261128T084626Z|12243",
+          "job": "ObjectDetection_24__PGM_AUTOMATIC__r2",
+          "wall_s": 19.428539182998065,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_24__LIBDAI_JT__r2|20261128T084646Z|12267",
+          "job": "ObjectDetection_24__LIBDAI_JT__r2",
+          "wall_s": 0.023382906001643278,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_24__LIBDAI_BP__r2|20261128T084646Z|12289",
+          "job": "ObjectDetection_24__LIBDAI_BP__r2",
+          "wall_s": 0.04408287499973085,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__LIBDAI_BP__r2|20261128T084646Z|12311",
+          "job": "Segmentation_11__LIBDAI_BP__r2",
+          "wall_s": 0.023295162005524617,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__LIBDAI_JT__r2|20261128T084646Z|12333",
+          "job": "Segmentation_11__LIBDAI_JT__r2",
+          "wall_s": 0.14670181499968749,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__PGM_AUTOMATIC__r2|20261128T084647Z|12355",
+          "job": "Segmentation_11__PGM_AUTOMATIC__r2",
+          "wall_s": 0.7066932169982465,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__BASE_AUTOMATIC__r2|20261128T084647Z|12379",
+          "job": "Segmentation_11__BASE_AUTOMATIC__r2",
+          "wall_s": 1.314617719996022,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__PGM_ACCEPTED__r2|20261128T084649Z|12403",
+          "job": "Segmentation_11__PGM_ACCEPTED__r2",
+          "wall_s": 6.573841762001393,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_11__BASE_ACCEPTED__r2|20261128T084656Z|12427",
+          "job": "Segmentation_11__BASE_ACCEPTED__r2",
+          "wall_s": 7.9571052999963285,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__BASE_ACCEPTED__r2|20261128T084704Z|12451",
+          "job": "Segmentation_12__BASE_ACCEPTED__r2",
+          "wall_s": 16.147379182002624,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__PGM_ACCEPTED__r2|20261128T084720Z|12475",
+          "job": "Segmentation_12__PGM_ACCEPTED__r2",
+          "wall_s": 10.503757404003409,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__BASE_AUTOMATIC__r2|20261128T084731Z|12499",
+          "job": "Segmentation_12__BASE_AUTOMATIC__r2",
+          "wall_s": 1.3325257360047544,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__PGM_AUTOMATIC__r2|20261128T084732Z|12523",
+          "job": "Segmentation_12__PGM_AUTOMATIC__r2",
+          "wall_s": 0.6854219749948243,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__LIBDAI_JT__r2|20261128T084733Z|12547",
+          "job": "Segmentation_12__LIBDAI_JT__r2",
+          "wall_s": 0.14201442900230177,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_12__LIBDAI_BP__r2|20261128T084734Z|12569",
+          "job": "Segmentation_12__LIBDAI_BP__r2",
+          "wall_s": 0.023563417002151255,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__LIBDAI_BP__r2|20261128T084734Z|12591",
+          "job": "Segmentation_16__LIBDAI_BP__r2",
+          "wall_s": 0.06459113599703414,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__LIBDAI_JT__r2|20261128T084734Z|12613",
+          "job": "Segmentation_16__LIBDAI_JT__r2",
+          "wall_s": 0.23085882200393826,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__PGM_AUTOMATIC__r2|20261128T084734Z|12635",
+          "job": "Segmentation_16__PGM_AUTOMATIC__r2",
+          "wall_s": 0.7358132290028152,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__BASE_AUTOMATIC__r2|20261128T084735Z|12659",
+          "job": "Segmentation_16__BASE_AUTOMATIC__r2",
+          "wall_s": 1.5201834779945784,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__PGM_ACCEPTED__r2|20261128T084737Z|12683",
+          "job": "Segmentation_16__PGM_ACCEPTED__r2",
+          "wall_s": 9.71620174900454,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_16__BASE_ACCEPTED__r2|20261128T084747Z|12707",
+          "job": "Segmentation_16__BASE_ACCEPTED__r2",
+          "wall_s": 12.68313064299582,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__BASE_ACCEPTED__r2|20261128T084800Z|12731",
+          "job": "Segmentation_13__BASE_ACCEPTED__r2",
+          "wall_s": 19.440849377999257,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__PGM_ACCEPTED__r2|20261128T084819Z|12755",
+          "job": "Segmentation_13__PGM_ACCEPTED__r2",
+          "wall_s": 12.983606657995551,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__BASE_AUTOMATIC__r2|20261128T084833Z|12779",
+          "job": "Segmentation_13__BASE_AUTOMATIC__r2",
+          "wall_s": 3.0748875589997624,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__PGM_AUTOMATIC__r2|20261128T084836Z|12803",
+          "job": "Segmentation_13__PGM_AUTOMATIC__r2",
+          "wall_s": 1.2663752950029448,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__LIBDAI_JT__r2|20261128T084837Z|12827",
+          "job": "Segmentation_13__LIBDAI_JT__r2",
+          "wall_s": 0.1472846640026546,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Segmentation_13__LIBDAI_BP__r2|20261128T084838Z|12849",
+          "job": "Segmentation_13__LIBDAI_BP__r2",
+          "wall_s": 0.03402556200308027,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__LIBDAI_BP__r2|20261128T084838Z|12871",
+          "job": "1qt9__LIBDAI_BP__r2",
+          "wall_s": 0.06221973000356229,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__LIBDAI_JT__r2|20261128T084838Z|12893",
+          "job": "1qt9__LIBDAI_JT__r2",
+          "wall_s": 0.023219249000248965,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1qt9__PGM_AUTOMATIC__r2|20261128T084838Z|12915",
+          "job": "1qt9__PGM_AUTOMATIC__r2",
+          "wall_s": 19.44980791699345,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__BASE_AUTOMATIC__r2|20261128T084858Z|12939",
+          "job": "1qt9__BASE_AUTOMATIC__r2",
+          "wall_s": 19.43242606700369,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__PGM_ACCEPTED__r2|20261128T084917Z|12963",
+          "job": "1qt9__PGM_ACCEPTED__r2",
+          "wall_s": 19.451319109000906,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1qt9__BASE_ACCEPTED__r2|20261128T084937Z|12987",
+          "job": "1qt9__BASE_ACCEPTED__r2",
+          "wall_s": 19.427193883995642,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__BASE_ACCEPTED__r2|20261128T084957Z|13011",
+          "job": "1jer__BASE_ACCEPTED__r2",
+          "wall_s": 3.408073136000894,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__PGM_ACCEPTED__r2|20261128T085000Z|13035",
+          "job": "1jer__PGM_ACCEPTED__r2",
+          "wall_s": 3.3720861520050676,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__BASE_AUTOMATIC__r2|20261128T085004Z|13059",
+          "job": "1jer__BASE_AUTOMATIC__r2",
+          "wall_s": 19.433984209994378,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__PGM_AUTOMATIC__r2|20261128T085023Z|13087",
+          "job": "1jer__PGM_AUTOMATIC__r2",
+          "wall_s": 19.444857211005,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1jer__LIBDAI_JT__r2|20261128T085043Z|13115",
+          "job": "1jer__LIBDAI_JT__r2",
+          "wall_s": 0.023555675994430203,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1jer__LIBDAI_BP__r2|20261128T085043Z|13137",
+          "job": "1jer__LIBDAI_BP__r2",
+          "wall_s": 0.03354348499851767,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__LIBDAI_BP__r2|20261128T085043Z|13159",
+          "job": "1aie__LIBDAI_BP__r2",
+          "wall_s": 0.03389621699898271,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__LIBDAI_JT__r2|20261128T085044Z|13181",
+          "job": "1aie__LIBDAI_JT__r2",
+          "wall_s": 0.02350296599615831,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1aie__PGM_AUTOMATIC__r2|20261128T085044Z|13203",
+          "job": "1aie__PGM_AUTOMATIC__r2",
+          "wall_s": 19.529404177003016,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__BASE_AUTOMATIC__r2|20261128T085104Z|13231",
+          "job": "1aie__BASE_AUTOMATIC__r2",
+          "wall_s": 19.526284173996828,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__PGM_ACCEPTED__r2|20261128T085123Z|13259",
+          "job": "1aie__PGM_ACCEPTED__r2",
+          "wall_s": 1.7249405490001664,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1aie__BASE_ACCEPTED__r2|20261128T085125Z|13283",
+          "job": "1aie__BASE_ACCEPTED__r2",
+          "wall_s": 1.6846806910034502,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__BASE_ACCEPTED__r2|20261128T085127Z|13307",
+          "job": "1npl__BASE_ACCEPTED__r2",
+          "wall_s": 3.3231907239969587,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__PGM_ACCEPTED__r2|20261128T085131Z|13331",
+          "job": "1npl__PGM_ACCEPTED__r2",
+          "wall_s": 3.215097047002928,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__BASE_AUTOMATIC__r2|20261128T085134Z|13355",
+          "job": "1npl__BASE_AUTOMATIC__r2",
+          "wall_s": 19.48302657200111,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__PGM_AUTOMATIC__r2|20261128T085154Z|13383",
+          "job": "1npl__PGM_AUTOMATIC__r2",
+          "wall_s": 19.481965555998613,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "1npl__LIBDAI_JT__r2|20261128T085213Z|13411",
+          "job": "1npl__LIBDAI_JT__r2",
+          "wall_s": 0.02335176799533656,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "1npl__LIBDAI_BP__r2|20261128T085213Z|13433",
+          "job": "1npl__LIBDAI_BP__r2",
+          "wall_s": 0.044649189003393985,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__LIBDAI_BP__r2|20261128T085214Z|13455",
+          "job": "ASIA__LIBDAI_BP__r2",
+          "wall_s": 0.01413437099836301,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__LIBDAI_JT__r2|20261128T085214Z|13477",
+          "job": "ASIA__LIBDAI_JT__r2",
+          "wall_s": 0.012960541003849357,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__PGM_AUTOMATIC__r2|20261128T085214Z|13499",
+          "job": "ASIA__PGM_AUTOMATIC__r2",
+          "wall_s": 0.15767931399750523,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__BASE_AUTOMATIC__r2|20261128T085214Z|13523",
+          "job": "ASIA__BASE_AUTOMATIC__r2",
+          "wall_s": 0.1575879520023591,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__PGM_ACCEPTED__r2|20261128T085215Z|13547",
+          "job": "ASIA__PGM_ACCEPTED__r2",
+          "wall_s": 0.19940056799532613,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ASIA__BASE_ACCEPTED__r2|20261128T085215Z|13571",
+          "job": "ASIA__BASE_ACCEPTED__r2",
+          "wall_s": 0.21146377100376412,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__BASE_ACCEPTED__r2|20261128T085215Z|13595",
+          "job": "CHILD__BASE_ACCEPTED__r2",
+          "wall_s": 0.2418699249974452,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__PGM_ACCEPTED__r2|20261128T085216Z|13619",
+          "job": "CHILD__PGM_ACCEPTED__r2",
+          "wall_s": 0.2095425429943134,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__BASE_AUTOMATIC__r2|20261128T085216Z|13643",
+          "job": "CHILD__BASE_AUTOMATIC__r2",
+          "wall_s": 0.15777070700278273,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__PGM_AUTOMATIC__r2|20261128T085217Z|13667",
+          "job": "CHILD__PGM_AUTOMATIC__r2",
+          "wall_s": 0.16833535499608843,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__LIBDAI_JT__r2|20261128T085217Z|13691",
+          "job": "CHILD__LIBDAI_JT__r2",
+          "wall_s": 0.013031659000262152,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "CHILD__LIBDAI_BP__r2|20261128T085217Z|13713",
+          "job": "CHILD__LIBDAI_BP__r2",
+          "wall_s": 0.013057236996246502,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__LIBDAI_BP__r2|20261128T085217Z|13735",
+          "job": "INSURANCE__LIBDAI_BP__r2",
+          "wall_s": 0.005530278001970146,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__LIBDAI_JT__r2|20261128T085218Z|13757",
+          "job": "INSURANCE__LIBDAI_JT__r2",
+          "wall_s": 0.012799199001165107,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__PGM_AUTOMATIC__r2|20261128T085218Z|13779",
+          "job": "INSURANCE__PGM_AUTOMATIC__r2",
+          "wall_s": 0.4206820850013173,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__BASE_AUTOMATIC__r2|20261128T085218Z|13803",
+          "job": "INSURANCE__BASE_AUTOMATIC__r2",
+          "wall_s": 0.37428023299435154,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__PGM_ACCEPTED__r2|20261128T085219Z|13827",
+          "job": "INSURANCE__PGM_ACCEPTED__r2",
+          "wall_s": 0.35351850100414595,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "INSURANCE__BASE_ACCEPTED__r2|20261128T085219Z|13851",
+          "job": "INSURANCE__BASE_ACCEPTED__r2",
+          "wall_s": 0.3681650630023796,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__BASE_ACCEPTED__r2|20261128T085220Z|13875",
+          "job": "WATER__BASE_ACCEPTED__r2",
+          "wall_s": 0.46345006699993974,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__PGM_ACCEPTED__r2|20261128T085221Z|13899",
+          "job": "WATER__PGM_ACCEPTED__r2",
+          "wall_s": 0.3787787670007674,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__BASE_AUTOMATIC__r2|20261128T085221Z|13923",
+          "job": "WATER__BASE_AUTOMATIC__r2",
+          "wall_s": 0.3225772989972029,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__PGM_AUTOMATIC__r2|20261128T085222Z|13947",
+          "job": "WATER__PGM_AUTOMATIC__r2",
+          "wall_s": 0.323711645003641,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__LIBDAI_JT__r2|20261128T085222Z|13971",
+          "job": "WATER__LIBDAI_JT__r2",
+          "wall_s": 0.25103619400033494,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WATER__LIBDAI_BP__r2|20261128T085222Z|13993",
+          "job": "WATER__LIBDAI_BP__r2",
+          "wall_s": 0.023310115000640508,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__LIBDAI_BP__r2|20261128T085223Z|14015",
+          "job": "MILDEW__LIBDAI_BP__r2",
+          "wall_s": 0.25027754699840443,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__LIBDAI_JT__r2|20261128T085223Z|14037",
+          "job": "MILDEW__LIBDAI_JT__r2",
+          "wall_s": 0.29132998699788004,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__PGM_AUTOMATIC__r2|20261128T085224Z|14059",
+          "job": "MILDEW__PGM_AUTOMATIC__r2",
+          "wall_s": 8.873380905002705,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__BASE_AUTOMATIC__r2|20261128T085233Z|14085",
+          "job": "MILDEW__BASE_AUTOMATIC__r2",
+          "wall_s": 8.816366555998684,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__PGM_ACCEPTED__r2|20261128T085242Z|14111",
+          "job": "MILDEW__PGM_ACCEPTED__r2",
+          "wall_s": 4.256696910997562,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MILDEW__BASE_ACCEPTED__r2|20261128T085246Z|14135",
+          "job": "MILDEW__BASE_ACCEPTED__r2",
+          "wall_s": 4.168771448996267,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__BASE_ACCEPTED__r2|20261128T085250Z|14159",
+          "job": "ALARM__BASE_ACCEPTED__r2",
+          "wall_s": 0.22995364199596224,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__PGM_ACCEPTED__r2|20261128T085251Z|14183",
+          "job": "ALARM__PGM_ACCEPTED__r2",
+          "wall_s": 0.2575761780026369,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__BASE_AUTOMATIC__r2|20261128T085251Z|14207",
+          "job": "ALARM__BASE_AUTOMATIC__r2",
+          "wall_s": 0.18898354200064205,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__PGM_AUTOMATIC__r2|20261128T085252Z|14231",
+          "job": "ALARM__PGM_AUTOMATIC__r2",
+          "wall_s": 0.17814688599901274,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__LIBDAI_JT__r2|20261128T085252Z|14255",
+          "job": "ALARM__LIBDAI_JT__r2",
+          "wall_s": 0.012893048995465506,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ALARM__LIBDAI_BP__r2|20261128T085252Z|14277",
+          "job": "ALARM__LIBDAI_BP__r2",
+          "wall_s": 0.013228174000687432,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__LIBDAI_BP__r2|20261128T085252Z|14299",
+          "job": "BARLEY__LIBDAI_BP__r2",
+          "wall_s": 0.1674595029980992,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__LIBDAI_JT__r2|20261128T085253Z|14321",
+          "job": "BARLEY__LIBDAI_JT__r2",
+          "wall_s": 1.545118801004719,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__PGM_AUTOMATIC__r2|20261128T085254Z|14343",
+          "job": "BARLEY__PGM_AUTOMATIC__r2",
+          "wall_s": 13.20875399900251,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__BASE_AUTOMATIC__r2|20261128T085308Z|14369",
+          "job": "BARLEY__BASE_AUTOMATIC__r2",
+          "wall_s": 14.02582683100627,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__PGM_ACCEPTED__r2|20261128T085322Z|14395",
+          "job": "BARLEY__PGM_ACCEPTED__r2",
+          "wall_s": 8.531711096002255,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "BARLEY__BASE_ACCEPTED__r2|20261128T085331Z|14419",
+          "job": "BARLEY__BASE_ACCEPTED__r2",
+          "wall_s": 9.209959386003902,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__BASE_ACCEPTED__r2|20261128T085340Z|14443",
+          "job": "HAILFINDER__BASE_ACCEPTED__r2",
+          "wall_s": 0.38976383800036274,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__PGM_ACCEPTED__r2|20261128T085341Z|14467",
+          "job": "HAILFINDER__PGM_ACCEPTED__r2",
+          "wall_s": 0.35360594100347953,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__BASE_AUTOMATIC__r2|20261128T085341Z|14491",
+          "job": "HAILFINDER__BASE_AUTOMATIC__r2",
+          "wall_s": 0.29202055699715856,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__PGM_AUTOMATIC__r2|20261128T085342Z|14515",
+          "job": "HAILFINDER__PGM_AUTOMATIC__r2",
+          "wall_s": 0.30284828299772926,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__LIBDAI_JT__r2|20261128T085342Z|14539",
+          "job": "HAILFINDER__LIBDAI_JT__r2",
+          "wall_s": 0.013625523999508005,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "HAILFINDER__LIBDAI_BP__r2|20261128T085342Z|14561",
+          "job": "HAILFINDER__LIBDAI_BP__r2",
+          "wall_s": 0.013205720999394543,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__LIBDAI_BP__r2|20261128T085343Z|14583",
+          "job": "WIN95PTS__LIBDAI_BP__r2",
+          "wall_s": 0.01347944400185952,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__LIBDAI_JT__r2|20261128T085343Z|14605",
+          "job": "WIN95PTS__LIBDAI_JT__r2",
+          "wall_s": 0.013273583004774991,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__PGM_AUTOMATIC__r2|20261128T085343Z|14627",
+          "job": "WIN95PTS__PGM_AUTOMATIC__r2",
+          "wall_s": 0.19959487400046783,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__BASE_AUTOMATIC__r2|20261128T085343Z|14651",
+          "job": "WIN95PTS__BASE_AUTOMATIC__r2",
+          "wall_s": 0.19874495399562875,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__PGM_ACCEPTED__r2|20261128T085344Z|14675",
+          "job": "WIN95PTS__PGM_ACCEPTED__r2",
+          "wall_s": 0.36412255599861965,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "WIN95PTS__BASE_ACCEPTED__r2|20261128T085344Z|14699",
+          "job": "WIN95PTS__BASE_ACCEPTED__r2",
+          "wall_s": 0.3981998689996544,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__BASE_ACCEPTED__r2|20261128T085345Z|14723",
+          "job": "MUNIN1__BASE_ACCEPTED__r2",
+          "wall_s": 19.436259009002242,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__PGM_ACCEPTED__r2|20261128T085404Z|14747",
+          "job": "MUNIN1__PGM_ACCEPTED__r2",
+          "wall_s": 19.42660220900143,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__BASE_AUTOMATIC__r2|20261128T085424Z|14771",
+          "job": "MUNIN1__BASE_AUTOMATIC__r2",
+          "wall_s": 1.7509427269978914,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__PGM_AUTOMATIC__r2|20261128T085426Z|14795",
+          "job": "MUNIN1__PGM_AUTOMATIC__r2",
+          "wall_s": 1.678241326000716,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "MUNIN1__LIBDAI_JT__r2|20261128T085428Z|14819",
+          "job": "MUNIN1__LIBDAI_JT__r2",
+          "wall_s": 0.01351121599873295,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "MUNIN1__LIBDAI_BP__r2|20261128T085428Z|14841",
+          "job": "MUNIN1__LIBDAI_BP__r2",
+          "wall_s": 0.023655578996113036,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__LIBDAI_BP__r2|20261128T085428Z|14863",
+          "job": "ANDES__LIBDAI_BP__r2",
+          "wall_s": 0.013314064999576658,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__LIBDAI_JT__r2|20261128T085428Z|14885",
+          "job": "ANDES__LIBDAI_JT__r2",
+          "wall_s": 0.034011322997685056,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__PGM_AUTOMATIC__r2|20261128T085429Z|14907",
+          "job": "ANDES__PGM_AUTOMATIC__r2",
+          "wall_s": 1.5919987850065809,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__BASE_AUTOMATIC__r2|20261128T085430Z|14931",
+          "job": "ANDES__BASE_AUTOMATIC__r2",
+          "wall_s": 1.5876560610049637,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__PGM_ACCEPTED__r2|20261128T085432Z|14955",
+          "job": "ANDES__PGM_ACCEPTED__r2",
+          "wall_s": 9.94576111099741,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ANDES__BASE_ACCEPTED__r2|20261128T085442Z|14979",
+          "job": "ANDES__BASE_ACCEPTED__r2",
+          "wall_s": 9.853151645002072,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__BASE_ACCEPTED__r2|20261128T085452Z|15003",
+          "job": "DIABETES__BASE_ACCEPTED__r2",
+          "wall_s": 14.684580743996776,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__PGM_ACCEPTED__r2|20261128T085507Z|15027",
+          "job": "DIABETES__PGM_ACCEPTED__r2",
+          "wall_s": 14.725034030998359,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__BASE_AUTOMATIC__r2|20261128T085522Z|15051",
+          "job": "DIABETES__BASE_AUTOMATIC__r2",
+          "wall_s": 14.883121653998387,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__PGM_AUTOMATIC__r2|20261128T085538Z|15075",
+          "job": "DIABETES__PGM_AUTOMATIC__r2",
+          "wall_s": 14.783380581997335,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__LIBDAI_JT__r2|20261128T085553Z|15099",
+          "job": "DIABETES__LIBDAI_JT__r2",
+          "wall_s": 0.4352402369986521,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DIABETES__LIBDAI_BP__r2|20261128T085553Z|15121",
+          "job": "DIABETES__LIBDAI_BP__r2",
+          "wall_s": 0.28024696800275706,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__LIBDAI_BP__r2|20261128T085554Z|15143",
+          "job": "Alchemy_11__LIBDAI_BP__r2",
+          "wall_s": 0.2622603550044005,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__LIBDAI_JT__r2|20261128T085554Z|15165",
+          "job": "Alchemy_11__LIBDAI_JT__r2",
+          "wall_s": 2.0826836720007122,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__PGM_AUTOMATIC__r2|20261128T085556Z|15187",
+          "job": "Alchemy_11__PGM_AUTOMATIC__r2",
+          "wall_s": 2.3274505820008926,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__BASE_AUTOMATIC__r2|20261128T085559Z|15211",
+          "job": "Alchemy_11__BASE_AUTOMATIC__r2",
+          "wall_s": 3.000414763999288,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__PGM_ACCEPTED__r2|20261128T085602Z|15235",
+          "job": "Alchemy_11__PGM_ACCEPTED__r2",
+          "wall_s": 2.242121055001917,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Alchemy_11__BASE_ACCEPTED__r2|20261128T085605Z|15259",
+          "job": "Alchemy_11__BASE_ACCEPTED__r2",
+          "wall_s": 2.5576091350012575,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__BASE_ACCEPTED__r2|20261128T085607Z|15283",
+          "job": "DBN_14__BASE_ACCEPTED__r2",
+          "wall_s": 19.444407613002113,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__PGM_ACCEPTED__r2|20261128T085627Z|15307",
+          "job": "DBN_14__PGM_ACCEPTED__r2",
+          "wall_s": 13.72788247599965,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__BASE_AUTOMATIC__r2|20261128T085641Z|15331",
+          "job": "DBN_14__BASE_AUTOMATIC__r2",
+          "wall_s": 1.5126172059972305,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__PGM_AUTOMATIC__r2|20261128T085642Z|15355",
+          "job": "DBN_14__PGM_AUTOMATIC__r2",
+          "wall_s": 1.4798068679956486,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__LIBDAI_JT__r2|20261128T085644Z|15379",
+          "job": "DBN_14__LIBDAI_JT__r2",
+          "wall_s": 8.25505299600627,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "DBN_14__LIBDAI_BP__r2|20261128T085653Z|15401",
+          "job": "DBN_14__LIBDAI_BP__r2",
+          "wall_s": 0.023590870994667057,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__LIBDAI_BP__r2|20261128T085653Z|15423",
+          "job": "mastermind_03_08_04-0003__LIBDAI_BP__r2",
+          "wall_s": 0.04431698899861658,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__LIBDAI_JT__r2|20261128T085653Z|15445",
+          "job": "mastermind_03_08_04-0003__LIBDAI_JT__r2",
+          "wall_s": 8.77110787100537,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r2|20261128T085702Z|15467",
+          "job": "mastermind_03_08_04-0003__PGM_AUTOMATIC__r2",
+          "wall_s": 1.9933115299936617,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r2|20261128T085704Z|15491",
+          "job": "mastermind_03_08_04-0003__BASE_AUTOMATIC__r2",
+          "wall_s": 1.8942780100042,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__PGM_ACCEPTED__r2|20261128T085706Z|15515",
+          "job": "mastermind_03_08_04-0003__PGM_ACCEPTED__r2",
+          "wall_s": 1.9096062009994057,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_04-0003__BASE_ACCEPTED__r2|20261128T085709Z|15539",
+          "job": "mastermind_03_08_04-0003__BASE_ACCEPTED__r2",
+          "wall_s": 1.8609468890063,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__BASE_ACCEPTED__r2|20261128T085711Z|15563",
+          "job": "ObjectDetection_43__BASE_ACCEPTED__r2",
+          "wall_s": 13.53246097399824,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__PGM_ACCEPTED__r2|20261128T085724Z|15587",
+          "job": "ObjectDetection_43__PGM_ACCEPTED__r2",
+          "wall_s": 12.836010789003922,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__BASE_AUTOMATIC__r2|20261128T085737Z|15611",
+          "job": "ObjectDetection_43__BASE_AUTOMATIC__r2",
+          "wall_s": 13.520507643996098,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__PGM_AUTOMATIC__r2|20261128T085751Z|15635",
+          "job": "ObjectDetection_43__PGM_AUTOMATIC__r2",
+          "wall_s": 13.576136240000778,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_43__LIBDAI_JT__r2|20261128T085805Z|15659",
+          "job": "ObjectDetection_43__LIBDAI_JT__r2",
+          "wall_s": 0.013415034001809545,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_43__LIBDAI_BP__r2|20261128T085805Z|15681",
+          "job": "ObjectDetection_43__LIBDAI_BP__r2",
+          "wall_s": 0.034392020002997015,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__LIBDAI_BP__r2|20261128T085805Z|15703",
+          "job": "mastermind_03_08_05-0003__LIBDAI_BP__r2",
+          "wall_s": 0.07497456399869407,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__LIBDAI_JT__r2|20261128T085806Z|15725",
+          "job": "mastermind_03_08_05-0003__LIBDAI_JT__r2",
+          "wall_s": 8.238357317997725,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__PGM_AUTOMATIC__r2|20261128T085814Z|15747",
+          "job": "mastermind_03_08_05-0003__PGM_AUTOMATIC__r2",
+          "wall_s": 2.914358554997307,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__BASE_AUTOMATIC__r2|20261128T085817Z|15771",
+          "job": "mastermind_03_08_05-0003__BASE_AUTOMATIC__r2",
+          "wall_s": 2.9165742700060946,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__PGM_ACCEPTED__r2|20261128T085820Z|15795",
+          "job": "mastermind_03_08_05-0003__PGM_ACCEPTED__r2",
+          "wall_s": 2.9852264189976268,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_03_08_05-0003__BASE_ACCEPTED__r2|20261128T085824Z|15819",
+          "job": "mastermind_03_08_05-0003__BASE_ACCEPTED__r2",
+          "wall_s": 2.825197856000159,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__BASE_ACCEPTED__r2|20261128T085827Z|15843",
+          "job": "or_chain_186.fg__BASE_ACCEPTED__r2",
+          "wall_s": 1.0467615249945084,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__PGM_ACCEPTED__r2|20261128T085828Z|15867",
+          "job": "or_chain_186.fg__PGM_ACCEPTED__r2",
+          "wall_s": 1.0196888989958097,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__BASE_AUTOMATIC__r2|20261128T085829Z|15891",
+          "job": "or_chain_186.fg__BASE_AUTOMATIC__r2",
+          "wall_s": 1.2869982219999656,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__PGM_AUTOMATIC__r2|20261128T085831Z|15915",
+          "job": "or_chain_186.fg__PGM_AUTOMATIC__r2",
+          "wall_s": 1.1775355819991091,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_186.fg__LIBDAI_JT__r2|20261128T085832Z|15939",
+          "job": "or_chain_186.fg__LIBDAI_JT__r2",
+          "wall_s": 0.08552771199902054,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "or_chain_186.fg__LIBDAI_BP__r2|20261128T085833Z|15961",
+          "job": "or_chain_186.fg__LIBDAI_BP__r2",
+          "wall_s": 0.06478862299991306,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__LIBDAI_BP__r2|20261128T085833Z|15983",
+          "job": "or_chain_209.fg__LIBDAI_BP__r2",
+          "wall_s": 0.05450142300105654,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__LIBDAI_JT__r2|20261128T085833Z|16005",
+          "job": "or_chain_209.fg__LIBDAI_JT__r2",
+          "wall_s": 0.08494354099821066,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "or_chain_209.fg__PGM_AUTOMATIC__r2|20261128T085833Z|16027",
+          "job": "or_chain_209.fg__PGM_AUTOMATIC__r2",
+          "wall_s": 3.738841849997698,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__BASE_AUTOMATIC__r2|20261128T085837Z|16051",
+          "job": "or_chain_209.fg__BASE_AUTOMATIC__r2",
+          "wall_s": 3.533657118998235,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__PGM_ACCEPTED__r2|20261128T085841Z|16075",
+          "job": "or_chain_209.fg__PGM_ACCEPTED__r2",
+          "wall_s": 3.430284807996941,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_209.fg__BASE_ACCEPTED__r2|20261128T085845Z|16099",
+          "job": "or_chain_209.fg__BASE_ACCEPTED__r2",
+          "wall_s": 3.4459900520014344,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__BASE_ACCEPTED__r2|20261128T085848Z|16123",
+          "job": "linkage_13__BASE_ACCEPTED__r2",
+          "wall_s": 19.435644760997093,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__PGM_ACCEPTED__r2|20261128T085908Z|16147",
+          "job": "linkage_13__PGM_ACCEPTED__r2",
+          "wall_s": 7.499230866000289,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__BASE_AUTOMATIC__r2|20261128T085916Z|16171",
+          "job": "linkage_13__BASE_AUTOMATIC__r2",
+          "wall_s": 19.454240213999583,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__PGM_AUTOMATIC__r2|20261128T085935Z|16195",
+          "job": "linkage_13__PGM_AUTOMATIC__r2",
+          "wall_s": 7.682430546003161,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "linkage_13__LIBDAI_JT__r2|20261128T085943Z|16219",
+          "job": "linkage_13__LIBDAI_JT__r2",
+          "wall_s": 0.15744126799836522,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "linkage_13__LIBDAI_BP__r2|20261128T085944Z|16241",
+          "job": "linkage_13__LIBDAI_BP__r2",
+          "wall_s": 19.02305455700116,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__LIBDAI_BP__r2|20261128T090003Z|16263",
+          "job": "Promedus_36__LIBDAI_BP__r2",
+          "wall_s": 0.054398776999732945,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__LIBDAI_JT__r2|20261128T090003Z|16285",
+          "job": "Promedus_36__LIBDAI_JT__r2",
+          "wall_s": 0.03341732300032163,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__PGM_AUTOMATIC__r2|20261128T090003Z|16307",
+          "job": "Promedus_36__PGM_AUTOMATIC__r2",
+          "wall_s": 0.4275158599994029,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__BASE_AUTOMATIC__r2|20261128T090004Z|16331",
+          "job": "Promedus_36__BASE_AUTOMATIC__r2",
+          "wall_s": 0.44888249399809865,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__PGM_ACCEPTED__r2|20261128T090005Z|16355",
+          "job": "Promedus_36__PGM_ACCEPTED__r2",
+          "wall_s": 0.36634672500076704,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_36__BASE_ACCEPTED__r2|20261128T090005Z|16379",
+          "job": "Promedus_36__BASE_ACCEPTED__r2",
+          "wall_s": 0.31452074000117136,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__BASE_ACCEPTED__r2|20261128T090006Z|16403",
+          "job": "ObjectDetection_30__BASE_ACCEPTED__r2",
+          "wall_s": 11.116045602000668,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__PGM_ACCEPTED__r2|20261128T090017Z|16427",
+          "job": "ObjectDetection_30__PGM_ACCEPTED__r2",
+          "wall_s": 10.541385534997971,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__BASE_AUTOMATIC__r2|20261128T090028Z|16451",
+          "job": "ObjectDetection_30__BASE_AUTOMATIC__r2",
+          "wall_s": 10.978902350005228,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__PGM_AUTOMATIC__r2|20261128T090039Z|16475",
+          "job": "ObjectDetection_30__PGM_AUTOMATIC__r2",
+          "wall_s": 10.975423583004158,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "ObjectDetection_30__LIBDAI_JT__r2|20261128T090050Z|16499",
+          "job": "ObjectDetection_30__LIBDAI_JT__r2",
+          "wall_s": 0.013922661004471593,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "ObjectDetection_30__LIBDAI_BP__r2|20261128T090050Z|16521",
+          "job": "ObjectDetection_30__LIBDAI_BP__r2",
+          "wall_s": 0.03414607199374586,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__LIBDAI_BP__r2|20261128T090050Z|16543",
+          "job": "Promedus_18__LIBDAI_BP__r2",
+          "wall_s": 0.02332871299586259,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__LIBDAI_JT__r2|20261128T090051Z|16565",
+          "job": "Promedus_18__LIBDAI_JT__r2",
+          "wall_s": 0.03428707000421127,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "Promedus_18__PGM_AUTOMATIC__r2|20261128T090051Z|16587",
+          "job": "Promedus_18__PGM_AUTOMATIC__r2",
+          "wall_s": 0.5448836580035277,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__BASE_AUTOMATIC__r2|20261128T090051Z|16611",
+          "job": "Promedus_18__BASE_AUTOMATIC__r2",
+          "wall_s": 0.5405938349940698,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__PGM_ACCEPTED__r2|20261128T090052Z|16635",
+          "job": "Promedus_18__PGM_ACCEPTED__r2",
+          "wall_s": 0.5517971209992538,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "Promedus_18__BASE_ACCEPTED__r2|20261128T090053Z|16659",
+          "job": "Promedus_18__BASE_ACCEPTED__r2",
+          "wall_s": 0.5183409090022906,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__BASE_ACCEPTED__r2|20261128T090054Z|16683",
+          "job": "blockmap_10_01-0009__BASE_ACCEPTED__r2",
+          "wall_s": 1.0584053409984335,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__PGM_ACCEPTED__r2|20261128T090055Z|16707",
+          "job": "blockmap_10_01-0009__PGM_ACCEPTED__r2",
+          "wall_s": 1.063229274994228,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__BASE_AUTOMATIC__r2|20261128T090057Z|16731",
+          "job": "blockmap_10_01-0009__BASE_AUTOMATIC__r2",
+          "wall_s": 1.0559434160022647,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__PGM_AUTOMATIC__r2|20261128T090058Z|16755",
+          "job": "blockmap_10_01-0009__PGM_AUTOMATIC__r2",
+          "wall_s": 1.098782756998844,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "blockmap_10_01-0009__LIBDAI_JT__r2|20261128T090059Z|16779",
+          "job": "blockmap_10_01-0009__LIBDAI_JT__r2",
+          "wall_s": 20.006285586998274,
+          "outcome": "TIMEOUT_KILL",
+          "returncode": -9
+        },
+        {
+          "jid": "blockmap_10_01-0009__LIBDAI_BP__r2|20261128T090120Z|16801",
+          "job": "blockmap_10_01-0009__LIBDAI_BP__r2",
+          "wall_s": 0.29091545499977656,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__LIBDAI_BP__r2|20261128T090120Z|16823",
+          "job": "fs-07__LIBDAI_BP__r2",
+          "wall_s": 0.023765311001625378,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__LIBDAI_JT__r2|20261128T090120Z|16845",
+          "job": "fs-07__LIBDAI_JT__r2",
+          "wall_s": 0.02356378699914785,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "fs-07__PGM_AUTOMATIC__r2|20261128T090120Z|16867",
+          "job": "fs-07__PGM_AUTOMATIC__r2",
+          "wall_s": 11.848364123994543,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__BASE_AUTOMATIC__r2|20261128T090132Z|16891",
+          "job": "fs-07__BASE_AUTOMATIC__r2",
+          "wall_s": 11.576133324000693,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__PGM_ACCEPTED__r2|20261128T090144Z|16915",
+          "job": "fs-07__PGM_ACCEPTED__r2",
+          "wall_s": 11.131370592003805,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "fs-07__BASE_ACCEPTED__r2|20261128T090156Z|16939",
+          "job": "fs-07__BASE_ACCEPTED__r2",
+          "wall_s": 11.148333035998803,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__BASE_ACCEPTED__r2|20261128T090207Z|16963",
+          "job": "mastermind_05_08_03-0002__BASE_ACCEPTED__r2",
+          "wall_s": 4.590765114000533,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__PGM_ACCEPTED__r2|20261128T090212Z|16987",
+          "job": "mastermind_05_08_03-0002__PGM_ACCEPTED__r2",
+          "wall_s": 2.587093909001851,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__BASE_AUTOMATIC__r2|20261128T090215Z|17011",
+          "job": "mastermind_05_08_03-0002__BASE_AUTOMATIC__r2",
+          "wall_s": 4.777881937996426,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__PGM_AUTOMATIC__r2|20261128T090220Z|17035",
+          "job": "mastermind_05_08_03-0002__PGM_AUTOMATIC__r2",
+          "wall_s": 2.9242914269998437,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__LIBDAI_JT__r2|20261128T090223Z|17059",
+          "job": "mastermind_05_08_03-0002__LIBDAI_JT__r2",
+          "wall_s": 1.3826901799984626,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "mastermind_05_08_03-0002__LIBDAI_BP__r2|20261128T090224Z|17081",
+          "job": "mastermind_05_08_03-0002__LIBDAI_BP__r2",
+          "wall_s": 0.0337970749969827,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__LIBDAI_BP__r2|20261128T090224Z|17103",
+          "job": "or_chain_188.fg__LIBDAI_BP__r2",
+          "wall_s": 0.09576493300119182,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__LIBDAI_JT__r2|20261128T090225Z|17125",
+          "job": "or_chain_188.fg__LIBDAI_JT__r2",
+          "wall_s": 0.0751368069977616,
+          "outcome": "NONZERO_EXIT",
+          "returncode": -6
+        },
+        {
+          "jid": "or_chain_188.fg__PGM_AUTOMATIC__r2|20261128T090225Z|17147",
+          "job": "or_chain_188.fg__PGM_AUTOMATIC__r2",
+          "wall_s": 10.326709188004315,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__BASE_AUTOMATIC__r2|20261128T090236Z|17171",
+          "job": "or_chain_188.fg__BASE_AUTOMATIC__r2",
+          "wall_s": 10.46816824599955,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__PGM_ACCEPTED__r2|20261128T090246Z|17195",
+          "job": "or_chain_188.fg__PGM_ACCEPTED__r2",
+          "wall_s": 10.105777563003357,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        },
+        {
+          "jid": "or_chain_188.fg__BASE_ACCEPTED__r2|20261128T090257Z|17219",
+          "job": "or_chain_188.fg__BASE_ACCEPTED__r2",
+          "wall_s": 10.275432287002332,
+          "outcome": "COMPLETED",
+          "returncode": 0
+        }
+      ]
+    }
+  },
+  "unmetered": [
+    {
+      "work": "Supplemental independent_final_audit.py",
+      "executions": 2,
+      "elapsed_s": null,
+      "kind": "read-only review analysis"
+    },
+    {
+      "work": "BN_13 extraction and final review-file generation",
+      "elapsed_s": null,
+      "kind": "read-only review analysis"
+    },
+    {
+      "work": "Interactive source inspection, editing and ordinary git/file housekeeping",
+      "elapsed_s": null,
+      "kind": "implementation/review labor"
+    }
+  ],
+  "double_count_rule": "Native setup outer receipt covers its six inner smoke receipts; do not add those again. Duplicate ledger snapshots inside archives are copies, not additional executions.",
+  "contingency_used_s": 0,
+  "artifact_generation": {
+    "wall_s": 3.3183889240026474,
+    "records": [
+      {
+        "analysis_sha256": "86c3331839e952da033e6e60efe133118215538cb0ce73bd80826929f4dfc427",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "/workspace/scratch/226d1e4428b0/performance_round3_evidence/make_summary_figure.py",
+          "/workspace/scratch/226d1e4428b0/performance_run_3/ANALYSIS.json",
+          "/workspace/scratch/226d1e4428b0/performance_round3_evidence"
+        ],
+        "dimensions_png": [
+          1600,
+          1300
+        ],
+        "inference_runs": 0,
+        "kind": "ARTIFACT_GENERATION",
+        "outputs": {
+          "performance_round3_summary.png": {
+            "bytes": 236197,
+            "sha256": "722e784d215cd1d9a23c72b33c6bfff69aab97e6c8b53a0b1359fc3d7a1440e5"
+          },
+          "performance_round3_summary.svg": {
+            "bytes": 206542,
+            "sha256": "207eaac8af7cbb1554f39f13965d3cfccaf2f40d29a95be985e87a2683a54af7"
+          }
+        },
+        "returncode": 0,
+        "scope": "performance_round3_postprocessing",
+        "script_sha256": "c7c5440debf0daa18fead075d575cdf8b994725a70f3dbbea4406eb61893397f",
+        "wall_s": 2.2873087789994315
+      },
+      {
+        "analysis_sha256": "86c3331839e952da033e6e60efe133118215538cb0ce73bd80826929f4dfc427",
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "/workspace/scratch/226d1e4428b0/performance_round3_evidence/make_summary_figure.py",
+          "/workspace/scratch/226d1e4428b0/performance_run_3/ANALYSIS.json",
+          "/workspace/scratch/226d1e4428b0/performance_round3_evidence"
+        ],
+        "dimensions_png": [
+          1600,
+          1300
+        ],
+        "inference_runs": 0,
+        "kind": "ARTIFACT_GENERATION",
+        "outputs": {
+          "performance_round3_summary.png": {
+            "bytes": 236272,
+            "sha256": "7c41e05e1df082c0fde518cde231014d2a92af0d4e3af46fa8c33cbcc9fac47d"
+          },
+          "performance_round3_summary.svg": {
+            "bytes": 206591,
+            "sha256": "17247f8b8243345194fbf456383d5f40498f69b09eaffc1707fe46eabadf7080"
+          }
+        },
+        "returncode": 0,
+        "scope": "performance_round3_postprocessing",
+        "script_sha256": "b80963ce6b889db920ee2a81c972d39e549c9aec093a6e23a2a7e8d206d78301",
+        "wall_s": 1.0310801450032159
+      }
+    ]
+  },
+  "measured_total_s": 4861.4336156470345,
+  "ceilings_s": {
+    "development": 1200,
+    "qualification_analysis_packaging": 1200,
+    "scoring": 14640,
+    "contingency": 960,
+    "total": 18000
+  },
+  "measured_executions_within_ceiling": true
+}
