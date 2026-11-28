@@ -11,12 +11,13 @@ from __future__ import annotations
 import math
 import time
 
-from ...planning.features import PlanningRefused, forecast_model
+from ...planning.features import PlanningRefused, forecast_model, refine_native_order
 from . import cex_executor, core, reduction
 
 
-VERSION = "admitted-native-contraction-1"
+VERSION = "admitted-native-contraction-2"
 NATIVE_ROWS_PER_SECOND = 20_000_000
+NO_ADMITTED_NATIVE_PLAN = "NO_ADMITTED_NATIVE_PLAN"
 
 
 def _poll(deadline, where):
@@ -65,7 +66,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
     if type(scout) is not bool or isinstance(scout_seconds, bool) or not isinstance(scout_seconds, (int, float)) or not math.isfinite(scout_seconds) or scout_seconds < 0:
         raise ValueError("invalid native exact scout configuration")
     trace = dict(version=VERSION, forecast_role="scheduling only; the executor certifies the result",
-                 selected=None, identity_admitted=_admitted(identity, model, deadline, cap_bytes),
+                 selected=None, executor_started=False,
+                 identity_admitted=_admitted(identity, model, deadline, cap_bytes),
                  scout={"requested": scout}, native_rows_per_second=NATIVE_ROWS_PER_SECOND)
     selected_model, selected_forecast, reduced = model, identity, None
     if not trace["identity_admitted"]:
@@ -82,7 +84,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
             info.update(estimated_payload_bytes=estimate, rss_headroom_bytes=headroom)
             if estimate > headroom:
                 raise PlanningRefused("MEMORY", "support scout payload forecast exceeds request headroom")
-            proposed = reduction.reduce(model, deadline=scout_deadline)
+            from . import closure_scout
+            proposed = closure_scout.reduce(model, deadline=scout_deadline, byte_ceiling=headroom)
             info["reduction"] = proposed["stats"]
             if proposed["status"] == "ZERO_EVIDENCE":
                 _poll(deadline, "support scout zero-evidence return")
@@ -121,10 +124,34 @@ def solve(model, *, deadline, cap_bytes, configuration):
 
     if not _admitted(selected_forecast, selected_model, deadline, cap_bytes):
         trace["selected"] = None
-        return dict(status="REFUSED", refusal="FORECAST", reason="no physical native plan fits the remaining allowance",
+        return dict(status=NO_ADMITTED_NATIVE_PLAN, refusal="FORECAST", reason="no physical native plan fits the remaining allowance",
+                    intervals=None, points=None, stats={"native_exact": trace, "total_s": time.monotonic()-started})
+    remaining = max(0.0, deadline-time.monotonic())
+    native_seconds = selected_forecast["sum_product"] / NATIVE_ROWS_PER_SECOND
+    refinement_seconds = min(0.5, native_seconds, max(0.0, remaining-native_seconds))
+    if refinement_seconds > 0:
+        try:
+            refined = refine_native_order(
+                selected_model, selected_forecast,
+                deadline=min(deadline, time.monotonic()+refinement_seconds),
+                memory_bytes=max(1, cap_bytes-core.rss_bytes()))
+            selected_forecast = refined
+            trace["order_refinement"] = selected_forecast.get("order_refinement")
+        except (PlanningRefused, TimeoutError, MemoryError) as exc:
+            # Every optional boundary preserves the complete incumbent, even
+            # if admission inside the helper refuses before its own try block.
+            trace["order_refinement"] = dict(status="REFUSED",
+                kind=getattr(exc, "kind", "MEMORY" if isinstance(exc, MemoryError) else "DEADLINE"),
+                reason=str(exc)[:240])
+    else:
+        trace["order_refinement"] = dict(status="SKIPPED", reason="no time beyond incumbent native forecast")
+    if not _admitted(selected_forecast, selected_model, deadline, cap_bytes):
+        trace["selected"] = None
+        return dict(status=NO_ADMITTED_NATIVE_PLAN, refusal="FORECAST", reason="native plan no longer fits after bounded order refinement",
                     intervals=None, points=None, stats={"native_exact": trace, "total_s": time.monotonic()-started})
     trace["selected"] = "reduced_native" if reduced is not None else "identity_native"
     trace["physical_forecast"] = selected_forecast
+    trace["executor_started"] = True
     try:
         result = cex_executor.execute(selected_model, selected_forecast["order"], deadline=deadline,
                                       cap_bytes=cap_bytes, host_reserved_bytes=core.rss_bytes())
@@ -145,3 +172,61 @@ def solve(model, *, deadline, cap_bytes, configuration):
                 decoder=reduced["decoder"] if reduced is not None else [{"kind": "identity", "variable": v} for v in range(len(model["cards"]))],
                 reduction_certificate=reduced.get("certificate") if reduced is not None else None,
                 stats={"native_exact": trace, "components": [component], "total_s": time.monotonic()-started})
+
+
+def source_dag_fallback(model, *, deadline, cap_bytes, epsilon, native_result):
+    """A bounded source-DAG alternative, only after native admission declined.
+
+    No reduced graph, physical native rate, or comparison of unlike scalar
+    counts is used.  The inherited DAG checker proves the normalization error;
+    exact arithmetic on its normalized model is not necessarily exact inference
+    on the original model.  Process-tree supervision remains the memory bound.
+    """
+    from . import dag
+    if (native_result.get("status") != NO_ADMITTED_NATIVE_PLAN
+            or native_result.get("stats", {}).get("native_exact", {}).get("executor_started") is not False):
+        raise ValueError("source DAG fallback requires a pre-execution native admission refusal")
+    started = time.monotonic()
+    trace = dict(trigger=NO_ADMITTED_NATIVE_PLAN, source="original_bound_model",
+                 planning_cap_s=2.0, status="STARTED")
+    stats = dict(native_result.get("stats") or {})
+    stats["source_dag_fallback"] = trace
+    try:
+        _poll(deadline, "source DAG fallback entry")
+        headroom = cap_bytes-core.rss_bytes()
+        trace["rss_headroom_before_plan_bytes"] = headroom
+        if headroom <= 0:
+            raise MemoryError("no RSS headroom for source DAG planning")
+        plan_deadline = min(deadline, time.monotonic()+2.0)
+        plan = dag.plan(model, deadline=plan_deadline, epsilon=epsilon)
+        trace["planning_s"] = time.monotonic()-started
+        _poll(deadline, "source DAG fallback execution admission")
+        headroom = cap_bytes-core.rss_bytes()
+        trace["rss_headroom_before_execution_bytes"] = headroom
+        if headroom <= 0:
+            raise MemoryError("no RSS headroom for source DAG execution")
+        result = dag.execute_plan(plan, deadline=deadline)
+        # First assert certificate geometry independently of the caller's
+        # tolerance.  A valid enclosure may still be too wide for this request;
+        # that is a typed accuracy refusal, not a malformed-certificate claim.
+        core.verify_output(result["intervals"], result["points"], epsilon=1)
+        for bounds, points in zip(result["intervals"], result["points"]):
+            _poll(deadline, "source DAG fallback accuracy admission")
+            if any(max(point-lo, hi-point) > epsilon for (lo, hi), point in zip(bounds, points)):
+                raise PlanningRefused("WIDTH", "source DAG enclosure exceeds requested epsilon")
+        _poll(deadline, "source DAG fallback publication")
+    except (dag.Unsupported, PlanningRefused, TimeoutError, MemoryError) as exc:
+        kind = getattr(exc, "kind", "MEMORY" if isinstance(exc, MemoryError) else "DEADLINE" if isinstance(exc, TimeoutError) else "REPRESENTATION")
+        trace.update(status="REFUSED", kind=kind, reason=str(exc)[:240], actual_s=time.monotonic()-started)
+        return dict(status="REFUSED", refusal=kind, reason=str(exc)[:240], intervals=None, points=None,
+                    dispatch_route="source_dag_fallback", stats=stats)
+    delta = result["certificate"]["delta"]
+    exact_original = delta == 0
+    trace.update(status="CERTIFIED", actual_s=time.monotonic()-started,
+                 normalization_delta=str(delta), exact_original_model=exact_original)
+    stats["components"] = [dict(route="dag", stats=result.get("stats"), certificate=result.get("certificate"),
+                                discovery=[dict(kind="source_dag_fallback", source="original_bound_model")])]
+    stats["total_s"] = stats.get("total_s", 0.0) + time.monotonic()-started
+    return dict(result, stats=stats, dispatch_route="source_dag_fallback",
+                inference_kind="exact_source_dag" if exact_original else "normalized_source_dag_with_checked_model_error",
+                decoder=[dict(kind="identity", variable=v) for v in range(len(model["cards"]))])

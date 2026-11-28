@@ -42,6 +42,7 @@ def main(argv=None):
     # Encode both outcomes before the publication check; a late success is
     # never committed. Outer supervision includes the final file commit.
     late = dict(result, outcome="DEADLINE", guarantee="NONE", published=0, max_published_radius=None, hard_deadline_respected=False,
+                backend=None, publication_sources=[],
                 answers=[{k:r[k] for k in ("var","variable","state")} | {"guarantee":"NOT_PUBLISHED"} for r in result["answers"]])
     result["wall_s"] = "__PGM_CLI_WALL__"; late["wall_s"] = "__PGM_CLI_WALL__"
     normal_text = json.dumps(result, separators=(",",":")); late_text=json.dumps(late,separators=(",",":"))

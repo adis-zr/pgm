@@ -8,6 +8,7 @@ mistaken for zero because of a floating-point conversion.
 from __future__ import annotations
 
 import hashlib
+import heapq
 import math
 from pathlib import Path
 import re
@@ -348,10 +349,34 @@ def _structure(cards, evidence, scopes, source_entries, context):
     return result
 
 
-def _forecast(cards, evidence, scopes, source_entries, context, deadline):
-    """Optional guarded min-product order; estimates are not correctness facts."""
+def _forecast_order(cards, evidence, scopes, source_entries, context, deadline, heuristic):
+    """Incremental elimination priorities with bounded stale-heap storage.
+
+    A min-product score changes only for neighbors of the eliminated vertex.
+    Weighted min-fill additionally changes at neighbors of those neighbors,
+    because new fill edges can join two of their incident vertices. Neither
+    score is a correctness certificate; both orders use identical physical
+    work and memory pricing after selecting each elimination.
+    """
     context.poll("before optional physical forecast", deadline)
-    free = [v for v in range(len(cards)) if v not in evidence]
+    base_charge = context.used
+    retained_charge = len(cards) * 64 + 2048
+    context.charge(retained_charge, "retained physical order and forecast record")
+    complete = False
+    try:
+        free = [v for v in range(len(cards)) if v not in evidence]
+        result = _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuristic)
+        complete = True
+        return result
+    finally:
+        # Every temporary graph, heap and scoring array belongs to this pass.
+        # A successful result keeps only its complete order/summary charge.
+        context.used = base_charge + (retained_charge if complete else 0)
+
+
+def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuristic):
+    if heuristic not in {"min_product", "weighted_min_fill"}:
+        raise ValueError("unknown physical order heuristic")
     context.charge(len(free) * 256, "optional primal graph vertices")
     adj = {v: set() for v in free}
     for scope in scopes:
@@ -364,37 +389,96 @@ def _forecast(cards, evidence, scopes, source_entries, context, deadline):
                     adj[u].add(v)
     order, sp, so, mp, mo = [], 0, 0, 0, 0
     max_volume = (1 << 63) - 1
+    # At most this many stale/current heap entries can coexist. Rebuilding
+    # shares the existing score tuples and has a separately admitted pointer
+    # array; it never grows with the number of eliminated vertices.
+    heap_capacity = 2 * len(free) + 1
+    context.charge(heap_capacity * 256 + len(free) * 192 + 256,
+                   "priority tuples, current keys, touched set and heap rebuild scratch")
+    scores = 0
+    pair_visits = 0
+    rebuilds = 0
+    peak_heap = 0
+
+    def score(v):
+        nonlocal scores, pair_visits
+        context.poll("optional order candidate", deadline)
+        scores += 1
+        neighbors = adj[v]
+        volume = cards[v]
+        for i, u in enumerate(neighbors):
+            if not i % 64:
+                context.poll("optional order product", deadline)
+            volume *= cards[u]
+            if volume > max_volume:
+                volume = max_volume + 1
+                break
+        if heuristic == "min_product":
+            return volume, v
+        fill = 0
+        # The scratch allowance above covers a neighbor pointer list.
+        ordered = sorted(neighbors)
+        for i, u in enumerate(ordered):
+            context.poll("optional min-fill row", deadline)
+            for w in ordered[i+1:]:
+                pair_visits += 1
+                if not pair_visits % 64:
+                    context.poll("optional min-fill pair", deadline)
+                if w not in adj[u]:
+                    fill += cards[u] * cards[w]
+        return fill, volume, v
+
+    keys = {v: score(v) for v in free}
+    heap = list(keys.values())
+    heapq.heapify(heap)
+    peak_heap = len(heap)
+
+    def push(key):
+        nonlocal heap, rebuilds, peak_heap
+        if len(heap) >= heap_capacity:
+            context.poll("optional priority heap rebuild", deadline)
+            heap = list(keys.values())
+            heapq.heapify(heap)
+            rebuilds += 1
+        heapq.heappush(heap, key)
+        peak_heap = max(peak_heap, len(heap))
+
     while adj:
-        best = None
-        for v, neighbors in adj.items():
-            context.poll("optional order candidate", deadline)
-            volume = cards[v]
-            for u in neighbors:
-                volume *= cards[u]
-                if volume > max_volume:
-                    # This candidate is unavailable, not the whole order.
-                    # A large hub may be cheap to eliminate after its leaves.
-                    # Saturating also bounds intermediate integer growth.
-                    volume = max_volume + 1
-                    break
-            candidate = (volume, v)
-            if best is None or candidate < best:
-                best = candidate
-        product, v = best
+        context.poll("optional heap elimination", deadline)
+        key = heapq.heappop(heap)
+        v = key[-1]
+        if v not in keys or key != keys[v]:
+            continue
+        product = key[-2]
         if product > max_volume:
-            context.fail("FORECAST", "every remaining elimination bag exceeds the 63-bit inspection forecast")
+            reason = ("every remaining elimination bag exceeds the 63-bit inspection forecast"
+                      if heuristic == "min_product" else
+                      "selected weighted-min-fill bag exceeds the 63-bit inspection forecast")
+            context.fail("FORECAST", reason)
+        del keys[v]
         out = product // cards[v]
         sp += product; so += out; mp = max(mp, product); mo = max(mo, out)
         neighbors = adj[v]
         for u in neighbors:
             context.poll("optional fill admission", deadline)
-            for w in neighbors:
+            for pair_index, w in enumerate(neighbors):
+                if not pair_index % 64:
+                    context.poll("optional fill edge admission", deadline)
                 if u != w and w not in adj[u]:
                     context.charge(64, "optional fill edge")
                     adj[u].add(w)
             adj[u].discard(v)
         del adj[v]
         order.append(v)
+        touched = set(neighbors)
+        if heuristic == "weighted_min_fill":
+            for u in neighbors:
+                context.poll("optional min-fill affected vertices", deadline)
+                touched.update(adj[u])
+        for u in sorted(touched):
+            if u in keys:
+                keys[u] = score(u)
+                push(keys[u])
     states = sum(cards[v] for v in free)
     # Same physical payload expression as the existing HP forecast, documented
     # here without importing its native/scipy stack. This is an estimate only.
@@ -402,18 +486,19 @@ def _forecast(cards, evidence, scopes, source_entries, context, deadline):
     return dict(order=order, sum_product=sp, max_product=mp, sum_output=so,
                 max_output=mo, source_entries=source_entries, states=states,
                 native_bytes_estimate=estimated_bytes,
-                note="scope-only min-product forecast; not a support-size or runtime certificate")
+                order_heuristic=heuristic,
+                order_search=dict(score_evaluations=scores, fill_pair_visits=pair_visits,
+                                  heap_capacity=heap_capacity, peak_heap_entries=peak_heap,
+                                  heap_rebuilds=rebuilds),
+                note="scope-only physical forecast; not a support-size or runtime certificate")
 
 
-def forecast_model(model, *, deadline, memory_bytes):
-    """Price a validated in-memory model using the inspector's same order rule.
+def _forecast(cards, evidence, scopes, source_entries, context, deadline):
+    """Same min-product order/tie-break as the full-scan reference, incrementally maintained."""
+    return _forecast_order(cards, evidence, scopes, source_entries, context, deadline, "min_product")
 
-    This internal helper is for a backend that has already validated the exact
-    source or performed a checked reduction. It constructs only an admitted
-    temporary graph, never numerical inference tables. Refusals belong to the
-    optional plan; they do not establish anything about posterior mass.
-    """
-    context = _Context(deadline, memory_bytes)
+
+def _model_forecast_inputs(model, context):
     context.poll("in-memory physical forecast entry")
     cards = model["cards"]
     evidence = model.get("evidence", {})
@@ -426,7 +511,65 @@ def forecast_model(model, *, deadline, memory_bytes):
         scope = tuple(v for v in factor["scope"] if v not in evidence)
         scopes.append(scope)
         entries += math.prod(cards[v] for v in scope)
-    return _forecast(cards, evidence, scopes, entries, context, deadline)
+    return cards, evidence, scopes, entries
+
+
+def forecast_model(model, *, deadline, memory_bytes):
+    """Price a validated in-memory model using the inspector's same order rule.
+
+    This internal helper is for a backend that has already validated the exact
+    source or performed a checked reduction. It constructs only an admitted
+    temporary graph, never numerical inference tables. Refusals belong to the
+    optional plan; they do not establish anything about posterior mass.
+    """
+    context = _Context(deadline, memory_bytes)
+    args = _model_forecast_inputs(model, context)
+    return _forecast(*args, context, deadline)
+
+
+def refine_native_order(model, incumbent, *, deadline, memory_bytes):
+    """Try a bounded weighted-min-fill order without losing a complete plan.
+
+    The caller supplies an already admitted min-product plan and a search
+    deadline that reserves its execution allowance. Both orders are priced by
+    exactly the same physical-volume expression. An optional failure preserves
+    the incumbent; the caller must re-admit the selected plan against the real
+    execution deadline. No rational/native operation-count comparison occurs.
+    """
+    context = _Context(deadline, memory_bytes)
+    started = time.monotonic()
+    try:
+        context.charge(4096, "optional order refinement diagnostic")
+    except PlanningRefused:
+        # Even the optional refusal record would exceed its own allowance.
+        # Keep the caller-owned complete plan without allocating a replacement.
+        return incumbent
+    result = dict(incumbent)
+    info = dict(heuristic="weighted_min_fill", status="REFUSED", selected="incumbent",
+                incumbent_sum_product=incumbent["sum_product"],
+                incumbent_native_bytes=incumbent["native_bytes_estimate"])
+    candidate = None
+    try:
+        args = _model_forecast_inputs(model, context)
+        candidate = _forecast_order(*args, context, deadline, "weighted_min_fill")
+        info["candidate"] = {key: candidate[key] for key in (
+            "sum_product", "max_product", "sum_output", "max_output", "native_bytes_estimate", "order_search")}
+        if candidate["native_bytes_estimate"] > memory_bytes:
+            info.update(kind="MEMORY", reason="optional order exceeds native memory headroom")
+        elif (candidate["sum_product"], candidate["native_bytes_estimate"]) < (
+                incumbent["sum_product"], incumbent["native_bytes_estimate"]):
+            result = candidate
+            info.update(status="SELECTED", selected="weighted_min_fill")
+        else:
+            info.update(status="NO_IMPROVEMENT")
+    except (PlanningRefused, TimeoutError, MemoryError) as exc:
+        info.update(kind=getattr(exc, "kind", "MEMORY" if isinstance(exc, MemoryError) else "DEADLINE"),
+                    reason=str(exc)[:240])
+    finally:
+        candidate = None
+    info["elapsed_s"] = time.monotonic() - started
+    result["order_refinement"] = info
+    return result
 
 
 def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3 << 30, forecast=True):

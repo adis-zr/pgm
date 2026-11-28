@@ -19,7 +19,10 @@ def test_round4_matrix_contract_and_causal_baseline():
     assert runner.BASELINE_COMMIT == plan['baseline_commit'] == '23a1136bb9cdeca205e7444e58a4aedbb66f6a65'
     baseline = runner.contract('BASE_AUTOMATIC'); candidate = runner.contract('PGM_AUTOMATIC')
     assert baseline['policy_version'] == 'structural-portfolio-3'
-    assert candidate['policy_version'] == 'structural-portfolio-4'
+    assert candidate['policy_version'] == 'structural-portfolio-5'
+    archived_versions = dict(plan['policy_versions'], PGM_AUTOMATIC='structural-portfolio-4')
+    assert runner.contract('PGM_AUTOMATIC', archived_versions)['policy_version'] == 'structural-portfolio-4'
+    assert runner.contract('PGM_AUTOMATIC', plan['policy_versions']) == candidate
     assert {k: v for k, v in baseline.items() if k != 'policy_version'} == {k: v for k, v in candidate.items() if k != 'policy_version'}
     assert plan['contract']['pgm_seconds'] == 19.5 and plan['contract']['outer_seconds'] == 20
     assert 'replay_performance4.py' in runner.HARNESS_NAMES
@@ -158,3 +161,41 @@ def test_development4_executes_declared_26_distinct_cells_only():
         second = [cell['arm'] for cell in cells if cell['task'] == 'BN_13' and cell['arm'] in arms and cell['replicate'] == 2]
         assert first == list(reversed(second))
     assert 'run_development4.py' in runner.HARNESS_NAMES
+
+
+
+def test_repair_development_has_all_nine_cost_flags_and_bn13_seeds_within_280s():
+    import run_development4 as development
+    path = ROOT / 'documentation/performance/round4/DEVELOPMENT_REPAIR1_PLAN.json'
+    plan = json.loads(path.read_text()); cells = development.scheduled_cells(plan)
+    assert len(cells) == 14 and plan['external_probes']['ceiling_seconds'] == 280
+    assert {cell['arm'] for cell in cells} == {'PGM_ACCEPTED', 'PGM_AUTOMATIC'}
+    assert len([cell for cell in cells if cell['cohort'] == 'overhead']) == 9
+    assert [cell['task'] for cell in cells if cell['cohort'] == 'capability'] == ['MUNIN1']
+    assert {(cell['arm'], cell['replicate']) for cell in cells if cell['task'] == 'BN_13'} == {
+        ('PGM_ACCEPTED', 1), ('PGM_ACCEPTED', 2), ('PGM_AUTOMATIC', 1), ('PGM_AUTOMATIC', 2)}
+    assert all(cell['arm'].startswith('PGM_') for cell in cells)
+
+
+
+def test_primary2_debits_prior_receipts_without_extending_the_shared_ceiling(tmp_path, monkeypatch):
+    tasks = [dict(name='task%d' % index, model_sha256='m%d' % index, evidence_sha256='e%d' % index) for index in range(61)]
+    old_commit = '259b8ac46177fcd49839f644727da4c04a2417fb'
+    old = dict(expected_cells=732, arms=list(runner.ARMS), replicates=[1, 2], tasks=tasks,
+               roots={'candidate': {'commit': old_commit}, 'baseline': {'commit': runner.BASELINE_COMMIT}})
+    (tmp_path / 'FREEZE.json').write_text(json.dumps(old))
+    (tmp_path / 'RECEIPTS.jsonl').write_text('bound receipt fixture\n')
+    receipts = [dict(job=runner.job_name(task, arm, repeat), wall_s=1.0)
+                for task in tasks for arm in runner.ARMS for repeat in (1, 2)]
+    monkeypatch.setattr(runner.checks, 'receipts', lambda path: receipts)
+    config = dict(tasks=tasks, protocol={'prior_primary': {'candidate_commit': old_commit},
+                                       'budget': {'scored_ceiling_seconds': 14640}})
+    runner.bind_prior_primary(config, tmp_path)
+    assert config['primary_charge_before_s'] == 732
+    assert config['scored_ceiling_s'] == 14640 - 732
+    assert config['primary_total_ceiling_s'] == 14640
+    assert config['prior_primary_reference']['freeze_packet_relative'] == 'prior_primary/FREEZE.json'
+    assert config['prior_primary_reference']['receipts_packet_relative'] == 'prior_primary/RECEIPTS.jsonl'
+    receipts[0]['wall_s'] = float('nan')
+    import pytest
+    with pytest.raises(RuntimeError): runner.bind_prior_primary(config, tmp_path)

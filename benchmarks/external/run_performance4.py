@@ -29,6 +29,7 @@ else:
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 BASELINE_COMMIT = "23a1136bb9cdeca205e7444e58a4aedbb66f6a65"
+CANDIDATE_AUTOMATIC_VERSION = "structural-portfolio-5"
 ARMS = ("BASE_ACCEPTED", "PGM_ACCEPTED", "BASE_AUTOMATIC", "PGM_AUTOMATIC", "LIBDAI_JT", "LIBDAI_BP")
 POLICIES = {"BASE_ACCEPTED": "accepted", "PGM_ACCEPTED": "accepted", "BASE_AUTOMATIC": "automatic", "PGM_AUTOMATIC": "automatic"}
 ROOT_KEYS = {a: "baseline" if a.startswith("BASE_") else "candidate" for a in POLICIES}
@@ -156,11 +157,16 @@ def schedule(frozen):
                 yield task, arm, replicate
 
 
-def contract(arm):
+def contract(arm, policy_versions=None):
+    """New freezes use v5; archived validation uses its own frozen version map."""
     if POLICIES.get(arm) == "automatic":
-        return dict(checks.CONTRACTS["PGM_EXPERIMENTAL"], policy="automatic",
-                    policy_version="structural-portfolio-3" if arm == "BASE_AUTOMATIC" else "structural-portfolio-4")
-    return checks.CONTRACTS["PGM_" + POLICIES[arm].upper()] if arm in POLICIES else None
+        version = (policy_versions[arm] if policy_versions is not None else
+                   "structural-portfolio-3" if arm == "BASE_AUTOMATIC" else CANDIDATE_AUTOMATIC_VERSION)
+        return dict(checks.CONTRACTS["PGM_EXPERIMENTAL"], policy="automatic", policy_version=version)
+    result = dict(checks.CONTRACTS["PGM_" + POLICIES[arm].upper()]) if arm in POLICIES else None
+    if result is not None and policy_versions is not None:
+        result["policy_version"] = policy_versions[arm]
+    return result
 
 
 def command(config, task, arm, replicate, folder):
@@ -234,12 +240,13 @@ def config_from_args(args):
     qualification = json.loads(qualification_path.read_text())
     if qualification.get("all_ok") is not True or qualification.get("binary_sha256") != sha(binary):
         raise RuntimeError("libDAI qualification does not bind to the executable")
+    protocol = json.loads(PROTOCOL_PATH.read_text())
     return dict(runtime_python=str(Path(sys.executable).absolute()), python_sha256=sha(Path(sys.executable).resolve()),
                 roots={key: dict(path=str(path), native_cache=str(args.run_dir / "setup/native" / key)) for key, path in (("baseline", baseline), ("candidate", REPO))},
                 compilers=checks.resolve_compilers(), libdai_binary=str(binary), libdai_sha256=sha(binary),
                 libdai_qualification_path=str(qualification_path), libdai_qualification_sha256=sha(qualification_path),
-                protocol=json.loads(PROTOCOL_PATH.read_text()), protocol_sha256=sha(PROTOCOL_PATH),
-                contracts={arm: contract(arm) for arm in POLICIES})
+                protocol=protocol, protocol_sha256=sha(PROTOCOL_PATH),
+                contracts={arm: contract(arm, protocol["policy_versions"]) for arm in POLICIES})
 
 
 def setup(args):
@@ -284,7 +291,7 @@ def setup(args):
         raise RuntimeError("Setup smoke failed")
 
 
-def frozen_config(setup_root):
+def frozen_config(setup_root, prior_primary_run=None):
     """Bind one qualified setup to committed source; no run directory is written."""
     setup_root = Path(setup_root)
     config = json.loads((setup_root / "setup/SETUP.json").read_text())
@@ -340,7 +347,42 @@ def frozen_config(setup_root):
                       kind="prior_round2", sets={"accepted": historical["PGM_ACCEPTED"], "automatic": historical["PGM_AUTOMATIC"]}),
                   host=dict(platform=platform.platform(), machine=platform.machine(), python=sys.version),
                   dependencies=subprocess.check_output([config["runtime_python"], "-m", "pip", "freeze"], text=True).splitlines())
+    if prior_primary_run is not None:
+        bind_prior_primary(config, Path(prior_primary_run))
     return config
+
+
+def bind_prior_primary(config, prior_root):
+    """A second matrix consumes the same prospectively declared primary budget."""
+    import math
+    prior_root = Path(prior_root).expanduser().resolve()
+    freeze_path, receipt_path = prior_root / "FREEZE.json", prior_root / "RECEIPTS.jsonl"
+    old = json.loads(freeze_path.read_text())
+    declaration = config["protocol"]["prior_primary"]
+    if (old.get("expected_cells") != 732 or old.get("arms") != list(ARMS) or old.get("replicates") != [1, 2]
+            or old["roots"]["candidate"]["commit"] != declaration["candidate_commit"]
+            or old["roots"]["baseline"]["commit"] != BASELINE_COMMIT):
+        raise RuntimeError("Prior primary does not match the declared completed first freeze")
+    bindings = lambda tasks: {task["name"]: (task["model_sha256"], task["evidence_sha256"]) for task in tasks}
+    if bindings(old["tasks"]) != bindings(config["tasks"]) or len(old["tasks"]) != 61:
+        raise RuntimeError("Prior primary input identities differ")
+    terminal = checks.receipts(receipt_path)
+    expected = {job_name(task, arm, repeat) for task in old["tasks"] for arm in ARMS for repeat in [1, 2]}
+    if len(terminal) != 732 or {receipt["job"] for receipt in terminal} != expected:
+        raise RuntimeError("Prior primary must have exactly one terminal receipt for all 732 jobs")
+    if any(type(receipt.get("wall_s")) not in (int, float) or not math.isfinite(receipt["wall_s"]) or receipt["wall_s"] < 0 for receipt in terminal):
+        raise RuntimeError("Invalid prior primary charge")
+    charge = sum(receipt["wall_s"] for receipt in terminal)
+    total = config["protocol"]["budget"]["scored_ceiling_seconds"]
+    if not 0 < charge < total:
+        raise RuntimeError("No valid remaining shared primary budget")
+    config.update(primary_freeze_label="primary2", primary_total_ceiling_s=total,
+                  primary_charge_before_s=charge, scored_ceiling_s=total - charge,
+                  prior_primary_reference=dict(freeze_path=str(freeze_path), freeze_sha256=sha(freeze_path),
+                      receipts_path=str(receipt_path), receipts_sha256=sha(receipt_path), charge_s=charge,
+                      freeze_packet_relative="prior_primary/FREEZE.json", receipts_packet_relative="prior_primary/RECEIPTS.jsonl",
+                      candidate_commit=declaration["candidate_commit"], recorded_cells=len(terminal),
+                      interpretation="The first freeze and its FAIL/HOLD remain unchanged; these receipts debit the shared original primary ceiling."))
 
 
 def archive_native_artifacts(config, target):
@@ -365,11 +407,26 @@ def freeze(args):
     path = args.run_dir / "FREEZE.json"
     if path.exists():
         raise RuntimeError("Freeze exists; it is immutable")
-    config = frozen_config(args.run_dir)
+    protocol = json.loads(PROTOCOL_PATH.read_text())
+    if protocol.get("primary_freeze_label") == "primary2" and args.prior_primary_run is None:
+        raise RuntimeError("primary2 must bind the first primary run with --prior-primary-run")
+    config = frozen_config(args.run_dir, args.prior_primary_run)
+    prior = config.get("prior_primary_reference")
+    if prior:
+        for field in ("freeze", "receipts"):
+            target = args.run_dir / prior[field + "_packet_relative"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists() and sha(target) != prior[field + "_sha256"]:
+                raise RuntimeError("Prior primary packet copy differs")
+            if not target.exists():
+                shutil.copyfile(prior[field + "_path"], target)
+            if sha(target) != prior[field + "_sha256"]:
+                raise RuntimeError("Prior primary packet copy failed its hash")
     archive_native_artifacts(config, args.run_dir)
     verify_identity(config)
     atomic_json(path, config)
-    print(json.dumps(dict(frozen=True, commits={k: v["commit"] for k, v in config["roots"].items()}, cells=732, ceiling_s=14640)), flush=True)
+    print(json.dumps(dict(frozen=True, commits={k: v["commit"] for k, v in config["roots"].items()}, cells=732, ceiling_s=config["scored_ceiling_s"],
+                          primary_charge_before_s=config.get("primary_charge_before_s", 0))), flush=True)
 
 
 def verify_identity(config):
@@ -396,6 +453,11 @@ def verify_identity(config):
     reference = config["historical_reference"]
     if sha(reference["path"]) != reference["sha256"]:
         raise RuntimeError("Historical preservation reference changed")
+    prior_primary = config.get("prior_primary_reference")
+    if prior_primary:
+        for field in ("freeze", "receipts"):
+            if sha(prior_primary[field + "_path"]) != prior_primary[field + "_sha256"]:
+                raise RuntimeError("Earlier primary evidence changed: " + field)
     previous = config["previous_candidate_reference"]
     for field in ("analysis", "freeze"):
         if sha(previous[field + "_path"]) != previous[field + "_sha256"]:
@@ -471,6 +533,7 @@ def main(argv=None):
     parser.add_argument("--baseline-root", default=os.environ.get("PGM_PERFORMANCE_BASELINE_ROOT", str(REPO.parent / "pgm-performance-baseline-4")))
     parser.add_argument("--libdai", default=os.environ.get("PGM_LIBDAI", str(REPO / "benchmarks/external/comparators/libdai/libdai_mar")))
     parser.add_argument("--qualification", default=os.environ.get("PGM_LIBDAI_QUALIFICATION", str(HERE / "provenance/LIBDAI_QUALIFICATION.json")))
+    parser.add_argument("--prior-primary-run", type=Path, help="Bind prior primary receipts and share the original 14640-second ceiling; required for primary2 freeze")
     parser.add_argument("--max-cells", type=int, help="Pause after this many new cells; resume under the same freeze")
     args = parser.parse_args(argv)
     args.run_dir = args.run_dir.expanduser().resolve()

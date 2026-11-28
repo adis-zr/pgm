@@ -30,7 +30,7 @@
   },
   "candidate": {
     "accepted": "General bounded compute/return separation and retained-prefix publication; unchanged inference law, epsilon/delta and source model. The baseline already contains incremental dense native indexing, so this round claims no causal credit for that earlier optimization.",
-    "automatic": "Automatic policy structural-portfolio-4 versus baseline structural-portfolio-3: shared anytime return, native-plan admission against actual allowance, bounded support scout and incumbent block before unbuilt quotient alternatives. Explicit row-producer attribution. No model names, hashes, seeds or benchmark outcomes in runtime decisions."
+    "automatic": "Automatic policy structural-portfolio-5 versus baseline structural-portfolio-3: retain general anytime return and native-plan admission; add bounded source-only DAG fallback on native nonadmission, an optional weighted-min-fill candidate priced with the same physical native measure, tie-break-preserving heap priorities, and batched checked disjoint bijection substitutions. No task names, hashes, seeds, outcomes or fitted coefficients in runtime decisions. Repairs are declared in REPAIR_ADDENDUM_1.json."
   },
   "execution": "Serial fresh-process cells. The six-arm order reverses by task index plus replicate. Native setup is outside timed cells and separately recorded. Entire source closure and active native files are checked before and after every cell.",
   "output_validation": {
@@ -60,7 +60,7 @@
     "broad_dominance": "Report the exact-algorithm cohort against JT, with proof/algorithm classes and exclusions; same-order typical cost is not broad dominance, exact arithmetic equivalence, or a scaling theorem.",
     "material_end_to_end_gain": "candidate/base end-to-end wall <=0.8 AND baseline-candidate wall >=0.1 seconds in each replicate, on mutual both-repeat completions. Report all confirmed gains by task, own-policy pair and family across the full suite. Descriptive only; a faster instance is not mandatory for repair eligibility."
   },
-  "amendments": "No source changes during a frozen run. A required repair gets a new commit and labelled freeze; original receipts remain. A partial run resumes only under its original identities and cannot silently rerun a launched cell.",
+  "amendments": "No source changes during a frozen run. A required repair gets a new commit and labelled freeze; original receipts remain. A partial run resumes only under its original identities and cannot silently rerun a launched cell. The first complete primary freeze at 259b8ac and all its reports remain immutable. primary2 is a separate full 732-cell freeze with the same output contracts, gates, rates and ordering. Expected policy versions are bound in each freeze; v4 artifacts remain v4, never revalidated as v5.",
   "synthetic_performance_inputs": false,
   "historical_reference": "Round-2 f14d407 accepted40/automatic52 completion sets are immutable descriptive restoration targets. Bind hashes and inputs, report retained/lost/new sets and separate restoration decision; historical52 is not the round-4 repair release gate. Round-3 HOLD remains unchanged.",
   "budget": {
@@ -106,6 +106,14 @@
     "BASE_ACCEPTED": "accepted-engine-v2.13.2-targeted/1",
     "PGM_ACCEPTED": "accepted-engine-v2.13.2-targeted/1",
     "BASE_AUTOMATIC": "structural-portfolio-3",
-    "PGM_AUTOMATIC": "structural-portfolio-4"
+    "PGM_AUTOMATIC": "structural-portfolio-5"
+  },
+  "primary_freeze_label": "primary2",
+  "prior_primary": {
+    "candidate_commit": "259b8ac46177fcd49839f644727da4c04a2417fb",
+    "cells": 732,
+    "charge_recorded_in_addendum_s": 3328.402574393005,
+    "status": "Original FAIL/HOLD retained unchanged",
+    "binding": "At the new freeze, bind prior FREEZE.json and RECEIPTS.jsonl hashes and recompute the debit from all 732 terminal receipts; primary2 receives only 14640 minus that debit. No new budget or transfer."
   }
 }

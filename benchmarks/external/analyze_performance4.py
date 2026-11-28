@@ -389,7 +389,7 @@ def _cell_key(key):
     return "%s__%s__r%s" % key
 
 
-def _source_attempt(raw, row):
+def _source_attempt(raw, row, *, allow_inferred=True):
     """Resolve a row producer, never the final attempted backend."""
     attempts = raw.get("attempts") or []
     source = row.get("source")
@@ -406,6 +406,8 @@ def _source_attempt(raw, row):
         elif backend != attempts[index].get("backend"):
             return None, "row source backend differs from producing attempt"
         return dict(backend=backend, attempt=index, inferred=False), None
+    if not allow_inferred:
+        return None, "candidate row lacks an explicit producer"
     candidates = [(index, attempt) for index, attempt in enumerate(attempts)
                   if type(attempt.get("published")) is int and attempt["published"] > 0]
     if len(candidates) == 1:
@@ -415,7 +417,11 @@ def _source_attempt(raw, row):
 
 
 def _algorithm_class(attempt, label):
-    """Exact algorithm is a mathematical route; a DET label is insufficient."""
+    """The frozen declared class, including bounded source-model normalization.
+
+    This definition is retained for comparison with the original report. Use
+    _original_model_algorithm_class for the stricter scientific classification.
+    """
     if str(label).startswith("PAC"):
         return "PAC"
     mechanism = attempt.get("mechanism") or {}
@@ -440,6 +446,45 @@ def _algorithm_class(attempt, label):
     return "UNKNOWN"
 
 
+def _dag_normalization_bounds(attempt):
+    """Inspect only selected source-DAG certificates, never discovery records."""
+    if attempt.get("backend") != "structural":
+        return []
+    mechanism = attempt.get("mechanism") or {}
+    components = (mechanism.get("stats") or {}).get("components") or []
+    bounds = []
+    for index, component in enumerate(components):
+        if component.get("route") != "dag":
+            continue
+        certificate = component.get("certificate") or {}
+        record = dict(component=index, path="mechanism.stats.components[%d].certificate.delta" % index)
+        try:
+            value = certificate["delta"]
+            if isinstance(value, bool):
+                raise ValueError("boolean normalization bound")
+            delta = F(value)
+            if not 0 <= delta < 1:
+                raise ValueError("normalization bound outside [0,1)")
+            record.update(delta=str(delta), changes_original_model=delta > 0, valid=True)
+        except (KeyError, TypeError, ValueError, ZeroDivisionError, OverflowError) as error:
+            record.update(valid=False, error=str(error))
+        bounds.append(record)
+    return bounds
+
+
+def _original_model_algorithm_class(attempt, label):
+    """A positive source-DAG normalization bound is model approximation."""
+    declared = _algorithm_class(attempt, label)
+    if declared == "PAC":
+        return declared
+    bounds = _dag_normalization_bounds(attempt)
+    if any(not bound["valid"] for bound in bounds):
+        return "UNKNOWN"
+    if any(bound["changes_original_model"] for bound in bounds):
+        return "DETERMINISTIC_APPROXIMATION"
+    return declared
+
+
 def _combined_class(classes):
     classes = set(classes)
     if not classes:
@@ -462,21 +507,25 @@ def publication_provenance(raw_results, delivered, issues):
         valid = delivered.get(key, {})
         answers = {"%s:%s" % (row.get("variable", row.get("var")), row.get("state")): row
                    for row in raw.get("answers") or [] if row.get("guarantee") != "NOT_PUBLISHED"}
-        classes = []; producers = Counter(); unknown = []; sources = {}
+        classes = []; original_model_classes = []; producers = Counter(); unknown = []; sources = {}
+        normalization_bounds = {}
         checkpoints = []; source_faults = []
         for coordinate in sorted(valid):
             row = answers.get(coordinate, {})
-            source, error = _source_attempt(raw, row)
+            source, error = _source_attempt(raw, row, allow_inferred=not candidate)
             if candidate and (not source or source["inferred"]):
                 source_faults.append(coordinate + ": missing or invalid explicit source: " + str(error))
             if source is None:
-                classes.append("UNKNOWN"); unknown.append(dict(coordinate=coordinate, reason=error)); continue
+                classes.append("UNKNOWN"); original_model_classes.append("UNKNOWN")
+                unknown.append(dict(coordinate=coordinate, reason=error)); continue
             sources[coordinate] = source
             producers[source["backend"], source["attempt"]] += 1
             if source["backend"] != "evidence":
                 attempt = raw["attempts"][source["attempt"]]
                 cls = _algorithm_class(attempt, row.get("guarantee"))
                 classes.append(cls)
+                original_model_classes.append(_original_model_algorithm_class(attempt, row.get("guarantee")))
+                normalization_bounds[source["attempt"]] = _dag_normalization_bounds(attempt)
                 if cls == "UNKNOWN": unknown.append(dict(coordinate=coordinate, reason="unclassified producer mechanism"))
         for index, attempt in enumerate(raw.get("attempts") or []):
             if attempt.get("backend") != "block": continue
@@ -490,9 +539,22 @@ def publication_provenance(raw_results, delivered, issues):
             if not isinstance(metadata, dict):
                 if candidate: source_faults.append("malformed anytime-return metadata")
                 continue
+            commitment_fields = ("retained_checkpoint_coordinates", "retained_checkpoint_count",
+                                 "retained_checkpoint_coordinates_sha256")
+            supplied = [field in metadata for field in commitment_fields]
+            if not any(supplied):
+                error = None
+                if candidate and selected and mechanism.get("route") == "pac":
+                    error = "block PAC producer lacks retained-coordinate commitment"
+                    source_faults.append(error)
+                checkpoints.append(dict(attempt=index, selected_coordinates=selected, metadata=metadata,
+                                        commitment_status="NOT_SUPPLIED", error=error))
+                continue
             coordinates = metadata.get("retained_checkpoint_coordinates")
             error = None
             try:
+                if not all(supplied):
+                    raise ValueError("incomplete retained-coordinate commitment")
                 if (not isinstance(coordinates, list) or any(not isinstance(pair, list) or len(pair) != 2
                         or any(type(value) is not int or value < 0 for value in pair) for pair in coordinates)):
                     raise ValueError("malformed retained coordinate list")
@@ -507,14 +569,15 @@ def publication_provenance(raw_results, delivered, issues):
             except (TypeError, ValueError) as exc:
                 error = str(exc)
                 if candidate: source_faults.append("attempt %d: %s" % (index, error))
-            checkpoints.append(dict(attempt=index, selected_coordinates=selected, metadata=metadata, error=error))
+            checkpoints.append(dict(attempt=index, selected_coordinates=selected, metadata=metadata,
+                                    commitment_status="INVALID" if error else "VALID", error=error))
         # Source summaries are defined over all selected public rows, even if an
         # invalid receipt later censors their delivery. Candidate publication
         # validation separately requires every such row to have valid provenance.
         if candidate:
             all_sources = Counter()
             for coordinate, row in sorted(answers.items()):
-                source, error = _source_attempt(raw, row)
+                source, error = _source_attempt(raw, row, allow_inferred=False)
                 if source is None or source["inferred"]:
                     source_faults.append(coordinate + ": invalid public source: " + str(error)); continue
                 all_sources[source["backend"], source["attempt"]] += 1
@@ -534,8 +597,15 @@ def publication_provenance(raw_results, delivered, issues):
             issues.append("Candidate publication provenance fault: " + _cell_key(key) + ": " + "; ".join(sorted(set(source_faults))))
         # Evidence-only answers are exactly known, but empty answers cannot be exact.
         cls = _combined_class(classes) if classes else "STRICT_EXACT" if valid else "NO_PUBLICATION"
+        original_cls = (_combined_class(original_model_classes) if original_model_classes
+                        else "STRICT_EXACT" if valid else "NO_PUBLICATION")
         result[_cell_key(key)] = dict(task=key[0], arm=key[1], replicate=key[2], published=len(valid),
-            algorithm_class=cls, producer_counts=[dict(backend=b, attempt=i, published=n) for (b, i), n in sorted(producers.items())],
+            algorithm_class=cls, original_model_algorithm_class=original_cls,
+            declared_algorithm_scope="Frozen definition includes certified source-model normalization enclosures.",
+            original_model_scope="Positive source-DAG normalization error is deterministic approximation; missing bounds are unknown.",
+            source_dag_normalization_bounds=[dict(attempt=index, bounds=bounds)
+                                             for index, bounds in sorted(normalization_bounds.items()) if bounds],
+            producer_counts=[dict(backend=b, attempt=i, published=n) for (b, i), n in sorted(producers.items())],
             unknown=unknown, provenance_faults=sorted(set(source_faults)), checkpoints=checkpoints,
             final_backend=raw.get("backend"), last_attempted_backend=raw.get("last_attempted_backend"))
     return result
@@ -579,21 +649,116 @@ def jt_algorithm_comparison(rows, tasks, reps, provenance, missing=()):
     for arm in ("PGM_AUTOMATIC", "PGM_ACCEPTED", "BASE_AUTOMATIC", "BASE_ACCEPTED"):
         pairs = compare_pair(rows, tasks, reps, arm, "LIBDAI_JT")
         groups = defaultdict(list); exact = []; excluded = []
+        original_groups = defaultdict(list); original_exact = []; original_excluded = []; classification_changes = []
         for pair in pairs["per_task"]:
-            labels = [provenance.get(_cell_key((pair["task"], arm, rep)), {}).get("algorithm_class", "UNKNOWN") for rep in reps]
+            records = [provenance.get(_cell_key((pair["task"], arm, rep)), {}) for rep in reps]
+            # A failed producer/commitment qualification cannot support a
+            # qualified timing cohort, even if a route name looks exact.
+            labels = [record.get("algorithm_class", "UNKNOWN") if not record.get("provenance_faults") else "UNKNOWN"
+                      for record in records]
+            original_labels = [record.get("original_model_algorithm_class", "UNKNOWN")
+                               if not record.get("provenance_faults") else "UNKNOWN" for record in records]
             cls = _combined_class(labels)
             pair = dict(pair, algorithm_classes_by_repeat=labels, algorithm_class=cls)
             groups[cls].append(pair)
             if all(label in exact_classes for label in labels): exact.append(pair)
             else: excluded.append(dict(task=pair["task"], classes=labels))
+            original_cls = _combined_class(original_labels)
+            original_pair = dict(pair, algorithm_classes_by_repeat=original_labels, algorithm_class=original_cls)
+            original_groups[original_cls].append(original_pair)
+            if all(label in exact_classes for label in original_labels): original_exact.append(original_pair)
+            else: original_excluded.append(dict(task=pair["task"], classes=original_labels))
+            if labels != original_labels:
+                classification_changes.append(dict(task=pair["task"], declared_classes=labels,
+                                                   original_model_classes=original_labels))
         group = _timing_group(exact, reps)
         verdict = ("INCOMPLETE" if missing else "INCONCLUSIVE" if not exact else
                    "SUPPORTED" if all(stats["median_ratio"] <= 10 for stats in group["by_repeat"].values()) else "NOT_SUPPORTED")
+        original_group = _timing_group(original_exact, reps)
+        original_verdict = ("INCOMPLETE" if missing else "INCONCLUSIVE" if not original_exact else
+                            "SUPPORTED" if all(stats["median_ratio"] <= 10 for stats in original_group["by_repeat"].values()) else "NOT_SUPPORTED")
         out[arm] = dict(mutual_both=pairs["mutual_both"], all_mutual=_timing_group(pairs["per_task"], reps),
             by_class={cls: _timing_group(values, reps) for cls, values in sorted(groups.items())},
             exact_algorithm=group, excluded_from_exact=excluded, typical_same_order=verdict,
-            interpretation="candidate/JT end-to-end wall; strict exact values and exact algorithms with numerical/model-normalization enclosures are separate. PAC/approximation/unknown are excluded from the exact-algorithm timing claim.")
+            declared_scope="Frozen normalization-inclusive algorithm definition; preserved separately from exact computation on the original source model.",
+            original_model_exact=dict(exact_algorithm=original_group, excluded_from_exact=original_excluded,
+                by_class={cls: _timing_group(values, reps) for cls, values in sorted(original_groups.items())},
+                typical_same_order=original_verdict, classification_changes=classification_changes,
+                interpretation="Scientific source-model scope: positive source-DAG normalization error is deterministic approximation, not numerical rounding. Unknown normalization bounds are excluded. This separate classification does not rewrite the frozen declared cohort or release gates."),
+            interpretation="candidate/JT end-to-end wall under the frozen declared definition. The original_model_exact view separately excludes certified model perturbation; neither view establishes universal dominance or exact rational arithmetic.")
     return out
+
+
+def partial_simplex_faults(published, cards, evidence=()):
+    """Check every delivered box, giving missing states their honest [0,1]."""
+    groups = defaultdict(list)
+    for coordinate, row in published.items():
+        variable, _state = map(int, coordinate.split(":"))
+        groups[variable].append(row)
+    faults = []
+    for variable, cardinality in enumerate(cards):
+        if variable in evidence:
+            continue
+        rows = groups[variable]
+        lower = sum((F(row["lo"]) for row in rows), F(0))
+        upper = sum((F(row["hi"]) for row in rows), F(cardinality - len(rows)))
+        if not lower <= 1 <= upper:
+            faults.append(dict(variable=variable, published_states=len(rows), cardinality=cardinality,
+                               lower_sum=str(lower), upper_sum_with_missing=str(upper)))
+    return faults
+
+
+def shared_primary_accounting(frozen, charge, issues, root=None):
+    """Bind a superseding full run to the immutable earlier primary charges."""
+    reference = frozen.get("prior_primary_reference")
+    if reference is None:
+        return dict(status="NOT_APPLICABLE", prior_charge_s=0.0, combined_charge_s=charge,
+                    ceiling_s=frozen["scored_ceiling_s"])
+    try:
+        def reference_path(kind):
+            relative = reference.get(kind + "_packet_relative")
+            if relative is None:
+                return _source_path(frozen, reference[kind + "_path"], reference.get(kind + "_relative"))
+            if root is None:
+                raise ValueError("packet-relative primary reference requires the run root")
+            packet = Path(root).resolve()
+            relative = Path(relative)
+            resolved = (packet / relative).resolve()
+            if relative.is_absolute() or not resolved.is_relative_to(packet):
+                raise ValueError("prior primary reference escapes its run packet")
+            return resolved
+        prior_freeze = reference_path("freeze")
+        prior_receipts = reference_path("receipts")
+        if h.sha(prior_freeze) != reference["freeze_sha256"] or h.sha(prior_receipts) != reference["receipts_sha256"]:
+            raise ValueError("prior primary reference hash mismatch")
+        old = json.loads(prior_freeze.read_text())
+        if old["roots"]["candidate"]["commit"] != reference["candidate_commit"]:
+            raise ValueError("prior primary candidate identity mismatch")
+        terminal = h.receipts(prior_receipts)
+        if len(terminal) != reference["recorded_cells"] or len({r["job"] for r in terminal}) != len(terminal):
+            raise ValueError("prior primary receipt inventory mismatch")
+        if any(type(r.get("wall_s")) not in (int, float) or not math.isfinite(r["wall_s"]) or r["wall_s"] < 0 for r in terminal):
+            raise ValueError("invalid prior primary charge")
+        prior_charge = sum(r["wall_s"] for r in terminal)
+        if prior_charge != reference["charge_s"] or prior_charge != frozen["primary_charge_before_s"]:
+            raise ValueError("prior primary charge differs from frozen declaration")
+        ceiling = frozen["primary_total_ceiling_s"]
+        allowance = frozen["scored_ceiling_s"]
+        if (type(ceiling) not in (int, float) or not math.isfinite(ceiling) or ceiling <= 0
+                or type(allowance) not in (int, float) or not math.isfinite(allowance) or allowance < 0
+                or allowance > ceiling - prior_charge):
+            raise ValueError("current primary allowance exceeds the shared remaining ceiling")
+        if type(charge) not in (int, float) or not math.isfinite(charge) or charge < 0:
+            raise ValueError("invalid current primary charge")
+        combined = prior_charge + charge
+        if combined > ceiling:
+            raise ValueError("shared primary ceiling exceeded")
+        return dict(status="PASS", prior_charge_s=prior_charge, current_charge_s=charge,
+                    combined_charge_s=combined, ceiling_s=ceiling,
+                    prior_freeze_sha256=reference["freeze_sha256"], prior_receipts_sha256=reference["receipts_sha256"])
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        issues.append("Shared primary accounting fault: " + str(error))
+        return dict(status="FAIL", error=str(error))
 
 
 def analyze(root):
@@ -615,6 +780,7 @@ def analyze(root):
     extra_receipts = sorted(set(byreceipt) - {r["job"] for r in rows})
     if extra_receipts: issues.append("Terminal receipts without a scored cell")
     published = {}; delivered = {}; points = {}; raw_results = {}; faults = []; censored = []; late_refusals = []
+    simplex_faults = []
     coordinates = 0
     for row in rows:
         key = (row["task"], row["arm"], row["replicate"])
@@ -652,6 +818,13 @@ def analyze(root):
         elif output.exists():
             try:
                 checked = check_public_output(frozen, output, task, frozen["contracts"].get(row["arm"]), receipt) if row["arm"] in PUBLIC_ARMS else h.check_libdai(folder, task)
+                if row["arm"] in PUBLIC_ARMS:
+                    cards, evidence = h.metadata(task)
+                    additional = partial_simplex_faults(checked.get("published_rows") or {}, cards, evidence)
+                    if additional:
+                        simplex_faults.append(dict(job=row["job"], variables=additional))
+                        checked["output_valid"] = False
+                        checked["validation_faults"] = list(checked.get("validation_faults") or []) + ["partial/full probability box misses the simplex"]
                 if checked.get("late_empty_deadline_refusal"):
                     late_refusals.append(dict(job=row["job"], arm=row["arm"], late_refusal_wall_s=checked["late_refusal_wall_s"],
                                               late_refusal_api_wall_s=checked.get("late_refusal_api_wall_s")))
@@ -769,6 +942,7 @@ def analyze(root):
     jt_classes = jt_algorithm_comparison(rows, tasks, reps, provenance, missing)
     charge = sum(r["wall_s"] for r in terminal)
     if charge > frozen["scored_ceiling_s"]: issues.append("Scored ceiling exceeded")
+    shared_accounting = shared_primary_accounting(frozen, charge, issues, root)
     full = not missing and not extra and len(rows) == len(expected) and len(terminal) == len(expected)
     result = dict(schema="UNTUNED_RUNTIME_ANALYSIS_V1", freeze_sha256=h.sha(root / "FREEZE.json"),
                   expected_cells=len(expected), recorded_cells=len(rows), terminal_receipts=len(terminal),
@@ -776,11 +950,13 @@ def analyze(root):
                   validation_issues=sorted(set(issues)), artifact_faults=faults,
                   validity="FAIL" if issues else "PASS" if full else "INCOMPLETE", completeness="PASS" if full else "INCOMPLETE",
                   charge_s=charge, scored_ceiling_s=frozen["scored_ceiling_s"], complete_both=sets,
+                  shared_primary_accounting=shared_accounting,
                   one_replicate_only={a: sorted(t for t in tasks if sum(bykey.get((t, a, r), {}).get("complete_within_contract", False) for r in reps) == 1) for a in arms},
                   bp_converged_both=sorted(t for t in tasks if all(bykey.get((t, "LIBDAI_BP", r), {}).get("converged_within_contract") for r in reps)),
                   same_host_preservation=preservation, historical_reference=historical, pairs=pairs,
                   geometry=dict(published_coordinate_instances=coordinates, jt_coordinate_comparisons=sum(r["coordinates"] for r in jt_comparisons), jt_outside=sum(r["outside_after_allowance"] for r in jt_comparisons)),
                   jt_agreement=jt_comparisons, deterministic_conflicts=det, pac_conflicts=pac, bp_vs_jt=bp_errors,
+                  partial_simplex_faults=simplex_faults,
                   outcome_counts=outcomes, attempt_counts=route_counts, dispatch_counts=dispatch_counts, phase_timing=phases,
                   scaling_by_variable_count=scaling, comparisons_by_family=families, jt_serialization_allowance=str(ALLOWANCE),
                   limitations=["All 61 tasks are exposed regression inputs; none is an unseen evaluation.",
@@ -789,6 +965,7 @@ def analyze(root):
                                "Timeouts and missing outputs are censored; no speed ratio uses a failed task.",
                                "Size-group comparisons are descriptive on mutual completions, not a scaling theorem.",
                                "Phase timings are diagnostic and not necessarily disjoint; end-to-end supervised wall is authoritative.",
+                               "The preserved declared JT cohort includes model-normalization enclosures. The separate original-model-exact cohort treats positive source-DAG normalization error as deterministic approximation.",
                                "Checkpoint hashes authenticate the final decoded coordinate commitment, not durable delivery of an earlier checkpoint; controlled cutoff tests establish the retention behavior."])
     if round2 or round3:
         result.update(schema="UNTUNED_RUNTIME_ANALYSIS_V3" if round3 else "UNTUNED_RUNTIME_ANALYSIS_V2", previous_candidate_preservation=previous,
@@ -822,6 +999,9 @@ def write_report(root, result):
              f"{result['recorded_cells']}/{result['expected_cells']} cells; {result['charge_s']:.3f} supervised seconds.", "",
              "| Arm | Both-repeat completions | One-repeat only |", "|---|---:|---:|"]
     for arm, tasks in result["complete_both"].items(): lines.append(f"| {arm} | {len(tasks)} | {len(result['one_replicate_only'][arm])} |")
+    accounting = result.get("shared_primary_accounting") or {}
+    if accounting.get("status") != "NOT_APPLICABLE":
+        lines += ["", "Shared primary accounting: " + str(accounting)]
     lines += ["", "Same-host preservation:", ""]
     for policy, d in result["same_host_preservation"].items():
         lines.append(f"- {policy}: **{d['decision']}**, baseline {d['baseline_count']}, candidate {d['candidate_count']}; losses {d['losses']}; gains {d['gains']}.")
@@ -853,12 +1033,17 @@ def write_report(root, result):
         for cell in result["anytime_return"]["target_cells"]:
             lines.append(f"- {cell['arm']} repeat {cell['replicate']}: {cell['published']} valid coordinates; complete={cell['complete']}; outcome={cell['outcome']}.")
     if "jt_algorithm_comparison" in result:
-        lines += ["", "Source-bound JT comparison (candidate/JT; <=10 median in each repeat means typical same-order cost):", ""]
+        lines += ["", "Source-bound JT comparison (candidate/JT; <=10 median in each repeat means typical same-order cost):",
+                  "The declared view below preserves the frozen normalization-inclusive definition. The separately labelled original-model view excludes positive source-DAG model-normalization error; this classification correction does not change release gates.", ""]
         for arm, comparison in result["jt_algorithm_comparison"].items():
             exact = comparison["exact_algorithm"]
-            lines.append(f"- {arm}: **{comparison['typical_same_order']}**; exact-algorithm cohort {len(exact['tasks'])}/{len(comparison['mutual_both'])}; per-repeat {exact['by_repeat']}; excluded {comparison['excluded_from_exact']}.")
+            lines.append(f"- {arm}, frozen declared normalization-inclusive scope: **{comparison['typical_same_order']}**; cohort {len(exact['tasks'])}/{len(comparison['mutual_both'])}; per-repeat {exact['by_repeat']}; excluded {comparison['excluded_from_exact']}.")
             for cls, group in comparison["by_class"].items():
                 lines.append(f"  - {cls}: {len(group['tasks'])} tasks; per-repeat {group['by_repeat']}.")
+            original = comparison.get("original_model_exact")
+            if original is not None:
+                scientific = original["exact_algorithm"]
+                lines.append(f"- {arm}, original-model exact scope: **{original['typical_same_order']}**; cohort {len(scientific['tasks'])}/{len(comparison['mutual_both'])}; per-repeat {scientific['by_repeat']}; excluded {original['excluded_from_exact']}; classification changes {original['classification_changes']}.")
     if "partial_preservation" in result:
         for name, pair in result["partial_preservation"]["pairs"].items():
             lines.append(f"- Confirmed original-coordinate losses, {name}: {pair['confirmed_losses']}; all per-replicate losses: {pair['all_per_replicate_losses']}.")
@@ -871,8 +1056,17 @@ def write_report(root, result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__); parser.add_argument("run_dir", type=Path)
+    parser.add_argument("--output-dir", type=Path,
+                        help="Write a separately labelled analysis view without modifying the original run's reports")
     args = parser.parse_args(argv)
-    _, _, result = analyze(args.run_dir); write_report(args.run_dir, result)
+    output = args.output_dir or args.run_dir
+    if args.output_dir is not None:
+        if output.resolve() == args.run_dir.resolve():
+            parser.error("An explicit output directory must differ from the original run directory")
+        if any((output / name).exists() for name in ("ANALYSIS.json", "PAIRS.csv", "REPORT.md")):
+            parser.error("Separate analysis outputs already exist; preserve them and choose a new directory")
+        output.mkdir(parents=True, exist_ok=True)
+    _, _, result = analyze(args.run_dir); write_report(output, result)
     fields = ("validity", "completeness", "recorded_cells", "charge_s", "same_host_preservation", "release")
     print(json.dumps({k: result[k] for k in fields if k in result}))
     return 0 if result["validity"] == "PASS" and result.get("release", {}).get("decision", "ELIGIBLE") == "ELIGIBLE" else 1

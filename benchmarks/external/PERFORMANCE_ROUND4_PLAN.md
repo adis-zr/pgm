@@ -2,7 +2,7 @@
 
 The machine-readable contract is PERFORMANCE_ROUND4_PLAN.json. This round tests a general computation/return boundary and dispatch repair. It starts from 23a1136bb9cdeca205e7444e58a4aedbb66f6a65, which already has incremental dense native indexing. No gain in this experiment is attributed to that earlier optimization. Default promotion is outside this campaign.
 
-Baseline automatic is structural-portfolio-3; candidate automatic is structural-portfolio-4. Both accepted policy records remain accepted-engine-v2.13.2-targeted/1.
+Baseline automatic is structural-portfolio-3; candidate automatic in primary2 is structural-portfolio-5. Both accepted policy records remain accepted-engine-v2.13.2-targeted/1.
 
 All 61 external inputs retain their exposed regression labels and original model/evidence bytes. Run baseline and candidate accepted/automatic policies plus qualified libDAI JT/BP, in two fresh-process repeats: 61 × 6 × 2 = 732 serial cells. Reverse the six-arm order by task index plus repeat. Every cell receives 20 supervised seconds, zero grace and 3 GiB; PGM receives 19.5 seconds, epsilon 1/200 and request-level delta 1/1,000,000. Setup/builds are qualified and recorded separately.
 
@@ -19,3 +19,9 @@ For each class and the combined eligible exact-algorithm cohort, publish identit
 Freeze committed source, new round-4 harness/analysis/replay closure, original inputs, interpreter, compilers and active native artifacts before primary measurement. Verify identities at launch and completion. Never edit the frozen round-3 harness or records. Any necessary amendment gets a new labelled commit/freeze prospectively; all original receipts remain. A launch cannot be silently rerun. Restore the packet into an empty directory and replay analysis with original source roots denied, demanding byte-identical ANALYSIS.json, PAIRS.csv and REPORT.md.
 
 Budget, declared before execution: development 1,200 seconds; qualification 1,200; primary 14,640; contingency 960; total 18,000 supervised seconds. Any contingency use or reassignment requires a prospective written declaration. Keep failed qualification and development receipts. Execute tests and experiments serially under the root's supervisor. No runtime model-name/hash routing, benchmark-specific thresholds, seed changes or tolerance changes are permitted.
+
+## Prospective second freeze
+
+The first complete matrix at 259b8ac retains its original FAIL/HOLD and all frozen reports. REPAIR_ADDENDUM_1.json declares general capability repairs; no gate, output contract, coefficient or input changes. Primary2 reruns all 732 cells with fresh baseline/accepted/automatic/JT/BP arms. Bind the earlier FREEZE.json and all 732 terminal receipts with `--prior-primary-run`; debit their actual charge from the original 14640-second primary ceiling. Both matrices together must remain within that ceiling. Expected policy versions come from each freeze: archived v4 results remain v4; the new candidate is v5.
+
+Focused repair development is a separately declared 14-cell candidate-only diagnostic (maximum 280 seconds). It covers MUNIN1, all nine first-freeze cost flags and BN_13 accepted/automatic with both seeds. The original nine routing-development anchors remain archived; the complete primary2 matrix retests them. No speed or same-round baseline claim uses these candidate-only probes or historical timings.

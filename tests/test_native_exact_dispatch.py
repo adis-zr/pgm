@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from pgm.algorithms.structural import core, native_exact
+from pgm.algorithms.structural import closure_scout, core, native_exact
 from pgm.backends import structural
 from pgm.backends.base import AdapterContext
 from pgm.model.uai import BoundModel, original_inventory
@@ -31,13 +31,20 @@ def forbidden(*args, **kwargs):
     raise AssertionError("this route must not execute")
 
 
+@pytest.fixture(autouse=True)
+def fixed_order_for_dispatch_tests(monkeypatch):
+    # These are dispatch/recovery controls; symbolic order competition has its
+    # own controls and must not change this fixture's admitted order.
+    monkeypatch.setattr(native_exact, "refine_native_order", lambda model, incumbent, **kwargs: incumbent)
+
+
 def test_native_packet_executes_its_order_without_legacy_discovery(monkeypatch):
     m = model()
     admitted = forecast(m)
     admitted["order"] = [1, 0]
     calls = []
     monkeypatch.setattr(core, "solve", forbidden)
-    monkeypatch.setattr(native_exact.reduction, "reduce", forbidden)
+    monkeypatch.setattr(closure_scout, "reduce", forbidden)
     def execute(actual, order, **kwargs):
         calls.append((actual, order, kwargs))
         return exact_reference(actual)
@@ -54,7 +61,7 @@ def test_refused_optional_scout_retains_admitted_identity(monkeypatch):
     monkeypatch.setattr(core, "rss_bytes", lambda: 0)
     def expire(*args, **kwargs):
         raise TimeoutError("injected optional scout expiry")
-    monkeypatch.setattr(native_exact.reduction, "reduce", expire)
+    monkeypatch.setattr(closure_scout, "reduce", expire)
     monkeypatch.setattr(native_exact.cex_executor, "execute", lambda m, order, **kw: exact_reference(m))
     out = native_exact.solve(m, deadline=time.monotonic()+10, cap_bytes=256 << 20,
                              configuration={"identity": forecast(m), "support_scout": True, "scout_seconds": .5})
@@ -70,7 +77,7 @@ def test_unaffordable_reduced_plan_does_not_start_inference(monkeypatch):
     monkeypatch.setattr(native_exact.cex_executor, "execute", forbidden)
     out = native_exact.solve(m, deadline=time.monotonic()+10, cap_bytes=256 << 20,
                              configuration={"identity": None, "support_scout": True, "scout_seconds": .5})
-    assert out["status"] == "REFUSED" and out["refusal"] == "FORECAST"
+    assert out["status"] == native_exact.NO_ADMITTED_NATIVE_PLAN and out["refusal"] == "FORECAST"
     assert out["stats"]["native_exact"]["scout"]["status"] == "NOT_ADMITTED"
 
 
@@ -110,7 +117,7 @@ def test_invalid_admitted_order_fails_closed_without_executor(monkeypatch, bad_o
     monkeypatch.setattr(native_exact.cex_executor, "execute", forbidden)
     out = native_exact.solve(m, deadline=time.monotonic()+10, cap_bytes=256 << 20,
                              configuration={"identity": f})
-    assert out["status"] == "REFUSED" and out["intervals"] is None
+    assert out["status"] == native_exact.NO_ADMITTED_NATIVE_PLAN and out["intervals"] is None
 
 
 def test_native_numerical_refusal_does_not_start_rational_fallback(monkeypatch):
@@ -122,6 +129,25 @@ def test_native_numerical_refusal_does_not_start_rational_fallback(monkeypatch):
     out = native_exact.solve(m, deadline=time.monotonic()+10, cap_bytes=256 << 20,
                              configuration={"identity": forecast(m)})
     assert out["status"] == "REFUSED" and out["refusal"] == "WIDTH"
+
+
+@pytest.mark.parametrize("failure,kind", [
+    (native_exact.PlanningRefused("MEMORY", "injected graph admission"), "MEMORY"),
+    (TimeoutError("injected order expiry"), "DEADLINE"),
+    (MemoryError("injected order allocation"), "MEMORY"),
+])
+def test_optional_order_refinement_refusal_retains_admitted_plan(monkeypatch, failure, kind):
+    m = model()
+    def refuse(*args, **kwargs):
+        raise failure
+    monkeypatch.setattr(native_exact, "refine_native_order", refuse)
+    monkeypatch.setattr(native_exact.cex_executor, "execute", lambda m, order, **kwargs: exact_reference(m))
+    out = native_exact.solve(m, deadline=time.monotonic()+10, cap_bytes=256 << 20,
+                             configuration={"identity": forecast(m)})
+    assert out["points"] == core.brute_force(m)
+    trace = out["stats"]["native_exact"]
+    assert trace["selected"] == "identity_native" and trace["executor_started"] is True
+    assert trace["order_refinement"]["kind"] == kind
 
 
 def test_exact_mode_retains_legacy_route(monkeypatch):

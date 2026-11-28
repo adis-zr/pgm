@@ -72,8 +72,10 @@ def test_work_and_memory_boundaries_use_the_actual_attempt_allowance():
     assert first["configuration"]["native_exact"]["identity"] == meta["native_forecast"]
     meta["native_forecast"]["sum_product"] += 1
     choices = automatic.candidates(meta, request(), 10)
-    assert choices[0]["backend"] == "block"
-    assert choices[-1]["backend"] == "structural"
+    assert choices[0]["backend"] == "structural"
+    packet = choices[0]["configuration"]["native_exact"]
+    assert packet["identity"] is None and packet["source_dag_fallback"] is True
+    assert choices[0]["allowance_fraction"] == 0.25
 
 
 def test_policy_registration_does_not_promote_or_reallocate_risk():
@@ -150,7 +152,10 @@ def test_proved_support_hint_admits_only_a_bounded_scout(remaining, expected):
 def test_hard_zeros_alone_do_not_preempt_the_incumbent():
     meta = metadata(work=None, memory=None)
     meta.update(hard_zero_entries=100, zero_fraction=0.99, support_reduction_hint=False)
-    assert automatic.candidates(meta, request(), 20)[0]["backend"] == "block"
+    first = automatic.candidates(meta, request(), 20)[0]
+    assert first["backend"] == "structural"
+    assert first["configuration"]["native_exact"]["identity"] is None
+    assert first["configuration"]["native_exact"]["source_dag_fallback"] is True
 
 
 def test_native_plan_requires_an_explicit_order_and_exact_mode_keeps_rational_path():

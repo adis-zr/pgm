@@ -27,11 +27,16 @@ def run(bound, context: AdapterContext) -> dict:
         from ..algorithms.structural import native_exact
         result = native_exact.solve(model, deadline=context.deadline,
                                     cap_bytes=min(context.memory_bytes, core.CEX_CAP_BYTES), configuration=native_configuration)
-        if result.get("status") in {"REFUSED", "ZERO_EVIDENCE"}:
+        if (result.get("status") == native_exact.NO_ADMITTED_NATIVE_PLAN
+                and native_configuration.get("source_dag_fallback") is True):
+            result = native_exact.source_dag_fallback(model, deadline=context.deadline,
+                        cap_bytes=min(context.memory_bytes, core.CEX_CAP_BYTES), epsilon=context.epsilon,
+                        native_result=result)
+        if result.get("status") in {"REFUSED", "ZERO_EVIDENCE", native_exact.NO_ADMITTED_NATIVE_PLAN}:
             zero = result["status"] == "ZERO_EVIDENCE"
             return {"outcome": "ZERO_EVIDENCE" if zero else result.get("refusal", "REFUSED"),
                     "answers": [], "binding": bound.binding, "positive_mass_witness": False if zero else None,
-                    "mechanism": {"route": "structural", "structural_route": "native_exact",
+                    "mechanism": {"route": "structural", "structural_route": result.get("dispatch_route", "native_exact"),
                                   "stats": result.get("stats"), "reason": result.get("reason")}}
     else:
         result = core.solve(model, deadline=context.deadline, route=context.structural_route)
@@ -48,6 +53,7 @@ def run(bound, context: AdapterContext) -> dict:
                  "decoder": result.get("decoder"),
                  "normalizer": "not supplied by this marginal-only adapter"}
     if native_active:
-        mechanism.update(structural_route="native_exact", inference_kind="exact_elimination_with_checked_enclosure")
+        mechanism.update(structural_route=result.get("dispatch_route", "native_exact"),
+                         inference_kind=result.get("inference_kind", "exact_elimination_with_checked_enclosure"))
     return {"outcome": "COMPLETE", "answers": rows, "binding": bound.binding,
             "positive_mass_witness": True, "Z": None, "mechanism": mechanism}

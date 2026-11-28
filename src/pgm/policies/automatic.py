@@ -3,6 +3,8 @@
 Forest and admitted bipartite stream precedence are retained. Other early
 structural attempts execute an admitted compiled contraction, or a bounded
 support-reduction scout followed by an independently admitted reduced plan.
+If that attempt has no admitted native plan, a source-only DAG fallback is
+retained exactly where the preceding policy already put structural work first.
 These are deterministic rounding enclosures; strict exact requests retain the
 legacy rational-capable dispatch. Rates, risk shares and the accepted default
 are unchanged. No task identity or prior result participates in dispatch.
@@ -12,7 +14,7 @@ from __future__ import annotations
 from . import experimental
 
 NAME = "automatic"
-VERSION = "structural-portfolio-4"
+VERSION = "structural-portfolio-5"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -56,27 +58,22 @@ def candidates(meta, request, remaining):
             and (meta.get("pairwise_forest") or first.get("structural_route") == "stream")):
         return choices
     hint = bool(meta.get("support_reduction_hint"))
+    source_dag_fallback = first["backend"] == "structural"
     if first["backend"] != "structural" and not hint:
         return choices
     fraction = first["allowance_fraction"] if first["backend"] == "structural" else 0.25
     identity = _admitted_identity(meta, request, max(0.0, remaining) * fraction)
-    if identity is None and not hint:
-        # A plan priced against the whole request cannot consume a quarter
-        # when it does not fit that allowance. The legacy alternative remains
-        # available after an early refusal of the incumbent.
-        if first["backend"] == "structural":
-            choices = choices[1:] + [dict(first, allowance_fraction=1.0,
-                reason="remaining deterministic alternative after native-plan admission failed")]
-        return choices
     scout_seconds = min(SUPPORT_SCOUT_SECONDS, max(0.0, remaining) * SUPPORT_SCOUT_FRACTION,
                         max(0.0, remaining) * fraction) if hint else 0.0
     native = dict(backend="structural", allowance_fraction=fraction, structural_route="support",
                   reason=("admitted compiled all-marginal contraction with bounded support reduction"
                           if identity is not None and hint else
                           "admitted compiled all-marginal contraction" if identity is not None else
-                          "bounded support reduction before reduced-plan admission"),
+                          "bounded support reduction before reduced-plan admission" if hint else
+                          "bounded source-DAG alternative after native-plan admission refusal"),
                   configuration={"native_exact": dict(identity=identity, support_scout=hint,
-                      scout_seconds=scout_seconds, rows_per_second=NATIVE_ROWS_PER_SECOND)})
+                      scout_seconds=scout_seconds, rows_per_second=NATIVE_ROWS_PER_SECOND,
+                      source_dag_fallback=source_dag_fallback)})
     return [native] + [choice for choice in choices if choice["backend"] != "structural"]
 
 
@@ -88,6 +85,8 @@ def record():
     result = experimental.record()
     result.update(policy=NAME, policy_version=VERSION,
                   exact_contraction_admission="explicit native order admitted against its actual attempt allowance and memory forecast; deterministic rounding enclosures, not a strict exact label",
+                  native_order_refinement="bounded weighted-min-fill competition after admission; same physical native work/memory units; incumbent retained on optional refusal",
+                  source_dag_fallback="original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",
                   support_scout=dict(max_seconds=SUPPORT_SCOUT_SECONDS,
                                      remaining_fraction=SUPPORT_SCOUT_FRACTION,
                                      eligibility="evidence-compatible positive support omits a free state or is a bijective pair",

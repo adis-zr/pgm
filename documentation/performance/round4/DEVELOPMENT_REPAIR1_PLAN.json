@@ -1,0 +1,28 @@
+{
+  "schema": "PGM_SWITCHBOARD_REPAIR_DEVELOPMENT_4_1",
+  "baseline_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "candidate_policy_version": "structural-portfolio-5",
+  "parent_addendum": "REPAIR_ADDENDUM_1.json at af91b0e",
+  "exposure": "Every input is exposed. These candidate-only probes diagnose general repairs; no unseen or same-round performance claim.",
+  "selection": "Fixed before repaired-candidate measurements: MUNIN1 is the first freeze's confirmed completion loss; the overhead group is all nine confirmed own-policy cost flags; BN_13 retains both policies and both declared seeds. The original nine routing-development anchors remain archived and are not duplicated here; primary2 retests all 61 tasks, including every old anchor and gain.",
+  "mechanisms": [
+    "Bounded source-only DAG alternative on explicit native nonadmission under the same structural deadline.",
+    "Optional weighted-min-fill candidate priced with the same physical native work/memory measure; optional refusal retains an admitted order.",
+    "Heap min-product priorities preserving the existing exact tie-break/order.",
+    "Reuse the accepted batched support closure and checked decoder, preserving all factor weights and original-coordinate recovery.",
+    "CLI suppression clears publication provenance; source eligibility and checkpoint metadata are checked without changing certificate arithmetic or release gates."
+  ],
+  "external_probes": {
+    "contract": {"outer_seconds":20,"pgm_seconds":19.5,"memory_mib":3072,"epsilon":"1/200","delta":"1/1000000"},
+    "cohorts": ["capability", "overhead", "bn13"],
+    "capability": {"tasks":["MUNIN1"],"policies":["automatic"],"arms":["candidate"],"replicates":[1],"cells":1},
+    "overhead": {"tasks":["BN_31","Segmentation_11","Segmentation_12","Segmentation_13","Segmentation_16","blockmap_10_01-0009","mastermind_03_08_04-0003","mastermind_03_08_05-0003","mastermind_05_08_03-0002"],"policies":["automatic"],"arms":["candidate"],"replicates":[1],"cells":9},
+    "bn13": {"tasks":["BN_13"],"policies":["accepted","automatic"],"arms":["candidate"],"replicates":[1,2],"cells":4},
+    "total_cells":14,
+    "ceiling_seconds":280,
+    "purpose":"Check original-coordinate outcomes, mechanisms, fallback behavior, retained publication and resource/contract validity. Previous-freeze baselines are diagnostic context only, never a new same-host paired speed claim.",
+    "order":"Declared cohort/task/policy/seed order, serial fresh processes. No concurrent tests, builds or inference. Every launched cell retained; no silent reruns."
+  },
+  "budget":"Charge all actual receipts to the existing 1200-second development ceiling. Freeze the already-charged amount prospectively and require room for all 14×20 seconds. No transfer or new ceiling. Qualification is separately charged under its existing ceiling.",
+  "decision":"No threshold/rate/seed fitting or task-name routing. Any further identified general defect is declared before a new measurement. These probes do not clear the old HOLD or replace the full fresh six-arm 732-cell primary2 experiment."
+}
