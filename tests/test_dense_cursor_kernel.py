@@ -84,7 +84,7 @@ extern "C" int cursor_expire_during_setup() {
     instrumented.cursor_fallback.restype = C.c_uint64
     instrumented.cursor_fail_allocation.argtypes = [C.c_int]
     assert b'v1.4-' in reference.cex_schedule_id()
-    assert b'v1.5-dense-incremental-addressing' in candidate.cex_schedule_id()
+    assert b'v1.6-dense-incremental-addressing' in candidate.cex_schedule_id()
     return reference, candidate, instrumented
 
 

@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import math
 import time
+from fractions import Fraction
 
 from ...planning.features import PlanningRefused, forecast_model, refine_native_order
 from . import cex_executor, core, reduction
 
 
-VERSION = "admitted-native-contraction-2"
+VERSION = "admitted-native-contraction-query-3"
 NATIVE_ROWS_PER_SECOND = 20_000_000
 NO_ADMITTED_NATIVE_PLAN = "NO_ADMITTED_NATIVE_PLAN"
 
@@ -54,12 +55,52 @@ def _scout_bytes(model, deadline):
     return total
 
 
-def solve(model, *, deadline, cap_bytes, configuration):
+def _query_lift(reduced, intervals, points, query_variables):
+    """Apply the checked support decoder only to requested original rows."""
+    if query_variables is None:
+        return reduction.lift(reduced, intervals, points)
+    selected = frozenset(query_variables)
+    out_i, out_p = [], []
+    for v, d in enumerate(reduced["decoder"]):
+        if v not in selected:
+            out_i.append(None); out_p.append(None)
+        elif d["kind"] == "fixed":
+            row = [Fraction(int(a == d["state"])) for a in range(d["cardinality"])]
+            out_p.append(row); out_i.append([(x, x) for x in row])
+        else:
+            reduced_v, mapping = d["variable"], d["state_map"]
+            if intervals[reduced_v] is None or points[reduced_v] is None:
+                raise AssertionError("requested decoder row was not computed")
+            out_p.append([Fraction(0) if a is None else points[reduced_v][a] for a in mapping])
+            out_i.append([(Fraction(0), Fraction(0)) if a is None else intervals[reduced_v][a] for a in mapping])
+    return out_i, out_p
+
+
+def _reduced_queries(reduced, query_variables):
+    if query_variables is None:
+        return None
+    return tuple(sorted({reduced["decoder"][v]["variable"] for v in query_variables
+                         if reduced["decoder"][v]["kind"] != "fixed"}))
+
+
+def _verify_rows(intervals, points):
+    # Each present row is complete, even for a single requested coordinate.
+    # Missing variables are an explicit internal sentinel, never a zero row.
+    if len(intervals) != len(points):
+        raise AssertionError("mismatched query output lengths")
+    present = [(i, p) for i, p in zip(intervals, points) if i is not None]
+    if any((i is None) != (p is None) for i, p in zip(intervals, points)):
+        raise AssertionError("mismatched query row inventory")
+    core.verify_output([i for i, _ in present], [p for _, p in present])
+
+
+def solve(model, *, deadline, cap_bytes, configuration, query_variables=None):
     """Return a core-style result or a typed refusal with an inspectable trace."""
     started = time.monotonic()
     _poll(deadline, "native exact entry")
     if not isinstance(configuration, dict):
         raise ValueError("native exact configuration must be an object")
+    query_variables = cex_executor.normalize_query_variables(query_variables, model["cards"], model.get("evidence", {}))
     identity = configuration.get("identity")
     scout = configuration.get("support_scout", False)
     scout_seconds = configuration.get("scout_seconds", 0.0)
@@ -69,6 +110,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
                  selected=None, executor_started=False,
                  identity_admitted=_admitted(identity, model, deadline, cap_bytes),
                  scout={"requested": scout}, native_rows_per_second=NATIVE_ROWS_PER_SECOND)
+    if query_variables is not None:
+        trace["query_variables"] = list(query_variables)
     selected_model, selected_forecast, reduced = model, identity, None
     if not trace["identity_admitted"]:
         selected_forecast = None
@@ -93,8 +136,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
                             stats={"native_exact": trace, "total_s": time.monotonic()-started})
             rm = proposed["model"]
             if not rm["cards"]:
-                intervals, points = reduction.lift(proposed, [], [])
-                core.verify_output(intervals, points)
+                intervals, points = _query_lift(proposed, [], [], query_variables)
+                _verify_rows(intervals, points)
                 _poll(deadline, "fixed support publication")
                 trace["selected"] = "support_reduction_exact"
                 info.update(status="FIXED", actual_s=time.monotonic()-scout_started)
@@ -102,7 +145,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
                             decoder=proposed["decoder"], reduction_certificate=proposed.get("certificate"),
                             stats={"native_exact": trace, "components": [], "total_s": time.monotonic()-started})
             candidate = forecast_model(rm, deadline=scout_deadline,
-                                       memory_bytes=max(1, cap_bytes-core.rss_bytes()))
+                                       memory_bytes=max(1, cap_bytes-core.rss_bytes()),
+                                       query_variables=_reduced_queries(proposed, query_variables))
             info["physical_forecast"] = candidate
             usable = _admitted(candidate, rm, deadline, cap_bytes)
             # The compared work is the same native physical-volume measure.
@@ -127,6 +171,7 @@ def solve(model, *, deadline, cap_bytes, configuration):
         return dict(status=NO_ADMITTED_NATIVE_PLAN, refusal="FORECAST", reason="no physical native plan fits the remaining allowance",
                     intervals=None, points=None, stats={"native_exact": trace, "total_s": time.monotonic()-started})
     remaining = max(0.0, deadline-time.monotonic())
+    execution_queries = query_variables if reduced is None else _reduced_queries(reduced, query_variables)
     native_seconds = selected_forecast["sum_product"] / NATIVE_ROWS_PER_SECOND
     refinement_seconds = min(0.5, native_seconds, max(0.0, remaining-native_seconds))
     if refinement_seconds > 0:
@@ -134,7 +179,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
             refined = refine_native_order(
                 selected_model, selected_forecast,
                 deadline=min(deadline, time.monotonic()+refinement_seconds),
-                memory_bytes=max(1, cap_bytes-core.rss_bytes()))
+                memory_bytes=max(1, cap_bytes-core.rss_bytes()),
+                query_variables=execution_queries)
             selected_forecast = refined
             trace["order_refinement"] = selected_forecast.get("order_refinement")
         except (PlanningRefused, TimeoutError, MemoryError) as exc:
@@ -154,7 +200,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
     trace["executor_started"] = True
     try:
         result = cex_executor.execute(selected_model, selected_forecast["order"], deadline=deadline,
-                                      cap_bytes=cap_bytes, host_reserved_bytes=core.rss_bytes())
+                                      cap_bytes=cap_bytes, host_reserved_bytes=core.rss_bytes(),
+                                      query_variables=execution_queries)
     except cex_executor.Stop as exc:
         trace["executor_refusal"] = dict(kind=exc.kind, reason=exc.reason, stats=exc.stats)
         return dict(status="REFUSED", refusal=exc.kind, reason=exc.reason, intervals=None, points=None,
@@ -163,8 +210,8 @@ def solve(model, *, deadline, cap_bytes, configuration):
         return dict(result, stats={"native_exact": trace, "executor": result.get("stats"), "total_s": time.monotonic()-started})
     intervals, points = result["intervals"], result["points"]
     if reduced is not None:
-        intervals, points = reduction.lift(reduced, intervals, points)
-    core.verify_output(intervals, points)
+        intervals, points = _query_lift(reduced, intervals, points, query_variables)
+    _verify_rows(intervals, points)
     _poll(deadline, "native exact publication")
     component = dict(route="support", stats=result.get("stats"), certificate=result.get("certificate"),
                      discovery=[dict(kind="admitted_native_order", physical_forecast=selected_forecast)])

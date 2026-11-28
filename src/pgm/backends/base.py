@@ -19,6 +19,7 @@ class AdapterContext:
     structural_route: str = "auto"
     configuration: dict | None = None
     policy: str | None = None
+    queries: tuple[tuple[int, int], ...] | None = None  # original coordinates; None means the full nonobserved inventory
 
     def remaining(self) -> float:
         return remaining(self.deadline)

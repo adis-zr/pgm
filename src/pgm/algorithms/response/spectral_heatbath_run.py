@@ -62,11 +62,11 @@ class Options:
         assert not kw, kw
 
 
-def solve_response(model, binding, budget, admission_stop, seed, epsilon, delta, policy='revised', response=True, input_path=None, rate_model=None, exact_chain=False, plan_rho=None):
+def solve_response(model, binding, budget, admission_stop, seed, epsilon, delta, policy='revised', response=True, input_path=None, rate_model=None, exact_chain=False, plan_rho=None, requested_queries=None):
     """The CALLABLE solver (consolidation step 1): the same request on an already validated model + binding, nothing written, no argv.
     Returns the result record (the in-memory mirror of the chosen payload: rows suppressed when the hard sample is late)."""
     a = Options(input=(input_path or '<model>'), output=None, budget=float(budget), admission_stop=float(admission_stop), seed=int(seed), epsilon=str(epsilon), delta=str(delta), policy=policy, dev_stream=None, rate_model=rate_model, exact_chain=bool(exact_chain), plan_rho=plan_rho, response=bool(response))
-    return run_request(a, model=model, binding=binding)
+    return run_request(a, model=model, binding=binding, requested_queries=requested_queries)
 
 
 def main(argv=None):
@@ -78,7 +78,7 @@ def main(argv=None):
     return out
 
 
-def run_request(a, model=None, binding=None):
+def run_request(a, model=None, binding=None, requested_queries=None):
     """one request under the options `a` (CLI namespace or Options); `a.output` None = return the record without writing; a supplied (model, binding) skips the parse (the parse / infer seam)"""
     t_start = tnow(); hard = t_start + a.budget; work = t_start + a.admission_stop; eps = F(a.epsilon); delta = F(a.delta); ph = {}; policy = a.policy; response = bool(a.response)
     if response and policy != 'revised': raise SystemExit('--response requires --policy revised')
@@ -118,6 +118,8 @@ def run_request(a, model=None, binding=None):
         if model is None or binding is None: model, binding = CORE.read_uai(a.input)
         out['binding'] = binding
         cards_o = list(model['cards']); ev = dict(model.get('evidence', {})); inventory = [(x, v) for x in range(len(cards_o)) if x not in ev for v in range(cards_o[x])]; out['K'] = len(inventory)
+        target_orig = None if requested_queries is None else {int(x) for x, _ in requested_queries if x not in ev}
+        if target_orig == {x for x, _ in inventory}: target_orig = None
         rows_none = [dict(var=x, state=v, guarantee='NOT_PUBLISHED') for (x, v) in inventory]; out['answers'] = rows_none
         # ---- the rate model: requested and absent -> typed failure (never a default rate)
         rates = None
@@ -125,6 +127,12 @@ def run_request(a, model=None, binding=None):
             if not os.path.exists(a.rate_model): mech['refusal'] = dict(kind='RATE_MODEL_MISSING', reason='the requested frozen rate-model file is absent: %s' % a.rate_model); exit_code[0] = RATE_MODEL_MISSING_EXIT; return finish('REFUSED', note='requested rate model absent (typed failure; no default rate substituted)')
             rates = json.load(open(a.rate_model)); mech['rate_model_file'] = dict(path=os.path.abspath(a.rate_model), sha256=hashlib.sha256(open(a.rate_model, 'rb').read()).hexdigest())
         M = CE.canonicalize(model, hclock, B); ph['canonicalize'] = tnow() - t0; canonical_charge_box[0] = B.live; mech['canonical_charge_bytes'] = B.live; mech['canonical_scalar'] = str(M.scalar)
+        sites = [i for i, x in enumerate(M.orig_of) if target_orig is None or x in target_orig]
+        if target_orig is not None:
+            mech['query_scope'] = dict(original_variables=sorted(target_orig), observer_sites=sites,
+                observer_coordinates=sum(M.cards[i] for i in sites), original_inventory_coordinates=out['K'],
+                raw_certificate_coordinates=out['K'],
+                policy='selected full-state observers; global chain, spectral gap, burn-in and raw union bound unchanged')
         if M.zero_mass: out['positive_mass_witness'] = False; out['Z_enclosure'] = dict(lo='0', hi='0'); return finish('ZERO_EVIDENCE', note='a canonical scalar is exactly zero')
         if not M.cards:                                                                                     # every variable fixed / factorless: exact rows only; Z = the scalar exactly
             rows = [dict(var=x, state=v, lo=str(M.fixed_rows[(x, v)][0]), hi=str(M.fixed_rows[(x, v)][0]), point=str(M.fixed_rows[(x, v)][0]), guarantee=M.fixed_rows[(x, v)][1]) if (x, v) in M.fixed_rows else dict(var=x, state=v, guarantee='NOT_PUBLISHED') for (x, v) in inventory]
@@ -151,18 +159,24 @@ def run_request(a, model=None, binding=None):
         zlo = W0 + sl; zhi = lZU + sh; z2lo, z2hi = SW.log_div_ln2_outward(zlo, zhi); f2lo, f2hi = SW.to_float_outward(z2lo, z2hi)
         mech['x0'] = dict(rule=PROFILE['x0_rule'], state=x0); mech['p0'] = dict(log2_p0_lower=float(SW.log_div_ln2_outward(lp0, lp0)[0]), ln_p0_lower=float(lp0), log2_Z_upper_canonical=float(SW.log_div_ln2_outward(lZU, lZU)[1]), ln_W_x0_lower=float(W0)); mech['burn_in'] = dict(steps=t_burn, beta=str(beta), **brec); mech['certificate_cache'] = cache_rec
         out['Z_enclosure'] = dict(log2_lo=f2lo, log2_hi=f2hi, ln_lo_exact=str(zlo), ln_hi_exact=str(zhi), canonical_scalar=str(M.scalar), note='ORIGINAL Z: ln Z in [ln W(x0) + ln scalar, ln Z_U + ln scalar] (W(x0) > 0 strict positivity; Z_U = prod k_i prod_f max f over the canonical model; the canonical scalar restored); base-2 by sign-aware outward division by the ln 2 enclosure; this route does not estimate Z'); out['positive_mass_witness'] = True
+        if target_orig is not None and not sites:
+            # The checked positive-weight global assignment above is necessary
+            # even when the selected answers were fixed by canonicalization.
+            rows = [dict(var=x, state=v, lo=str(M.fixed_rows[(x, v)][0]), hi=str(M.fixed_rows[(x, v)][0]), point=str(M.fixed_rows[(x, v)][0]), guarantee=M.fixed_rows[(x, v)][1]) if (x, v) in M.fixed_rows else dict(var=x, state=v, guarantee='NOT_PUBLISHED') for x, v in inventory]
+            mech['query_scope']['stop_reason'] = 'selected coordinates fixed; global positive-mass witness established'
+            return finish('PARTIAL', rows, [])
         # ---- the response allocation (frozen before sampling): eta, the local plan, the centers, the risk totals
         resp = None
         if response:
-            eta = RC.eta_lower(g, n); local_plan = HN.local_checkpoint_plan(PROFILE['response']['J_local'], PROFILE['response']['M1']); centers = [HN.center_for(k) for k in hbm.cards]; n_q = n; Q = sum(hbm.cards)
+            eta = RC.eta_lower(g, n); local_plan = HN.local_checkpoint_plan(PROFILE['response']['J_local'], PROFILE['response']['M1']); centers = [HN.center_for(hbm.cards[i]) for i in sites]; n_q = len(sites); Q = sum(hbm.cards[i] for i in sites)
             tot = RC.total_risk(delta, PROFILE['revised']['J_max'], PROFILE['response']['J_local']); assert tot <= delta, 'response risk allocation exceeds delta'
             resp = dict(eta=str(eta), eta_float=float(eta), eta_rule=RC.PROFILE['eta'], n_active=n, n_q=n_q, Q=Q, local_plan_rule=PROFILE['response']['local_plan'], local_plan_head=local_plan[:4], local_plan_J=len(local_plan), local_plan_last=local_plan[-1], centers={str(k): HN.center_for(k) for k in sorted(set(hbm.cards))}, B={str(k): str(RC.B_of(HN.center_for(k))) for k in sorted(set(hbm.cards))},
-                        risks=dict(beta=str(beta), raw_total=str(delta * PROFILE['response']['raw_share']), moment_total=str(delta * PROFILE['response']['moment_share']), mean_total=str(delta * PROFILE['response']['mean_share']), weights='w_j = 1 / (j (j + 1))', per_variable_moment='delta w_j / (8 n_q)', per_coordinate_mean='delta w_j / (8 Q)', declared_total=str(tot), declared_total_le_delta=bool(tot <= delta)), tilts=RC.PROFILE['tilts'], checker=RC.PROFILE['reference'], tail_s=response_tail_s(hbm.cards), tail_rule=PROFILE['response']['tail_rule'], unavailable=None)
+                        risks=dict(beta=str(beta), raw_total=str(delta * PROFILE['response']['raw_share']), moment_total=str(delta * PROFILE['response']['moment_share']), mean_total=str(delta * PROFILE['response']['mean_share']), weights='w_j = 1 / (j (j + 1))', per_variable_moment='delta w_j / (8 n_q)', per_coordinate_mean='delta w_j / (8 Q)', declared_total=str(tot), declared_total_le_delta=bool(tot <= delta)), tilts=RC.PROFILE['tilts'], checker=RC.PROFILE['reference'], tail_s=response_tail_s([hbm.cards[i] for i in sites]), tail_rule=PROFILE['response']['tail_rule'], unavailable=None)
             mech['response'] = resp
         # ---- the rate model and the chain (native when the range witness admits; else the exact chain)
         rate, rrec = rate_for(rates, n, len(hbm.pairs), hbm.cards); mech['rate_model'] = rrec; exact_chain = bool(a.exact_chain); t0 = tnow()
         if not exact_chain:
-            try: chain = HN.NativeChain(hbm, x0, a.seed, wclock, budget=B, observer=(dict(sites=list(range(n)), centers=centers, plan=local_plan) if response else None)); chain_box[0] = chain; mech['native_build'] = {k: chain.build_record.get(k) for k in ('source_sha256', 'binary_sha256', 'compiler', 'compiler_version', 'library', 'range_floor_log2')}; mech['chain'] = 'native'
+            try: chain = HN.NativeChain(hbm, x0, a.seed, wclock, budget=B, observer=(dict(sites=sites, centers=centers, plan=local_plan) if response else None)); chain_box[0] = chain; mech['native_build'] = {k: chain.build_record.get(k) for k in ('source_sha256', 'binary_sha256', 'compiler', 'compiler_version', 'library', 'range_floor_log2')}; mech['chain'] = 'native'
             except HN.RefusedNative as e: mech['native_refusal'] = dict(kind=e.kind, reason=str(e.reason)[:200]); exact_chain = True
         if exact_chain:
             est = HX.exact_chain_bytes_estimate(hbm); owned = B.charge(est, 'exact heat-bath chain'); chain = HX.ExactChain(hbm, x0, a.seed, wclock); chain.owned_bytes = owned
@@ -170,7 +184,7 @@ def run_request(a, model=None, binding=None):
             chain.close = _close; chain_box[0] = chain; mech['chain'] = 'exact'; rate = PROFILE['exact_chain_rate_steps_per_s']; mech['rate_model'] = dict(source='exact chain: conservative constant', steps_per_s=rate, native_rate_record=rrec)
             if response: resp['unavailable'] = 'exact chain fallback (no native observer): raw-only rows at the response allocation (delta / 4)'
         ph['chain_construct'] = tnow() - t0; mech['bytes'] = dict(witness=W['bytes'], witness_retained=W.get('retained_bytes'), kernel=getattr(chain, 'bytes', None), observer=(getattr(chain, 'obs_bytes', None) if response else None), occupation=8 * sum(hbm.cards) * 2, peak_admitted=B.peak); batch = PROFILE['batch_steps'] if mech['chain'] == 'native' else PROFILE['exact_batch_steps']
-        tail = response_tail_s(hbm.cards) if response else 0.0
+        tail = response_tail_s([hbm.cards[i] for i in sites]) if response else 0.0
         if a.dev_stream is not None:
             # the screen's development stream: S seconds of transitions (no publication) + ONE measured checkpoint overhead (flush + rows) = the cost data for the frozen plan constants; with --response the observer is ON during the stream
             t1 = tnow(); done = 0
@@ -216,6 +230,8 @@ def run_request(a, model=None, binding=None):
             t2 = tnow(); occ = chain.flush(); N = chain.steps() - t_rec0; assert N == Nj, (N, Nj)
             r = MC.radius_upper(N, out['K'], risks[j], g); pub, enc, st = MC.rows_from_counts(occ, N, r, eps, M.orig_of, M.fixed_rows)
             snap = dict(index=j + 1, N=N, delta_j=str(risks[j]), radius=float(r), max_width=st['max_width'], published_rows=len(pub), variables_published=st['variables_published'], enclosures=len(enc), completed=True, seconds=tnow() - t1, checkpoint_overhead_s=tnow() - t2, counters=chain.counters()); cps.append(snap); last = (occ, N, r, pub, enc, st, j)
+            if target_orig is not None and all((x, v) in pub or (x, v) in M.fixed_rows for x, v in inventory if x in target_orig):
+                stop_reason = 'selected full-state variables certified at a declared raw checkpoint'; break
         ph['sampling'] = tnow() - t1; mech['checkpoints'] = cps; mech['checkpoints_declared'] = len(plan); mech['checkpoints_completed'] = len(cps); mech['sampling_stop'] = stop_reason; c = chain.counters(); chain.clock = wclock
         mech['transitions'] = dict(total=chain.steps(), burn_in=t_burn, recorded=(chain.steps() - t_rec0), native_resolved=c.get('resolved'), exact_fallbacks=c.get('exact_fallbacks'), null_moves=c.get('null_moves'), poll_returns=c.get('poll_returns'), steps_per_second=((chain.steps()) / max(1e-9, (ph.get('burn_in', 0) + ph['sampling']))))
         if observer_on: chain.observer_stop(); resp['observer_state'] = chain.observer_state()

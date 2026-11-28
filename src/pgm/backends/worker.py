@@ -50,6 +50,37 @@ def read_inventory(path: Path, memory_bytes: int):
     return bound.inventory, bound.binding
 
 
+def _validated_queries(raw, cards):
+    """Validate the transported request independently against the original model.
+
+    The worker still normalizes over its FULL nonobserved inventory: omitted
+    coordinates remain unknown, including the other states of a queried
+    variable.  The controller alone crops the public requested inventory.
+    """
+    if raw is None:
+        return None
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except (ValueError, TypeError) as error:
+            raise AdapterRefused("INVALID_TASK", "queries must be a JSON array of integer pairs") from error
+    if not isinstance(raw, (tuple, list)) or len(raw) > sum(cards):
+        raise AdapterRefused("INVALID_TASK", "queries must be a bounded array of original coordinates")
+    queries, seen = [], set()
+    for pair in raw:
+        if not isinstance(pair, (tuple, list)) or len(pair) != 2 or any(type(x) is not int for x in pair):
+            raise AdapterRefused("INVALID_TASK", "queries must be (variable, state) integer pairs")
+        variable, state = pair
+        if variable < 0 or variable >= len(cards) or state < 0 or state >= cards[variable]:
+            raise AdapterRefused("INVALID_TASK", "query outside original model domain")
+        coordinate = (variable, state)
+        if coordinate in seen:
+            raise AdapterRefused("INVALID_TASK", "duplicate queries")
+        seen.add(coordinate)
+        queries.append(coordinate)
+    return tuple(queries)
+
+
 def run(args) -> dict:
     started = time.monotonic()
     inventory, binding = [], {}
@@ -60,9 +91,10 @@ def run(args) -> dict:
             bound = load_bound(args.input, expected_binding=args.expected_binding, memory_bytes=args.memory_bytes)
         inventory, binding = bound.inventory, bound.binding
         result["binding"] = binding
+        queries = _validated_queries(getattr(args, "queries", None), bound.cards)
         context = AdapterContext(deadline=args.deadline, epsilon=args.epsilon, delta=args.delta, seed=args.seed,
                                  memory_bytes=args.memory_bytes, mode=args.mode, structural_route=args.structural_route,
-                                 configuration=args.configuration, policy=args.policy)
+                                 configuration=args.configuration, policy=args.policy, queries=queries)
         context.remaining()
         # Existing runners print diagnostics; keep stdout available for one
         # adapter record and retain backend output in the worker's stderr log.
@@ -113,6 +145,7 @@ def main(argv=None):
     ap.add_argument("--structural-route", "--route", choices=("auto", "stream", "support", "dag"), default="auto")
     ap.add_argument("--policy", default="accepted", help="the public policy that selected this attempt (recorded)")
     ap.add_argument("--configuration", default=None, help="JSON: the explicit backend configuration selected by the policy")
+    ap.add_argument("--queries", default=None, help="JSON: original (variable, state) pairs; omitted means all nonobserved coordinates; [] is an empty request")
     ap.add_argument("--expected-binding", default=None, help="JSON: the controller's source binding (model_sha256 / evidence_sha256); a mismatch is a typed BINDING refusal")
     args = ap.parse_args(argv)
     args.configuration = json.loads(args.configuration) if args.configuration else None

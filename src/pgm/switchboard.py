@@ -66,7 +66,10 @@ def solve(request: InferenceRequest) -> InferenceResult:
     try:
         phase_start = time.perf_counter()
         try:
-            meta = inspect_model(request.model, deadline=work_deadline, memory_bytes=request.memory_mib << 20, forecast=policy.NEEDS_FORECAST)
+            inspection = dict(deadline=work_deadline, memory_bytes=request.memory_mib << 20, forecast=policy.NEEDS_FORECAST)
+            if request.queries is not None and request.policy == "automatic" and request.mode != "exact":
+                inspection["query_variables"] = tuple(sorted({v for v, _ in request.queries}))
+            meta = inspect_model(request.model, **inspection)
         finally:
             phases["inspection_s"] = time.perf_counter() - phase_start
         binding = meta["binding"]
@@ -75,6 +78,12 @@ def solve(request: InferenceRequest) -> InferenceResult:
         if any(v < 0 or v >= len(cards) or a < 0 or a >= cards[v] for v,a in inventory):
             raise PlanningRefused("INVALID_TASK", "query outside original model domain", inventory=inventory, metadata=meta)
         query_set = set(inventory)
+        meta["query_contract"] = dict(requested_coordinates=len(inventory),
+                                     requested_variables=len({v for v, _ in inventory}),
+                                     unobserved_variables=sum(v not in evidence for v in range(len(cards))),
+                                     explicit_subset=request.queries is not None,
+                                     epsilon=str(request.epsilon), delta=str(request.delta), mode=request.mode,
+                                     global_positive_mass_required=True)
         phase_start = time.perf_counter()
         choices = candidate_plan(meta, request, max(0, work_deadline-time.monotonic()))          # dispatches to the request's policy (tests may substitute the plan)
         phases["planning_s"] = time.perf_counter() - phase_start

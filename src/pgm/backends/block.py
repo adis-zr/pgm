@@ -34,4 +34,5 @@ def run(bound, context: AdapterContext) -> dict:
                             table_cap=int(cfg.get("table_cap", 1 << 18)), enum_cap=int(cfg.get("enum_cap", 1 << 16)),
                             mb_cap=int(cfg.get("mb_cap", 1 << 24)), batch=int(cfg.get("batch", 1024)),
                             crosscheck=bool(cfg.get("crosscheck", True)), model=bound.model, binding=bound.binding,
-                            compute_deadline=compute_deadline, return_deadline=context.deadline)
+                            compute_deadline=compute_deadline, return_deadline=context.deadline,
+                            requested_queries=context.queries)

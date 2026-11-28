@@ -14,7 +14,7 @@ from __future__ import annotations
 from . import experimental
 
 NAME = "automatic"
-VERSION = "structural-portfolio-5"
+VERSION = "structural-portfolio-6"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -65,10 +65,11 @@ def candidates(meta, request, remaining):
     identity = _admitted_identity(meta, request, max(0.0, remaining) * fraction)
     scout_seconds = min(SUPPORT_SCOUT_SECONDS, max(0.0, remaining) * SUPPORT_SCOUT_FRACTION,
                         max(0.0, remaining) * fraction) if hint else 0.0
+    scope = "query-aware" if (meta.get("native_forecast") or {}).get("query_variables") is not None else "all-marginal"
     native = dict(backend="structural", allowance_fraction=fraction, structural_route="support",
-                  reason=("admitted compiled all-marginal contraction with bounded support reduction"
+                  reason=(f"admitted compiled {scope} contraction with bounded support reduction"
                           if identity is not None and hint else
-                          "admitted compiled all-marginal contraction" if identity is not None else
+                          f"admitted compiled {scope} contraction" if identity is not None else
                           "bounded support reduction before reduced-plan admission" if hint else
                           "bounded source-DAG alternative after native-plan admission refusal"),
                   configuration={"native_exact": dict(identity=identity, support_scout=hint,
@@ -84,6 +85,8 @@ def risk_allocation(request):
 def record():
     result = experimental.record()
     result.update(policy=NAME, policy_version=VERSION,
+                  query_adaptation="global forward normalization retained; reverse ancestor closure and recovery target requested variables; confidence allocation fixed before observations; no implicit contract relaxation",
+                  query_cost="native units ceil((full forward volume + selected reverse volume)/2); unchanged full memory estimate; scheduling forecast only",
                   exact_contraction_admission="explicit native order admitted against its actual attempt allowance and memory forecast; deterministic rounding enclosures, not a strict exact label",
                   native_order_refinement="bounded weighted-min-fill competition after admission; same physical native work/memory units; incumbent retained on optional refusal",
                   source_dag_fallback="original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",

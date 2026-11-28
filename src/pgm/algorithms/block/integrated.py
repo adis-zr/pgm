@@ -453,7 +453,7 @@ class SharedBlock:
     above 1 + tolerance is a certificate defect. A data-independent PREFLIGHT at construction refuses a block whose restricted original factors alone exceed the budget.
     MEMORY: the forward product P is NOT stored (it is rebuilt from the prefix products in the backward pass); derivatives are computed only for messages (never for original
     factors) and dropped once consumed; `bytes_per_sample` is a trace-simulated bound on the simultaneously live arrays + per-step workspace, used by the chunking policy."""
-    def __init__(self, blk, fac_fts, interior_order, cards, pos):
+    def __init__(self, blk, fac_fts, interior_order, cards, pos, target_variables=None):
         self.cards = cards; self.pos = pos; self.bvars = tuple(blk.scope); self.order = [v for v in interior_order]; self.facs = []
         bset = set(self.bvars)
         for f in fac_fts:
@@ -461,7 +461,8 @@ class SharedBlock:
             M = f.M.reshape([cards[u] for u in f.scope]); perm = [f.scope.index(u) for u in bv] + [f.scope.index(u) for u in iv]
             M2 = np.ascontiguousarray(np.transpose(M, perm)).reshape(prod(cards[u] for u in bv) if bv else 1, prod(cards[u] for u in iv) if iv else 1)
             self.facs.append(dict(bv=bv, iv=iv, M2=M2, e=f.e, rho=f.rho, R=f.R))
-        self.cols = [(x, a) for x in self.order for a in range(cards[x])]
+        self.cols = [(x, a) for x in self.order if target_variables is None or x in target_variables for a in range(cards[x])]
+        self.target_variables = None if target_variables is None else frozenset(target_variables)
         # ---- trace simulation (scopes only): operation count for the error bound, static range preflight, per-sample live-bytes bound
         nmul = 0; nsum = 0; live = [(set(f['iv']), prod(cards[u] for u in f['iv']) if f['iv'] else 1, f['R'], None) for f in self.facs]      # (scope, size, static R or None for messages, creation step)
         nfac_floats = sum(sz for _, sz, _, _ in live); msgs = []; steps = []; mu = 1; fwd_peak = 0
@@ -561,15 +562,17 @@ class SharedBlock:
             for i in range(k): pre[i] = acc; acc = As[i] if acc is None else acc * As[i]
             P = acc; acc = None                                                                   # P = the full bucket product (rebuilt, not stored)
             for i in range(k - 1, -1, -1): suf[i] = acc; acc = As[i] if acc is None else acc * As[i]
-            full = np.broadcast_to(P * DRb, (B,) + tuple(cards[u] for u in union)); del P
-            axes = tuple(1 + i for i, u in enumerate(union) if u != v); Nv = full.sum(axis=axes) if axes else full; Nv = Nv.reshape(B, cards[v]); del full
-            ex = E + Ed - Er                                                                       # exact integer exponents (E, Ed, Er hold integers far below 2^53)
-            if not np.all(np.abs(ex) < 2.0 ** 30): raise RangeRefused('shared block: exponent difference outside the admitted domain')
-            ex = ex.astype(np.int64)
-            assert int(ex.max(initial=-1)) <= 1023, 'shared conditional response exponent %d > 1023: N_v / r >= 2^-1001 by the range lemma, so a true ratio <= 1 cannot need it (certificate defect)' % int(ex.max())
-            val = np.ldexp(Nv / rsafe[:, None], np.maximum(ex, -2200)[:, None]); val = np.where(rootpos[:, None], val, 0.0)   # ex < -2200 gives exactly 0 for any mantissa < 2^80: the floor is value-preserving; an underflow in the ratio is an ABSOLUTE error <= 2^-1021, inside rho_f
-            assert np.all(np.isfinite(val)) and float(val.max(initial=0.0)) <= 1.0 + self.tol, 'shared conditional response exceeds 1 beyond its error bound (certificate defect): max %r' % float(val.max())
-            for a in range(cards[v]): f[:, ci[(v, a)]] = np.clip(val[:, a], 0.0, 1.0)
+            if self.target_variables is None or v in self.target_variables:
+                full = np.broadcast_to(P * DRb, (B,) + tuple(cards[u] for u in union)); del P
+                axes = tuple(1 + i for i, u in enumerate(union) if u != v); Nv = full.sum(axis=axes) if axes else full; Nv = Nv.reshape(B, cards[v]); del full
+                ex = E + Ed - Er                                                                       # exact integer exponents (E, Ed, Er hold integers far below 2^53)
+                if not np.all(np.abs(ex) < 2.0 ** 30): raise RangeRefused('shared block: exponent difference outside the admitted domain')
+                ex = ex.astype(np.int64)
+                assert int(ex.max(initial=-1)) <= 1023, 'shared conditional response exponent %d > 1023: N_v / r >= 2^-1001 by the range lemma, so a true ratio <= 1 cannot need it (certificate defect)' % int(ex.max())
+                val = np.ldexp(Nv / rsafe[:, None], np.maximum(ex, -2200)[:, None]); val = np.where(rootpos[:, None], val, 0.0)   # ex < -2200 gives exactly 0 for any mantissa < 2^80: the floor is value-preserving; an underflow in the ratio is an ABSOLUTE error <= 2^-1021, inside rho_f
+                assert np.all(np.isfinite(val)) and float(val.max(initial=0.0)) <= 1.0 + self.tol, 'shared conditional response exceeds 1 beyond its error bound (certificate defect): max %r' % float(val.max())
+                for a in range(cards[v]): f[:, ci[(v, a)]] = np.clip(val[:, a], 0.0, 1.0)
+            else: del P
             for i, (sc, A, Ea, Ra) in enumerate(bucket):
                 if id(A) not in msg_ids or not sc: continue                                       # only messages need a derivative
                 Pm = DRb
@@ -811,7 +814,7 @@ def backward_derivatives(mbp, cards, deadline, release=False, tile_budget=None):
 
 
 
-def block_numerators_exact(fac_fts, order, Db, cards, deadline):
+def block_numerators_exact(fac_fts, order, Db, cards, deadline, target_variables=None):
     """EXACT ROUTE shared recovery for one block: forward FT elimination of the block's interior variables in `order` (boundary variables retained), then one backward pass seeded
     by the outward message D_b over the block's boundary scope. At the step eliminating v: N_v(a) = sum over (union minus v) of [prod bucket] x D_R  (zero-safe; no division).
     Returns {v: FT over (v,)} numerators; every bound through comb / pow1pu."""
@@ -845,11 +848,13 @@ def block_numerators_exact(fac_fts, order, Db, cards, deadline):
         union = tuple(sorted(set().union(*(set(f.scope) for f in bucket)))); k = len(bucket)
         if sum(f.R for f in bucket) + DR.R > RANGE_BUDGET: raise RangeRefused('block backward product could underflow (range bits %d > %d)' % (sum(f.R for f in bucket) + DR.R, RANGE_BUDGET))
         As = [f.M.reshape([cards[u] if u in f.scope else 1 for u in union]) for f in bucket]; DRa = DR.M.reshape([cards[u] if u in DR.scope else 1 for u in union]); full = [cards[u] for u in union]
-        P = DRa
-        for A in As: P = P * A
-        P = np.broadcast_to(P, full); ax = tuple(ai for ai, u in enumerate(union) if u != v); nsum = prod(cards[union[ai]] for ai in ax) if ax else 1
-        Nv = P.sum(axis=ax) if ax else P; e = DR.e + sum(f.e for f in bucket); rho = comb(DR.rho, *[f.rho for f in bucket], pow1pu(k), pow1pu(nsum - 1))
-        Nv, e = _rescale(np.ascontiguousarray(np.asarray(Nv, dtype=float).reshape([cards[v]])), e); out[v] = FT((v,), Nv, e, rho)
+        if target_variables is None or v in target_variables:
+            P = DRa
+            for A in As: P = P * A
+            P = np.broadcast_to(P, full); ax = tuple(ai for ai, u in enumerate(union) if u != v); nsum = prod(cards[union[ai]] for ai in ax) if ax else 1
+            Nv = P.sum(axis=ax) if ax else P; e = DR.e + sum(f.e for f in bucket); rho = comb(DR.rho, *[f.rho for f in bucket], pow1pu(k), pow1pu(nsum - 1))
+            Nv, e = _rescale(np.ascontiguousarray(np.asarray(Nv, dtype=float).reshape([cards[v]])), e); out[v] = FT((v,), Nv, e, rho)
+            del P
         pre = [None] * k; suf = [None] * k; acc = None
         for i in range(k): pre[i] = acc; acc = As[i] if acc is None else acc * As[i]
         acc = None
@@ -955,7 +960,7 @@ def numerical_widening_wmb(blocks, mbp, qrhos, n_sep, maxcard, E_tot):
 
 
 # ---------------------------------------------------------------- the integrated solve
-def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None):
+def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None):
     global BLOCK_CARDS
     t_start = tnow(); legacy_deadline = t_start + budget
     anytime_return = compute_deadline is not None or return_deadline is not None
@@ -974,6 +979,11 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     if model is None or binding is None: model, binding = BR.core.read_uai(model_path)          # the parse / infer seam (consolidation step 1): a caller holding the validated model passes it with its binding; the path stays the record
     cards = model['cards']; n = len(cards); ev = model.get('evidence', {}); out['binding'] = binding; ph['read'] = tnow() - t0
     queries_orig = [(x, v) for x in range(n) if x not in ev for v in range(cards[x])]; K_orig = len(queries_orig); out['K'] = K_orig
+    # A predeclared query chooses response work, never a smaller probability
+    # model. Recover all states of each selected variable so simplex geometry
+    # and coordinate-wise simultaneous certificates retain their usual meaning.
+    target_orig = None if requested_queries is None else {int(x) for x, _ in requested_queries if x not in ev}
+    if target_orig == {x for x, _ in queries_orig}: target_orig = None
     cards_orig, ev_orig = cards, ev; model_orig = model; closure = None; ans = {}; pending = {}; failed = []        # the closure returns a NEW reduced model; the original object stays intact for the original-bound constructors
     # ---- SIGNED EVIDENCE EXPANSION, step 1 (round 19): recognise the family on the ORIGINAL model before closure; the checked plan is immutable (closure may rewrite the model)
     if evidence_expansion is None: evidence_expansion = EVIDENCE_EXPANSION_DEFAULT
@@ -1017,6 +1027,15 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         ph['support_closure'] = tnow() - t0
     else: out['mechanism']['support_closure'] = dict(status='DISABLED')
     queries = [(x, v) for x in range(n) if x not in ev for v in range(cards[x])]; K = len(queries); qix = {q: j for j, q in enumerate(queries)}; out['effective_K'] = K
+    target_variables = target_orig
+    if target_orig is not None:
+        if closure is not None:
+            target_variables = {closure['rid'][closure['decoders'][x][0]] for x in target_orig if closure['decoders'][x][0] is not None}
+        out['mechanism']['query_scope'] = dict(original_variables=sorted(target_orig), effective_variables=sorted(target_variables),
+            original_inventory_coordinates=K_orig, effective_inventory_coordinates=K,
+            recovery_coordinates=sum(cards[x] for x in target_variables),
+            policy='full-state recovery for predeclared target variables; global normalizer and positive-mass witness unchanged')
+    def wanted(x): return target_variables is None or x in target_variables
     def publish(j, lo, hi, point, g): ans[j] = dict(lo=lo, hi=hi, point=point, guarantee=g)
     def finish_(oc, witness=None):
         out['outcome'] = oc
@@ -1175,21 +1194,29 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             if gb == 0: continue
             bl = BR.Block(0, b, cards)
             for x in b.interior:
+                if not wanted(x): continue
                 r = BR.recover_query_table(bl, x, cards, table_cap * cards[x], trace, step_of, cdead, stats)
                 if r is None: failed.append(x); continue
                 for v in range(cards[x]): val = F(int(r[v]), gb); pending[qix[(x, v)]] = dict(lo=val, hi=val, point=val, guarantee='EXACT')
         if not live: out['Z'] = str(F(const * mult, scale)); return finish_('EXACT' if len(pending) == K else 'PARTIAL_EXACT', witness=True)     # fully contracted: Z = the product of the constant blocks x the factorless multiplicity / the integerization scale
+        if target_variables is not None and not target_variables.intersection(set(S).union(*(set(b.interior) for b in live))):
+            # Fixed/factorless requested coordinates still need a witness for
+            # EVERY remaining component. Retain the established global route
+            # instead of turning an empty response family into a mass proof.
+            target_variables = None
+            out['mechanism']['query_scope']['fallback'] = 'global recovery retained to establish positive mass for fixed/factorless targets'
         N_S = prod(cards[v] for v in S)
         if N_S <= enum_cap and not force_approx:
             blocks_i = [BR.Block(i, f, cards) for i, f in enumerate(live)]; fac_fns = {next(iter(f.facs)): f for f in fns}
             for b in blocks_i:
                 tabs = []
                 for x in b.interior:
+                    if not wanted(x): continue
                     r = BR.recover_query_table(b, x, cards, table_cap * cards[x], trace, step_of, cdead, stats)
                     if r is None: failed.append(x); continue
                     tabs.append((x, r))
                 b.set_queries(tabs, cards)
-            inter = {x for b in blocks_i for x in b.interior if x not in set(failed)}; sq = [(x, v) for (x, v) in queries if x in set(S) or x in inter]; qmap = {q: qix[q] for q in sq}
+            inter = {x for b in blocks_i for x in b.interior if x not in set(failed)}; sq = [(x, v) for (x, v) in queries if wanted(x) and (x in set(S) or x in inter)]; qmap = {q: qix[q] for q in sq}
             sep = BR.Separator(blocks_i, cards, S, sq, 'block', fac_fns, deadline); t0 = tnow(); sep.close(next(iter(sep.open))); ph['enumerate'] = tnow() - t0; Z = sep.mass
             if Z == 0: return finish_('ZERO_EVIDENCE')
             for j, q in enumerate(sq): r = F(int(sep.num[j]), Z); publish(qmap[q], r, r, r, 'EXACT')
@@ -1204,7 +1231,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             blocks = [conv(f) for f in live]; trace_var = {}; trace_ft = []
             for st, (v, snap) in enumerate(trace): trace_var[st] = v; trace_ft.append([conv(f) for f in snap])
         except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
-        ph['float_convert'] = tnow() - t0; pos = {v: i for i, v in enumerate(S)}; sep_q = [(x, v) for (x, v) in queries if x in pos]
+        ph['float_convert'] = tnow() - t0; pos = {v: i for i, v in enumerate(S)}; sep_q = [(x, v) for (x, v) in queries if x in pos and wanted(x)]
         base_bytes = sum(f.M.nbytes for f in cache.values()) + sum(f.arr.size * 48 for f in fns) + PROCESS_HEADROOM_BYTES          # live FTs + integer factors + process overhead / numpy headroom
         # ---- MEMORY POLICY (one process-wide plan before any large array): usable ceiling 2.5 GiB of the 3 GiB contract
         USABLE = USABLE_BYTES; cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes)
@@ -1236,6 +1263,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 if Zft.rho >= 1: raise RangeRefused('normalizer enclosure reaches zero (rho_Z = %s): deterministic ratios unresolved' % float(Zft.rho))
                 D = backward_derivatives(mbp, cards, deadline, release=True); Dblk = [D[id(fi)] for fi in mbp.inputs]; pub_exact = {}; ph['exact_backward'] = tnow() - t0
                 for x in S:
+                    if not wanted(x): continue
                     if tnow() >= deadline: raise Deadline('exact_separator')
                     bi = min((i for i, b in enumerate(blocks) if x in b.scope), key=lambda i: blocks[i].M.size); b = blocks[bi]
                     union, P, e, rho = ft_product([b, Dblk[bi]], cards); axes = tuple(ai for ai, u in enumerate(union) if u != x); nsum = prod(cards[union[ai]] for ai in axes) if axes else 1
@@ -1247,10 +1275,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 # interior variables: ONE shared forward / backward pass per block seeded by D_b (replaces the per-variable retained elimination)
                 unrec = []
                 for i, b in enumerate(blocks):
-                    if not live[i].interior: continue
-                    try: Ns = block_numerators_exact(blockfac[i], iorder[i], Dblk[i], cards, deadline)
-                    except RangeRefused as e: unrec += list(live[i].interior); out['mechanism'].setdefault('exact_block_refusals', []).append(str(e)[:120]); continue
+                    interior = [x for x in live[i].interior if wanted(x)]
+                    if not interior: continue
+                    try: Ns = block_numerators_exact(blockfac[i], iorder[i], Dblk[i], cards, deadline, target_variables=target_variables)
+                    except RangeRefused as e: unrec += interior; out['mechanism'].setdefault('exact_block_refusals', []).append(str(e)[:120]); continue
                     for x in live[i].interior:
+                        if not wanted(x): continue
                         Nft = Ns.get(x)
                         if Nft is None: unrec.append(x); continue
                         for v in range(cards[x]):
@@ -1306,9 +1336,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         if abs(E_tot) >= 1 << 50: out['refusal'] = 'exponent sum %d too large for an exact float' % E_tot; return finish_('NUMERIC_RANGE_REFUSED')
         # ---- PAC preparation (only now): recovery representation per block by the memory policy, then the sampler tables (forward messages released)
         t0 = tnow(); recovered = 0; skipped = []; bytes_used = 0; blockQ = []; qcols = []; qrhos = []; shared_blocks = 0; dense_blocks = 0; range_refused = []; window_to_shared = 0
-        order_blocks = sorted(range(len(blocks)), key=lambda i: blocks[i].M.size * sum(cards[x] for x in live[i].interior))         # cheapest dense tables first
+        order_blocks = sorted(range(len(blocks)), key=lambda i: blocks[i].M.size * sum(cards[x] for x in live[i].interior if wanted(x)))         # cheapest required dense tables first
         for i in order_blocks:
-            b = blocks[i]; interior = list(live[i].interior)
+            b = blocks[i]; interior = [x for x in live[i].interior if wanted(x)]
             if not interior: blockQ.append((i, None, [], None)); continue
             need = b.M.size * sum(cards[x] for x in interior) * 8
             if bytes_used + need <= RECOVERY_BYTE_BUDGET:                                      # DENSE precomputed responses (fast lookups) when they fit the budget
@@ -1328,7 +1358,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 if okb: blockQ.append((i, Q, rhos, None)); qcols += cols; qrhos += rhos; bytes_used += need; dense_blocks += 1; continue
                 del Q                                                                           # dense did not complete (deadline / range): fall back to the shared path for this block
             if tnow() >= cdead: window_to_shared += 1                                       # round 15: the optional dense precomputation has consumed its window; the block keeps ALL its queries through the shared representation (construction is a scopes-only simulation)
-            try: sb = SharedBlock(live[i], blockfac[i], iorder[i], cards, pos)
+            try: sb = SharedBlock(live[i], blockfac[i], iorder[i], cards, pos, target_variables=target_variables)
             except RangeRefused as e: skipped += interior; range_refused.append('block %d: %s' % (i, str(e)[:160])); continue
             blockQ.append((i, None, [sb.rho_f] * len(sb.cols), sb)); qcols += sb.cols; qrhos += [sb.rho_f] * len(sb.cols); shared_blocks += 1; recovered += len(interior)
         failed += skipped; ph['query_tables'] = tnow() - t0
@@ -1337,6 +1367,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                 response_representation=('dense' if shared_blocks == 0 else ('shared' if dense_blocks == 0 else 'mixed')), dense_blocks=dense_blocks, shared_blocks=shared_blocks)
         sq = sep_q + qcols; Kq = len(sq); qmap = {q: qix[q] for q in sq}
         out['mechanism'].update(Kq=Kq, interior_query_cols=len(qcols))
+        if target_orig is not None:
+            out['mechanism']['query_scope'].update(certificate_coordinates=Kq, risk_rule='one simultaneous confidence sequence per recovered full-state coordinate, delta / Kq fixed before sampling')
+            if Kq == 0: return finish_('QUERY_RECOVERY_UNAVAILABLE')
         # batch size under the memory policy: the shared path's per-batch workspace is B x largest union table; the certificate batch is B x Kq
         max_union = max([sb.max_union for _, _, _, sb in blockQ if sb is not None] + [1]); max_bps = max([sb.bytes_per_sample for _, _, _, sb in blockQ if sb is not None] + [0]); fixed_ws = max([sb.fixed_workspace_bytes for _, _, _, sb in blockQ if sb is not None] + [0])
         cert_per_draw = Kq * 8 * 7                                                                  # the response row + the certificate's per-batch temporaries (Xf, a, b, a*a, ab, |ab|)
@@ -1436,6 +1469,11 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         # interval or publication. Legacy callers retain their historical trace.
         reuse_final_check = anytime_return and checked_draws == draws
         width = last_width if abandoned or reuse_final_check else check_publish(); unpub = [j for j in range(Kq) if j not in pub]
+        if target_orig is not None:
+            finite_width = width[np.isfinite(width)]
+            out['mechanism']['query_scope'].update(
+                candidate_worst_radius_before_publication=(float(finite_width.max()) / 2 if finite_width.size == Kq else None),
+                candidate_radius_note='diagnostic confidence-sequence enclosure radius at the last completed check; not an additional published answer')
         if anytime_return:
             out['mechanism']['anytime_return'].update(stop_reason=('all coordinates certified' if len(pub) == Kq else stop_reason),
                 largest_completed_batch_s=batch_cost_max, largest_certificate_check_s=check_cost_max,

@@ -349,7 +349,7 @@ def _structure(cards, evidence, scopes, source_entries, context):
     return result
 
 
-def _forecast_order(cards, evidence, scopes, source_entries, context, deadline, heuristic):
+def _forecast_order(cards, evidence, scopes, source_entries, context, deadline, heuristic, query_variables=None):
     """Incremental elimination priorities with bounded stale-heap storage.
 
     A min-product score changes only for neighbors of the eliminated vertex.
@@ -360,12 +360,15 @@ def _forecast_order(cards, evidence, scopes, source_entries, context, deadline, 
     """
     context.poll("before optional physical forecast", deadline)
     base_charge = context.used
-    retained_charge = len(cards) * 64 + 2048
+    retained_charge = len(cards) * (160 if query_variables is not None else 64) + 2048
     context.charge(retained_charge, "retained physical order and forecast record")
     complete = False
     try:
         free = [v for v in range(len(cards)) if v not in evidence]
-        result = _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuristic)
+        selected = None if query_variables is None else set(query_variables).intersection(free)
+        if selected is not None and len(selected) == len(free):
+            selected = None
+        result = _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuristic, selected)
         complete = True
         return result
     finally:
@@ -374,7 +377,7 @@ def _forecast_order(cards, evidence, scopes, source_entries, context, deadline, 
         context.used = base_charge + (retained_charge if complete else 0)
 
 
-def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuristic):
+def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuristic, selected=None):
     if heuristic not in {"min_product", "weighted_min_fill"}:
         raise ValueError("unknown physical order heuristic")
     context.charge(len(free) * 256, "optional primal graph vertices")
@@ -388,6 +391,9 @@ def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuri
                     context.charge(64, "optional primal graph edge")
                     adj[u].add(v)
     order, sp, so, mp, mo = [], 0, 0, 0, 0
+    # Only query-aware forecasts retain separator pointers. They are temporary,
+    # admitted before allocation, and never weaken global forward work pricing.
+    query_buckets = [] if selected is not None else None
     max_volume = (1 << 63) - 1
     # At most this many stale/current heap entries can coexist. Rebuilding
     # shares the existing score tuples and has a separately admitted pointer
@@ -459,6 +465,9 @@ def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuri
         out = product // cards[v]
         sp += product; so += out; mp = max(mp, product); mo = max(mo, out)
         neighbors = adj[v]
+        if query_buckets is not None:
+            context.charge(128 + 8 * len(neighbors), "query forecast bucket and separator pointers")
+            query_buckets.append((v, product, tuple(neighbors)))
         for u in neighbors:
             context.poll("optional fill admission", deadline)
             for pair_index, w in enumerate(neighbors):
@@ -483,7 +492,7 @@ def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuri
     # Same physical payload expression as the existing HP forecast, documented
     # here without importing its native/scipy stack. This is an estimate only.
     estimated_bytes = 10 * (so + source_entries + 2*mo + 2*mp) + (64 << 20) + 1200*states
-    return dict(order=order, sum_product=sp, max_product=mp, sum_output=so,
+    result = dict(order=order, sum_product=sp, max_product=mp, sum_output=so,
                 max_output=mo, source_entries=source_entries, states=states,
                 native_bytes_estimate=estimated_bytes,
                 order_heuristic=heuristic,
@@ -491,11 +500,30 @@ def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuri
                                   heap_capacity=heap_capacity, peak_heap_entries=peak_heap,
                                   heap_rebuilds=rebuilds),
                 note="scope-only physical forecast; not a support-size or runtime certificate")
+    if query_buckets is not None:
+        context.charge(256 * len(free) + 512, "query forecast rank map and reverse closure")
+        rank = {v: i for i, v in enumerate(order)}
+        needed = set(selected)
+        reverse = 0
+        count = 0
+        for v, product, separator in query_buckets:
+            context.poll("query forecast reverse ancestor closure", deadline)
+            if v in needed:
+                reverse += product
+                count += 1
+                if separator:
+                    needed.add(min(separator, key=rank.__getitem__))
+        result.update(full_sum_product=sp, forward_volume=sp,
+                      selected_reverse_volume=reverse, query_reverse_buckets=count,
+                      query_variables=sorted(selected),
+                      sum_product=(sp + reverse + 1) // 2,
+                      query_work_note="forward-equivalent scheduling units: ceil((full forward + selected reverse)/2); heuristic only; full memory retained")
+    return result
 
 
-def _forecast(cards, evidence, scopes, source_entries, context, deadline):
+def _forecast(cards, evidence, scopes, source_entries, context, deadline, query_variables=None):
     """Same min-product order/tie-break as the full-scan reference, incrementally maintained."""
-    return _forecast_order(cards, evidence, scopes, source_entries, context, deadline, "min_product")
+    return _forecast_order(cards, evidence, scopes, source_entries, context, deadline, "min_product", query_variables)
 
 
 def _model_forecast_inputs(model, context):
@@ -514,7 +542,7 @@ def _model_forecast_inputs(model, context):
     return cards, evidence, scopes, entries
 
 
-def forecast_model(model, *, deadline, memory_bytes):
+def forecast_model(model, *, deadline, memory_bytes, query_variables=None):
     """Price a validated in-memory model using the inspector's same order rule.
 
     This internal helper is for a backend that has already validated the exact
@@ -524,10 +552,10 @@ def forecast_model(model, *, deadline, memory_bytes):
     """
     context = _Context(deadline, memory_bytes)
     args = _model_forecast_inputs(model, context)
-    return _forecast(*args, context, deadline)
+    return _forecast(*args, context, deadline, query_variables)
 
 
-def refine_native_order(model, incumbent, *, deadline, memory_bytes):
+def refine_native_order(model, incumbent, *, deadline, memory_bytes, query_variables=None):
     """Try a bounded weighted-min-fill order without losing a complete plan.
 
     The caller supplies an already admitted min-product plan and a search
@@ -551,7 +579,7 @@ def refine_native_order(model, incumbent, *, deadline, memory_bytes):
     candidate = None
     try:
         args = _model_forecast_inputs(model, context)
-        candidate = _forecast_order(*args, context, deadline, "weighted_min_fill")
+        candidate = _forecast_order(*args, context, deadline, "weighted_min_fill", query_variables)
         info["candidate"] = {key: candidate[key] for key in (
             "sum_product", "max_product", "sum_output", "max_output", "native_bytes_estimate", "order_search")}
         if candidate["native_bytes_estimate"] > memory_bytes:
@@ -572,7 +600,7 @@ def refine_native_order(model, incumbent, *, deadline, memory_bytes):
     return result
 
 
-def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3 << 30, forecast=True):
+def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3 << 30, forecast=True, query_variables=None):
     """Inspect a UAI model without constructing its rational factor tables.
 
     Missing implicit evidence is the canonical byte string ``b'0'``. Explicit
@@ -711,7 +739,7 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
     else:
       try:
         context.meta["physical_volume"] = _forecast(cards, evidence, conditioned,
-                                                     effective_entries, context, forecast_deadline)
+                                                     effective_entries, context, forecast_deadline, query_variables)
         context.meta["forecast_refusal"] = None
       except PlanningRefused as exc:
         context.meta["physical_volume"] = None

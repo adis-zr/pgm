@@ -217,6 +217,8 @@ def run_attempt(choice, request, deadline, directory, number):
               "--structural-route", choice["structural_route"], "--policy", policy.NAME]
     if choice.get("configuration"):
         worker += ["--configuration", json.dumps(choice["configuration"], sort_keys=True)]
+    if request.queries is not None:
+        worker += ["--queries", json.dumps(request.queries, separators=(",", ":"))]
     if binding:
         worker += ["--expected-binding", json.dumps(binding, sort_keys=True)]
     env = os.environ.copy()

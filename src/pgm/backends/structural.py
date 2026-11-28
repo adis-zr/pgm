@@ -26,7 +26,8 @@ def run(bound, context: AdapterContext) -> dict:
     if native_active:
         from ..algorithms.structural import native_exact
         result = native_exact.solve(model, deadline=context.deadline,
-                                    cap_bytes=min(context.memory_bytes, core.CEX_CAP_BYTES), configuration=native_configuration)
+                                    cap_bytes=min(context.memory_bytes, core.CEX_CAP_BYTES), configuration=native_configuration,
+                                    query_variables=None if context.queries is None else tuple(sorted({v for v, _ in context.queries})))
         if (result.get("status") == native_exact.NO_ADMITTED_NATIVE_PLAN
                 and native_configuration.get("source_dag_fallback") is True):
             result = native_exact.source_dag_fallback(model, deadline=context.deadline,
@@ -42,6 +43,8 @@ def run(bound, context: AdapterContext) -> dict:
         result = core.solve(model, deadline=context.deadline, route=context.structural_route)
     rows = []
     for v, (bounds, points) in enumerate(zip(result["intervals"], result["points"])):
+        if bounds is None:
+            continue
         if v in model.get("evidence", {}):
             continue
         for a, ((lo, hi), point) in enumerate(zip(bounds, points)):

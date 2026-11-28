@@ -105,6 +105,11 @@ struct Exec {
     int n = 0; vec<int64_t> card; vec<int> order; vec<Rel> sources; vec<Rel> msgs; vec<vec<int>> bucket_src, bucket_msg;
     vec<int> rank; double deadline = 0; int stop = OK; char reason[200] = {0}; Counters C; uint64_t since_poll = 0; double dense_fill_threshold = 0.25;
     int64_t live_msg_entries = 0; int64_t cap_bytes = 0;
+    // Empty on format 2: the original all-singleton arithmetic path.  Format
+    // 3 stores a checked query mask by bucket rank, then closes it upward over
+    // actual message consumers after the unchanged global forward pass.
+    bool selective_reverse = false; vec<int> reverse_needed;
+    bool needs_reverse(int bucket) const { return !selective_reverse || reverse_needed[bucket] != 0; }
     // ---------------- deadline / rounding environment
     bool check(const char* where) { ++C.polls; if (std::fegetround() != FE_TONEAREST) { stop = FPENV; std::snprintf(reason, sizeof reason, "rounding mode is not nearest at %s", where); return false; } if (now_mono() > deadline) { stop = DEADLINE; std::snprintf(reason, sizeof reason, "deadline expired at %s", where); return false; } return true; }
     bool poll(uint64_t w) { since_poll += w; if (since_poll >= 4096) { since_poll = 0; return check("poll"); } return true; }
@@ -309,6 +314,15 @@ struct Exec {
     // ---------------- reverse (all singleton numerators)
     vec<double> Nval; vec<int64_t> Nexp, Nlab; double Zval = 0; int64_t Zexp = 0, Zlab = 0;
     bool reverse() {
+        if (selective_reverse) {
+            // Every consumer has higher rank than its child, so one increasing
+            // pass computes the ancestor closure.  This does not prune forward
+            // work: every disconnected component still contributes to Z.
+            for (int i = 0; i < n; ++i) {
+                for (int child : bucket_msg[i]) if (reverse_needed[child]) reverse_needed[i] = 1;
+                if (!poll(1 + bucket_msg[i].size())) return false;
+            }
+        }
         vec<int> roots; for (int i = 0; i < n; ++i) if (msgs[i].scope.empty()) roots.push_back(i);
         // Z = product of roots (exclusion products give each root's adjoint); every product checked
         int R = (int)roots.size(); vec<double> pre(R + 1, 1.0), suf(R + 2, 1.0); vec<int64_t> preL(R + 1, 0), sufL(R + 2, 0), preE(R + 1, 0), sufE(R + 2, 0);
@@ -317,11 +331,12 @@ struct Exec {
         Zval = pre[R]; Zlab = preL[R]; Zexp = preE[R];
         if (!(Zval >= DMIN)) { stop = RANGE; std::snprintf(reason, sizeof reason, "Z is not a normal double"); return false; }
         vec<Rel> ctx(n);          // ctx[i] = g_i over msgs[i].scope, same representation / keys as msgs[i]
-        for (int r = 0; r < R; ++r) { int i = roots[r]; Rel& g = ctx[i]; g.dense = true; g.scope.clear(); g.vol = 1; double gv; if (!mul(pre[r], suf[r + 1], gv)) return false; g.vals.assign(1, gv); int64_t s1; if (!addl(sufL[r + 1], 1, s1, "root context label") || !addl(preL[r], s1, g.label, "root context label") || !addl(preE[r], sufE[r + 1], g.exp2, "root context exponent")) return false; C.contexts_entries += 1; }
+        for (int r = 0; r < R; ++r) { int i = roots[r]; if (!needs_reverse(i)) continue; Rel& g = ctx[i]; g.dense = true; g.scope.clear(); g.vol = 1; double gv; if (!mul(pre[r], suf[r + 1], gv)) return false; g.vals.assign(1, gv); int64_t s1; if (!addl(sufL[r + 1], 1, s1, "root context label") || !addl(preL[r], s1, g.label, "root context label") || !addl(preE[r], sufE[r + 1], g.exp2, "root context exponent")) return false; C.contexts_entries += 1; }
         vec<int64_t> noff(n + 1, 0); for (int v = 0; v < n; ++v) if (!addl(noff[v], card[v], noff[v + 1], "numerator offsets")) return false;
         Nval.assign((size_t)noff[n], 0.0); Nexp.assign(n, 0); Nlab.assign(n, 0);
         vec<int64_t> d(64);
         for (int i = n - 1; i >= 0; --i) {
+            if (!needs_reverse(i)) { if (!poll(1)) return false; continue; }
             int v = order[i]; vec<Rel*> ins; for (int s : bucket_src[i]) ins.push_back(&sources[s]); for (int m : bucket_msg[i]) ins.push_back(&msgs[m]);
             Rel& g = ctx[i]; if (g.vals.empty()) { stop = BADPLAN; std::snprintf(reason, sizeof reason, "missing context for bucket %d", i); return false; }
             int64_t gexp = g.exp2;
@@ -332,7 +347,7 @@ struct Exec {
             vec<vec<int>> bp(ins.size()); for (size_t j = 0; j < ins.size(); ++j) { bp[j].resize(ins[j]->scope.size()); for (size_t a = 0; a < ins[j]->scope.size(); ++a) bp[j][a] = b.pos_of[ins[j]->scope[a]]; }
             int64_t lab_in = 0, exp_in = 0; for (auto r : ins) { if (!addl(lab_in, r->label, lab_in, "label sum") || !addl(exp_in, r->exp2, exp_in, "exponent sum")) return false; }
             // allocate child contexts (same representation as the child message), zero-filled; every allocation charged by the allocator
-            for (size_t j = 0; j < ins.size(); ++j) { Rel* r = ins[j]; if (!r->is_message) continue; Rel& gc = ctx[r->child]; if (!gc.vals.empty()) continue; gc.scope = r->scope; gc.card = r->card; gc.stride = r->stride; gc.vol = r->vol; gc.dense = r->dense; if (!r->dense) gc.keys = r->keys; gc.vals.assign(r->vals.size(), 0.0); int64_t ge; if (!addl(gexp, exp_in, ge, "context exponent") || !subl(ge, r->exp2, gc.exp2, "context exponent")) return false; gc.label = 0; C.contexts_entries += gc.vals.size(); }
+            for (size_t j = 0; j < ins.size(); ++j) { Rel* r = ins[j]; if (!r->is_message || !needs_reverse(r->child)) continue; Rel& gc = ctx[r->child]; if (!gc.vals.empty()) continue; gc.scope = r->scope; gc.card = r->card; gc.stride = r->stride; gc.vol = r->vol; gc.dense = r->dense; if (!r->dense) gc.keys = r->keys; gc.vals.assign(r->vals.size(), 0.0); int64_t ge; if (!addl(gexp, exp_in, ge, "context exponent") || !subl(ge, r->exp2, gc.exp2, "context exponent")) return false; gc.label = 0; C.contexts_entries += gc.vals.size(); }
             if (!addl(gexp, exp_in, Nexp[v], "numerator exponent")) return false; int64_t termlab, t1; if (!addl(lab_in, (int64_t)k + 1, t1, "term label") || !addl(g.label, t1, termlab, "term label")) return false;   // prefix product of k factors from 1.0: k multiplications (+k); times g: +1
             vec<double> fv(k), pre_(k + 1), suf_(k + 1); vec<int64_t> ridx(k);
             DenseCursor cursor;
@@ -347,7 +362,7 @@ struct Exec {
                 suf_[k] = 1.0; for (int j = k - 1; j >= 0; --j) if (!mul(suf_[j + 1], fv[j], suf_[j])) return false;
                 double term; if (!mul(gv, pre_[k], term)) return false;
                 if (term != 0.0) { double& acc = Nval[noff[v] + d[xpos]]; if (!add(acc, term, acc)) return false; }
-                for (int j = 0; j < k; ++j) { const Rel& r = *ins[j]; if (!r.is_message) continue; double excl; if (!mul(pre_[j], suf_[j + 1], excl)) return false; if (excl == 0.0) continue;   // exact zero operand (some other factor of this row is exactly zero)
+                for (int j = 0; j < k; ++j) { const Rel& r = *ins[j]; if (!r.is_message || !needs_reverse(r.child)) continue; double excl; if (!mul(pre_[j], suf_[j + 1], excl)) return false; if (excl == 0.0) continue;   // exact zero operand (some other factor of this row is exactly zero)
                     double t; if (!mul(gv, excl, t)) return false;
                     Rel& gc = ctx[r.child]; if (gc.dense) { if (!add(gc.vals[ridx[j]], t, gc.vals[ridx[j]])) return false; } else { int64_t p = sparse_find(gc, (uint64_t)ridx[j]); if (p < 0) { stop = FAULT; std::snprintf(reason, sizeof reason, "context key missing"); return false; } if (!add(gc.vals[p], t, gc.vals[p])) return false; } }
                 return poll(1);
@@ -358,11 +373,11 @@ struct Exec {
             else { vec<uint64_t> rows; if (!support_rows(ins, b, rows, cap_bytes / 16)) return false; for (uint64_t key : rows) { if (!visit((int64_t)key)) return false; ++rows_visited; } }
             cursor.release(); // no optional metadata retained at subsequent mandatory allocations
             if (!addl(termlab, std::max<int64_t>(0, rows_visited - 1), Nlab[v], "numerator label")) return false;   // sequential accumulation bound: at most rows_visited terms into one numerator entry
-            for (size_t j = 0; j < ins.size(); ++j) { Rel* r = ins[j]; if (!r->is_message) continue; Rel& gc = ctx[r->child]; int64_t tl, t2; if (!subl(lab_in, r->label, t2, "context label") || !addl(t2, (int64_t)k + 1, t2, "context label") || !addl(g.label, t2, tl, "context label") || !addl(tl, std::max<int64_t>(0, rows_visited - 1), tl, "context label")) return false; gc.label = std::max(gc.label, tl); if ((int64_t)gc.label > (int64_t)C.max_label) C.max_label = gc.label; }
+            for (size_t j = 0; j < ins.size(); ++j) { Rel* r = ins[j]; if (!r->is_message || !needs_reverse(r->child)) continue; Rel& gc = ctx[r->child]; int64_t tl, t2; if (!subl(lab_in, r->label, t2, "context label") || !addl(t2, (int64_t)k + 1, t2, "context label") || !addl(g.label, t2, tl, "context label") || !addl(tl, std::max<int64_t>(0, rows_visited - 1), tl, "context label")) return false; gc.label = std::max(gc.label, tl); if ((int64_t)gc.label > (int64_t)C.max_label) C.max_label = gc.label; }
             if (Nlab[v] > (int64_t)C.max_label) C.max_label = Nlab[v];
             for (int64_t x = 0; x < cx; ++x) if (!std::isfinite(Nval[noff[v] + x])) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-finite numerator"); return false; }
             // every child context fed here is now complete (a context has exactly one writer: its consumer bucket): rescale it before it is read as g
-            for (auto r : ins) if (r->is_message) { Rel& gc = ctx[r->child]; if (!rescale(gc, r->child, "context")) return false; }
+            for (auto r : ins) if (r->is_message && needs_reverse(r->child)) { Rel& gc = ctx[r->child]; if (!rescale(gc, r->child, "context")) return false; }
             // release: the context of this bucket and the child messages consumed here have had their final use
             free_rel(g); for (auto r : ins) if (r->is_message) free_rel(*r);
         }
@@ -371,6 +386,7 @@ struct Exec {
 };
 
 extern "C" {
+// FORMAT 3 appends query_count, query_variable[query_count] after the same source records.
 // plan words (FORMAT 2): 2, n, card[n], norder (=n), order[n], nsrc, then per source: scope_len, scope[...], mode(0 dense/1 sparse), count, [keys count] (sparse),
 // label, exp2 (the Python side's exact power-of-two scaling so that the max stored source entry lies in [1,2)); `count` doubles per source follow in `vals`.
 int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals, int64_t cap_bytes, double deadline_abs, double dense_fill_threshold,
@@ -384,7 +400,7 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
             if (!E.check("entry")) throw 2;
             int64_t p = 0; auto rd = [&]() -> int64_t { if (p >= plen) throw 1; return plan[p++]; };
             auto bad = [&](const char* what) { E.stop = BADPLAN; std::snprintf(E.reason, sizeof E.reason, "invalid plan: %s", what); throw 2; };
-            if (rd() != PLAN_FORMAT) bad("plan format (expected 2)");
+            int64_t format = rd(); if (format != PLAN_FORMAT && format != 3) bad("plan format (expected 2 or 3)");
             E.n = (int)rd(); if (E.n <= 0 || E.n > 100000) bad("variable count"); E.card.resize(E.n); for (int i = 0; i < E.n; ++i) { E.card[i] = rd(); if (E.card[i] <= 0 || E.card[i] > VOL_LIMIT) bad("cardinality"); }
             int64_t no = rd(); if (no != E.n) bad("order length"); E.order.resize(E.n); vec<int> seen(E.n, 0); for (int i = 0; i < E.n; ++i) { E.order[i] = (int)rd(); if (E.order[i] < 0 || E.order[i] >= E.n || seen[E.order[i]]) bad("order"); seen[E.order[i]] = 1; }
             E.rank.assign(E.n, 0); for (int i = 0; i < E.n; ++i) E.rank[E.order[i]] = i;
@@ -401,6 +417,15 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
                 for (double x : r.vals) { if (!(x >= 0.0) || !std::isfinite(x) || (x != 0.0 && x < DMIN)) { E.stop = RANGE; std::snprintf(E.reason, sizeof E.reason, "source %lld: value outside the supported binary64 range", (long long)s); throw 2; } } if (!E.poll(r.vals.size())) throw 2; E.C.conversions += r.vals.size();
                 if (!E.rescale(r, (int)s, "source")) throw 2;                   // the Python side pre-scales (shift 0 expected); kept as an enforced invariant
                 int best = E.n; for (int w : r.scope) best = std::min(best, E.rank[w]); E.bucket_src[best].push_back((int)s);
+            }
+            if (format == 3) {
+                E.selective_reverse = true; E.reverse_needed.assign(E.n, 0);
+                int64_t nq = rd(); if (nq < 0 || nq > E.n) bad("query count");
+                for (int64_t q = 0; q < nq; ++q) {
+                    int64_t v = rd(); if (v < 0 || v >= E.n) bad("query variable");
+                    int bucket = E.rank[(int)v]; if (E.reverse_needed[bucket]) bad("duplicate query variable");
+                    E.reverse_needed[bucket] = 1; if (!E.poll(1)) throw 2;
+                }
             }
             if (vp != nvals || p != plen) bad("plan / value length mismatch");
             if (!E.check("after plan parsing")) throw 2;
@@ -423,5 +448,5 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
     std::strncpy(reason_out, reason, (size_t)std::max<int64_t>(0, reason_len - 1)); if (reason_len > 0) reason_out[reason_len - 1] = 0;
     return stop;
 }
-const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-all-singleton-reverse/v1.5-dense-incremental-addressing"; }
+const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-query-ancestor-reverse/v1.6-dense-incremental-addressing"; }
 }

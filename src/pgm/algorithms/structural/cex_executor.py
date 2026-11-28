@@ -5,7 +5,7 @@ conversion stops with exact power-of-two source scaling, deadline at entry / pha
 
 Boundary (prompt section 5A): the executor receives an IMMUTABLE VALIDATED PLAN -- the evidence-restricted component model (exact nonnegative rational factor
 occurrences, scope/axis order preserved, no deduplication), the selected elimination order over its unobserved variables, and the requested output = every
-singleton row of the component's variables. It binds the plan (sha256 of the lowered SEMANTIC plan: cards, evidence, order, factor scopes and EXACT values --
+singleton row, or a validated subset of complete variable rows. A subset keeps the complete forward normalization and visits only the requested buckets' reverse ancestor closure. It binds the plan (sha256 of the lowered SEMANTIC plan: cards, evidence, order, factor scopes and EXACT values --
 independent of any representation choice) and separately records the PHYSICAL schedule (dense / sparse representation and power-of-two scale per source, fill
 threshold, kernel source). Supports are not trusted metadata: the kernel derives them from the exact zeros of the converted values.
 
@@ -41,6 +41,7 @@ from pgm.runtime.resources import native_cache_dir, writable_home
 BASE = Path(__file__).resolve().parent; SRC = BASE / 'cex_kernel.cpp'; LIB = Path(writable_home(BASE)) / 'libcex_kernel.dylib'; RECORD = Path(writable_home(BASE)) / 'cex_build.json'   # source with the implementation; build target / record in the writable home (the module directory in a checkout)
 FLAGS = ['-std=c++17', '-O2', '-ffp-model=strict', '-ffp-contract=off', '-fno-fast-math', '-fno-unsafe-math-optimizations', '-fno-reciprocal-math', '-fno-associative-math', '-fPIC', '-shared']
 U = F(1, 2 ** 53); A = 1 - U; PLAN_FORMAT = 2
+QUERY_PLAN_FORMAT = 3
 STOPS = {0: 'OK', 1: 'DEADLINE', 2: 'MEMORY', 3: 'RANGE', 4: 'BADPLAN', 5: 'FPENV', 6: 'FAULT', 7: 'ZERO_EVIDENCE', 8: 'REPRESENTATION'}
 COUNTERS = ('forward_rows', 'reverse_rows', 'multiplications', 'additions', 'join_index_rows', 'join_probes', 'join_rows_generated', 'dense_rows', 'sparse_rows', 'rescale_entries', 'polls', 'messages_entries', 'contexts_entries', 'max_label', 'buckets_dense', 'buckets_sparse', 'source_values_converted', 'peak_logical_bytes', 'logical_bytes_at_exit', 'peak_join_rows', 'max_live_message_entries', 'allocations')
 NUMERICAL_STOPS = ('RANGE', 'WIDTH', 'FPENV')            # the caller may run the exact reference on the same plan after these
@@ -69,7 +70,7 @@ def build(deadline=None):
             tmp.replace(LIB)
         finally: tmp.unlink(missing_ok=True)
         ver = subprocess.run([cxx, '--version'], capture_output=True, text=True).stdout.splitlines()[0]
-        prev = {'source_sha256': sh, 'binary_sha256': hashlib.sha256(LIB.read_bytes()).hexdigest(), 'flags': FLAGS, 'compiler': cxx, 'compiler_version': ver, 'build_wall_s': time.monotonic() - t, 'platform': sys.platform, 'built_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'plan_format': PLAN_FORMAT}
+        prev = {'source_sha256': sh, 'binary_sha256': hashlib.sha256(LIB.read_bytes()).hexdigest(), 'flags': FLAGS, 'compiler': cxx, 'compiler_version': ver, 'build_wall_s': time.monotonic() - t, 'platform': sys.platform, 'built_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'plan_format': PLAN_FORMAT, 'supported_plan_formats': [PLAN_FORMAT, QUERY_PLAN_FORMAT]}
         RECORD.write_text(json.dumps(prev, indent=1) + '\n')
     return prev
 
@@ -146,7 +147,26 @@ def convert(q, shift):
     return x, 1
 
 
-def lower(model, order, dense_fill_threshold=0.25, deadline=None, budget=None):
+def normalize_query_variables(query_variables, cards, evidence=()):
+    """Select whole variable rows, preserving the legacy all-query plan.
+
+    A proper subset (including empty) changes reverse work only.  The complete
+    forward contraction still establishes positive mass for the whole model.
+    """
+    if query_variables is None:
+        return None
+    values = tuple(query_variables)
+    if any(type(v) is not int or not 0 <= v < len(cards) for v in values):
+        raise ValueError('invalid query variable')
+    if len(set(values)) != len(values):
+        raise ValueError('duplicate query variable')
+    selected = frozenset(values)
+    if all(v in selected for v in range(len(cards)) if v not in evidence):
+        return None
+    return tuple(sorted(selected))
+
+
+def lower(model, order, dense_fill_threshold=0.25, deadline=None, budget=None, query_variables=None):
     """validate + lower the semantic plan: evidence restriction, scalar cancellation, exact power-of-two scaling per source, exact values -> doubles with labels,
     dense / sparse per source. Returns (plan_words, values, meta). meta carries the semantic plan hash (independent of representation and scaling) and the
     physical schedule hash (representation modes, scales, fill threshold, kernel source). The semantic hash is fed in FIXED-SIZE BLOCKS (the byte stream is
@@ -159,9 +179,15 @@ def lower(model, order, dense_fill_threshold=0.25, deadline=None, budget=None):
     active = [v for v in range(n) if v not in ev]
     if sorted(order) != active: raise ValueError('order must cover the unobserved variables exactly')
     B = budget or HostBudget(1 << 62, {})
+    if query_variables is not None:
+        B.charge(256 + 128 * n, 'query mask validation and retained variable ids')
+    query_variables = normalize_query_variables(query_variables, cards, ev)
+    plan_format = PLAN_FORMAT if query_variables is None else QUERY_PLAN_FORMAT
     sem = hashlib.sha256(); sem.update(json.dumps({'cards': cards, 'evidence': sorted(ev.items()), 'order': list(order)}).encode())
+    if query_variables is not None:
+        sem.update(json.dumps({'query_variables': list(query_variables)}).encode())
     srcs = []; stats = {'source_entries_read': 0, 'source_positive_rows': 0, 'scalar_factors_cancelled': 0, 'sources_dense': 0, 'sources_sparse': 0, 'conversion_exact': 0, 'conversion_rounded': 0, 'source_scale_shifts': [], 'hash_blocks': 0}
-    korder = list(order) + [v for v in range(n) if v in ev]; words = [PLAN_FORMAT, n] + cards + [n] + korder; B.charge(counted_bytes(words), 'plan header words'); charged_srcs = 0
+    korder = list(order) + [v for v in range(n) if v in ev]; words = [plan_format, n] + cards + [n] + korder; B.charge(counted_bytes(words), 'plan header words'); charged_srcs = 0
     def tick(force=False):
         if deadline is not None and (force or stats['source_entries_read'] % 256 == 0) and time.monotonic() >= deadline: raise Stop('DEADLINE', 'lowering deadline', stats)
     for f in model['factors']:
@@ -205,25 +231,34 @@ def lower(model, order, dense_fill_threshold=0.25, deadline=None, budget=None):
             srcs.append((newsc, 1, keys, dv, lab, -shift))
         B.release(data_charge)                                                                   # the restricted-value list dies with the factor
     nw = sum(4 + len(sc) + (len(keys) if mode == 1 else 0) for sc, mode, keys, dv, lab, e in srcs) + 1; nv = sum(len(dv) for s_ in srcs for dv in [s_[3]])
+    if query_variables is not None: nw += 1 + len(query_variables)
     plan_lists_charge = B.charge(56 + 36 * nw + 56 + 32 * nv, 'plan words (%d) + value list (%d)' % (nw, nv))
     words.append(len(srcs)); vals = []
     for sc, mode, keys, dv, lab, exp2 in srcs:
         words += [len(sc)] + list(sc) + [mode, len(dv)]
         if mode == 1: words += keys
         words += [lab, exp2]; vals += dv
-    phys = hashlib.sha256(json.dumps({'plan_format': PLAN_FORMAT, 'dense_fill_threshold': dense_fill_threshold, 'modes': [s_[1] for s_ in srcs], 'scales': [s_[5] for s_ in srcs], 'kernel': hashlib.sha256(SRC.read_bytes()).hexdigest()}).encode()).hexdigest()
+    if query_variables is not None: words += [len(query_variables)] + list(query_variables)
+    phys = hashlib.sha256(json.dumps({'plan_format': plan_format, 'dense_fill_threshold': dense_fill_threshold, 'modes': [s_[1] for s_ in srcs], 'scales': [s_[5] for s_ in srcs], 'kernel': hashlib.sha256(SRC.read_bytes()).hexdigest()}).encode()).hexdigest()
     shifts_list = list(stats['source_scale_shifts']); stats['source_scale_shifts'] = (min(shifts_list), max(shifts_list)) if shifts_list else None
-    return words, vals, dict(stats, semantic_plan_sha256=sem.hexdigest(), physical_schedule_sha256=phys, n=n, active=active, evidence=ev, cards=cards, plan_lists_charge=plan_lists_charge, source_scale_shifts_list=shifts_list)
+    meta = dict(stats, semantic_plan_sha256=sem.hexdigest(), physical_schedule_sha256=phys, n=n, active=active, evidence=ev, cards=cards, plan_lists_charge=plan_lists_charge, source_scale_shifts_list=shifts_list)
+    if query_variables is not None:
+        meta.update(query_variables=list(query_variables), plan_format=plan_format)
+    return words, vals, meta
 
 
-def enclose(Nvals, Nexp, Nlab, Zval, Zexp, Zlab, cards, ev, stats, deadline=None, budget=None):
+def enclose(Nvals, Nexp, Nlab, Zval, Zexp, Zlab, cards, ev, stats, deadline=None, budget=None, query_variables=None):
     """exact enclosure from the kernel's doubles, binary exponents and labels: p = N_x 2^e / (Z 2^e') as a Fraction; K = E_N + E_Z; delta = K u (< 1/2 required,
     else typed RANGE); [p(1-delta), p/(1-delta)] intersected with [0,1] (Bernoulli); an exactly zero numerator is exact zero mass because the kernel's primitives make
     every stored zero an exact zero (operand provenance). Returns (intervals, points, maxK, maxw). Unit-testable (label overflow control)."""
     n = len(cards); B = budget or HostBudget(1 << 62, {}); zv = F(Zval) * F(2) ** int(Zexp); zlab = int(Zlab); B.charge(2 * (128 + 32 * ((zv.numerator.bit_length() + 63) // 64 + (zv.denominator.bit_length() + 63) // 64)), 'Z as a Fraction')
     if zv <= 0: raise Stop('RANGE', 'nonpositive Z', stats)
     intervals = []; points = []; off = 0; maxK = 0; maxw = F(0); zbits = zv.numerator.bit_length() + zv.denominator.bit_length()
+    selected = None if query_variables is None else frozenset(query_variables)
     for v in range(n):
+        if selected is not None and deadline is not None and v % 256 == 0 and time.monotonic() >= deadline: raise Stop('DEADLINE', 'deadline expired during enclosure construction', stats)
+        if selected is not None and v not in selected:
+            intervals.append(None); points.append(None); off += cards[v]; continue
         c = cards[v]; bits = zbits + abs(int(Nexp[v])) + 53 + 2 * 54 + 64     # bound BEFORE reduction: p = N 2^e / Z has <= zbits + |e| + 53 bits over numerator + denominator; times (1-delta) or 1/(1-delta) (K/2^53, 54 bits each) adds <= 108; slack 64
         fb = 128 + 32 * ((bits + 63) // 64 + 1)                             # Fraction proxy (memory.py): 128 B + 32 B per 64-bit limb of numerator and denominator
         B.charge(c * 3 * fb + 4 * fb + 2 * (56 + 8 * c), 'enclosure row %d (%d states: three Fractions per state + four row temporaries of <= %d bits)' % (v, c, bits))
@@ -247,11 +282,12 @@ def enclose(Nvals, Nexp, Nlab, Zval, Zexp, Zlab, cards, ev, stats, deadline=None
         intervals.append(row); points.append(pts); off += c
         if deadline is not None and v % 256 == 255 and time.monotonic() >= deadline: raise Stop('DEADLINE', 'deadline expired during enclosure construction', stats)
     for row, pts in zip(intervals, points):
+        if row is None: continue
         if sum(pts) != 1 or any(not (0 <= lo <= p <= hi <= 1) for (lo, hi), p in zip(row, pts)): raise AssertionError('publication invariant')
     return intervals, points, maxK, maxw
 
 
-def execute(model, order, deadline=None, cap_bytes=3 * 1024 ** 3, dense_fill_threshold=0.25, host_reserved_bytes=0):
+def execute(model, order, deadline=None, cap_bytes=3 * 1024 ** 3, dense_fill_threshold=0.25, host_reserved_bytes=0, query_variables=None):
     """run the validated plan; returns dict(status, intervals, points, stats, certificate) or raises Stop (typed) / ValueError (invalid plan)"""
     t0 = time.monotonic(); stats = {'phase': 'build'}
     def terminal_deadline(where):
@@ -261,7 +297,7 @@ def execute(model, order, deadline=None, cap_bytes=3 * 1024 ** 3, dense_fill_thr
     host_budget_bytes = cap_bytes - host_reserved_bytes
     if host_budget_bytes <= 0: raise Stop('MEMORY', 'host RSS at entry (%d) leaves no capacity under cap %d' % (host_reserved_bytes, cap_bytes), stats)
     B = HostBudget(host_budget_bytes, stats)
-    words, vals, meta = lower(model, order, dense_fill_threshold, deadline, budget=B)
+    words, vals, meta = lower(model, order, dense_fill_threshold, deadline, budget=B, query_variables=query_variables)
     stats['host_lowering_rss_growth_bytes_measured'] = max(0, rss_bytes() - rss0); stats['host_lowering_retained_bytes_counted'] = counted_bytes(words or [], vals or [])
     stats.update({k: v for k, v in meta.items() if k not in ('active', 'evidence', 'cards', 'plan_lists_charge', 'source_scale_shifts_list')}); stats['lowering_s'] = time.monotonic() - t; B.report()
     if meta.get('zero_evidence'):
@@ -283,11 +319,11 @@ def execute(model, order, deadline=None, cap_bytes=3 * 1024 ** 3, dense_fill_thr
     # ---- exact enclosure from the kernel's doubles + labels, every row charged to the host budget BEFORE it is built; RSS growth reported
     stats['phase'] = 'enclosure'; t = time.monotonic(); rss1 = rss_bytes()
     try:
-        intervals, points, maxK, maxw = enclose([N[i] for i in range(tot)], [int(x) for x in NE], [int(x) for x in NL], Z[0], int(ZM[0]), int(ZM[1]), cards, ev, stats, deadline, budget=B)
+        intervals, points, maxK, maxw = enclose([N[i] for i in range(tot)], [int(x) for x in NE], [int(x) for x in NL], Z[0], int(ZM[0]), int(ZM[1]), cards, ev, stats, deadline, budget=B, query_variables=meta.get('query_variables'))
     finally:
         stats['host_enclosure_rss_growth_bytes_measured'] = max(0, rss_bytes() - rss1); B.report()
     stats['enclosure_s'] = time.monotonic() - t; stats['max_label_K'] = maxK; stats['max_width'] = str(maxw); stats['max_width_float'] = float(maxw); stats['total_s'] = time.monotonic() - t0; stats['phase'] = 'complete'
     if maxw > F(1, 100): raise Stop('WIDTH', 'delivered width %s exceeds 1/100 (precision insufficient; retry or exact fallback required)' % float(maxw), stats)
     terminal_deadline('before the CERTIFIED return')
     return {'status': 'CERTIFIED', 'intervals': intervals, 'points': points, 'stats': stats,
-            'certificate': {'method': 'compiled_nonnegative_bucket_contraction_all_singleton_reverse', 'arithmetic': 'binary64 nearest with reciprocal-envelope labels (u=2^-53); every product checked by operand provenance; exact N/Z in Python; Bernoulli widening by K=E_N+E_Z', 'memory_contract': 'kernel heap charged before allocation (hard); host constructions charged before build against cap - entry RSS (an ACCOUNTING of the named containers, not a proven upper bound; interpreter internals and RSS excluded); whole-worker bound = the harness sampled-RSS policy (sampled)', 'order': list(order), 'semantic_plan_sha256': meta['semantic_plan_sha256'], 'physical_schedule_sha256': meta['physical_schedule_sha256'], 'kernel': {k: prov.get(k) for k in ('source_sha256', 'binary_sha256', 'compiler', 'compiler_version', 'flags', 'schedule_id', 'plan_format')}, 'max_label_K': maxK, 'convention': 'unnormalized adjoints (zero-safe prefix/suffix exclusion products, no division); final exact N/Z'}}
+            'certificate': {'method': 'compiled_nonnegative_bucket_contraction_all_singleton_reverse' if 'query_variables' not in meta else 'compiled_nonnegative_bucket_contraction_query_reverse', 'query_variables': meta.get('query_variables'), 'plan_format': meta.get('plan_format', PLAN_FORMAT), 'arithmetic': 'binary64 nearest with reciprocal-envelope labels (u=2^-53); every product checked by operand provenance; exact N/Z in Python; Bernoulli widening by K=E_N+E_Z', 'memory_contract': 'kernel heap charged before allocation (hard); host constructions charged before build against cap - entry RSS (an ACCOUNTING of the named containers, not a proven upper bound; interpreter internals and RSS excluded); whole-worker bound = the harness sampled-RSS policy (sampled)', 'order': list(order), 'semantic_plan_sha256': meta['semantic_plan_sha256'], 'physical_schedule_sha256': meta['physical_schedule_sha256'], 'kernel': {k: prov.get(k) for k in ('source_sha256', 'binary_sha256', 'compiler', 'compiler_version', 'flags', 'schedule_id', 'plan_format', 'supported_plan_formats')}, 'max_label_K': maxK, 'convention': 'unnormalized adjoints (zero-safe prefix/suffix exclusion products, no division); final exact N/Z'}}
