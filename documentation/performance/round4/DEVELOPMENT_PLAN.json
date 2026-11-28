@@ -1,0 +1,23 @@
+{
+  "schema": "PGM_SWITCHBOARD_DEVELOPMENT_4",
+  "baseline_commit": "23a1136bb9cdeca205e7444e58a4aedbb66f6a65",
+  "exposure": "All development models and all 61 primary external models are exposed. No generalization or unseen-data claim.",
+  "mechanisms_fixed_before_development_measurement": [
+    "Separate compute and return deadlines using the existing 0.15-second / 10-percent common reserve; retain completed PAC certificates and avoid redundant inversion at unchanged draws.",
+    "Refuse forbidden PAC preparation on exact/deterministic or zero-risk requests.",
+    "Saturate an unaddressable order candidate; reject the optional forecast only when its minimum candidate is unaddressable.",
+    "Bind native work admission to the native order and actual attempt allowance. Do not substitute a rational source-DAG executor under that forecast.",
+    "Scout support reduction only for evidence-compatible missing states or pairwise bijections. Scout allowance is min(0.5 seconds, remaining/20). Execute a reduced model only after its own physical admission.",
+    "Bind each delivered row to its actual producing attempt; report the last attempted backend separately."
+  ],
+  "external_probes": {
+    "contract": {"outer_seconds":20,"pgm_seconds":19.5,"memory_mib":3072,"epsilon":"1/200","delta":"1/1000000"},
+    "bn13": {"tasks":["BN_13"],"policies":["accepted","automatic"],"arms":["baseline","candidate"],"replicates":[1,2],"cells":8},
+    "routing": {"tasks":["ANDES","BARLEY","MILDEW","WATER","DIABETES","Pedigree_13","Promedus_12","Promedus_18","Promedus_37"],"policies":["automatic"],"arms":["baseline","candidate"],"replicates":[1],"cells":18},
+    "total_cells":26,
+    "purpose": "Verify defect mechanisms, original-coordinate correctness and generic fallback behavior. Nearby passing cases expose scout and inspection overhead. These measurements do not replace the full primary experiment.",
+    "order": "Serial cells with baseline/candidate order reversed by task index and replicate. No concurrent compilation, tests or inference."
+  },
+  "development_controls": "Independent small exact references, renamed/permuted structural fixtures, guarantee-mode negatives, fake-clock deadline crossings, refused scouts and late cleanup/publication controls. All runs supervised and failures retained.",
+  "decision": "Fix only identified general defects before the primary freeze. No task-name routing or per-input thresholds. Any mechanism revision is documented prospectively, with previous development receipts retained."
+}
