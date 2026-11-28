@@ -1,0 +1,56 @@
+{
+  "schema": "PGM_PERFORMANCE_ROUND3_DEVELOPMENT_V1",
+  "baseline_commit": "a862f8e25ce214f5dbbe66b457e15a349c9004c1",
+  "question": "Does admitted incremental dense addressing reduce real certified kernel and end-to-end cost without changing arithmetic or losing coverage?",
+  "mechanism": "Mixed-radix digit/projection cursor; only integer addressing changes. Existing FP operation order, labels, scales, sparse path, numerical flags, native ABI, policies, rates and guarantee budgets remain fixed.",
+  "optional_workspace": "One charged O(bag_axes*inputs) buffer, allocated after mandatory per-bucket traversal arrays and released before any subsequent mandatory allocation. Use the old addressing path when optional space is not admitted.",
+  "correctness": "Raw ABI bitwise parent/candidate comparison for N/Z mantissas, exponents and labels plus arithmetic operation counts; tiny independent truth; dense/sparse, mixed cards/permutations, zero rows/context, scalar/disconnected/evidence, memory/deadline/range/rounding adversaries. Synthetic inputs used for correctness only.",
+  "development_external_probes": {
+    "arms": [
+      "parent",
+      "candidate"
+    ],
+    "replicates": [
+      1,
+      2
+    ],
+    "policy_tasks": {
+      "automatic": [
+        "ASIA",
+        "Grids_11",
+        "Segmentation_13",
+        "ObjectDetection_56",
+        "mastermind_03_08_04-0003",
+        "Pedigree_13"
+      ],
+      "accepted": [
+        "Segmentation_12",
+        "DIABETES"
+      ]
+    },
+    "cells": 32,
+    "outer_seconds": 20,
+    "inner_seconds": 19.5,
+    "memory_mib": 3072,
+    "epsilon": "1/200",
+    "delta": "1/1000000",
+    "scope": "Exposed external diagnosis only; no unseen claims, no task-specific policy/threshold updates. Code must be committed before these probes."
+  },
+  "ceilings_seconds": {
+    "development": 1200,
+    "qualification": 1200,
+    "full_scoring": 14640,
+    "contingency": 960,
+    "total": 18000
+  },
+  "discipline": "Native setup and test execution are serial, separated from scoring. No code changes after primary freeze; retain failures and original receipts. Full suite required after mechanism qualification. No remote push.",
+  "deferred": [
+    "parser optimizations",
+    "process lifecycle changes",
+    "new scheduling order",
+    "new representations",
+    "new fitted rates",
+    "cross-check removal",
+    "default promotion"
+  ]
+}
