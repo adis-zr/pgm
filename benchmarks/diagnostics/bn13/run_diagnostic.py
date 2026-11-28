@@ -76,7 +76,8 @@ def schedule(phase):
                 cells.extend(dict(phase=phase,replicate=1,seed=seed,policy='automatic',arm=a,outer_s=outer,inner_s=outer-.5) for a in arms)
     return cells
 def execute(root,phase):
-    out=root/'runs';f=json.loads((out/'FREEZE.json').read_text());verify(f)
+    out=root/'runs';fp=out/('FREEZE_OBSERVED.json' if phase=='observed' else 'FREEZE.json')
+    f=json.loads(fp.read_text());verify(f)
     ledger=out/'RECEIPTS.jsonl'; rows=[]
     for c in schedule(phase):
         job=f"{phase}_{c['arm']}_{c['policy']}_s{c['seed']}_r{c['replicate']}_{c['outer_s']}s"
@@ -109,11 +110,37 @@ def execute(root,phase):
         except Exception as e:checked=dict(output_valid=False,contract_valid=False,validation_error=repr(e))
         complete=bool(checked.get('all_queries_returned') and checked.get('output_valid') and checked.get('contract_valid') and receipt['outcome']=='COMPLETED' and receipt['returncode']==0 and receipt['wall_s']<=c['outer_s'] and receipt.get('cleanup_unresolved') is False and receipt.get('group_empty_at_receipt') is True and receipt.get('nested_groups_live_at_receipt')==0)
         row=dict(**c,job=job,identity_ok=True,complete=complete,outcome=raw.get('outcome'),published=raw.get('published'),wall_s=receipt['wall_s'],receipt=receipt,validation=checked,attempts=raw.get('attempts',[]),phase_timings=raw.get('phase_timings',{}))
+        row['freeze_sha256']=sha(fp)
+        if phase=='observed':
+            events=folder/'observer/events.jsonl'
+            records=[json.loads(line) for line in events.read_text().splitlines() if line.strip()] if events.exists() else []
+            row['observer_qualified']=sum(x.get('event')=='installed' for x in records)==1 and any(x.get('event')=='natural_sets' for x in records) and any(x.get('event')=='state_checkpoint' for x in records)
         save(folder/'cell.json',row);rows.append(row)
         print(json.dumps({k:row[k] for k in ['job','complete','outcome','published','wall_s']}),flush=True)
+        if phase=='observed' and not row['observer_qualified']:raise RuntimeError('Observer missing or failed; evidence retained, no automatic rerun')
     save(out/(phase.upper()+'.json'),rows)
 
+def freeze_observed(root):
+    out=root/'runs';target=out/'FREEZE_OBSERVED.json'
+    if target.exists():raise RuntimeError('Observed freeze already exists')
+    assert (out/'UNOBSERVED.json').is_file()
+    assert not list(out.glob('observed_*/launch.json'))
+    assert not git(REPO,'status','--porcelain')
+    f=json.loads((out/'FREEZE.json').read_text())
+    f['parent_freeze_sha256']=sha(out/'FREEZE.json')
+    f['harness_commit']=git(REPO,'rev-parse','HEAD')
+    f['harness']={p:sha(p) for p in f['harness']}
+    f['harness'].update({str(p):sha(p) for p in HERE.glob('*.py')})
+    amendment=REPO/'documentation/performance/bn13/AMENDMENT_1.json'
+    f['harness'][str(amendment)]=sha(amendment)
+    f['amendment']=json.loads(amendment.read_text())
+    f['frozen_utc']=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
+    verify(f);save(target,f)
+    print(json.dumps(dict(observed_frozen=True,harness_commit=f['harness_commit'])),flush=True)
+
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['freeze','unobserved','observed']);p.add_argument('--root',type=Path,required=True)
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['freeze','freeze_observed','unobserved','observed']);p.add_argument('--root',type=Path,required=True)
     a=p.parse_args();root=a.root.resolve()
-    freeze(root) if a.action=='freeze' else execute(root,a.action)
+    if a.action=='freeze':freeze(root)
+    elif a.action=='freeze_observed':freeze_observed(root)
+    else:execute(root,a.action)

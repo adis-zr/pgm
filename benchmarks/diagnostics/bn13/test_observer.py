@@ -70,3 +70,14 @@ def test_snapshot_disabled_keeps_natural_sets_only(tmp_path, monkeypatch):
     finally:
         handle.uninstall()
     assert not list((tmp_path / "no-binary").glob("*.npz"))
+
+
+def test_hook_targets_interpreter_module_not_supervised_child(monkeypatch):
+    monkeypatch.delenv('PGM_BN13_TRACE', raising=False)
+    spec = importlib.util.spec_from_file_location('bn13_hook', Path(__file__).with_name('sitecustomize.py'))
+    hook = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook)
+    assert hook.is_worker(['python', '-m', 'pgm.backends.worker', '--help'])
+    assert not hook.is_worker(['python', '-m', 'benchmarks.external.strict_supervisor', '--', 'python', '-m', 'pgm.backends.worker'])
+    assert not hook.is_worker(['python', 'strict_supervisor.py', '--', 'python', '-m', 'pgm.backends.worker'])
+    assert not hook.is_worker(['python', '-m', 'pgm', '--input', 'model.uai'])

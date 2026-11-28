@@ -1,0 +1,10 @@
+{
+  "schema": "BN13_DIAGNOSTIC_HARNESS_AMENDMENT_1",
+  "timing": "After the16 unobserved cells completed and before any of the8 observed cells launched.",
+  "finding": "The startup hook used membership in sys.orig_argv, so the supervisor's child command also activated it. Hook qualification created the event file in the supervisor; the child emitted FileExistsError, suppressed by Python's sitecustomize boundary. Exit0 from --help was insufficient qualification. The original failed hook evidence is retained.",
+  "repair": "Activate only when this interpreter's argv[1:3] is exactly -m pgm.backends.worker. Add negative tests for supervisor/module/script and public CLI. Require every observed cell to contain one install, natural inversions and binary checkpoints; fail closed if missing.",
+  "scope": "Diagnostic startup and harness only. Production code, unobserved source/executions, draw/sampling/certificate arithmetic, original732 cells and originalHOLD unchanged. No inference cell superseded or rerun.",
+  "qualification": "Re-run the expanded observer controls and the original supervised --help hook in a new directory. Verify the installed pid equals the supervisor's spawned worker pid and stderr has no hook error. Then commit/freeze the observed phase separately.",
+  "budget": "Within the existing120s setup/control allocation. No reassignment.",
+  "analysis": "Offline checkpoint analyzer included before observed-phase freeze. Analyze after all inference cells, with no timing competition."
+}
