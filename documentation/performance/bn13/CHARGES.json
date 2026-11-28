@@ -1,0 +1,37 @@
+{
+  "schema": "BN13_EXECUTION_CHARGES_V1",
+  "inference_cells": 28,
+  "receipts": 36,
+  "total_supervised_s": 583.008575818001,
+  "total_ceiling_s": 1200,
+  "phases": {
+    "unobserved": {
+      "receipts": 16,
+      "wall_s": 311.35762430400075
+    },
+    "observed": {
+      "receipts": 8,
+      "wall_s": 166.97997794700018
+    },
+    "reserve": {
+      "receipts": 4,
+      "wall_s": 77.77735366999991
+    },
+    "setup_controls": {
+      "receipts": 4,
+      "wall_s": 1.2346445499998708
+    },
+    "analysis": {
+      "receipts": 3,
+      "wall_s": 25.24945242200033
+    },
+    "reserve_qualification": {
+      "receipts": 1,
+      "wall_s": 0.40952292499991927
+    }
+  },
+  "contingency_allocated_s": 90,
+  "contingency_used_s": 78.18687659499983,
+  "all_outer_receipts_clean": true,
+  "scope": "Every inference request and executed control/analysis is supervised. Restoring files, metadata freeze generation, source editing, ordinary Git/file packaging, and read-only source/record review (including independent lightweight hash comparisons) are unmetered; this is not total labor time. Nested and archived duplicate receipts are not added again."
+}

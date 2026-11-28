@@ -71,3 +71,5 @@ The production reserve needs a defensible general admission rule or bounded publ
 - Every inference run and executed diagnostic test/analysis has a supervisor receipt. Read-only inspection, lightweight independent review, editing, ordinary Git operations and packaging are not total-labor accounting; see CHARGES.json for measured scope.
 
 The complete runs, checkpoints, receipts, freezes, failed hook evidence, analyzers and source comparisons accompany this report. Production defaults and remote main are unchanged.
+
+Final accounting: **583.009 supervised seconds of the declared 1,200-second ceiling**, including all 28 inference requests and the relocated analysis replay. The replay denied reads from the original workspace, reproduced both substantive analyses, matched checkpoint curves byte-for-byte and left all 1,106 evidence files unchanged.

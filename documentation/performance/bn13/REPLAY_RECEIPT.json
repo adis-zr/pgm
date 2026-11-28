@@ -1,0 +1,29 @@
+{
+  "replay_ok": true,
+  "inference_executed": false,
+  "original_root_blocked": "/workspace/scratch/226d1e4428b0/bn13_diagnostic",
+  "blocked_read_attempts": [],
+  "comparisons": {
+    "CHECKPOINT_ANALYSIS.json": {
+      "all_nonpath_results_identical": true,
+      "ignored_metadata": [
+        "input_hashes",
+        "source_file"
+      ],
+      "input_content_hashes_identical": true
+    },
+    "RESERVE_ANALYSIS.json": {
+      "all_nonpath_results_identical": true,
+      "ignored_metadata": [
+        "input_hashes",
+        "script_sha256"
+      ],
+      "input_content_hashes_identical": true
+    }
+  },
+  "curves_byte_identical": true,
+  "evidence_files_unchanged": 1106,
+  "code_root": "/workspace/scratch/226d1e4428b0/bn13_replay_clean/code",
+  "input_root": "/workspace/scratch/226d1e4428b0/bn13_replay_clean/evidence",
+  "historical_release": "HOLD"
+}
