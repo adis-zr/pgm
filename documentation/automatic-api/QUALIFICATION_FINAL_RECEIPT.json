@@ -1,0 +1,22 @@
+{
+  "command": [
+    "sh",
+    "tests/qualification/qualify.sh",
+    "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+    "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+    "/workspace/scratch/226d1e4428b0/automatic-public-api/qualification-final"
+  ],
+  "exit": 0,
+  "elapsed_s": 132.3637642930007,
+  "commit": "ac5f7aaa77fce044d6aea8f3faf1b9d3b474de4e",
+  "env": {
+    "CC": "/workspace/scratch/226d1e4428b0/switchboard-repair/toolchain/usr/bin/clang-19",
+    "CXX": "/workspace/scratch/226d1e4428b0/switchboard-repair/toolchain/usr/bin/clang++-19",
+    "CPATH": "/workspace/scratch/226d1e4428b0/switchboard-repair/toolchain/usr/include",
+    "LIBRARY_PATH": "/workspace/scratch/226d1e4428b0/switchboard-repair/toolchain/usr/lib/x86_64-linux-gnu",
+    "PGM_NATIVE_CACHE": "/workspace/scratch/226d1e4428b0/automatic-public-api/qualification-native",
+    "PARITY_REFERENCE": "/workspace/scratch/226d1e4428b0/query-adaptivity/qualification/parity_final.json",
+    "PGM_LIBDAI": "/workspace/scratch/226d1e4428b0/switchboard-repair/libdai/libdai_mar",
+    "PGM_LIBDAI_QUALIFICATION": "/workspace/scratch/226d1e4428b0/switchboard-repair/libdai/current_qualification/LIBDAI_QUALIFICATION.json"
+  }
+}
