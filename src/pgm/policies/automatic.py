@@ -14,7 +14,7 @@ from __future__ import annotations
 from . import experimental
 
 NAME = "automatic"
-VERSION = "structural-portfolio-6"
+VERSION = "structural-portfolio-7"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -85,6 +85,10 @@ def risk_allocation(request):
 def record():
     result = experimental.record()
     result.update(policy=NAME, policy_version=VERSION,
+                  conditional_range_fallback=dict(trigger="block NUMERIC_RANGE_REFUSED with zero published coordinates; automatic and non-exact requests only",
+                    method="exact conditional odds envelopes and one-neighbor box-simplex expectation bounds",
+                    max_seconds=2.0, remaining_share=0.25, max_memory_bytes=64 << 20, max_passes=1,
+                    risk="deterministic; existing prospective PAC allocations unchanged"),
                   query_adaptation="global forward normalization retained; reverse ancestor closure and recovery target requested variables; confidence allocation fixed before observations; no implicit contract relaxation",
                   query_cost="native units ceil((full forward volume + selected reverse volume)/2); unchanged full memory estimate; scheduling forecast only",
                   exact_contraction_admission="explicit native order admitted against its actual attempt allowance and memory forecast; deterministic rounding enclosures, not a strict exact label",

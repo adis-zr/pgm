@@ -1,0 +1,103 @@
+"""Bounded, deterministic conditional certificates after a block range refusal.
+
+The primary result is retained. This optional computation neither replaces the
+probability model nor spends PAC risk; it works with exact rational conditionals
+on the original evidence-restricted model. All rows still cross the common
+worker/controller publication boundaries.
+"""
+from fractions import Fraction as F
+import time
+
+MAX_SECONDS = 2.0
+REMAINING_SHARE = 0.25
+MAX_MEMORY_BYTES = 64 << 20
+PROCESS_RESERVE_BYTES = 16 << 20
+MAX_PASSES = 1
+GRID = 1 << 52
+
+
+def _compact(lo, hi):
+    """Outward rational endpoints, with a coordinatewise epsilon-safe midpoint."""
+    lo, hi = F(lo), F(hi)
+    lower = F((lo.numerator * GRID) // lo.denominator, GRID)
+    upper = F(-((-hi.numerator * GRID) // hi.denominator), GRID)
+    return lower, upper, (lower + upper) / 2
+
+
+def after_range_refusal(primary, bound, context, compute_deadline):
+    if (context.policy != "automatic" or context.mode == "exact"
+            or primary.get("outcome") != "NUMERIC_RANGE_REFUSED"
+            or primary.get("published", 0) != 0):
+        return primary
+    from ..algorithms.structural import conditional_bounds
+    from ..validation.publication import normalize_result, merge_row
+    import psutil
+
+    started = time.monotonic()
+    allowance = min(MAX_SECONDS, max(0.0, compute_deadline - started) * REMAINING_SHARE)
+    configuration = (context.configuration or {}).get("conditional_bounds") or {}
+    passes = configuration.get("max_passes", MAX_PASSES)
+    if type(passes) is not int or not 0 <= passes <= MAX_PASSES:
+        raise ValueError("conditional bound pass allowance outside the frozen policy")
+    record = dict(primary_outcome=primary["outcome"], primary_refusal=primary.get("refusal"),
+                  primary_route=(primary.get("mechanism") or {}).get("route"),
+                  max_passes=passes, allowance_s=allowance, produced_coordinates=0)
+    result = dict(primary)
+    result["mechanism"] = dict(primary.get("mechanism") or {})
+    result["mechanism"]["conditional_bounds"] = record
+    if allowance <= 0:
+        record.update(status="NOT_STARTED", reason="no remaining compute allowance", wall_s=0.0)
+        return result
+    available = min(MAX_MEMORY_BYTES, max(0, context.memory_bytes -
+                    psutil.Process().memory_info().rss - PROCESS_RESERVE_BYTES))
+    bounds = conditional_bounds.solve(bound.model, queries=context.queries,
+        deadline=started + allowance, memory_bytes=available,
+        epsilon=context.epsilon, max_passes=passes)
+    record.update({key: value for key, value in bounds.items() if key != "bounds"})
+    record["wall_s"] = time.monotonic() - started
+    if bounds.get("positive_mass_witness") is not True:
+        return result
+    # Validate any primary partial rows before combining independent enclosures.
+    prior = normalize_result(primary, bound.inventory, bound.binding, context.epsilon)
+    if prior["published"]:
+        record.update(status="PRIMARY_PUBLICATION_RETAINED", reason="optional fallback requires zero primary rows")
+        return result
+    selected = {(row["var"], row["state"]): row for row in prior["answers"]
+                if row["guarantee"] != "NOT_PUBLISHED"}
+    new_rows = []
+    for variable, intervals in sorted(bounds.get("bounds", {}).items()):
+        # Evidence rows are owned by the common controller, after it sees the
+        # global witness. Workers publish only the nonobserved inventory.
+        if variable in bound.evidence:
+            continue
+        if time.monotonic() >= compute_deadline:
+            record["publication_stop"] = "compute deadline during optional assembly"
+            break
+        for state, interval in enumerate(intervals):
+            if time.monotonic() >= compute_deadline:
+                record["publication_stop"] = "compute deadline during optional assembly"
+                break
+            if interval is None:
+                continue
+            lo, hi, point = _compact(*interval)
+            if hi - lo > 2 * context.epsilon:
+                continue
+            new_rows.append(dict(var=int(variable), state=state, lo=str(lo), hi=str(hi), point=str(point),
+                                 guarantee="EXACT" if lo == hi else "DETERMINISTIC"))
+    local = normalize_result(dict(answers=new_rows, positive_mass_witness=True,
+        binding=bound.binding, outcome="PARTIAL"), bound.inventory, bound.binding, context.epsilon)
+    for row in local["answers"]:
+        if row["guarantee"] != "NOT_PUBLISHED":
+            merge_row(selected, (row["var"], row["state"]), row)
+    record["produced_coordinates"] = local["published"]
+    record["primary_published"] = prior["published"]
+    if local["published"]:
+        result["mechanism"] = dict(route="conditional_bounds",
+            primary_mechanism=dict(primary.get("mechanism") or {}),
+            conditional_bounds=record, inference_kind="deterministic_conditional_enclosure")
+    result.update(answers=list(selected.values()), positive_mass_witness=True,
+                  outcome="PARTIAL" if selected else primary.get("outcome", "REFUSED"))
+    phases = dict(result.get("phases_s") or {})
+    phases["conditional_bounds"] = time.monotonic() - started
+    result["phases_s"] = phases
+    return result

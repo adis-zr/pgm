@@ -28,7 +28,7 @@ def run(bound, context: AdapterContext) -> dict:
     budget = remaining(context.deadline)
     compute_deadline = context.deadline - publication_reserve(budget)
     route = "exact" if context.mode in ("exact", "deterministic") else route_by_mode.get(context.mode, "exact")
-    return integrated.solve(str(bound.path), budget, seed=context.seed,
+    result = integrated.solve(str(bound.path), budget, seed=context.seed,
                             eps=context.epsilon, delta=context.delta, schedule=cfg.get("schedule", "targeted"),
                             route=route, proposal=cfg.get("proposal", "mb"),
                             table_cap=int(cfg.get("table_cap", 1 << 18)), enum_cap=int(cfg.get("enum_cap", 1 << 16)),
@@ -36,3 +36,8 @@ def run(bound, context: AdapterContext) -> dict:
                             crosscheck=bool(cfg.get("crosscheck", True)), model=bound.model, binding=bound.binding,
                             compute_deadline=compute_deadline, return_deadline=context.deadline,
                             requested_queries=context.queries)
+
+    if context.policy == "automatic" and context.mode != "exact" and result.get("outcome") == "NUMERIC_RANGE_REFUSED" and result.get("published", 0) == 0:
+        from .conditional import after_range_refusal
+        return after_range_refusal(result, bound, context, compute_deadline)
+    return result

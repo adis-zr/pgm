@@ -1,0 +1,98 @@
+{
+  "arms": [
+    "BASE_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "baseline_commit": "9564bfd7f5e998226be9fb3c35f1aff38feb9399",
+  "budget": {
+    "all_marginal_seconds": 4000,
+    "analysis_packaging_restore_seconds": 400,
+    "development_qualification_setup_seconds": 1200,
+    "query_seconds": 1600,
+    "total_ceiling_seconds": 7200
+  },
+  "contract": {
+    "delta": "1/1000000",
+    "epsilon": "1/200",
+    "grace_seconds": 0,
+    "memory_mib": 3072,
+    "outer_seconds": 20,
+    "pgm_seconds": 19.5
+  },
+  "execution": "Serial fresh processes. Clean detached committed roots and native identities checked before and after every cell. No code/plan mutation during freeze. Failed/superseded receipts retained and charged; prospective phase reallocation only.",
+  "expected_cells": 488,
+  "exposure": "Every external model and every query contract is exposed and reused exactly; no fresh/generalization claim.",
+  "jt_exact_algorithm": {
+    "agreement": "Numerical JT agreement uses the existing 5e-10 serialization allowance; it does not promote JT points to certified truth or change public proof labels.",
+    "baseline_missing_provenance": "Infer only an unambiguous sole publishing attempt; otherwise UNKNOWN. Never silently classify an old mixed result.",
+    "classes": [
+      "STRICT_EXACT",
+      "EXACT_ALGORITHM_ENCLOSURE",
+      "DETERMINISTIC_APPROXIMATION",
+      "PAC",
+      "MIXED",
+      "UNKNOWN",
+      "NO_PUBLICATION"
+    ],
+    "cohort": "Both-repeat full mutual completions against qualified LIBDAI_JT, with every non-evidence candidate row source bound to an exact mathematical algorithm in each repeat. Classify from producing attempts.mechanism, never the last attempted backend or DETERMINISTIC alone.",
+    "exact_algorithm_enclosure": "Known exact mathematical contraction/structural/source-DAG/signed/ancestral/layered route with deterministic numerical or model-normalization enclosures; distinct from approximate inference and PAC.",
+    "primary_arm": "PGM_AUTOMATIC",
+    "secondary_arm": "BASE_AUTOMATIC",
+    "statistics": "For full mutuals and each actual algorithm class: cohort identities, per-repeat median and geometric mean candidate/JT ratio, p90/max/tail ratios >10 and >100, median/max absolute excess seconds, full per-task ratio and additive overhead. Report unknown/excluded denominators.",
+    "strict_exact": "All original rows are zero-width EXACT; do not infer rational arithmetic implementation merely from a public exact value.",
+    "typical_same_order": "SUPPORTED only with a nonempty eligible cohort and median candidate/JT supervised end-to-end wall <=10 in EACH repeat. Report INCOMPLETE if matrix incomplete, INCONCLUSIVE if no eligible cohort, otherwise NOT_SUPPORTED. No mandatory speed win."
+  },
+  "mechanism": {
+    "ablation": "PGM_HULL changes max_passes to0 inside the block choice only. Same fallback trigger, public controller, resource allowance, risk, input and query; hull may finish earlier.",
+    "production": "Bounded exact-rational conditional hull and one-neighbor box-simplex refinement, only after block NUMERIC_RANGE_REFUSED with zero published coordinates; max_passes=1.",
+    "success": "Both target contracts complete in both repeats through a conditional producer with no PAC rows. Refined versus hull differences are measured separately; zero improvement cannot be called a propagation win.",
+    "target": [
+      "1jer--single8",
+      "1jer--single8_deterministic"
+    ]
+  },
+  "output_validation": {
+    "claimed_publication_timestamps": "finite_within_cli_and_recorded_api_budgets",
+    "claimed_publication_timestamps_definition": "Any published coordinate or completing status requires a finite nonboolean CLI wall within 19.5 seconds, regardless of a true deadline flag. When API timing fields are present, api_wall_s must be finite and within the recorded positive requested_budget_s (itself no greater than the CLI allowance), and api_hard_deadline_respected must be true. Contradictory timestamps are faults; no numerical grace is added.",
+    "late_empty_deadline_refusal": "typed_nonanswer_with_clean_outer_completion",
+    "late_empty_deadline_refusal_definition": "A PGM result with outcome DEADLINE, aggregate NONE, zero published rows, every original coordinate NOT_PUBLISHED with no lo/hi/point payload, hard_deadline_respected=false, correct inventory/binding, and clean terminal outer completion within 20 seconds is a valid refusal, never a completion. Its truthful internal/CLI times are reported. Every other old contract fault is retained; any late published row remains invalid. This prospective rule does not alter the first round's strict FAIL verdict.",
+    "resource_killed_comparator": "censored_nonanswer",
+    "resource_killed_comparator_definition": "For LIBDAI_JT/BP only, terminal TIMEOUT_KILL or MEMORY_KILL means no accepted answer. Any partial MAR/side bytes are retained and counted as a censored failed cell, not parsed as a completed answer or assigned a latency ratio. Identity, unique receipt, input and artifact hashes, and cleanup are still checked. A malformed output from a completed comparator remains a validity fault."
+  },
+  "partial_reporting": "Count coordinates and fully certified original-variable distributions separately. A variable is complete only if every state is delivered; a rare-state answer is never a complete variable or full-task completion.",
+  "performance": {
+    "broad_dominance": "Report the exact-algorithm cohort against JT, with proof/algorithm classes and exclusions; same-order typical cost is not broad dominance, exact arithmetic equivalence, or a scaling theorem.",
+    "confirmed_overhead_flag": "Candidate slower by more than 1.25x and 0.1 seconds in both matched replicates on mutual both-repeat completions.",
+    "material_end_to_end_gain": "candidate/base end-to-end wall <=0.8 AND baseline-candidate wall >=0.1 seconds in each replicate, on mutual both-repeat completions. Report all confirmed gains by task, own-policy pair and family across the full suite. Descriptive only; a faster instance is not mandatory for repair eligibility.",
+    "partial_coordinates": "Report every per-repeat coordinate and complete-variable gain/loss. Repeated loss of the same requested coordinate or complete variable is a release hold, regardless of task completion labels.",
+    "report": "Full completion sets, gains/losses, latency, memory, routes, phase costs, fixed variable-count groups 1-100/101-1000/1001+, family groups, BP convergence/error diagnostics and the full libDAI comparison. Query/contract heatmaps and physical work, dispatch reasons and actual producers, separately from full-suite libDAI ratios.",
+    "timing_pairs": "PGM_AUTOMATIC/BASE_AUTOMATIC is the release comparison. PGM_AUTOMATIC/PGM_HULL is diagnostic. Only full mutual completions receive latency ratios."
+  },
+  "policy_versions": {
+    "BASE_AUTOMATIC": "structural-portfolio-6",
+    "PGM_AUTOMATIC": "structural-portfolio-7",
+    "PGM_HULL": "structural-portfolio-7"
+  },
+  "query_arms": [
+    "BASE_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "PGM_HULL"
+  ],
+  "query_expected_cells": 360,
+  "release": {
+    "overhead": "Candidate/base ratio>1.25 and additive>0.1 seconds in each repeat among mutual both-repeat full completions.",
+    "required": [
+      "complete_matrix",
+      "strict_validity",
+      "baseline_both_repeat_completion_preservation",
+      "confirmed_coordinate_preservation",
+      "confirmed_complete_variable_preservation",
+      "no_confirmed_own_policy_overhead"
+    ],
+    "research": "Mechanism and inference gain reported separately from safe-integration eligibility; no broad speed dominance claim."
+  },
+  "replay": "Frozen source/harness/raw artifact checks; byte-identical reports on the same platform. Cross-platform diagnostic rounding differences need a separate exact adjudication; no blanket tolerance.",
+  "schema": "PGM_CONDITIONAL_BOUNDS_PLAN_6"
+}
