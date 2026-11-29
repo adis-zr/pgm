@@ -1,0 +1,12 @@
+{
+  "analysis_sha256": "ce124c9da36d51830da8652f4e15c6d760e8949ea9da83f802d8ab1b099a6a32",
+  "artifacts": {
+    "QUERY_COVERAGE.pdf": "e318ecee7aeba1ad232f9838117b7ed3e59877d8d9e7bc62ac04ae59e7588409",
+    "QUERY_COVERAGE.png": "0755c42e5dc27386fe818212391366bbb24863435eb89af7c4ec6b5fbbd1d844",
+    "QUERY_COVERAGE_DATA.json": "fa37f0a5224a9e984af00cd2ab50370fe9fb11194c68047d4fe4cdbe30469860"
+  },
+  "changes_gates": false,
+  "freeze_sha256": "131fafe32751a5cc51f1d3ed38c9d914a8b1a97e26691d409b7383a19bdf4766",
+  "schema": "PGM_DESCRIPTIVE_PLOT_MANIFEST_6",
+  "script_sha256": "22c88b6b174c5012bc5e660f13cd2e3c7673baae6dd618a55cca716e8df6250e"
+}

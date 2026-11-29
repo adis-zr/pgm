@@ -1,0 +1,592 @@
+{
+  "baseline": "9564bfd7f5e998226be9fb3c35f1aff38feb9399",
+  "qualified_candidate": "f22e438c92cf602e21d32da8ae54654128ced3de",
+  "existing_algorithm_and_specialist_files": 112,
+  "all_existing_blobs_identical": true,
+  "files": [
+    {
+      "path": "src/pgm/algorithms/__init__.py",
+      "baseline_blob": "b2deb9e79b35a3ac322b72cee4fd86631b78706b",
+      "candidate_blob": "b2deb9e79b35a3ac322b72cee4fd86631b78706b"
+    },
+    {
+      "path": "src/pgm/algorithms/block/__init__.py",
+      "baseline_blob": "a4f3a03bdb33de7c473743b2f0fb8317520e6fca",
+      "candidate_blob": "a4f3a03bdb33de7c473743b2f0fb8317520e6fca"
+    },
+    {
+      "path": "src/pgm/algorithms/block/ancestral_response.py",
+      "baseline_blob": "432bd7de3d36903f9ab7879267ffba5190c954e5",
+      "candidate_blob": "432bd7de3d36903f9ab7879267ffba5190c954e5"
+    },
+    {
+      "path": "src/pgm/algorithms/block/blockres.py",
+      "baseline_blob": "fc44d1b60792bcf397d9e9e6efc99d0287e0e64d",
+      "candidate_blob": "fc44d1b60792bcf397d9e9e6efc99d0287e0e64d"
+    },
+    {
+      "path": "src/pgm/algorithms/block/integrated.py",
+      "baseline_blob": "9af5bb85af762b56e049958e5bed9a42f88361da",
+      "candidate_blob": "9af5bb85af762b56e049958e5bed9a42f88361da"
+    },
+    {
+      "path": "src/pgm/algorithms/block/layered_contraction.py",
+      "baseline_blob": "1f5401e72ac1a52b13f53970869d15339218abbf",
+      "candidate_blob": "1f5401e72ac1a52b13f53970869d15339218abbf"
+    },
+    {
+      "path": "src/pgm/algorithms/block/signed_evidence.py",
+      "baseline_blob": "0158f38894e9eec61a918ec18c71fc14057c5a0e",
+      "candidate_blob": "0158f38894e9eec61a918ec18c71fc14057c5a0e"
+    },
+    {
+      "path": "src/pgm/algorithms/block/support_closure.py",
+      "baseline_blob": "682ac64d9b446f387d452db4f5acfb8a41068a9a",
+      "candidate_blob": "682ac64d9b446f387d452db4f5acfb8a41068a9a"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/README.md",
+      "baseline_blob": "7a40013c8378ab4d7fc4b8790564918a3baf7ecd",
+      "candidate_blob": "7a40013c8378ab4d7fc4b8790564918a3baf7ecd"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/__init__.py",
+      "baseline_blob": "712cadee8e3bf7c31e5a0b13c7eb31086b4c5f5f",
+      "candidate_blob": "712cadee8e3bf7c31e5a0b13c7eb31086b4c5f5f"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/api.py",
+      "baseline_blob": "f2f2dcb2c9feb1f369149d0baed386d182510cf3",
+      "candidate_blob": "f2f2dcb2c9feb1f369149d0baed386d182510cf3"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/arith.py",
+      "baseline_blob": "b575296345221839948cbcfab5ec67f2e63f1ad5",
+      "candidate_blob": "b575296345221839948cbcfab5ec67f2e63f1ad5"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/cli.py",
+      "baseline_blob": "5caa53389f0e83251c2ffe8110a37c8f56ac9648",
+      "candidate_blob": "5caa53389f0e83251c2ffe8110a37c8f56ac9648"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/coarse.py",
+      "baseline_blob": "3b32c457efb0dce1f37ae673a4635038f6dd11b6",
+      "candidate_blob": "3b32c457efb0dce1f37ae673a4635038f6dd11b6"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/exact.py",
+      "baseline_blob": "4fad16ece558acd39cbe87d5bba9e6ff6f6c5b02",
+      "candidate_blob": "4fad16ece558acd39cbe87d5bba9e6ff6f6c5b02"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/influence.py",
+      "baseline_blob": "cf2686aee1084c5083de0769c87d479145291495",
+      "candidate_blob": "cf2686aee1084c5083de0769c87d479145291495"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/model.py",
+      "baseline_blob": "ac92a219927a6e97d61b2c4a3b1cb42eb21bb1cd",
+      "candidate_blob": "ac92a219927a6e97d61b2c4a3b1cb42eb21bb1cd"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/plan.py",
+      "baseline_blob": "feb39e99d6bfee23130bdb8c89c99a9738b00232",
+      "candidate_blob": "feb39e99d6bfee23130bdb8c89c99a9738b00232"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/region.py",
+      "baseline_blob": "48374b579282fd0f552d5ed003ce2607ef65840f",
+      "candidate_blob": "48374b579282fd0f552d5ed003ce2607ef65840f"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/transfer.py",
+      "baseline_blob": "9351b66c568d9a512f5974e6583d3b0e634e0ae3",
+      "candidate_blob": "9351b66c568d9a512f5974e6583d3b0e634e0ae3"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/tree.py",
+      "baseline_blob": "0647e6e8d9144dcb1237bdc94487fe46faf6168d",
+      "candidate_blob": "0647e6e8d9144dcb1237bdc94487fe46faf6168d"
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/verify.py",
+      "baseline_blob": "db7107e8d44ee13e6c4730175cfd5d2e9e4f6194",
+      "candidate_blob": "db7107e8d44ee13e6c4730175cfd5d2e9e4f6194"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/__init__.py",
+      "baseline_blob": "72d87c0eb9344ef861d380abb5c38e12d08fa2c8",
+      "candidate_blob": "72d87c0eb9344ef861d380abb5c38e12d08fa2c8"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/checker.py",
+      "baseline_blob": "604767b78238755915b97c933922f4d8bb5f1716",
+      "candidate_blob": "604767b78238755915b97c933922f4d8bb5f1716"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/compiler.py",
+      "baseline_blob": "408999ca1cbd8577defc6b4c2dd4b5e01fb667e9",
+      "candidate_blob": "408999ca1cbd8577defc6b4c2dd4b5e01fb667e9"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/diag.py",
+      "baseline_blob": "3bbd3410cbe4ec6d3dd3c4a12c54c386b81a61f0",
+      "candidate_blob": "3bbd3410cbe4ec6d3dd3c4a12c54c386b81a61f0"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/frontier.py",
+      "baseline_blob": "aeb1765471f9f5695f33847b002d9d7399686597",
+      "candidate_blob": "aeb1765471f9f5695f33847b002d9d7399686597"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/numerics.py",
+      "baseline_blob": "960507d6643a26bd1115fcabdd4d6bd26cc5b918",
+      "candidate_blob": "960507d6643a26bd1115fcabdd4d6bd26cc5b918"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/oracle.py",
+      "baseline_blob": "f6ca241ce6e78f961f67e57dc7e1028e24c58d35",
+      "candidate_blob": "f6ca241ce6e78f961f67e57dc7e1028e24c58d35"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/reference.py",
+      "baseline_blob": "0da8c6307337e63b5024976e15f31cfc6abee015",
+      "candidate_blob": "0da8c6307337e63b5024976e15f31cfc6abee015"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/solve.py",
+      "baseline_blob": "789c7ba3e59ada564bdad11ac0f214d65220d018",
+      "candidate_blob": "789c7ba3e59ada564bdad11ac0f214d65220d018"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/structural.py",
+      "baseline_blob": "039759bd48416d06c4e7651bf31c1146b89b5ca6",
+      "candidate_blob": "039759bd48416d06c4e7651bf31c1146b89b5ca6"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/task.py",
+      "baseline_blob": "55b68eaa2931239839b2d047c1bcaeb2a2bff679",
+      "candidate_blob": "55b68eaa2931239839b2d047c1bcaeb2a2bff679"
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/views.py",
+      "baseline_blob": "a71671b2094bd147c188f47e8ef68114f3aef9c0",
+      "candidate_blob": "a71671b2094bd147c188f47e8ef68114f3aef9c0"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/__init__.py",
+      "baseline_blob": "7e398977f777ada7e57f7714b268d7d5f221b0dc",
+      "candidate_blob": "7e398977f777ada7e57f7714b268d7d5f221b0dc"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/arm.py",
+      "baseline_blob": "cb754efe3613877d1b13a1f886ea4fe101e33e6e",
+      "candidate_blob": "cb754efe3613877d1b13a1f886ea4fe101e33e6e"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/build.py",
+      "baseline_blob": "e013ea29bc1a2f6ff1ef50f511ea941886e2c321",
+      "candidate_blob": "e013ea29bc1a2f6ff1ef50f511ea941886e2c321"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/certs.py",
+      "baseline_blob": "d2020b95cab9720b094f3d4d0a6ce81238b2c4a8",
+      "candidate_blob": "d2020b95cab9720b094f3d4d0a6ce81238b2c4a8"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/emit.py",
+      "baseline_blob": "0f0777832ee76230327b36430ca73eb4171e1ca1",
+      "candidate_blob": "0f0777832ee76230327b36430ca73eb4171e1ca1"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/grid.py",
+      "baseline_blob": "ee193b173031ac46c0f033cf3ffa6ed117f8878f",
+      "candidate_blob": "ee193b173031ac46c0f033cf3ffa6ed117f8878f"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/kernels.py",
+      "baseline_blob": "a2cf4207c645938bca8767c11890566cdee8b7ca",
+      "candidate_blob": "a2cf4207c645938bca8767c11890566cdee8b7ca"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/masses.py",
+      "baseline_blob": "8d7028386bf64190daad1c30d0f400621b87ce76",
+      "candidate_blob": "8d7028386bf64190daad1c30d0f400621b87ce76"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/model.py",
+      "baseline_blob": "659877bab87893acbdb61928bb71b0dc3d0292b9",
+      "candidate_blob": "659877bab87893acbdb61928bb71b0dc3d0292b9"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/native/h4pcheck.cpp",
+      "baseline_blob": "78374194a2a0ba5ef6f645611091faec1557ec50",
+      "candidate_blob": "78374194a2a0ba5ef6f645611091faec1557ec50"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/native/h4point.cpp",
+      "baseline_blob": "99ae3db426d91046fef5531fba7a1be4a8a8ff0a",
+      "candidate_blob": "99ae3db426d91046fef5531fba7a1be4a8a8ff0a"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/native/h4rect.cpp",
+      "baseline_blob": "eb8d187770f23b8c7efe41f5f808bb1ddefeb78b",
+      "candidate_blob": "eb8d187770f23b8c7efe41f5f808bb1ddefeb78b"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/refenum.py",
+      "baseline_blob": "d4d6f669aafe3e93f25013529e136086effb8254",
+      "candidate_blob": "d4d6f669aafe3e93f25013529e136086effb8254"
+    },
+    {
+      "path": "src/pgm/algorithms/h4/tables.py",
+      "baseline_blob": "e794358ae577d65b662ec9d2980967ea3933492c",
+      "candidate_blob": "e794358ae577d65b662ec9d2980967ea3933492c"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/PHASE_RATES.json",
+      "baseline_blob": "c343914403170e65ead14dc8051c359d356e6c99",
+      "candidate_blob": "c343914403170e65ead14dc8051c359d356e6c99"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/PHASE_RATES_R1.json",
+      "baseline_blob": "54efb648ddfc98acf14de6c7b74d2b6c555d157c",
+      "candidate_blob": "54efb648ddfc98acf14de6c7b74d2b6c555d157c"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/__init__.py",
+      "baseline_blob": "aa2a5948a4bea93b10ab4a67ed5b9ec35759d109",
+      "candidate_blob": "aa2a5948a4bea93b10ab4a67ed5b9ec35759d109"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/check_global.py",
+      "baseline_blob": "cd76018cfe606c4697912fe116b754cd8d5f91fe",
+      "candidate_blob": "cd76018cfe606c4697912fe116b754cd8d5f91fe"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/check_joint.py",
+      "baseline_blob": "e4c759600df11a75d2a60ffe0987fc18e6be16d1",
+      "candidate_blob": "e4c759600df11a75d2a60ffe0987fc18e6be16d1"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/check_residual.py",
+      "baseline_blob": "d5866b463b19e5db5fcae5850ebf7bab21286a31",
+      "candidate_blob": "d5866b463b19e5db5fcae5850ebf7bab21286a31"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/coarse_envelope.py",
+      "baseline_blob": "50caa5bdcc93323ef06e221ab66effc670e014b4",
+      "candidate_blob": "50caa5bdcc93323ef06e221ab66effc670e014b4"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/cost_model.py",
+      "baseline_blob": "60858c9ed1fd709e6437fc2b8e26bbae769ad870",
+      "candidate_blob": "60858c9ed1fd709e6437fc2b8e26bbae769ad870"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/global_circuit.py",
+      "baseline_blob": "762fb5a6dd952b029fbcb4188b23927bed0f1611",
+      "candidate_blob": "762fb5a6dd952b029fbcb4188b23927bed0f1611"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/global_optimize.py",
+      "baseline_blob": "a2a814d757b8fdfd873508ee0954d1110ef79c0a",
+      "candidate_blob": "a2a814d757b8fdfd873508ee0954d1110ef79c0a"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/global_stream.py",
+      "baseline_blob": "6db72e72465b8a624d8f5a83c0938bc4cae05bd7",
+      "candidate_blob": "6db72e72465b8a624d8f5a83c0938bc4cae05bd7"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/grouped_envelope.py",
+      "baseline_blob": "fc3b8b674cb89e9d0811ec0db0c454d66419e514",
+      "candidate_blob": "fc3b8b674cb89e9d0811ec0db0c454d66419e514"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_optimize.py",
+      "baseline_blob": "677d580c1a6ced40a06dee9166f2ec6815b31299",
+      "candidate_blob": "677d580c1a6ced40a06dee9166f2ec6815b31299"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_proposal.py",
+      "baseline_blob": "d41743664df7c91685dc18a268e259576d540718",
+      "candidate_blob": "d41743664df7c91685dc18a268e259576d540718"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_stream.py",
+      "baseline_blob": "4a4b69f3f759894decc2368911957127b0ff9ffa",
+      "candidate_blob": "4a4b69f3f759894decc2368911957127b0ff9ffa"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_witness.py",
+      "baseline_blob": "6fe26cfe0f23b0e353709fcba8a186c0d3c689f2",
+      "candidate_blob": "6fe26cfe0f23b0e353709fcba8a186c0d3c689f2"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/lifted_decoder.py",
+      "baseline_blob": "e0affe24dcd663dbcad1ba69a4b5384031456f71",
+      "candidate_blob": "e0affe24dcd663dbcad1ba69a4b5384031456f71"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/lp_worker.py",
+      "baseline_blob": "9727f1a3b12e66a41e235eed4d7b31f1d1c8608e",
+      "candidate_blob": "9727f1a3b12e66a41e235eed4d7b31f1d1c8608e"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/pac_actions.py",
+      "baseline_blob": "9ecc154101bd7e91b70d5863a75e6af087047161",
+      "candidate_blob": "9ecc154101bd7e91b70d5863a75e6af087047161"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/reservation.py",
+      "baseline_blob": "2ad8463f5181ee63c576518f0ea08399d123c7b3",
+      "candidate_blob": "2ad8463f5181ee63c576518f0ea08399d123c7b3"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_bank.py",
+      "baseline_blob": "831f671df641b1286713af805e49779fb3eb9853",
+      "candidate_blob": "831f671df641b1286713af805e49779fb3eb9853"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_local.py",
+      "baseline_blob": "3b943552d11b82b3773235b533f84356847004f0",
+      "candidate_blob": "3b943552d11b82b3773235b533f84356847004f0"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_max_envelope.py",
+      "baseline_blob": "786425eaa5cb8b7d0d7811175bf104193725ede8",
+      "candidate_blob": "786425eaa5cb8b7d0d7811175bf104193725ede8"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_stream.py",
+      "baseline_blob": "1b9be15c6379bc03caa9e65556ab637fd20aba76",
+      "candidate_blob": "1b9be15c6379bc03caa9e65556ab637fd20aba76"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/unified_pac_planner.py",
+      "baseline_blob": "c81f8dbbcbbf00e5bbbee420b043127bb1676bb2",
+      "candidate_blob": "c81f8dbbcbbf00e5bbbee420b043127bb1676bb2"
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/unified_planner.py",
+      "baseline_blob": "b4fbc3fa97bdce94f78ac7c021966727f1ab29d0",
+      "candidate_blob": "b4fbc3fa97bdce94f78ac7c021966727f1ab29d0"
+    },
+    {
+      "path": "src/pgm/algorithms/response/__init__.py",
+      "baseline_blob": "d0cfa037d5e51f59c1511943850d5213237297aa",
+      "candidate_blob": "d0cfa037d5e51f59c1511943850d5213237297aa"
+    },
+    {
+      "path": "src/pgm/algorithms/response/checked_tilt.py",
+      "baseline_blob": "27651f2d09b61bdacfcae7363e57e3da9a9208ea",
+      "candidate_blob": "27651f2d09b61bdacfcae7363e57e3da9a9208ea"
+    },
+    {
+      "path": "src/pgm/algorithms/response/heatbath_exact.py",
+      "baseline_blob": "6da49761b8a3fa8bb8a7591ce6a394f0dd66f6f2",
+      "candidate_blob": "6da49761b8a3fa8bb8a7591ce6a394f0dd66f6f2"
+    },
+    {
+      "path": "src/pgm/algorithms/response/heatbath_native.c",
+      "baseline_blob": "0ee195c4a0455b446a2f4e803b5a1f8a52f141a8",
+      "candidate_blob": "0ee195c4a0455b446a2f4e803b5a1f8a52f141a8"
+    },
+    {
+      "path": "src/pgm/algorithms/response/heatbath_native.py",
+      "baseline_blob": "bf6b437728e98393678a1929b0a3ed70ae89c55d",
+      "candidate_blob": "bf6b437728e98393678a1929b0a3ed70ae89c55d"
+    },
+    {
+      "path": "src/pgm/algorithms/response/markov_certificate.py",
+      "baseline_blob": "2406a210ab582c70b715d23262f41e4d5172d9a0",
+      "candidate_blob": "2406a210ab582c70b715d23262f41e4d5172d9a0"
+    },
+    {
+      "path": "src/pgm/algorithms/response/response_certificate.py",
+      "baseline_blob": "12429e1ec8589cc8b93f9244e792bc4fcb47ee70",
+      "candidate_blob": "12429e1ec8589cc8b93f9244e792bc4fcb47ee70"
+    },
+    {
+      "path": "src/pgm/algorithms/response/spectral_heatbath_run.py",
+      "baseline_blob": "9527d92f321e3950f32d2a4418b7641f557e03cf",
+      "candidate_blob": "9527d92f321e3950f32d2a4418b7641f557e03cf"
+    },
+    {
+      "path": "src/pgm/algorithms/response/spectral_witness.py",
+      "baseline_blob": "8163603814b12cebe21dcd106bb57f7134661f20",
+      "candidate_blob": "8163603814b12cebe21dcd106bb57f7134661f20"
+    },
+    {
+      "path": "src/pgm/algorithms/sf/__init__.py",
+      "baseline_blob": "f263369a9a0bbea95180907d34fd1e96bb56d3ff",
+      "candidate_blob": "f263369a9a0bbea95180907d34fd1e96bb56d3ff"
+    },
+    {
+      "path": "src/pgm/algorithms/sf/check.py",
+      "baseline_blob": "1b3bf00431541bff8670e9085af9cb38fd4eb803",
+      "candidate_blob": "1b3bf00431541bff8670e9085af9cb38fd4eb803"
+    },
+    {
+      "path": "src/pgm/algorithms/sf/core.py",
+      "baseline_blob": "307791cc5395ee9a8d434097ed7602ff6a4b4860",
+      "candidate_blob": "307791cc5395ee9a8d434097ed7602ff6a4b4860"
+    },
+    {
+      "path": "src/pgm/algorithms/sf/routes.py",
+      "baseline_blob": "b6ba7fd9b7442fe74540077bc255748d71930cd4",
+      "candidate_blob": "b6ba7fd9b7442fe74540077bc255748d71930cd4"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/__init__.py",
+      "baseline_blob": "368ca5ffa8f062bfe785bd1071a9667301966741",
+      "candidate_blob": "368ca5ffa8f062bfe785bd1071a9667301966741"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/cex_build.json",
+      "baseline_blob": "62b47fea533487e33715653e55bc39a1d8158a96",
+      "candidate_blob": "62b47fea533487e33715653e55bc39a1d8158a96"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/cex_executor.py",
+      "baseline_blob": "d90ecb2cdd10cc292aaf5b0e357722a168f813d5",
+      "candidate_blob": "d90ecb2cdd10cc292aaf5b0e357722a168f813d5"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/cex_kernel.cpp",
+      "baseline_blob": "238091cf60e02d43c08e60de7da04929167c9965",
+      "candidate_blob": "238091cf60e02d43c08e60de7da04929167c9965"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/closure_scout.py",
+      "baseline_blob": "1b446f9cf98cf37219b3fda2b0da04eeb5649ef8",
+      "candidate_blob": "1b446f9cf98cf37219b3fda2b0da04eeb5649ef8"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/core.py",
+      "baseline_blob": "225e712bd0903d5add27673cf014c3c80a0f27c6",
+      "candidate_blob": "225e712bd0903d5add27673cf014c3c80a0f27c6"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/dag.py",
+      "baseline_blob": "acb16a9d1f4b26523c3cb6fd1af03b54b4ace2c4",
+      "candidate_blob": "acb16a9d1f4b26523c3cb6fd1af03b54b4ace2c4"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/forest.py",
+      "baseline_blob": "3e42277b314e6f9d231db0565190e897faa38eb0",
+      "candidate_blob": "3e42277b314e6f9d231db0565190e897faa38eb0"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/geometry.py",
+      "baseline_blob": "cddb17daa2b0624aea8feb63212b5e73685aa3dd",
+      "candidate_blob": "cddb17daa2b0624aea8feb63212b5e73685aa3dd"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/libcex_kernel.dylib",
+      "baseline_blob": "4647ca99b8ac3855ff4fd97b1bf92795bfd7ba3a",
+      "candidate_blob": "4647ca99b8ac3855ff4fd97b1bf92795bfd7ba3a"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/libstream_kernel.so",
+      "baseline_blob": "8e2da74f860403148b4a16d30cb1071b54972686",
+      "candidate_blob": "8e2da74f860403148b4a16d30cb1071b54972686"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/native_exact.py",
+      "baseline_blob": "8d940c4baa390839208f7f7f499690e48ac3e55d",
+      "candidate_blob": "8d940c4baa390839208f7f7f499690e48ac3e55d"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/planning.py",
+      "baseline_blob": "5c0424868ea52581d06e82b02b40be7ece114571",
+      "candidate_blob": "5c0424868ea52581d06e82b02b40be7ece114571"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/reduction.py",
+      "baseline_blob": "64146e061f3b8b8e2e355567ed0e2a0a374de517",
+      "candidate_blob": "64146e061f3b8b8e2e355567ed0e2a0a374de517"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream.py",
+      "baseline_blob": "57a6b57d08c6c26bf85fac746c7de2712195d56c",
+      "candidate_blob": "57a6b57d08c6c26bf85fac746c7de2712195d56c"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_build.json",
+      "baseline_blob": "f152e4b3baa48e44eaf592f696c7acbc09127f17",
+      "candidate_blob": "f152e4b3baa48e44eaf592f696c7acbc09127f17"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_float.py",
+      "baseline_blob": "0439a614fdeb1e84ade534a6c476e860f50790df",
+      "candidate_blob": "0439a614fdeb1e84ade534a6c476e860f50790df"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_kernel.cpp",
+      "baseline_blob": "fe5422de457dd986946e2fd98d159e32cdbd082f",
+      "candidate_blob": "fe5422de457dd986946e2fd98d159e32cdbd082f"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/support.py",
+      "baseline_blob": "e31b58b737fe070f524be4550db4db8f45807831",
+      "candidate_blob": "e31b58b737fe070f524be4550db4db8f45807831"
+    },
+    {
+      "path": "src/pgm/specialists/__init__.py",
+      "baseline_blob": "b1fb8d0f5d5654e5791005ae13dcc69a949ae79e",
+      "candidate_blob": "b1fb8d0f5d5654e5791005ae13dcc69a949ae79e"
+    },
+    {
+      "path": "src/pgm/specialists/cbi.py",
+      "baseline_blob": "594f6e333e5bc2d70da7aabe144e72c72d32a1de",
+      "candidate_blob": "594f6e333e5bc2d70da7aabe144e72c72d32a1de"
+    },
+    {
+      "path": "src/pgm/specialists/cqr.py",
+      "baseline_blob": "85affa443bbbeb8597b88edd868dc060ae066874",
+      "candidate_blob": "85affa443bbbeb8597b88edd868dc060ae066874"
+    },
+    {
+      "path": "src/pgm/specialists/errors.py",
+      "baseline_blob": "4463bab2a7c29e102171eac7dd3f4e7f34a9829b",
+      "candidate_blob": "4463bab2a7c29e102171eac7dd3f4e7f34a9829b"
+    },
+    {
+      "path": "src/pgm/specialists/h4a.py",
+      "baseline_blob": "bd66e4102d54e85b411267ab669214c0e2854114",
+      "candidate_blob": "bd66e4102d54e85b411267ab669214c0e2854114"
+    },
+    {
+      "path": "src/pgm/specialists/sf.py",
+      "baseline_blob": "5c4d1b2195edd518242962dbdaac005122676eff",
+      "candidate_blob": "5c4d1b2195edd518242962dbdaac005122676eff"
+    }
+  ],
+  "diff_names": [
+    "M\tREADME.md",
+    "A\tbenchmarks/external/CONDITIONAL_ROUND6_INPUT_BINDINGS.json",
+    "A\tbenchmarks/external/CONDITIONAL_ROUND6_PLAN.json",
+    "A\tbenchmarks/external/CONDITIONAL_ROUND6_PLAN.md",
+    "A\tbenchmarks/external/analyze_conditional6.py",
+    "A\tbenchmarks/external/hull_ablation6.py",
+    "A\tbenchmarks/external/replay_conditional6.py",
+    "A\tbenchmarks/external/run_conditional6.py",
+    "A\tdocumentation/conditional-bounds/IMPLEMENTATION_REVIEW.md",
+    "A\tdocumentation/conditional-bounds/INDEPENDENT_THEORY_REVIEW.md",
+    "A\tdocumentation/conditional-bounds/THEORY.md",
+    "M\tpyproject.toml",
+    "M\tsrc/pgm/__init__.py",
+    "A\tsrc/pgm/algorithms/structural/conditional_bounds.py",
+    "M\tsrc/pgm/backends/block.py",
+    "A\tsrc/pgm/backends/conditional.py",
+    "M\tsrc/pgm/policies/automatic.py",
+    "M\ttests/qualification/clean_wheel_relocation_test.py",
+    "A\ttests/test_conditional_adapter.py",
+    "A\ttests/test_conditional_benchmark6.py",
+    "A\ttests/test_conditional_bounds.py",
+    "M\ttests/test_qualification_tools.py"
+  ]
+}

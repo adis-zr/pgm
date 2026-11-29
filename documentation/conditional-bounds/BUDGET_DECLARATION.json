@@ -1,0 +1,17 @@
+{
+  "declared_utc": "2026-11-29T03:00:32Z",
+  "baseline": "9564bfd7f5e998226be9fb3c35f1aff38feb9399",
+  "total_ceiling_seconds": 7200,
+  "allocations": {
+    "development_qualification_setup": 1200,
+    "all_marginal": 4000,
+    "query": 1600,
+    "analysis_packaging_restore": 400
+  },
+  "predeclaration_disclosure": "Read-only failure analysis, floating diagnostics and exact prototype were exploratory and not scored. Agent focused control runs (24 tests, reported 0.20 seconds; earlier 7 tests 0.18 seconds) preceded this receipt. No primary cell has run. Both negative and positive development runs will be retained. Implementation labor is not inference compute.",
+  "primary_phase_order": [
+    "query",
+    "all_marginal"
+  ],
+  "phase_order_note": "Recorded after qualification and before setup/freeze/scoring; both matrices freeze before the first scored cell."
+}
