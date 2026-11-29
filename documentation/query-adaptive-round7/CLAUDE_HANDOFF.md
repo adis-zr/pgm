@@ -16,20 +16,19 @@ use the user's existing records when available, and identify actual absences.
 
 ## 0. Delivery identity
 
-**Assembly note:** the delivery assembler must resolve the `TBD_...` fields below
-from committed identities before shipping this handoff. The receiving executor
-must not interpret unresolved placeholders as authorization to guess a commit or
-an evidence location.
+The delivery tip is recorded in the outer authenticated `IDENTITY.json`; this
+committed document deliberately does not contain its own commit hash.
 
 | Item | Identity |
 |---|---|
 | Published prerequisite | `b26959890dcf75c1fa72f822d31482655d4dad39` |
-| Qualified and scored implementation | `TBD_QUALIFIED_SCORED_COMMIT` |
-| Delivery tip | `TBD_DELIVERY_COMMIT` |
-| Bundle ref | `TBD_BUNDLE_REF` |
+| Qualified production implementation | `c85b1dd4a85234b27d5136956b4a7dd6779e45af` |
+| Frozen scored source and harness | `65da3e1779d52890d552f5e55b94da3f8048e8d6` |
+| Delivery tip | Exact `delivery_commit` in authenticated outer `IDENTITY.json` |
+| Bundle ref | `refs/heads/feat/query-projected-stream` |
 | Package version | `0.3.2` |
 | Automatic policy provenance | `structural-portfolio-8` |
-| Evidence cohort directories | `TBD_EVIDENCE_COHORT_DIRECTORIES` |
+| Evidence cohort directories | `runs/all_marginal`, `runs/query`, `runs/unseen` |
 
 Full commit IDs, bundle and archive hashes, member hashes, source/harness
 identities, native artifact provenance, and cohort identities are bound by the
@@ -59,7 +58,7 @@ the packet report, the manifests, and
    scored commit substituted:
 
    ```sh
-   git diff --exit-code TBD_QUALIFIED_SCORED_COMMIT..HEAD -- \
+   git diff --exit-code 65da3e1779d52890d552f5e55b94da3f8048e8d6..HEAD -- \
      src tests benchmarks research pyproject.toml
    ```
 
@@ -88,7 +87,7 @@ python benchmarks/external/replay_query_projection7.py \
 Use a distinct empty output directory for each cohort, outside both source and
 evidence. The helper verifies frozen harness bytes, relocates input bindings,
 rejects reads through the creator's old source roots, and reconstructs
-`ANALYSIS.json`, `PAIRS.csv`, and `REPORT.md` from raw records.
+`ANALYSIS.json`, `PAIRS.csv`, `REPORT.md`, and `CONTRACTS.csv` from raw records.
 
 Its exit codes are meaningful:
 
@@ -199,6 +198,12 @@ Use the built wheel in a fresh environment outside both checkouts, with
    must not receive an EXACT label merely because the algorithm enumerates all
    assignments; the actual numerical certificate determines the label.
 
+The evidence includes `wheel_query_check.py`, an independently enumerated K2,3
+query smoke. Copy it into new scratch before execution: it writes its fixture
+and result beside itself. Never run that writer inside the authenticated
+evidence directory. Run the copied script with the installed-wheel interpreter
+and `python -I`, using a fresh external native cache.
+
 If a labelled development smoke of an exposed external anchor is useful, use
 the exact model/evidence hashes and query/contract from the frozen manifest.
 Keep its outcome and timing separate from the archived benchmark. A slower Mac
@@ -229,9 +234,15 @@ inputs and held-out model bytes separate. Do not infer broad libDAI dominance
 from one route gain, turn BP convergence into a certificate, or describe archive
 replay as a Mac benchmark.
 
-## 6. Publication after the user's instruction
+## 6. Release hold and any later publication
 
-After qualification and a user instruction to publish the reviewed delivery,
+This packet has a frozen full-suite release HOLD because partial certified
+outputs regress. A successful Mac qualification or faithful replay does not
+clear that hold. Do not merge or push this packet as an eligible release.
+A separate, explicitly recorded resolution and user publication instruction
+are required; preserve the original HOLD in all cases.
+
+If that later resolution and publication instruction are given,
 recheck local main, freshly fetched origin/main, and the live remote head against
 the prerequisite. Recheck the exact delivery tip, ancestry, clean canonical
 checkout, and documentation-only post-score diff. Import the authenticated

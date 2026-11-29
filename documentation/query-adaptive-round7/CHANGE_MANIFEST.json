@@ -1,0 +1,60 @@
+{
+  "baseline": "b26959890dcf75c1fa72f822d31482655d4dad39",
+  "scored": "65da3e1779d52890d552f5e55b94da3f8048e8d6",
+  "qualified_production": "c85b1dd4a85234b27d5136956b4a7dd6779e45af",
+  "changed_production": [
+    {
+      "path": "pyproject.toml",
+      "before": "8f5d244c387614ba3aa438cd2fde92a681974b59",
+      "after": "10ef1b3fdb08f44fd53a60bc20a1275b83d27e0a"
+    },
+    {
+      "path": "src/pgm/__init__.py",
+      "before": "0bddd189e0b1bc813bb3935781cb4b772ba59fce",
+      "after": "87b267c1addb90934e9d8961872b7295b91d62ef"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/core.py",
+      "before": "225e712bd0903d5add27673cf014c3c80a0f27c6",
+      "after": "82e055e21b2062feb189291ffedff45275328003"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_float.py",
+      "before": "0439a614fdeb1e84ade534a6c476e860f50790df",
+      "after": "940930533ed61d9e1e138aaecafea91f936cc836"
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_kernel.cpp",
+      "before": "fe5422de457dd986946e2fd98d159e32cdbd082f",
+      "after": "bb72fea6b54edc2b3ea82417abbc92beba53b282"
+    },
+    {
+      "path": "src/pgm/backends/structural.py",
+      "before": "edb056b102ff617040fc59dd2cb340dab1f4b2a7",
+      "after": "57e83281b6e6d1ad8c94ece27b2e6221971eb957"
+    },
+    {
+      "path": "src/pgm/planning/features.py",
+      "before": "bc2d3a451c713af925f4c9f04531c18a6aada74f",
+      "after": "f1eca658c9b83eedec2dadf563f06fc9dbc7bc59"
+    },
+    {
+      "path": "src/pgm/planning/stream_cost.py",
+      "before": null,
+      "after": "0e47a403fa8dc5c9884ffddc100bf41ee387e84c"
+    },
+    {
+      "path": "src/pgm/policies/automatic.py",
+      "before": "a5f42cc2e121e6e3b6b30e3b885c50fc4f2b2b61",
+      "after": "b8064f13863a5ea3f48e780de8e39dac47ece5dd"
+    }
+  ],
+  "preexisting_algorithm_specialist_files": 113,
+  "unchanged_algorithm_specialist_files": 110,
+  "changed_algorithm_specialist_files": [
+    "src/pgm/algorithms/structural/core.py",
+    "src/pgm/algorithms/structural/stream_float.py",
+    "src/pgm/algorithms/structural/stream_kernel.cpp"
+  ],
+  "source_after_qualification_unchanged": true
+}

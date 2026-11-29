@@ -1,0 +1,711 @@
+{
+  "overall": "PASS_WITH_RETAINED_ENVIRONMENT_FAILURE",
+  "production_commit": "c85b1dd4a85234b27d5136956b4a7dd6779e45af",
+  "original_qualification_sha256": "6cab704f60d3dd97304ebc47aab462056e9222f6476b841b34dd66ad6a0032fe",
+  "original_qualification_status": "FAIL",
+  "original_failed_steps": [
+    "08_wheel_build",
+    "09_clean_wheel_relocation"
+  ],
+  "reason": "Build dependency setuptools missing in restored test environment. Installed build dependencies and reran only wheel build and enforcing relocation; originals retained.",
+  "supplement_receipts": {
+    "wheel_build_retry": {
+      "exit": 0,
+      "log_sha256": "6ce1f1eaca3b2868b17d9cddd63b3718a7957660fc413869ca80de448eeb3b0d"
+    },
+    "wheel_relocation": {
+      "exit": 0,
+      "log_sha256": "542cf1f25478b092384e6ec206e3113fcfa576d6a6ada8e7152bf51871b665b6"
+    },
+    "harness_final_controls": {
+      "exit": 0,
+      "log_sha256": "e157b95fdf795e537a248374f2eb106d9cccddffe8cd8bc87813db7dbc313feb"
+    },
+    "harness_and_h4_controls": {
+      "exit": 0,
+      "log_sha256": "a488a6ea4d2293f6241cffd3d18daea6270a9741ca95d0278703e1ece247c844"
+    }
+  },
+  "numerical_tests": {
+    "summary": "726 passed, 7 skipped, 47 subtests passed in 26.73s",
+    "collection_errors": 0,
+    "blocked_skips": [
+      "SKIPPED [1] tests/specialists/test_cbi_conformance.py:272: BLOCKED: private CBI counterexample packet absent: /workspace/scratch/226d1e4428b0/query-adaptive7/qualified-source/research/runs/mdi_2026-10-28/CBI_LIBRARY_2026-11-06/repair_2026-11-06/counterexamples.json (set CBI_COUNTEREXAMPLES)",
+      "SKIPPED [3] tests/specialists/test_h4a_review2.py:26: BLOCKED: private H4 packet file absent: /workspace/scratch/226d1e4428b0/query-adaptive7/qualified-source/research/docs/h4-arithmetic-contract-2026-10-27/inputs/SMALL_FIXTURES.json (set H4A_PACKET)",
+      "SKIPPED [2] tests/specialists/test_h4a_review2.py:26: BLOCKED: private H4 packet file absent: /workspace/scratch/226d1e4428b0/query-adaptive7/qualified-source/research/docs/h4-arithmetic-contract-2026-10-27/inputs/FROZEN_NODES.json (set H4A_PACKET)"
+    ],
+    "blocked_test_instances": 6,
+    "failed": []
+  },
+  "parity": "IDENTICAL",
+  "dgp10": {
+    "all_ok": true,
+    "n_ok": 12,
+    "n": 12
+  },
+  "oracle": {
+    "all_ok": true,
+    "gate": "PASS",
+    "models": 9,
+    "nonvacuous": 7
+  },
+  "inherited": {
+    "counts": {
+      "BLOCKED": 51,
+      "PORTABLE": 39
+    },
+    "classification": "PORTABLE = passed; BLOCKED = failed with a declared private dependency absent (preflight) or validated missing-path evidence; FAILED = failed with dependencies present; TIMEOUT"
+  },
+  "blocked": {
+    "inherited_controls": 51,
+    "specialist_tests": 6,
+    "specialist_skip_lines": 3,
+    "note": "blocked = declared private-record dependencies absent on this host; specialist_tests counts test INSTANCES (pytest aggregates skip lines); listed per item in BLOCKED_CONTROLS.json and the pytest log"
+  },
+  "harness_tests": "33 passed",
+  "h4_native_preflight": "executed successfully in supplemental test_h4_migration run",
+  "wheel_sha256": "f1a44eb67054ef822f4afe4f38c2207f68941ff7d0f89e7ccad5353347207871",
+  "wheel_relocation": "PASS",
+  "notes": [
+    "No numerical source change after c85b1dd",
+    "Original qualification FAIL is preserved rather than rewritten",
+    "Installed wheel under python -I outside repositories executes a projected query and encloses independently enumerated truth."
+  ],
+  "installed_wheel_query": {
+    "all_ok": true,
+    "module": "/workspace/scratch/226d1e4428b0/query-adaptive7/wheel-smoke-venv/lib/python3.12/site-packages/pgm/__init__.py",
+    "version": "0.3.2",
+    "wall_s": 1.0319414699999925,
+    "result": {
+      "api_version": "1",
+      "policy": "automatic",
+      "policy_version": "structural-portfolio-8",
+      "policy_record": {
+        "policy": "automatic",
+        "policy_version": "structural-portfolio-8",
+        "backends": [
+          "structural",
+          "block",
+          "quotient",
+          "response"
+        ],
+        "risk_shares": {
+          "structural": "0",
+          "block": "1/2",
+          "quotient": "1/4",
+          "response": "1/4"
+        },
+        "native_rows_per_second": 20000000,
+        "needs_forecast": true,
+        "conditional_range_fallback": {
+          "trigger": "block NUMERIC_RANGE_REFUSED with zero published coordinates; automatic and non-exact requests only",
+          "method": "exact conditional odds envelopes and one-neighbor box-simplex expectation bounds",
+          "max_seconds": 2.0,
+          "remaining_share": 0.25,
+          "max_memory_bytes": 67108864,
+          "max_passes": 1,
+          "risk": "deterministic; existing prospective PAC allocations unchanged"
+        },
+        "query_adaptation": "global forward normalization retained; reverse ancestor closure and recovery target requested variables; confidence allocation fixed before observations; no implicit contract relaxation",
+        "query_cost": "native units ceil((full forward volume + selected reverse volume)/2); unchanged full memory estimate; scheduling forecast only",
+        "stream_query_cost": "legacy component units rescaled by retained/full native add+mul count; source preparation and global normalization retained, rate unchanged; full workspace plus mask/counters admitted; no runtime guarantee",
+        "exact_contraction_admission": "explicit native order admitted against its actual attempt allowance and memory forecast; deterministic rounding enclosures, not a strict exact label",
+        "native_order_refinement": "bounded weighted-min-fill competition after admission; same physical native work/memory units; incumbent retained on optional refusal",
+        "source_dag_fallback": "original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",
+        "support_scout": {
+          "max_seconds": 0.5,
+          "remaining_fraction": 0.05,
+          "eligibility": "evidence-compatible positive support omits a free state or is a bijective pair",
+          "scope": "scheduling heuristic; reduced execution requires independent plan admission"
+        },
+        "compression_precedence": "after the incumbent block attempt, using the remaining request allowance"
+      },
+      "outcome": "COMPLETE",
+      "guarantee": "DETERMINISTIC",
+      "input": "/workspace/scratch/226d1e4428b0/query-adaptive7/wheel_bipartite.uai",
+      "binding": {
+        "model_sha256": "a410f3bdb199802e5e1f5c1e3a3df031055ed2da694bd7301651c8fcd66c8c9a",
+        "evidence_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+      },
+      "epsilon": "1/200",
+      "delta": "0",
+      "mode": "deterministic",
+      "seed": 1,
+      "K": 2,
+      "published": 2,
+      "answers": [
+        {
+          "var": 3,
+          "variable": 3,
+          "state": 0,
+          "guarantee": "DETERMINISTIC",
+          "lo": "3713465809513277469647610782899/14221376576973132326282766263475",
+          "hi": "371346580951344769079760342175/1422137657697323021746101551104",
+          "point": "1286458710459799956742131249775316670083944679/4926722019442438359225457390390204114875187200",
+          "source": {
+            "backend": "structural",
+            "attempt": 0
+          }
+        },
+        {
+          "var": 3,
+          "variable": 3,
+          "state": 1,
+          "guarantee": "DETERMINISTIC",
+          "lo": "1050791076745978252666341208929/1422137657697323021746101551104",
+          "hi": "10507910767459854856635155480576/14221376576973132326282766263475",
+          "point": "3640263308982638402483326140614887444791242521/4926722019442438359225457390390204114875187200",
+          "source": {
+            "backend": "structural",
+            "attempt": 0
+          }
+        }
+      ],
+      "positive_mass_witness": true,
+      "backend": "structural",
+      "last_attempted_backend": "structural",
+      "publication_sources": [
+        {
+          "attempt": 0,
+          "backend": "structural",
+          "published": 2
+        }
+      ],
+      "attempts": [
+        {
+          "backend": "structural",
+          "allowance_fraction": 1.0,
+          "structural_route": "stream",
+          "reason": "admitted query-projected binary bipartite stream; global normalization retained",
+          "configuration": {
+            "query_stream_projection": true,
+            "query_stream_forecast": {
+              "components": [
+                {
+                  "full_arithmetic": 138,
+                  "retained_arithmetic": 102,
+                  "full_scheduling_units": 20,
+                  "projected_scheduling_units": 15,
+                  "requested_a": 0,
+                  "requested_b": 1,
+                  "configurations": 4,
+                  "full_component": false
+                }
+              ],
+              "query_variables": [
+                3
+              ],
+              "full_arithmetic": 138,
+              "retained_arithmetic": 102,
+              "full_scheduling_units": 20,
+              "projected_scheduling_units": 15,
+              "native_memory_bytes": 3293,
+              "native_admissible": true,
+              "source_preparation": "unchanged",
+              "memory": "full workspace plus query mask and counters",
+              "role": "scheduling heuristic from physical arithmetic ratio; not a time or accuracy guarantee"
+            }
+          },
+          "delta": "0",
+          "started_s": 1852.495321223,
+          "allowance_s": 4.848891988999867,
+          "outcome": "PARTIAL",
+          "peak_tree_rss_bytes": 189030400,
+          "wall_s": 1.0007756979998703,
+          "cleanup": {
+            "supervisor_alive_at_entry": false,
+            "receipt_established": true,
+            "groups": [],
+            "killed": [],
+            "unresolved": [],
+            "identity_refused": []
+          },
+          "returncode": 0,
+          "supervisor_receipt": {
+            "kind": "RECEIPT",
+            "jid": "0-structural|20261129T164038Z|6",
+            "scope": "public-api",
+            "job": "0-structural",
+            "start_utc": "2026-11-29T16:40:38Z",
+            "end_utc": "2026-11-29T16:40:39Z",
+            "parent_jid": null,
+            "wall_s": 0.9369592969999303,
+            "returncode": 0,
+            "outcome": "COMPLETED",
+            "outcome_before_cleanup": "COMPLETED",
+            "cleanup_unresolved": false,
+            "descendants_after_leader_exit": 0,
+            "survivor_details": null,
+            "survivor_detect_utc": null,
+            "survivor_leader_returncode": null,
+            "survivor_detect_wall_s": null,
+            "group_empty_at_receipt": true,
+            "nested_groups_registered": 0,
+            "nested_groups_killed": 0,
+            "nested_groups_live_at_receipt": 0,
+            "nested_receipts_written_by_parent": 0,
+            "nested_live": [],
+            "owner_dir": "/tmp/pgm-infer-fvqrs6kq/api-8b0806854fb3457bae22dfa460fe75a7.jsonl.owned/0-structural_20261129T164038Z_6",
+            "launch_error": null,
+            "error": null,
+            "pending_signal": null,
+            "peak_tree_rss_bytes": 162381824,
+            "rss_samples": 90,
+            "sampling_interval_s": 0.01,
+            "mem_cap_gib": 3.0,
+            "mem_overshoot_bytes": 0,
+            "timeout_s": 4.848891988999867,
+            "deadline_monotonic": 1857.3442132119999,
+            "pid": 7,
+            "pgid": 7,
+            "enforcement": "sampled process-tree RSS (best effort, not an allocator cap); SIGKILL of RECORDED groups only (membership re-checked at signal time) on threshold, the earlier of relative timeout + grace and an explicit absolute work-stop deadline, supervisor signal, survivors after the leader's exit or registered nested groups still alive; cancellation deferred across the launch boundary; completion = every owned group empty; wall measured after cleanup"
+          },
+          "published": 2,
+          "guarantee": "PARTIAL",
+          "mechanism": {
+            "route": "structural",
+            "structural_route": "stream",
+            "stats": {
+              "reduction": {
+                "source_entries_read": 24,
+                "initial_positive_rows": 24,
+                "support_rows_visited": 24,
+                "states_removed": 0,
+                "aliases": 0,
+                "alias_rows_visited": 0,
+                "scalar_factors_cancelled": 0,
+                "incidence_entries_built": 12,
+                "dense_entries_materialized": 24,
+                "arc_passes": 1,
+                "initial_arc_forced_beyond_evidence": 0,
+                "forced_original_variables_beyond_evidence": 0,
+                "remaining_variables": 5,
+                "elapsed_s": 0.0002680539998891618
+              },
+              "split_s": 0.0066207200000008015,
+              "total_s": 0.8795565990001251,
+              "components": [
+                {
+                  "variables": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "route": "stream",
+                  "discovery": [
+                    {
+                      "kind": "support",
+                      "stats": {
+                        "order_pair_visits": 20,
+                        "order_capped": false,
+                        "planning_s": 4.5449000026565045e-05,
+                        "scalar_forecast": 415,
+                        "dense_bag_rows": 30,
+                        "peak_bag": 8
+                      }
+                    },
+                    {
+                      "kind": "stream",
+                      "conditioned_variables": 2,
+                      "scalar_forecast": 200
+                    },
+                    {
+                      "candidate_selection": "minimum scalar forecast; not a bit-work or global optimum",
+                      "candidates": [
+                        [
+                          415,
+                          "support"
+                        ],
+                        [
+                          200,
+                          "stream"
+                        ]
+                      ],
+                      "planning_wall_s": 9.751700008564512e-05
+                    }
+                  ],
+                  "execution_wall_s": 0.8724208920000365,
+                  "stats": {
+                    "solver": "certified_binary64_product_tree_stream",
+                    "build_s": 0.8702134249999744,
+                    "configurations": 4,
+                    "adds": 20,
+                    "mults": 82,
+                    "tree_updates": 21,
+                    "source_conversions_checked": 34,
+                    "recognition_s": 0.00016152300008798193,
+                    "conversion_s": 0.0003187209999850893,
+                    "execution_s": 4.748200012727466e-05,
+                    "publication_s": 4.678999994212063e-05,
+                    "source_entries_validated": 24,
+                    "sliced_entries": 24,
+                    "denominator_lcm_steps": 24,
+                    "denominator_clear_divisions": 24,
+                    "denominator_clear_multiplications": 24,
+                    "parallel_factor_multiplications": 0,
+                    "graph_vertices": 5,
+                    "graph_edges": 6,
+                    "components": 1,
+                    "conditioning_configurations_planned": 4,
+                    "query_projection": true,
+                    "query_variables": [
+                      3
+                    ],
+                    "recovered_variables": [
+                      3
+                    ],
+                    "recovery_counter_scope": "completed components",
+                    "recovery_adds": 4,
+                    "numerator_mults": 8,
+                    "suffix_mults": 4,
+                    "full_recovery_adds": 16,
+                    "full_recovery_mults": 36,
+                    "omitted_recovery_adds": 12,
+                    "omitted_recovery_mults": 24,
+                    "native_event_counter_bound": 312,
+                    "native_allocation_bound_bytes": 3293,
+                    "elapsed_s": 0.8711348839999573
+                  },
+                  "certificate": {
+                    "method": "current-leaf product trees, per-operation error exponents, runtime range guards",
+                    "components": [
+                      {
+                        "conditioned": [
+                          0,
+                          1
+                        ],
+                        "independent": [
+                          2,
+                          3,
+                          4
+                        ],
+                        "normalizer_float": 2.804671999999999,
+                        "normalizer_exponent": 31,
+                        "numerator_exponents": [
+                          0,
+                          0,
+                          0,
+                          31,
+                          0
+                        ],
+                        "max_delta": "31/4503599627370496",
+                        "configurations": 4,
+                        "recovered_variables": [
+                          3
+                        ],
+                        "query_projection": "Only numerator recovery is projected; all component mass and source checks retained."
+                      }
+                    ],
+                    "build": {
+                      "source_sha256": "ede82d302c674b26a794afba0f4871967ba7b21c6632ed37481c24aeacb1f074",
+                      "binary_sha256": "157e4edad7d9ae1bff41b889b4d8543917d6ce2c7078f2808e9e7bd7c589b3c5",
+                      "compiler_flags": [
+                        "-O3",
+                        "-std=c++17",
+                        "-shared",
+                        "-fPIC",
+                        "-fno-fast-math",
+                        "-ffp-contract=off",
+                        "-frounding-math"
+                      ],
+                      "loaded_binary_path": "/workspace/scratch/226d1e4428b0/query-adaptive7/wheel_query_native/structural/stream_157e4edad7d9ae1bff41b889b4d8543917d6ce2c7078f2808e9e7bd7c589b3c5.so",
+                      "loader_binding": "immutable binary SHA256 pathname; bytes verified before dlopen"
+                    },
+                    "independent_numeric_replay_performed": false,
+                    "clock_contract": "Linux CLOCK_MONOTONIC absolute deadline from Python, checked before/during construction and stream and after completion; wrapper final deadline remains authoritative.",
+                    "input_gauge": "Each exact merged unary/pair is divided by its positive maximum; these constants cancel from normalized marginals.",
+                    "cost": "Source validation/clearing/graph recognition + exact gauge/conversion checks + O(m*n+(n*log(m+1)+m+n)*2**m) binary64 work per component + exact-rational publication. Dense missing-edge identity slots are charged O(m*n). External parser and separate verifier are caller costs."
+                  }
+                }
+              ],
+              "root_discovery": [
+                {
+                  "kind": "representation_selection",
+                  "chosen": "reduced_components",
+                  "identity_forecast": null,
+                  "reduced_forecast": 200,
+                  "selection_scope": "heuristic scalar forecast; all discovery charged"
+                }
+              ],
+              "query_projection": {
+                "original_variables": [
+                  3
+                ],
+                "reduced_variables": [
+                  3
+                ],
+                "component_mass_checks": "all components retained"
+              }
+            },
+            "certificate": null,
+            "reduction_certificate": {
+              "state_removals": [],
+              "aliases": [],
+              "positive_scalar_rule": "positive source-dependent constants cancel in normalized queries"
+            },
+            "decoder": [
+              {
+                "kind": "alias",
+                "variable": 0,
+                "state_map": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "kind": "alias",
+                "variable": 1,
+                "state_map": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "kind": "alias",
+                "variable": 2,
+                "state_map": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "kind": "alias",
+                "variable": 3,
+                "state_map": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "kind": "alias",
+                "variable": 4,
+                "state_map": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "normalizer": "not supplied by this marginal-only adapter"
+          },
+          "worker_wall_s": 0.881699889,
+          "worker_timings": {
+            "source_parse_s": 0.00019294100002298364,
+            "adapter_s": 0.8810817979999683,
+            "normalization_s": 0.00010748199997578922
+          },
+          "cleanup_final": {
+            "supervisor_alive_at_entry": false,
+            "receipt_established": true,
+            "groups": [],
+            "killed": [],
+            "unresolved": [],
+            "identity_refused": []
+          },
+          "stderr_tail": "{\"job\": \"0-structural\", \"wall_s\": 0.937, \"rc\": 0, \"outcome\": \"COMPLETED\", \"peak_MB\": 162.4, \"survivors\": 0, \"survivor_details\": null, \"nested\": {\"registered\": 0, \"killed\": 0, \"live_at_receipt\": 0, \"receipts_written_by_parent\": 0}}\n",
+          "accepted": true
+        }
+      ],
+      "requested_budget_s": 5,
+      "memory_mib": 3072,
+      "risk_allocations": {
+        "structural": "0",
+        "block": "0",
+        "quotient": "0",
+        "response": "0"
+      },
+      "error": null,
+      "planning": {
+        "kind": "MARKOV",
+        "source_kind": "MARKOV",
+        "max_cardinality": 2,
+        "maxcard": 2,
+        "binding": {
+          "model_sha256": "a410f3bdb199802e5e1f5c1e3a3df031055ed2da694bd7301651c8fcd66c8c9a",
+          "evidence_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        },
+        "source_bytes": 117,
+        "evidence_bytes": 0,
+        "n_factors": 6,
+        "source_entries": 24,
+        "effective_entries": 24,
+        "max_table_entries": 4,
+        "max_input_bits_estimate": 8,
+        "hard_zero_entries": 0,
+        "zero_fraction": 0.0,
+        "support_reduction_hint": false,
+        "support_restricted_factors": 0,
+        "support_bijective_factors": 0,
+        "support_hint_evaluated": true,
+        "support_hint_refusal": null,
+        "support_hint_peak_bytes": 416836,
+        "max_arity": 2,
+        "max_effective_arity": 2,
+        "forest_factor_graph": false,
+        "pairwise_forest": false,
+        "effective_pairwise": true,
+        "component_sizes": [
+          5
+        ],
+        "binary_pairwise": true,
+        "binary_pairwise_bipartite": true,
+        "bipartition_sizes": [
+          [
+            2,
+            3
+          ]
+        ],
+        "stream_work": 200,
+        "stream_native_admissible": true,
+        "simple_edges": 6,
+        "stream_native_memory_bytes": 3264,
+        "stream_native_event_bound": 312,
+        "stream_query_forecast": {
+          "components": [
+            {
+              "full_arithmetic": 138,
+              "retained_arithmetic": 102,
+              "full_scheduling_units": 20,
+              "projected_scheduling_units": 15,
+              "requested_a": 0,
+              "requested_b": 1,
+              "configurations": 4,
+              "full_component": false
+            }
+          ],
+          "query_variables": [
+            3
+          ],
+          "full_arithmetic": 138,
+          "retained_arithmetic": 102,
+          "full_scheduling_units": 20,
+          "projected_scheduling_units": 15,
+          "native_memory_bytes": 3293,
+          "native_admissible": true,
+          "source_preparation": "unchanged",
+          "memory": "full workspace plus query mask and counters",
+          "role": "scheduling heuristic from physical arithmetic ratio; not a time or accuracy guarantee"
+        },
+        "physical_volume": {
+          "order": [
+            2,
+            3,
+            0,
+            1,
+            4
+          ],
+          "sum_product": 26,
+          "max_product": 8,
+          "sum_output": 15,
+          "max_output": 4,
+          "source_entries": 24,
+          "states": 10,
+          "native_bytes_estimate": 67121494,
+          "order_heuristic": "min_product",
+          "order_search": {
+            "score_evaluations": 12,
+            "fill_pair_visits": 0,
+            "heap_capacity": 11,
+            "peak_heap_entries": 8,
+            "heap_rebuilds": 0
+          },
+          "note": "scope-only physical forecast; not a support-size or runtime certificate",
+          "full_sum_product": 30,
+          "forward_volume": 30,
+          "selected_reverse_volume": 22,
+          "query_reverse_buckets": 4,
+          "query_variables": [
+            3
+          ],
+          "query_work_note": "forward-equivalent scheduling units: ceil((full forward + selected reverse)/2); heuristic only; full memory retained"
+        },
+        "forecast_refusal": null,
+        "native_forecast": {
+          "order": [
+            2,
+            3,
+            0,
+            1,
+            4
+          ],
+          "sum_product": 26,
+          "max_product": 8,
+          "sum_output": 15,
+          "max_output": 4,
+          "source_entries": 24,
+          "states": 10,
+          "native_bytes_estimate": 67121494,
+          "order_heuristic": "min_product",
+          "order_search": {
+            "score_evaluations": 12,
+            "fill_pair_visits": 0,
+            "heap_capacity": 11,
+            "peak_heap_entries": 8,
+            "heap_rebuilds": 0
+          },
+          "note": "scope-only physical forecast; not a support-size or runtime certificate",
+          "full_sum_product": 30,
+          "forward_volume": 30,
+          "selected_reverse_volume": 22,
+          "query_reverse_buckets": 4,
+          "query_variables": [
+            3
+          ],
+          "query_work_note": "forward-equivalent scheduling units: ceil((full forward + selected reverse)/2); heuristic only; full memory retained"
+        },
+        "native_work": 52,
+        "native_forecast_memory_bytes": 67121494,
+        "inspection_memory_estimate_bytes": 422424,
+        "inspection_s": 0.0005909809999593563,
+        "query_contract": {
+          "requested_coordinates": 2,
+          "requested_variables": 1,
+          "unobserved_variables": 5,
+          "explicit_subset": true,
+          "epsilon": "1/200",
+          "delta": "0",
+          "mode": "deterministic",
+          "global_positive_mass_required": true
+        }
+      },
+      "max_published_radius": 5.086003549087208e-15,
+      "dispatch": [
+        {
+          "backend": "structural",
+          "reason": "admitted query-projected binary bipartite stream; global normalization retained",
+          "allowance_fraction": 1.0,
+          "structural_route": "stream",
+          "attempted": true
+        },
+        {
+          "backend": "block",
+          "reason": "accepted reductions, contraction and certified residual stream",
+          "allowance_fraction": 1.0,
+          "structural_route": "auto",
+          "attempted": false
+        },
+        {
+          "backend": "quotient",
+          "reason": "checked quotient alternative after an early refusal",
+          "allowance_fraction": 1.0,
+          "structural_route": "auto",
+          "attempted": false
+        }
+      ],
+      "phase_timings": {
+        "inspection_s": 0.0006023079999977199,
+        "planning_s": 2.4117000066326e-05,
+        "attempts_s": 1.0010774239999591,
+        "publication_s": 0.00013019600010011345
+      },
+      "wall_s": 1.002267067000048,
+      "hard_deadline_respected": true
+    },
+    "truth": [
+      "11443/43823",
+      "32380/43823"
+    ]
+  },
+  "qualifications_are_same_source": true
+}
