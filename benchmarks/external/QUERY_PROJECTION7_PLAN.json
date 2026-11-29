@@ -1,0 +1,123 @@
+{
+  "arms": [
+    "BASE_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "baseline_commit": "b26959890dcf75c1fa72f822d31482655d4dad39",
+  "budget": {
+    "all_marginal_seconds": 4200,
+    "analysis_packaging_restore_seconds": 600,
+    "contingency_seconds": 600,
+    "development_qualification_setup_seconds": 1800,
+    "query_seconds": 3600,
+    "total_ceiling_seconds": 12000,
+    "unseen_seconds": 1200
+  },
+  "contract": {
+    "delta": "1/1000000",
+    "epsilon": "1/200",
+    "grace_seconds": 0,
+    "memory_mib": 3072,
+    "outer_seconds": 20,
+    "pgm_seconds": 19.5
+  },
+  "execution": "Serial fresh processes. Clean detached committed roots and native identities checked before and after every cell. No code/plan mutation during freeze. Failed/superseded receipts retained and charged; prospective phase reallocation only.",
+  "expected_cells": 488,
+  "exposure": "61 inherited external tasks and60 inherited query contracts are exposed. Ten held-out external models in known families are selected by immutable outcome-blind hashes; their results are reported separately.",
+  "jt_exact_algorithm": {
+    "agreement": "Numerical JT agreement uses the existing 5e-10 serialization allowance; it does not promote JT points to certified truth or change public proof labels.",
+    "baseline_missing_provenance": "Infer only an unambiguous sole publishing attempt; otherwise UNKNOWN. Never silently classify an old mixed result.",
+    "classes": [
+      "STRICT_EXACT",
+      "EXACT_ALGORITHM_ENCLOSURE",
+      "DETERMINISTIC_APPROXIMATION",
+      "PAC",
+      "MIXED",
+      "UNKNOWN",
+      "NO_PUBLICATION"
+    ],
+    "cohort": "Both-repeat full mutual completions against qualified LIBDAI_JT, with every non-evidence candidate row source bound to an exact mathematical algorithm in each repeat. Classify from producing attempts.mechanism, never the last attempted backend or DETERMINISTIC alone.",
+    "exact_algorithm_enclosure": "Known exact mathematical contraction/structural/source-DAG/signed/ancestral/layered route with deterministic numerical or model-normalization enclosures; distinct from approximate inference and PAC.",
+    "primary_arm": "PGM_AUTOMATIC",
+    "secondary_arm": "BASE_AUTOMATIC",
+    "statistics": "For full mutuals and each actual algorithm class: cohort identities, per-repeat median and geometric mean candidate/JT ratio, p90/max/tail ratios >10 and >100, median/max absolute excess seconds, full per-task ratio and additive overhead. Report unknown/excluded denominators.",
+    "strict_exact": "All original rows are zero-width EXACT; do not infer rational arithmetic implementation merely from a public exact value.",
+    "typical_same_order": "SUPPORTED only with a nonempty eligible cohort and median candidate/JT supervised end-to-end wall <=10 in EACH repeat. Report INCOMPLETE if matrix incomplete, INCONCLUSIVE if no eligible cohort, otherwise NOT_SUPPORTED. No mandatory speed win."
+  },
+  "mechanism": {
+    "ablation": "PGM_UNPROJECTED keeps query, risk, public API and contract, but disables numerator projection in the physical forecast and native execution. The same source otherwise executes.",
+    "production": "Compute global partition mass unchanged; compute marginal numerators only for requested variables, with the same certified enclosure arithmetic. Query-aware physical-work forecasting uses those targets.",
+    "success": "On at least one frozen target in both repeats, checked native execution visits every recorded component configuration and reduces numerator recovery, with denominator preservation established by independent differential controls, and the candidate either completes where unprojected fails or meets the fixed material end-to-end gain rule. Report execution savings, admission changes and inference gains separately; no mechanism claim from output cropping.",
+    "target": [
+      "DBN_16--single8",
+      "DBN_16--single8_deterministic"
+    ]
+  },
+  "output_validation": {
+    "claimed_publication_timestamps": "finite_within_cli_and_recorded_api_budgets",
+    "claimed_publication_timestamps_definition": "Any published coordinate or completing status requires a finite nonboolean CLI wall within 19.5 seconds, regardless of a true deadline flag. When API timing fields are present, api_wall_s must be finite and within the recorded positive requested_budget_s (itself no greater than the CLI allowance), and api_hard_deadline_respected must be true. Contradictory timestamps are faults; no numerical grace is added.",
+    "late_empty_deadline_refusal": "typed_nonanswer_with_clean_outer_completion",
+    "late_empty_deadline_refusal_definition": "A PGM result with outcome DEADLINE, aggregate NONE, zero published rows, every original coordinate NOT_PUBLISHED with no lo/hi/point payload, hard_deadline_respected=false, correct inventory/binding, and clean terminal outer completion within 20 seconds is a valid refusal, never a completion. Its truthful internal/CLI times are reported. Every other old contract fault is retained; any late published row remains invalid. This prospective rule does not alter the first round's strict FAIL verdict.",
+    "resource_killed_comparator": "censored_nonanswer",
+    "resource_killed_comparator_definition": "For LIBDAI_JT/BP only, terminal TIMEOUT_KILL or MEMORY_KILL means no accepted answer. Any partial MAR/side bytes are retained and counted as a censored failed cell, not parsed as a completed answer or assigned a latency ratio. Identity, unique receipt, input and artifact hashes, and cleanup are still checked. A malformed output from a completed comparator remains a validity fault."
+  },
+  "partial_reporting": "Every per-repeat loss is a release hold. Count coordinates and fully certified original-variable distributions separately; one state is not a full variable.",
+  "performance": {
+    "broad_dominance": "Report the exact-algorithm cohort against JT, with proof/algorithm classes and exclusions; same-order typical cost is not broad dominance, exact arithmetic equivalence, or a scaling theorem.",
+    "confirmed_overhead_flag": "Candidate slower by more than 1.25x and 0.1 seconds in both matched replicates on mutual both-repeat completions.",
+    "material_end_to_end_gain": "candidate/base end-to-end wall <=0.8 AND baseline-candidate wall >=0.1 seconds in each replicate, on mutual both-repeat completions. Report all confirmed gains by task, own-policy pair and family across the full suite. Descriptive only; a faster instance is not mandatory for repair eligibility.",
+    "partial_coordinates": "Report every per-repeat coordinate and complete-variable gain/loss. Any same-repeat loss of a requested coordinate, complete variable or baseline completion is a release hold. Confirmations may label timing noise but never erase the scored loss.",
+    "report": "Full completion sets, gains/losses, latency, memory, routes, phase costs, fixed variable-count groups 1-100/101-1000/1001+, family groups, BP convergence/error diagnostics and the full libDAI comparison. Query/contract cell matrix in CONTRACTS.csv and physical work, dispatch reasons and actual producers, separately from full-suite libDAI ratios.",
+    "timing_pairs": "PGM_AUTOMATIC/BASE_AUTOMATIC is the release comparison. PGM_AUTOMATIC/PGM_UNPROJECTED is a mechanism ablation. Only both-repeat full mutual completions receive latency ratios. Query libDAI validates full MAR before cropping; total supervisor wall includes full all-marginal work."
+  },
+  "policy_versions": {
+    "BASE_AUTOMATIC": "structural-portfolio-7",
+    "PGM_AUTOMATIC": "structural-portfolio-8",
+    "PGM_UNPROJECTED": "structural-portfolio-8"
+  },
+  "query_arms": [
+    "BASE_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "PGM_UNPROJECTED",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "query_expected_cells": 600,
+  "release": {
+    "overhead": "Candidate/base ratio>1.25 and additive>0.1 seconds in each repeat among mutual both-repeat full completions.",
+    "required": [
+      "complete_matrix",
+      "strict_validity",
+      "every_repeat_baseline_completion_preservation",
+      "every_repeat_coordinate_preservation",
+      "every_repeat_complete_variable_preservation",
+      "no_confirmed_own_policy_overhead"
+    ],
+    "research": "Mechanism and inference gain reported separately from safe-integration eligibility; no broad speed dominance claim."
+  },
+  "replay": "Frozen source/harness/raw artifact checks; byte-identical reports on the same platform. Cross-platform diagnostic rounding differences need a separate exact adjudication; no blanket tolerance.",
+  "schema": "PGM_QUERY_PROJECTION_PLAN_7",
+  "unseen_expected_cells": 80,
+  "unseen_query": {
+    "arms": [
+      "BASE_AUTOMATIC",
+      "PGM_AUTOMATIC",
+      "LIBDAI_JT",
+      "LIBDAI_BP"
+    ],
+    "delta": "1/1000000",
+    "epsilon": "1/200",
+    "mode": "auto",
+    "models": 10,
+    "outer_seconds": 8,
+    "pgm_seconds": 7.5,
+    "profile": "single8",
+    "repeats": [
+      1,
+      2
+    ],
+    "selection": "Minimum SHA256(model_sha256 + newline + query-adaptive7-query-v1 + newline + decimal variable id), among unobserved variables; all original states requested."
+  }
+}

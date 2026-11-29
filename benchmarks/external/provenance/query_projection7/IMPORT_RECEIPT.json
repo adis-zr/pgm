@@ -1,0 +1,47 @@
+{
+  "artifact_binding_checks": "PASS",
+  "copied_files": [
+    {
+      "bytes": 3646,
+      "name": "README.md",
+      "sha256": "8da48f8416bf68c324f7102f15e857caa76a9a23f5085c31f1b87aa842d534df"
+    },
+    {
+      "bytes": 7391,
+      "name": "select_holdout.py",
+      "sha256": "7ef0d3075501a29d54b6772e20059b39bdff3927ca521db4176c4147b11411ce"
+    },
+    {
+      "bytes": 2249,
+      "name": "select_queries.py",
+      "sha256": "78bc5b1004e45934713805ce8825ff712064fe2732388a16144f3f1a7e39d987"
+    },
+    {
+      "bytes": 126754,
+      "name": "ROUND7_HELDOUT_MODELS.json",
+      "sha256": "3566e8ccec7a5ffabc4600a5eae2642926145b6659d8f9e0fc973522c7e1f178"
+    },
+    {
+      "bytes": 627034,
+      "name": "CANDIDATE_INVENTORY.json",
+      "sha256": "78dc5e59d03f87965ad80f0a705a8264b924d1e4d1607bf0f84f91848e0fd19b"
+    },
+    {
+      "bytes": 961,
+      "name": "BLINDED_SELECTION_SUMMARY.json",
+      "sha256": "4844d176413fcea8a8e8579bd7fc1f097963d7c2ccc62d436f98c2a71d164ec7"
+    },
+    {
+      "bytes": 134792,
+      "name": "QUERY_PROJECTION7_EVAL.json",
+      "sha256": "814e5d02627b68654c03adfa889f3dd75df872e9e13d6dca7e683b42ac924369"
+    }
+  ],
+  "eval_manifest_sha256": "814e5d02627b68654c03adfa889f3dd75df872e9e13d6dca7e683b42ac924369",
+  "implementation_freeze": "c85b1dd",
+  "input_bindings_checked": 20,
+  "note": "Official source ZIPs remain outside repo; download URLs, exact hashes and bytes are retained in the manifests. Selection scripts require original preparation directory layout and the published baseline, as explained in README.",
+  "schema": "PGM_QUERY7_METADATA_IMPORT_V1",
+  "solver_runs": 0,
+  "source_baseline": "b26959890dcf75c1fa72f822d31482655d4dad39"
+}

@@ -1,0 +1,74 @@
+{
+  "overall": "PASS_WITH_RETAINED_ENVIRONMENT_FAILURE",
+  "production_commit": "c85b1dd4a85234b27d5136956b4a7dd6779e45af",
+  "original_qualification_sha256": "6cab704f60d3dd97304ebc47aab462056e9222f6476b841b34dd66ad6a0032fe",
+  "original_qualification_status": "FAIL",
+  "original_failed_steps": [
+    "08_wheel_build",
+    "09_clean_wheel_relocation"
+  ],
+  "reason": "Build dependency setuptools missing in restored test environment. Installed build dependencies and reran only wheel build and enforcing relocation; originals retained.",
+  "supplement_receipts": {
+    "wheel_build_retry": {
+      "exit": 0,
+      "log_sha256": "6ce1f1eaca3b2868b17d9cddd63b3718a7957660fc413869ca80de448eeb3b0d"
+    },
+    "wheel_relocation": {
+      "exit": 0,
+      "log_sha256": "542cf1f25478b092384e6ec206e3113fcfa576d6a6ada8e7152bf51871b665b6"
+    },
+    "harness_final_controls": {
+      "exit": 0,
+      "log_sha256": "e157b95fdf795e537a248374f2eb106d9cccddffe8cd8bc87813db7dbc313feb"
+    },
+    "harness_and_h4_controls": {
+      "exit": 0,
+      "log_sha256": "a488a6ea4d2293f6241cffd3d18daea6270a9741ca95d0278703e1ece247c844"
+    }
+  },
+  "numerical_tests": {
+    "summary": "726 passed, 7 skipped, 47 subtests passed in 26.73s",
+    "collection_errors": 0,
+    "blocked_skips": [
+      "SKIPPED [1] tests/specialists/test_cbi_conformance.py:272: BLOCKED: private CBI counterexample packet absent: /workspace/scratch/226d1e4428b0/query-adaptive7/qualified-source/research/runs/mdi_2026-10-28/CBI_LIBRARY_2026-11-06/repair_2026-11-06/counterexamples.json (set CBI_COUNTEREXAMPLES)",
+      "SKIPPED [3] tests/specialists/test_h4a_review2.py:26: BLOCKED: private H4 packet file absent: /workspace/scratch/226d1e4428b0/query-adaptive7/qualified-source/research/docs/h4-arithmetic-contract-2026-10-27/inputs/SMALL_FIXTURES.json (set H4A_PACKET)",
+      "SKIPPED [2] tests/specialists/test_h4a_review2.py:26: BLOCKED: private H4 packet file absent: /workspace/scratch/226d1e4428b0/query-adaptive7/qualified-source/research/docs/h4-arithmetic-contract-2026-10-27/inputs/FROZEN_NODES.json (set H4A_PACKET)"
+    ],
+    "blocked_test_instances": 6,
+    "failed": []
+  },
+  "parity": "IDENTICAL",
+  "dgp10": {
+    "all_ok": true,
+    "n_ok": 12,
+    "n": 12
+  },
+  "oracle": {
+    "all_ok": true,
+    "gate": "PASS",
+    "models": 9,
+    "nonvacuous": 7
+  },
+  "inherited": {
+    "counts": {
+      "BLOCKED": 51,
+      "PORTABLE": 39
+    },
+    "classification": "PORTABLE = passed; BLOCKED = failed with a declared private dependency absent (preflight) or validated missing-path evidence; FAILED = failed with dependencies present; TIMEOUT"
+  },
+  "blocked": {
+    "inherited_controls": 51,
+    "specialist_tests": 6,
+    "specialist_skip_lines": 3,
+    "note": "blocked = declared private-record dependencies absent on this host; specialist_tests counts test INSTANCES (pytest aggregates skip lines); listed per item in BLOCKED_CONTROLS.json and the pytest log"
+  },
+  "harness_tests": "33 passed",
+  "h4_native_preflight": "executed successfully in supplemental test_h4_migration run",
+  "wheel_sha256": "f1a44eb67054ef822f4afe4f38c2207f68941ff7d0f89e7ccad5353347207871",
+  "wheel_relocation": "PASS",
+  "notes": [
+    "No numerical source change after c85b1dd",
+    "Original qualification FAIL is preserved rather than rewritten",
+    "A dedicated installed-wheel projected public-query check is additional evidence, not yet included here"
+  ]
+}
