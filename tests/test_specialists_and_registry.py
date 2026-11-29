@@ -21,8 +21,9 @@ def test_registry_statuses_and_owners():
     for name, cap in selectable.items():
         importlib.import_module(cap["owner"]); importlib.import_module(cap["adapter"])
         assert cap["entrypoint"] and cap["admission"] and cap["guarantees"]
-    assert "accepted (default)" in caps["block"]["policies"]
-    assert caps["structural"]["policies"] == ["experimental", "automatic"]
+    assert all(cap["policies"] == ["automatic"] for cap in selectable.values())
+    assert caps["block"]["reference_policies"] == ["accepted", "experimental"]
+    assert caps["structural"]["reference_policies"] == ["experimental"]
     caps["block"]["status"] = "x"; assert registry.CAPABILITIES["block"]["status"] == "selectable"     # a copy
 
 

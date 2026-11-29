@@ -34,3 +34,10 @@ The final serial qualification performs the required native setup before testing
 these failures are not overwritten or hidden by its result.
 
 Delivery is local review material. No merge, remote push or deletion is performed.
+
+The first committed qualification (099a445) passed every step except one stale
+registry test that still asserted accepted was the default. It passed parity,
+DGP10, inherited controls, specialists and the installed wheel. The next commit
+updates that assertion and consistently separates reference policies in registry
+metadata; inference code is untouched. A new full qualification is retained
+separately rather than replacing that failed record.
