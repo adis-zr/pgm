@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "portable_suite": {
+    "passed": 813,
+    "skipped": 8,
+    "subtests_passed": 47
+  },
+  "production_diff": "No src/pgm change against00e3c24",
+  "initial_failed_control": "fixed_work_unit_tests: conditioningtrianglebrokeitscycle; fixturecorrectedtoobservedfourthvariable,firstfailurepreserved",
+  "claim": "Harness and lifecycle-test qualification only. No independent new inference validity or performance claim; original HOLD unchanged."
+}

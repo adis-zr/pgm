@@ -1,0 +1,18 @@
+{
+  "amendment": 1,
+  "recorded_utc": "2026-11-29T20:25:49.520975+00:00",
+  "before_any_timed_or_fixed_work_cells": true,
+  "total_ceiling_seconds": 6000,
+  "from_phase": "conditional_repair_preservation",
+  "to_phase": "timed_diagnostic_and_query_guards",
+  "transfer_seconds": 250,
+  "revised_phase_seconds": {
+    "development_and_qualification": 650,
+    "timed_diagnostic_and_query_guards": 1900,
+    "fixed_work": 600,
+    "conditional_repair_preservation": 1950,
+    "analysis_packaging_restore": 400,
+    "contingency": 500
+  },
+  "reason": "Reserve controller and identity verification time above the1604s sum of outer cell contracts. Full-suite repair phase remains conditional and cannot launch without sufficient prospective reservation."
+}

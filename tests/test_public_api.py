@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 
 import psutil
 import pytest
@@ -16,6 +17,7 @@ from pgm._policy_api import infer as reference_infer, InferenceRequest as Refere
 from pgm import switchboard
 from pgm.backends.worker import normalize_result
 from pgm.planning import PlanningRefused, inspect_model
+from pgm.runtime import attempts as attempt_runtime
 
 
 def tiny(tmp_path, evidence=None, zero=False):
@@ -239,21 +241,132 @@ def test_fast_worker_exit_cannot_leave_an_unobserved_orphan(tmp_path, monkeypatc
             psutil.Process(pid).kill()
 
 
+def _lifecycle_clock(monkeypatch):
+    # Replace this module reference, not time.monotonic globally: subprocess
+    # waits and the fixture's startup watchdog must keep using real time.
+    clock = SimpleNamespace(offset=0.0, sleep=time.sleep)
+    clock.monotonic = lambda: time.monotonic() + clock.offset
+    clock.expire = lambda deadline: setattr(clock, "offset", deadline-time.monotonic()+1.0)
+    monkeypatch.setattr(attempt_runtime, "time", clock)
+    return clock
+
+
+def _wait_for_lifecycle_state(process, ready, seconds=5.0):
+    stop = time.monotonic() + seconds
+    while time.monotonic() < stop:
+        if ready():
+            return
+        assert process.poll() is None, "fixture exited before the required lifecycle state"
+        time.sleep(0.01)
+    pytest.fail("fixture did not reach the required lifecycle state before the startup watchdog")
+
+
+def test_expired_attempt_never_starts_a_supervisor(tmp_path, monkeypatch):
+    path = tiny(tmp_path)
+    clock = _lifecycle_clock(monkeypatch)
+    def forbidden_launch(*args, **kwargs):
+        pytest.fail("an expired attempt must not launch a supervisor")
+    monkeypatch.setattr(attempt_runtime.subprocess, "Popen", forbidden_launch)
+    choice = dict(backend="structural", structural_route="auto", reason="fixture", allowance_fraction=1)
+    deadline = time.monotonic()
+    clock.expire(deadline)
+    result, record = switchboard.run_attempt(choice, InferenceRequest(path, memory_mib=256),
+                                             deadline, tmp_path, 0)
+    assert result is None and record["outcome"] == "DEADLINE"
+    assert record.get("published", 0) == 0 and not record.get("accepted", False)
+    assert record["allowance_s"] == 0
+    assert not list(tmp_path.glob("api-*.jsonl"))
+
+
+def test_timeout_before_supervisor_initialization_needs_no_receipt(tmp_path, monkeypatch):
+    path = tiny(tmp_path)
+    clock = _lifecycle_clock(monkeypatch)
+    ready_file = tmp_path / "before-supervisor-init"
+    popen = subprocess.Popen
+    launched = {}
+    deadline = time.monotonic() + 10.0  # startup watchdog, not the tested deadline transition
+    def paused_before_initialization(cmd, **kwargs):
+        ledger = Path(cmd[cmd.index("--ledger")+1])
+        # Stand in for the supervisor before it installs handlers, writes START,
+        # or launches a worker. It creates no descendant and no ownership claim.
+        script = ("import time\nfrom pathlib import Path\n"
+                  f"Path({str(ready_file)!r}).write_text('ready')\n"
+                  "time.sleep(60)\n")
+        process = popen([sys.executable, "-c", script], **kwargs)
+        launched.update(process=process, ledger=ledger)
+        _wait_for_lifecycle_state(process, ready_file.exists)
+        clock.expire(deadline)
+        return process
+    monkeypatch.setattr(attempt_runtime.subprocess, "Popen", paused_before_initialization)
+    choice = dict(backend="structural", structural_route="auto", reason="fixture", allowance_fraction=1)
+    try:
+        result, record = switchboard.run_attempt(choice, InferenceRequest(path, memory_mib=256),
+                                                 deadline, tmp_path, 0)
+        assert result is None and record["outcome"] == "DEADLINE"
+        assert record.get("published", 0) == 0 and record["accepted"] is False
+        assert record["supervisor_receipt"] is None
+        assert record["cleanup"]["unresolved"] == record["cleanup_final"]["unresolved"] == []
+        assert record["cleanup"]["groups"] == record["cleanup_final"]["groups"] == []
+        assert not launched["ledger"].exists()
+        assert launched["process"].poll() is not None
+        assert not alive(launched["process"].pid)
+    finally:
+        if launched:
+            attempt_runtime.kill_owned(launched["process"], launched["ledger"])
+
+
 def test_timed_out_worker_is_reaped_and_never_published(tmp_path, monkeypatch):
     path = tiny(tmp_path)
+    clock = _lifecycle_clock(monkeypatch)
+    child_file = tmp_path / "timed-out-worker.pid"
     popen = subprocess.Popen
+    launched = {}
+    deadline = time.monotonic() + 10.0  # startup watchdog; expiry is injected after SPAWNED
     def replace_worker(cmd, **kwargs):
         marker = cmd.index("--")
-        return popen(cmd[:marker+1] + [sys.executable, "-c", "import time;time.sleep(5)"], **kwargs)
-    monkeypatch.setattr(switchboard.subprocess, "Popen", replace_worker)
+        output = Path(cmd[cmd.index("--output")+1])
+        ledger = Path(cmd[cmd.index("--ledger")+1])
+        script = ("import os,time,json\nfrom pathlib import Path\n"
+                  f"Path({str(output)!r}).write_text(json.dumps({{'outcome':'COMPLETE','published':4}}))\n"
+                  f"Path({str(child_file)!r}).write_text(str(os.getpid()))\n"
+                  "time.sleep(60)\n")
+        process = popen(cmd[:marker+1] + [sys.executable, "-c", script], **kwargs)
+        launched.update(process=process, ledger=ledger, output=output)
+        def worker_registered():
+            if not child_file.exists():
+                return False
+            try:
+                pid = int(child_file.read_text())
+            except (OSError, ValueError):
+                return False  # the child may still be writing its small handshake
+            return any(row.get("kind") == "SPAWNED" and row.get("pid") == pid
+                       for row in attempt_runtime.ledger_records(ledger, tolerate_partial=True))
+        _wait_for_lifecycle_state(process, worker_registered)
+        launched["worker_pid"] = int(child_file.read_text())
+        assert alive(launched["worker_pid"])
+        # A deterministic deadline crossing after child launch, independent of
+        # interpreter/import startup speed. Real cleanup and supervision remain.
+        clock.expire(deadline)
+        return process
+    monkeypatch.setattr(attempt_runtime.subprocess, "Popen", replace_worker)
     choice = dict(backend="structural", structural_route="auto", reason="fixture", allowance_fraction=1)
-    started = time.monotonic()
-    result, record = switchboard.run_attempt(choice, InferenceRequest(path, memory_mib=256),
-                                             started+0.3, tmp_path, 0)
-    assert result is None and record["outcome"] == "DEADLINE"
-    assert time.monotonic()-started < 1.5
-    assert record["supervisor_receipt"]["group_empty_at_receipt"]
-    assert record["supervisor_receipt"]["nested_groups_live_at_receipt"] == 0
+    try:
+        result, record = switchboard.run_attempt(choice, InferenceRequest(path, memory_mib=256),
+                                                 deadline, tmp_path, 0)
+        assert result is None and record["outcome"] == "DEADLINE"
+        assert record.get("published", 0) == 0 and record["accepted"] is False
+        assert json.loads(launched["output"].read_text())["published"] == 4
+        assert record["cleanup"]["unresolved"] == record["cleanup_final"]["unresolved"] == []
+        receipt = record["supervisor_receipt"]
+        assert receipt is not None, "a started worker must have a terminal cleanup receipt"
+        assert receipt["pid"] == launched["worker_pid"]
+        assert receipt["group_empty_at_receipt"] and not receipt["cleanup_unresolved"]
+        assert receipt["nested_groups_live_at_receipt"] == 0
+        assert not alive(launched["worker_pid"])
+        assert launched["process"].poll() is not None
+    finally:
+        if launched:
+            attempt_runtime.kill_owned(launched["process"], launched["ledger"])
 
 
 def test_nested_supervisor_receipt_survives_request_directory_cleanup(tmp_path):

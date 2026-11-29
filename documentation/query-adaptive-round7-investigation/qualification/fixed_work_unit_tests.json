@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_fixed_work_regression7.py"
+  ],
+  "cwd": "/workspace/scratch/226d1e4428b0/query-adaptive7-regression/repo",
+  "error": null,
+  "exit": 1,
+  "label": "fixed_work_unit_tests",
+  "log": "/workspace/scratch/226d1e4428b0/query-adaptive7-regression/development/fixed_work_unit_tests.log",
+  "log_sha256": "b61653d9f77145a280fde722554a08a2201ff45b5aa0e9c20eb0ed2d87a20463",
+  "phase": "development_and_qualification",
+  "started_utc": "2026-11-29T20:24:24.986851+00:00",
+  "wall_s": 0.7810465819993624
+}

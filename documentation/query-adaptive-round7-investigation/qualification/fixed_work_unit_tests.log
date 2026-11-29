@@ -1,0 +1,17 @@
+...........F....                                                         [100%]
+=================================== FAILURES ===================================
+____________________ test_tiny_pac_preserves_real_evidence _____________________
+
+triangle = BoundModel(path=PosixPath('/tmp/pytest-of-agent/pytest-1/test_tiny_pac_preserves_real_e0/triangle.uai'), binding={'mod...ntory=[(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)], all_inventory=[(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)])
+
+    def test_tiny_pac_preserves_real_evidence(triangle):
+        Path(str(triangle.path) + ".evid").write_text("1 0 1\n")
+        bound = load_bound(triangle.path)
+        result = fixture_pac(bound)
+>       assert result["all_prefixes_captured"]
+E       assert False
+
+tests/test_fixed_work_regression7.py:106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_fixed_work_regression7.py::test_tiny_pac_preserves_real_evidence
+1 failed, 15 passed in 0.44s

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_regression7_harness.py"
+  ],
+  "cwd": "/workspace/scratch/226d1e4428b0/query-adaptive7-regression/repo",
+  "error": null,
+  "exit": 0,
+  "label": "timed_harness_unit_1",
+  "log": "/workspace/scratch/226d1e4428b0/query-adaptive7-regression/development/timed_harness_unit_1.log",
+  "log_sha256": "b211391cc83bff17f94cfa2a91a763237e498b3fa16904e40bea997e4971bc41",
+  "phase": "development_and_qualification",
+  "started_utc": "2026-11-29T20:29:45.916242+00:00",
+  "wall_s": 0.41625843400015583
+}
