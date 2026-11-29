@@ -1,0 +1,53 @@
+{
+  "schema": "PGM_CORE_IMPORT_CROSSOVER7_1",
+  "purpose": "Diagnose whether a reproducible fixed-work cost difference tracks imported structural/core.py under both immutable package backgrounds, after arithmetic-prefix parity.",
+  "diagnostic_only": true,
+  "production_changes": false,
+  "historical_integration_status": "HOLD_UNCHANGED",
+  "package_commits": {
+    "A": "b26959890dcf75c1fa72f822d31482655d4dad39",
+    "C": "00e3c24e82e0f2aded73a0cdc6550bf9435c6067"
+  },
+  "arm_notation": "First letter is immutable package root; second is the designated structural/core.py root.",
+  "task": "ObjectDetection_24",
+  "draw_prefix": 262144,
+  "batch_requested": 1024,
+  "epsilon": "1/200",
+  "block_delta": "1/2000000",
+  "memory_mib": 3072,
+  "internal_seconds": 35,
+  "outer_seconds": 40,
+  "maximum_outer_contract_sum_seconds": 320,
+  "prospective_reservation_seconds": 400,
+  "jobs": [
+    {"id": "core_crossover__AA__s1", "arm": "AA", "package": "A", "core": "A", "seed": 1},
+    {"id": "core_crossover__AC__s1", "arm": "AC", "package": "A", "core": "C", "seed": 1},
+    {"id": "core_crossover__CA__s1", "arm": "CA", "package": "C", "core": "A", "seed": 1},
+    {"id": "core_crossover__CC__s1", "arm": "CC", "package": "C", "core": "C", "seed": 1},
+    {"id": "core_crossover__CC__s2", "arm": "CC", "package": "C", "core": "C", "seed": 2},
+    {"id": "core_crossover__CA__s2", "arm": "CA", "package": "C", "core": "A", "seed": 2},
+    {"id": "core_crossover__AC__s2", "arm": "AC", "package": "A", "core": "C", "seed": 2},
+    {"id": "core_crossover__AA__s2", "arm": "AA", "package": "A", "core": "A", "seed": 2}
+  ],
+  "qualification_before_measurement": [
+    "Designated core origin/hash, package origin/version, and blockres.core object identity are asserted in every process.",
+    "A four-arm fresh-process tiny fixture has identical construction, sampled trajectory, response/certificate/weight state and enclosures at the same prefixes.",
+    "Instrumented versus plain fixed-work tiny state is identical; instrumentation publishes zero rows.",
+    "Existing core or integrated imports are refused instead of silently mixing cached modules."
+  ],
+  "comparability": "For each seed all four jobs must finish their prefix with identical actual construction/cap/columns, sample/RNG chain, response chain, full certificate and weight state, and exact sets. Otherwise label that seed INCOMPARABLE/INCOMPLETE and make no causal performance interpretation.",
+  "primary_measure": "Sum of CPU time inside the original MBFloat.sample_batch and Certificate.update_batch bodies at the fixed prefix. Report those two components separately, with function wall time as a secondary measure. Instrumentation hashing, snapshots, histogram updates and JSON output are excluded from these function timers.",
+  "contrasts": [
+    "Within package A and each seed: AC/AA function CPU and wall costs.",
+    "Within package C and each seed: CC/CA function CPU and wall costs.",
+    "Within core A: CA/AA; within core C: CC/AC, to expose package-background effects."
+  ],
+  "interpretation": "Report every contrast and its direction. Four same-direction within-package contrasts support a repeatable association with the designated core import only within this diagnostic. Mixed directions or small unstable contrasts do not reproduce the proposed core effect. No p-value, equivalence margin, release gate, historical HOLD waiver, or post-hoc tuning. Loading different definition bodies can alter allocation/layout without changing executed arithmetic; an import association is not proof that a new inference algorithm is slower.",
+  "secondary_diagnostics": [
+    "Per-batch X/f addresses modulo64 and4096, shape, strides, dtype and contiguity histograms.",
+    "Natural GC event counts and wall/CPU time, labelled sample/update/other; GC is not disabled, forced or retuned.",
+    "Core import CPU/wall timing and GC counts before import and after solve, retained descriptively.",
+    "Process, interpreter, NumPy, loaded numerical libraries, thread environment, package/core source hashes and import origins."
+  ],
+  "limitations": "Eight bounded profiled diagnostic cells on one exposed model do not constitute a production speed benchmark, generalization test or equivalence experiment. Mixed-source arms are diagnostic constructions and must never be published as library releases."
+}

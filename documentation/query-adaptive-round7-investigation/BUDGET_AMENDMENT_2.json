@@ -1,0 +1,18 @@
+{
+  "amendment": 2,
+  "recorded_utc": "2026-11-29T21:01:31.509568+00:00",
+  "before_any_crossover_cells": true,
+  "total_ceiling_seconds": 6000,
+  "from_phase": "contingency",
+  "to_phase": "fixed_work",
+  "transfer_seconds": 400,
+  "revised_phase_seconds": {
+    "development_and_qualification": 650,
+    "timed_diagnostic_and_query_guards": 1900,
+    "fixed_work": 1000,
+    "conditional_repair_preservation": 1950,
+    "analysis_packaging_restore": 400,
+    "contingency": 100
+  },
+  "reason": "Completedtimed matrix finds ObjectDetection24 candidateworkdensitymedian.812 over5matchingrecorded-signature groups; alloriginalfixedworkpairs identical. Reserve8nonpublishing core-import crossover jobs40souter each to test changedmodule residency aspossiblecause; unchanged original122cells/freeze/analysis. No productionfix presumed and no releasegate waived."
+}

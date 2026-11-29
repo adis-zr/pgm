@@ -107,3 +107,28 @@ waits, the supervisor, and a bounded startup watchdog retain the real clock.
 The change does not merely enlarge the old 0.3-second deadline. Production
 runtime and inference are unchanged. Test execution and its outcome are
 recorded by the investigation's qualification receipts, not asserted here.
+
+## Transitive import qualification after timed diagnosis
+
+The block worker import closure is not wholly byte-identical: `blockres.py`
+imports structural `core.py`, one of the changed round-7 modules. Its only
+use by `integrated.solve` is the unchanged `read_uai` alias, bypassed when
+the public worker supplies the already validated model and binding. The
+changed structural execution, verification and query-lifting functions are
+not invoked by the PAC construction or loop. Layered/ancestral construction
+calls unchanged `cex_executor` primitives directly.
+
+On all 17 returned ObjectDetection_24 block attempts, the recorded recovery
+uses five dense blocks, zero shared blocks, 31,413,312 recovery bytes,
+379,701,000 query work, batch/chunk 1024, and no response-cache work.
+The numerical-widening metadata agrees. Mini-bucket and contraction tie
+orders are stable integer/scope orders; object identity is used for memo
+and ownership lookup, not sorting. Dense response matrices use the same
+`np.zeros` allocation paths.
+
+The original fixed-work comparisons subsequently matched all captured
+construction objects and arithmetic state. Physical allocation/alignment
+and GC state are not established identical by those value fingerprints.
+The added core-import crossover tests this remaining source-linked
+possibility without asserting it is the cause. No production refactor is
+justified merely by the existence of the import dependency.

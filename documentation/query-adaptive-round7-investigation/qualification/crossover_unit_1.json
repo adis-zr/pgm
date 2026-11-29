@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/workspace/scratch/226d1e4428b0/step2-review-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "/workspace/scratch/226d1e4428b0/query-adaptive7-regression/crossover-draft/test_core_import_crossover7.py"
+  ],
+  "cwd": "/workspace/scratch/226d1e4428b0/query-adaptive7-regression/repo",
+  "error": null,
+  "exit": 0,
+  "label": "crossover_unit_1",
+  "log": "/workspace/scratch/226d1e4428b0/query-adaptive7-regression/development/crossover_unit_1.log",
+  "log_sha256": "c26c08aa9058796ab49062ce10f965e759b2d6b418b7e5d97ff9f148fcc3e096",
+  "phase": "development_and_qualification",
+  "started_utc": "2026-11-29T21:03:14.818860+00:00",
+  "wall_s": 1.730935806999696
+}
