@@ -2,7 +2,7 @@
 
 Install the built wheel into a FRESH virtualenv outside the repository and exercise the installed package with `python -I`
 from a working directory holding only copied fixtures.  Every required probe must succeed with the expected output / route:
-module origins (all pgm modules from site-packages), capabilities, the public CLI under BOTH policies (COMPLETE, full
+module origins (all pgm modules from site-packages), capabilities, the automatic public CLI/API and private reference policies (COMPLETE, full
 original inventory, expected guarantee and backend), all FOUR adapters through the worker (COMPLETE with the expected
 route; the bipartite STREAM kernel is forced on bip4 and must report native execution), tiny CBI and SF solve-and-check
 round trips through pgm.specialists, H4 native witnesses, checked CQR queries and normalizer, and an actual native build + load
@@ -25,9 +25,11 @@ def expected_inventory(fixture_name):
     model, _ = _read_uai(FIXTURES / fixture_name)
     ev = model["evidence"]
     return {(v, a) for v, k in enumerate(model["cards"]) if v not in ev for a in range(k)}, model["cards"]
-REQUIRED = ("venv", "pip_install", "module_origins", "capabilities", "cli_accepted", "cli_experimental", "worker_structural", "worker_stream", "worker_block",
+REQUIRED = ("venv", "pip_install", "module_origins", "capabilities", "cli_automatic", "api_automatic", "cli_accepted", "cli_experimental", "worker_structural", "worker_stream", "worker_block",
             "worker_quotient", "worker_response", "specialists", "native_cache_override", "native_build_locations")
 EXPECT = {
+    "cli_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="structural-portfolio-6", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
+    "api_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="structural-portfolio-6", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
     "cli_accepted": dict(fixture="pos4.uai", outcome="COMPLETE", policy="accepted", policy_version="accepted-engine-v2.13.2-targeted/1", backends=["block"], guarantee_in=("EXACT", "DETERMINISTIC")),
     "cli_experimental": dict(fixture="pos4.uai", outcome="COMPLETE", policy="experimental", policy_version="structural-portfolio-1", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
     "worker_structural": dict(fixture="asym2.uai", outcome="COMPLETE", route="structural", guarantee_in=("DETERMINISTIC", "EXACT")),
@@ -133,9 +135,14 @@ def main():
                               "mods={m: (getattr(sys.modules[m], '__file__', None) or '') for m in sys.modules if m.startswith('pgm')};"
                               "print(json.dumps(dict(version=pgm.__version__, all_from_site_packages=all('site-packages' in f for f in mods.values() if f), n=len(mods), outside=[f for f in mods.values() if f and 'site-packages' not in f])))"], env, work)
     S["capabilities"] = run([str(py), "-I", "-m", "pgm", "--capabilities"], env, work)
-    for pol in ("accepted", "experimental"):
-        r = run([str(py), "-I", "-m", "pgm", "--input", "fixtures/pos4.uai", "--output", "out_%s.json" % pol, "--budget", "30", "--memory-mib", "2048", "--seed", "1", "--epsilon", "1/200", "--delta", "1/1000000", "--policy", pol], env, work, timeout=200)
+    for pol in ("automatic", "accepted", "experimental"):
+        module = "pgm" if pol == "automatic" else "pgm._policy_cli"
+        flags = [] if pol == "automatic" else ["--policy", pol]
+        r = run([str(py), "-I", "-m", module, "--input", "fixtures/pos4.uai", "--output", "out_%s.json" % pol, "--budget", "30", "--memory-mib", "2048", "--seed", "1", "--epsilon", "1/200", "--delta", "1/1000000", *flags], env, work, timeout=200)
         r["result"] = _result(work / ("out_%s.json" % pol)); S["cli_" + pol] = r
+    api_probe = "from pgm import infer; import json; from pathlib import Path; r=infer('fixtures/pos4.uai', budget=30, memory_mib=2048).to_dict(); Path('out_api.json').write_text(json.dumps(r))"
+    r = run([str(py), "-I", "-c", api_probe], env, work, timeout=200)
+    r["result"] = _result(work / "out_api.json"); S["api_automatic"] = r
     for name, backend, model, extra in [("worker_structural", "structural", "asym2.uai", []), ("worker_stream", "structural", "bip4.uai", ["--structural-route", "stream"]), ("worker_block", "block", "cyc3_card3.uai", []),
                                         ("worker_quotient", "quotient", "cyc3_card3.uai", ["--mode", "deterministic", "--delta", "0"]), ("worker_response", "response", "pos4.uai", [])]:
         out = work / (name + ".json")

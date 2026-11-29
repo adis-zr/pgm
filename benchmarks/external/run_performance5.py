@@ -99,13 +99,15 @@ def cell_contract(config,task,arm):
 def command(config,task,arm,replicate,folder):
     outer=task.get('outer_seconds',config.get('budget_s',20))
     if arm in POLICIES:
+        root=config.get('roots',{}).get(ROOT_KEYS[arm],{}).get('path')
+        entry,selector=checks.policy_cli(root,POLICIES[arm])
         command=[config['runtime_python']]
         if arm.startswith('FORCE_'):
             command += [str(Path(config['roots']['candidate']['path'])/'benchmarks/external/force_backend5.py'),'--force-backend',arm[6:].lower()]
-        else:command += ['-m','pgm']
+        else:command += entry
         command += ['--input',task['model'],'--output',str(folder/'result.json'),'--budget',str(outer-.5),
             '--memory-mib','3072','--seed',str(replicate),'--epsilon',task.get('epsilon','1/200'),
-            '--delta',task.get('delta','1/1000000'),'--mode',task.get('mode','auto'),'--policy',POLICIES[arm]]
+            '--delta',task.get('delta','1/1000000'),'--mode',task.get('mode','auto'),*selector]
         if task.get('queries') is not None:
             for variable,state in task['queries']:command += ['--query',f'{variable}:{state}']
         return command

@@ -1,12 +1,12 @@
 # pgm — certified discrete inference
 
-A Python inference library with native execution kernels and one supported entrypoint for original-variable singleton marginals. The default `accepted` policy runs the established block-contraction engine, including its exact and certified importance-sampling routes. The opt-in `automatic` switchboard also selects structural execution, checked quotients, and spectrally admitted conditional-response sampling under the same public contract. The frozen `experimental` policy remains available for reproduction.
+A Python inference library with native execution kernels and one automatic entrypoint for original-variable singleton marginals. State the question, resource budget and required guarantees; the switchboard chooses among structural execution, block contraction, checked quotients, and spectrally admitted conditional-response sampling. There is no public scheduling-policy selector. The established block engine remains an internal method, while historical policies remain available through private benchmark interfaces for reproduction.
 
 The objective is broad end-to-end advantages over libDAI as problems scale, with a fixed general policy. That is an empirical objective, not an achieved universal performance claim. The external benchmark reports wins, losses and refusals separately.
 
 **Original Mac consolidation experiment.** On the 61 exposed external tasks, the accepted policy and its pinned reference both complete 45 tasks; the experimental policy and its pinned reference both complete 54. The repaired-runtime supplement retains those sets. All 29 historical accepted successes and all 47 historical experimental successes are preserved. The experimental arm includes all 25 libDAI junction-tree completions and 29 additional tasks; on the 25 shared completions its median wall-time ratio to JT is 1.34, with individual speedups up to 28.17x. Broad latency dominance remains future work. See [the consolidation acceptance record](documentation/consolidation/ACCEPTANCE.md) for the independent review, incident disposition, known overhead and exact evidence identities.
 
-**Latest published Linux experiment.** The opt-in automatic policy completes 52 of 61 tasks in both repeats; accepted completes 40. On 31 mutual completions the automatic/JT median wall-time ratio is 8.389, so broad speed dominance is not achieved. Five automatic-versus-accepted cost flags and a partial-coordinate loss remain recorded. All 61 inputs are now exposed. See [the latest performance report](documentation/performance/round2/REPORT.md) and [the benchmark instructions](benchmarks/external/README.md). The layout migration below is qualified separately and makes no new timing claim.
+**Latest recorded Linux experiment.** The round-5 automatic switchboard completes 54 of 61 full-suite tasks in both repeats, preserving its baseline; the accepted reference completes 45. Query-aware computation completes 43 of 60 query contracts versus 41 for its baseline. On 34 mutual full-suite completions, automatic/JT median wall-time ratio is 2.0095, so broad speed dominance is not achieved. The accepted reference loses five partial coordinates in one repeat; the loss is not confirmed in the other repeat. All 61 models are exposed. See [the round-5 performance report](documentation/performance/round5/REPORT.md). Its measurements predate removal of the public policy selector; that API change is qualified separately and creates no new timing claim. Older reports retain their original defaults and results.
 
 ## Python API
 
@@ -14,9 +14,9 @@ The objective is broad end-to-end advantages over libDAI as problems scale, with
 from pgm import infer
 
 result = infer("model.uai", budget=20, memory_mib=3072,
-               epsilon="1/200", delta="1/1000000", policy="accepted")
+               epsilon="1/200", delta="1/1000000")
 if result.complete:
-    print(result.guarantee, result.policy, result.probability(variable=0, state=1))
+    print(result.guarantee, result.probability(variable=0, state=1))
 else:
     print(result.outcome, result.to_dict()["published"])
 ```
@@ -25,19 +25,21 @@ Evidence is read from the adjacent `model.uai.evid` file; a missing file means n
 
 `mode="auto"` permits all three guarantee classes. `mode="deterministic"` forbids PAC publication; `mode="exact"` publishes only exact represented values. `delta=0` also selects deterministic mode.
 
-`policy` selects the public scheduling policy, separately from the guarantee mode: `"accepted"` (the DEFAULT since consolidation step 1) runs the accepted engine v2.13.2 through the common contract with its benchmarked configuration; `"experimental"` runs the frozen `structural-portfolio-1` of the scored commit `3283cfd`. Every result records `policy`, `policy_version`, the full `policy_record` and the PAC `risk_allocations`. See `documentation/consolidation/step1/PUBLIC_API_AND_POLICIES.md`.
+All public requests use the automatic switchboard (`structural-portfolio-6`). `mode` controls the required guarantee, not the choice of algorithm; the library must refuse or return a partial result rather than weaken it. `infer`, `InferenceRequest` and the CLI do not accept a policy argument. Results retain `policy`, `policy_version`, `policy_record` and `risk_allocations` as audit information, alongside the actual producing backend and attempt records.
+
+Existing callers should remove `policy=...` or `--policy ...`; these removed arguments are rejected rather than silently ignored. Baseline reproduction uses the private policy interfaces or the original pinned checkout, not the public API.
 
 The same API is available from the command line:
 
 ```bash
 python -m pgm --input model.uai --output result.json \
-  --budget 20 --memory-mib 3072 --epsilon 1/200 --delta 1/1000000 --policy accepted
+  --budget 20 --memory-mib 3072 --epsilon 1/200 --delta 1/1000000
 python -m pgm --capabilities
 ```
 
 Results contain the original coordinate inventory, exact rational endpoint/point strings, guarantees, input hashes, attempt outcomes, resource measurements and the selection reasons. `EXACT` means a point; `DETERMINISTIC` a checked enclosure with an epsilon-safe point; `PAC` an enclosure that spends the request's delta allowance.
 
-The opt-in candidate `policy="automatic"` (`structural-portfolio-3`) extends the experimental policy's bounded exact attempt to binary higher-order factors when the existing physical forecast admits it, and defers optional quotient construction until after the incumbent block attempt. It retains the existing rates, bounded structural allowance and prospective risk allocation. The accepted default and frozen experimental ordering remain available as references. See [the implementation scope](documentation/performance/round2/IMPLEMENTATION.md) and the separately frozen full-suite plan in `benchmarks/external/PERFORMANCE_ROUND2_PLAN.md`. Performance and preservation are empirical gates; the default is unchanged.
+Automatic selection uses model structure, the requested variables, resource forecasts and the guarantee contract. Query-aware paths avoid unnecessary reverse contexts, recovery columns and response observers while retaining the required global normalization and certificates. Selection remains a bounded heuristic: a chosen method is not guaranteed to be the fastest, and a refusal does not prove that the problem is intrinsically hard. See [the query-adaptivity implementation](documentation/performance/round5/THEORY_AND_IMPLEMENTATION.md).
 
 Results additionally record the complete proposed dispatch order and whether each candidate was attempted. `phase_timings` separates inspection, policy planning, supervised attempts and publication preparation; attempts carry worker parse, adapter and normalization timings. These timers are nested diagnostics, not additive replacements for the end-to-end wall time. Admission, output and cleanup remain charged to the same request deadline.
 
@@ -78,7 +80,7 @@ The UAI switchboard and method handles share one registry.
 | Location | Role |
 |---|---|
 | `src/pgm/api.py`, `contracts.py`, `__main__.py` | Supported API, request/result types, CLI |
-| `src/pgm/policies/` | Explicit public policies: `accepted` (default), frozen `experimental`, candidate `automatic` |
+| `src/pgm/policies/` | Automatic scheduling and retained historical reference policies; not public request options |
 | `src/pgm/switchboard.py`, `planning/`, `runtime/`, `validation/` | Controller, bounded inspection, supervised attempts, common publication |
 | `src/pgm/model/uai.py` | The one input boundary (exact reader, binding, original inventory) |
 | `src/pgm/backends/` | Explicit process-isolated adapters (structural, block, quotient, response) and the worker |
@@ -88,7 +90,7 @@ The UAI switchboard and method handles share one registry.
 | `research/archive/` | Byte-preserved historical implementations, old native binaries and retired layout tools; reproduced at their pinned commits |
 | `research/comparators/` | Retained historical comparator integrations |
 | `tests/` | Portable exact-oracle, resource, publication, API, boundary and parity tests |
-| `benchmarks/external/` | Frozen external suite, exposure history, libDAI harness with explicit policy arms, the step-2 plan |
+| `benchmarks/external/` | External suite, exposure history, libDAI harness, and historical policy-arm replay |
 | `documentation/` | Architecture, reviews, consolidation step 1 (manifest, path map, capability matrix, blocked controls, qualification) |
 
 All supported implementations live under `src/pgm`; the old `code/` tree and its import bridges have been removed. `research/` contains the actual experiments and historical material, not merely an inventory. Specialist methods retain their declared representations and native result/checker contracts. The four general UAI backends remain the automatically schedulable set. See [the current layout](documentation/architecture/LAYOUT.md) and [the complete migration map](documentation/migration/complete-layout/MIGRATION.json).

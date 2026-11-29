@@ -2,6 +2,7 @@
 import pytest
 
 from pgm import InferenceRequest, switchboard
+from pgm._policy_api import InferenceRequest as ReferenceRequest
 
 
 @pytest.mark.parametrize(('policy', 'mode', 'queries', 'expected_mask'), [
@@ -39,8 +40,9 @@ def test_inspection_discounts_only_query_reverse_capable_policy(
 
     monkeypatch.setattr(switchboard, 'inspect_model', inspect)
     monkeypatch.setattr(switchboard, 'run_attempt', refuse_attempt)
-    request = InferenceRequest(tmp_path / 'mock.uai', policy=policy, mode=mode,
-                               queries=queries, budget=100, memory_mib=256)
+    request_args = dict(mode=mode, queries=queries, budget=100, memory_mib=256)
+    request = (InferenceRequest(tmp_path / 'mock.uai', **request_args) if policy == 'automatic'
+               else ReferenceRequest(tmp_path / 'mock.uai', policy=policy, **request_args))
     result = switchboard.solve(request).to_dict()
 
     assert len(inspection_calls) == 1

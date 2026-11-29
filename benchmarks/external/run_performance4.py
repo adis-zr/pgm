@@ -171,8 +171,10 @@ def contract(arm, policy_versions=None):
 
 def command(config, task, arm, replicate, folder):
     if arm in POLICIES:
-        return [config["runtime_python"], "-m", "pgm", "--input", task["model"], "--output", str(folder / "result.json"),
-                "--budget", "19.5", "--memory-mib", "3072", "--seed", str(replicate), "--epsilon", "1/200", "--delta", "1/1000000", "--policy", POLICIES[arm]]
+        root = config.get("roots", {}).get(ROOT_KEYS[arm], {}).get("path")
+        entry, selector = checks.policy_cli(root, POLICIES[arm])
+        return [config["runtime_python"], *entry, "--input", task["model"], "--output", str(folder / "result.json"),
+                "--budget", "19.5", "--memory-mib", "3072", "--seed", str(replicate), "--epsilon", "1/200", "--delta", "1/1000000", *selector]
     algorithm = ("JTREE[inference=SUMPROD,updates=HUGIN,maxmem=8589934592]" if arm == "LIBDAI_JT" else
                  "BP[inference=SUMPROD,updates=SEQMAX,logdomain=0,tol=1e-9,maxiter=10000,damping=0.0,maxtime=19]")
     return [config["libdai_binary"], task["model"], task["evidence"], str(folder / "output.MAR"), str(folder / "side.json"), algorithm]

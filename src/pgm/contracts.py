@@ -17,7 +17,11 @@ class InferenceRequest:
     seed: int = 1
     mode: str = "auto"
     queries: Sequence[tuple[int, int]] | None = None
-    policy: str = "accepted"
+
+    @property
+    def policy(self) -> str:
+        """Read-only execution provenance; public requests always use automatic."""
+        return "automatic"
 
     def __post_init__(self):
         object.__setattr__(self, "model", Path(self.model).expanduser().resolve())
@@ -31,9 +35,6 @@ class InferenceRequest:
             raise ValueError("epsilon must be in (0,1] and delta in [0,1)")
         if self.mode not in {"auto", "exact", "deterministic"}:
             raise ValueError("mode must be auto, exact, or deterministic")
-        from .policies import names
-        if self.policy not in names():
-            raise ValueError("policy must be one of %s" % (", ".join(names()),))
         if self.mode == "auto" and self.delta == 0:
             object.__setattr__(self, "mode", "deterministic")
         if type(self.seed) is not int:
@@ -54,7 +55,7 @@ class InferenceResult:
     Fractions are serialized as strings; exact labels never mean merely that an
     exact algorithm was used.  `complete` concerns the requested coordinates.
     The API currently accepts UAI files and singleton-coordinate queries.
-    ``policy`` / ``policy_version`` record the public scheduling policy that
+    ``policy`` / ``policy_version`` record the internal scheduling policy that
     produced the result (separately from the guarantee ``mode``).
     """
     data: Mapping[str, Any] = field(repr=False)

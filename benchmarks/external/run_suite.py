@@ -6,13 +6,16 @@ Arms (one outer contract: 20 s end to end, 3 GiB sampled process-tree RSS, epsil
 repeats, serial execution under the strict zero-grace supervisor):
   PGM_REFERENCE         the accepted standalone engine of pinned commit 7f28259 (detached checkout; historical invocation;
                         PYTHONPATH = <reference>/code only -- never the new package)
-  PGM_ACCEPTED          the new public API, --policy accepted   (default policy)
-  PGM_EXPERIMENTAL      the new public API, --policy experimental (the frozen structural-portfolio-1)
+  PGM_ACCEPTED          the historical accepted policy through the common controller
+  PGM_EXPERIMENTAL      the frozen structural-portfolio-1 through the common controller
   PGM_EXPERIMENTAL_REF  the scored public implementation of pinned commit 3283cfd (detached checkout; its own single policy)
   LIBDAI_JT / LIBDAI_BP the qualified libDAI 0.3.2 comparator
 Native resources are resolved from each arm's OWNING implementation (the new layout through pgm.runtime.resources, including
 PGM_NATIVE_CACHE, which is pinned at freeze and passed to every cell explicitly); the artifacts actually loaded are hashed.
 Compilation happens only in `setup`, never inside a scored cell.  Actions: setup | freeze | primary | eval.
+New checkouts invoke historical policies through pgm._policy_cli; pinned old
+checkouts retain their original public --policy interface. Production automatic
+requests have no policy selector.
 """
 from __future__ import annotations
 import argparse, hashlib, json, math, os, platform, shutil, subprocess, sys, time
@@ -34,7 +37,7 @@ EPS = F(1, 200)
 BUDGET_S = 20; PGM_ALLOWANCE_S = 19.5; MEMORY_MIB = 3072
 ARMS = ["PGM_REFERENCE", "PGM_ACCEPTED", "PGM_EXPERIMENTAL", "PGM_EXPERIMENTAL_REF", "LIBDAI_JT", "LIBDAI_BP"]
 RESULT_ARMS = ("PGM_REFERENCE", "PGM_ACCEPTED", "PGM_EXPERIMENTAL", "PGM_EXPERIMENTAL_REF")
-PGM_ARMS = {"PGM_ACCEPTED": "accepted", "PGM_EXPERIMENTAL": "experimental"}       # the new public package arms (explicit --policy)
+PGM_ARMS = {"PGM_ACCEPTED": "accepted", "PGM_EXPERIMENTAL": "experimental"}       # reference arms with explicit internal policy
 PAIRS = {  # EXPLICIT comparison pairs (candidate, comparator); never positional
     "same_round_accepted": ("PGM_ACCEPTED", "PGM_REFERENCE"),
     "same_round_experimental": ("PGM_EXPERIMENTAL", "PGM_EXPERIMENTAL_REF"),
@@ -345,6 +348,20 @@ def receipts(path):
 
 
 # ---------------------------------------------------------------------------------------------------- commands
+def policy_cli(root, policy):
+    """Choose the CLI of the arm's own checkout, never from a model or outcome.
+
+    Older pinned checkouts expose --policy publicly. New checkouts keep legacy
+    comparisons behind a private CLI, while automatic exercises production.
+    The source closure hashes the marker module and this command constructor.
+    A missing root retains the legacy form for old command-only fixtures.
+    """
+    automatic_only = root is not None and (Path(root) / "src/pgm/_policy_cli.py").is_file()
+    if automatic_only and policy == "automatic":
+        return ["-m", "pgm"], []
+    return ["-m", "pgm._policy_cli" if automatic_only else "pgm"], ["--policy", policy]
+
+
 def arm_command(arm, task, folder, rep, frozen):
     budget = frozen["budget_s"]
     if arm == "PGM_REFERENCE":
@@ -354,8 +371,9 @@ def arm_command(arm, task, folder, rep, frozen):
     if arm == "PGM_EXPERIMENTAL_REF":
         return [str(PY), "-m", "pgm", "--input", task["model"], "--output", str(folder / "result.json"), "--budget", str(PGM_ALLOWANCE_S), "--memory-mib", str(MEMORY_MIB), "--seed", str(rep), "--epsilon", "1/200", "--delta", "1/1000000"]
     if is_public(arm):
-        return [str(PY), "-m", "pgm", "--input", task["model"], "--output", str(folder / "result.json"), "--budget", str(PGM_ALLOWANCE_S), "--memory-mib", str(MEMORY_MIB), "--seed", str(rep),
-                "--epsilon", "1/200", "--delta", "1/1000000", "--policy", frozen["pgm_policies"][arm]]
+        entry, selector = policy_cli(root_of(arm, frozen), frozen["pgm_policies"][arm])
+        return [str(PY), *entry, "--input", task["model"], "--output", str(folder / "result.json"), "--budget", str(PGM_ALLOWANCE_S), "--memory-mib", str(MEMORY_MIB), "--seed", str(rep),
+                "--epsilon", "1/200", "--delta", "1/1000000", *selector]
     alg = "JTREE[inference=SUMPROD,updates=HUGIN,maxmem=8589934592]" if arm == "LIBDAI_JT" else f"BP[inference=SUMPROD,updates=SEQMAX,logdomain=0,tol=1e-9,maxiter=10000,damping=0.0,maxtime={budget-1.0}]"
     return [str(LIBDAI), task["model"], task["evidence"], str(folder / "output.MAR"), str(folder / "side.json"), alg]
 

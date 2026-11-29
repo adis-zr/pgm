@@ -42,7 +42,7 @@ def check_truth(result, truth):
 
 def test_incumbent_completes_without_speculative_quotient(tmp_path, monkeypatch):
     path, truth = model_and_truth(tmp_path, monkeypatch)
-    result = infer(path, policy="automatic", budget=6, memory_mib=256).to_dict()
+    result = infer(path, budget=6, memory_mib=256).to_dict()
     check_truth(result, truth)
     assert [r["backend"] for r in result["attempts"]] == ["block"]
     assert result["dispatch"][1]["backend"] == "quotient"
@@ -61,7 +61,7 @@ def test_incumbent_refusal_keeps_real_quotient_fallback(tmp_path, monkeypatch):
         return original(choice, request, deadline, directory, number)
 
     monkeypatch.setattr(switchboard, "run_attempt", refuse_block)
-    result = infer(path, policy="automatic", budget=6, memory_mib=256).to_dict()
+    result = infer(path, budget=6, memory_mib=256).to_dict()
     check_truth(result, truth)
     assert [r["backend"] for r in result["attempts"]] == ["block", "quotient"]
     assert result["attempts"][1]["accepted"]

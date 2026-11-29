@@ -1,4 +1,4 @@
-"""Capability registry: algorithms are selected from input facts and the explicit policy, never from names.
+"""Capability registry: algorithms are selected from input facts and the automatic switchboard, never from names.
 
 status: ``selectable`` (a policy may schedule it for a UAI request), ``specialist`` (explicit API on its own
 representation), ``reference`` (retained mathematics / provenance; not a generic backend), ``historical`` (pinned
@@ -15,7 +15,7 @@ CAPABILITIES = {
               "representation": "UAI file + adjacent .evid (exact rational)", "guarantees": ["EXACT", "DETERMINISTIC", "PAC"],
               "methods": ["support closure", "signed evidence", "layered contraction", "ancestral response", "block contraction", "importance sampling"],
               "admission": "any nonnegative rational model; exact route when affordable, certified PAC residual stream otherwise (typed refusals)",
-              "policies": ["accepted (default)", "experimental", "automatic"], "evidence": ["benchmarks/external/reference/previous_accepted_cells.json", "documentation/reviews/QUALIFICATION.json"]},
+              "policies": ["automatic"], "reference_policies": ["accepted", "experimental"], "evidence": ["benchmarks/external/reference/previous_accepted_cells.json", "documentation/reviews/QUALIFICATION.json"]},
     "quotient": {"status": "selectable", "owner": "pgm.algorithms.quotient", "entrypoint": "unified_pac_planner.UPlanner(model, binding, budget, ...).run()", "adapter": "pgm.backends.quotient",
                  "representation": "exact rational UAI model (canonicalized)", "guarantees": ["EXACT", "DETERMINISTIC", "PAC"],
                  "methods": ["identity", "exact quotient", "checked approximate quotient", "residual MAX", "global proposal"],

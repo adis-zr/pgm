@@ -6,10 +6,9 @@ from pathlib import Path
 import tempfile
 import time
 from . import infer, capabilities
-from .policies import names as policy_names
 
 
-def main(argv=None):
+def main(argv=None, *, _reference=False):
     started = time.monotonic()
     ap = argparse.ArgumentParser(description="Certified singleton inference with automatic structural selection")
     ap.add_argument("--input", type=Path)
@@ -20,7 +19,12 @@ def main(argv=None):
     ap.add_argument("--delta", default="1/1000000")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--mode", choices=["auto","exact","deterministic"], default="auto", help="permitted guarantee")
-    ap.add_argument("--policy", choices=policy_names(), default="accepted", help="public scheduling policy (default: the accepted engine through the common contract)")
+    infer_fn = infer
+    if _reference:
+        from .policies import names as policy_names
+        from ._policy_api import infer as infer_fn
+        ap.add_argument("--policy", choices=policy_names(), default="accepted",
+                        help="private reference scheduling policy")
     ap.add_argument("--query", action="append", metavar="VARIABLE:STATE")
     ap.add_argument("--capabilities", action="store_true")
     a = ap.parse_args(argv)
@@ -33,8 +37,9 @@ def main(argv=None):
     remaining = deadline-time.monotonic()
     if remaining <= 0:
         ap.error("budget expired during argument parsing")
-    result = infer(a.input, budget=remaining, memory_mib=a.memory_mib, epsilon=a.epsilon,
-                   delta=a.delta, seed=a.seed, mode=a.mode, queries=queries, policy=a.policy).to_dict()
+    options = dict(policy=a.policy) if _reference else {}
+    result = infer_fn(a.input, budget=remaining, memory_mib=a.memory_mib, epsilon=a.epsilon,
+                      delta=a.delta, seed=a.seed, mode=a.mode, queries=queries, **options).to_dict()
     # Keep the API boundary's honest timestamp when the CLI replaces wall_s
     # with its own end-to-end publication time after encoding and staging.
     result["api_wall_s"] = result["wall_s"]

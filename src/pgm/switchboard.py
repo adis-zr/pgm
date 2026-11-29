@@ -1,14 +1,10 @@
-"""One resource-owned controller over isolated retained algorithms.
+"""Resource-owned automatic controller over isolated retained algorithms.
 
-The controller owns the request-level absolute deadline, the risk budget, the
-original inventory and the final publication boundary.  WHICH backends run, in
-which order, with which allowance fraction and which prospective delta share is
-the selected public POLICY (``pgm.policies``): ``accepted`` (default) runs the
-accepted engine once with its benchmarked configuration; ``experimental`` is
-the frozen ``structural-portfolio-1`` switchboard.  Only one backend runs at a
-time; each is attempted at most once; a refusal permits the policy's next
-candidate within the SAME request deadline.  No outcome from another backend
-or benchmark is consulted.
+The public request always uses automatic selection. Private policy-bound
+requests retain reference strategies for tests and benchmark comparisons.
+The controller owns the absolute deadline, prospective risk allocation,
+original inventory and final publication boundary. One backend runs at a time;
+refusal permits the next candidate within the same request deadline.
 """
 from __future__ import annotations
 from fractions import Fraction as F
@@ -36,7 +32,7 @@ FINAL_RESERVE_SECONDS = PUBLICATION_RESERVE_SECONDS
 
 
 def candidate_plan(meta, request, remaining, policy=None):
-    """Ordered candidates of the selected public policy (default: the request's policy), without allocating a solver."""
+    """Ordered candidates of the internal policy (default: the request's policy), without allocating a solver."""
     return policies.get(policy or getattr(request, "policy", policies.DEFAULT_POLICY)).candidates(meta, request, remaining)
 
 

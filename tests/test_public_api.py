@@ -12,6 +12,7 @@ import psutil
 import pytest
 
 from pgm import infer, InferenceRequest
+from pgm._policy_api import infer as reference_infer, InferenceRequest as ReferenceRequest
 from pgm import switchboard
 from pgm.backends.worker import normalize_result
 from pgm.planning import PlanningRefused, inspect_model
@@ -97,7 +98,7 @@ def test_optional_null_forecast_keeps_fallback_available(tmp_path, work, memory)
     meta.update(pairwise_forest=False, binary_pairwise_bipartite=False,
                 hard_zero_entries=1,
                 native_forecast={"sum_product": work, "native_bytes_estimate": memory})
-    choices = switchboard.candidate_plan(meta, InferenceRequest(path, policy="experimental"), 1.0)      # the null-estimate regression belongs to the frozen experimental portfolio
+    choices = switchboard.candidate_plan(meta, ReferenceRequest(path, policy="experimental"), 1.0)      # the null-estimate regression belongs to the frozen experimental portfolio
     assert choices[0]["backend"] == "block"
     assert any(choice["backend"] == "structural" for choice in choices)
 
@@ -281,8 +282,8 @@ def test_nested_supervisor_receipt_survives_request_directory_cleanup(tmp_path):
     assert switchboard._ledger_records(Path(nested[0]["ledger"]))[-1]["outcome"] == "COMPLETED"
 
 
-def test_default_policy_is_the_accepted_engine_with_its_benchmarked_configuration(tmp_path):
-    actual = infer(tiny(tmp_path), budget=3, memory_mib=256)
+def test_private_accepted_reference_keeps_its_benchmarked_configuration(tmp_path):
+    actual = reference_infer(tiny(tmp_path), budget=3, memory_mib=256, policy="accepted")
     assert actual.complete, actual.to_dict()
     assert actual.data["policy"] == "accepted" and actual.data["policy_version"].startswith("accepted-engine-v2.13.2-targeted")
     assert [a["backend"] for a in actual.data["attempts"]] == ["block"]
@@ -294,7 +295,7 @@ def test_default_policy_is_the_accepted_engine_with_its_benchmarked_configuratio
 
 
 def test_experimental_policy_is_the_frozen_portfolio(tmp_path):
-    actual = infer(tiny(tmp_path), budget=3, memory_mib=256, policy="experimental")
+    actual = reference_infer(tiny(tmp_path), budget=3, memory_mib=256, policy="experimental")
     assert actual.complete, actual.to_dict()
     assert actual.data["policy"] == "experimental" and actual.data["policy_version"] == "structural-portfolio-1"
     assert actual.data["attempts"][0]["backend"] == "structural"
@@ -304,16 +305,87 @@ def test_experimental_policy_is_the_frozen_portfolio(tmp_path):
 
 def test_policy_is_validated_and_separate_from_mode(tmp_path):
     with pytest.raises(ValueError):
-        InferenceRequest(tiny(tmp_path), policy="fastest")
-    request = InferenceRequest(tiny(tmp_path), mode="exact", policy="experimental")
+        ReferenceRequest(tiny(tmp_path), policy="fastest")
+    request = ReferenceRequest(tiny(tmp_path), mode="exact", policy="experimental")
     assert request.mode == "exact" and request.policy == "experimental"
 
 
-def test_cli_records_the_selected_policy(tmp_path):
+def test_private_reference_cli_records_the_selected_policy(tmp_path):
     out = tmp_path / "r.json"
     source = str(Path(switchboard.__file__).resolve().parents[1])
     env = os.environ.copy(); env["PYTHONPATH"] = source + os.pathsep + env.get("PYTHONPATH", "")
     for policy in ("accepted", "experimental"):
-        subprocess.run([sys.executable, "-m", "pgm", "--input", str(tiny(tmp_path)), "--output", str(out), "--budget", "3", "--memory-mib", "256", "--policy", policy], check=True, env=env, timeout=30)
+        subprocess.run([sys.executable, "-m", "pgm._policy_cli", "--input", str(tiny(tmp_path)), "--output", str(out), "--budget", "3", "--memory-mib", "256", "--policy", policy], check=True, env=env, timeout=30)
         data = json.loads(out.read_text())
         assert data["policy"] == policy and data["outcome"] == "COMPLETE", data
+
+
+@pytest.mark.parametrize("as_request", [False, True])
+def test_public_entrypoint_always_uses_automatic_switchboard(tmp_path, as_request):
+    from pgm.policies import automatic
+    path = tiny(tmp_path)
+    kwargs = dict(budget=3, memory_mib=256, queries=[(1, 0)])
+    actual = (infer(request=InferenceRequest(path, **kwargs)) if as_request
+              else infer(path, **kwargs))
+    assert actual.complete, actual.to_dict()
+    assert actual.policy == "automatic"
+    assert actual.data["policy_version"] == automatic.VERSION
+    assert actual.data["policy_record"] == automatic.record()
+    assert actual.data["attempts"][0]["backend"] == "structural"
+    assert [(row["variable"], row["state"]) for row in actual.answers] == [(1, 0)]
+    assert_geometry(actual, enumerated_truth())
+
+
+@pytest.mark.parametrize("policy", ["accepted", "experimental", "automatic"])
+def test_public_policy_override_is_removed_not_ignored(tmp_path, policy):
+    path = tiny(tmp_path)
+    with pytest.raises(TypeError, match="policy"):
+        infer(path, policy=policy)
+    with pytest.raises(TypeError, match="policy"):
+        InferenceRequest(path, policy=policy)
+
+
+def test_public_request_cannot_override_automatic_selection(tmp_path):
+    from dataclasses import FrozenInstanceError
+    request = InferenceRequest(tiny(tmp_path))
+    assert request.policy == "automatic"
+    with pytest.raises((FrozenInstanceError, AttributeError)):
+        request.policy = "accepted"
+    with pytest.raises(TypeError):
+        infer(request=ReferenceRequest(request.model, policy="accepted"))
+
+
+def test_public_request_transports_the_question_and_guarantees(monkeypatch, tmp_path):
+    seen = []
+    sentinel = object()
+    monkeypatch.setattr(switchboard, "solve", lambda req: seen.append(req) or sentinel)
+    result = infer(tiny(tmp_path), budget=7, memory_mib=192, epsilon="1/50",
+                   delta="0", seed=17, queries=[(1, 1), (0, 0)])
+    assert result is sentinel
+    request, = seen
+    assert type(request) is InferenceRequest and request.policy == "automatic"
+    assert request.budget == 7 and request.memory_mib == 192 and request.seed == 17
+    assert request.epsilon == F(1, 50) and request.delta == 0
+    assert request.mode == "deterministic" and request.queries == ((1, 1), (0, 0))
+
+
+def test_public_cli_is_automatic_without_a_policy_flag(tmp_path):
+    out = tmp_path / "public.json"
+    source = str(Path(switchboard.__file__).resolve().parents[1])
+    env = dict(os.environ, PYTHONPATH=source)
+    command = [sys.executable, "-m", "pgm"]
+    help_result = subprocess.run(command + ["--help"], env=env, capture_output=True,
+                                 text=True, timeout=30, check=True)
+    assert "--policy" not in help_result.stdout
+    completed = subprocess.run(command + ["--input", str(tiny(tmp_path)), "--output", str(out),
+                                          "--budget", "3", "--memory-mib", "256", "--query", "1:0"],
+                               env=env, capture_output=True, text=True, timeout=30)
+    assert completed.returncode == 0, completed.stderr
+    data = json.loads(out.read_text())
+    assert data["outcome"] == "COMPLETE" and data["policy"] == "automatic"
+    assert data["published"] == data["K"] == 1
+    assert [(row["variable"], row["state"]) for row in data["answers"]] == [(1, 0)]
+    for policy in ("accepted", "automatic"):
+        rejected = subprocess.run(command + ["--policy", policy], env=env,
+                                  capture_output=True, text=True, timeout=30)
+        assert rejected.returncode == 2 and "unrecognized arguments: --policy" in rejected.stderr

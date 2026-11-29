@@ -25,8 +25,11 @@ libraries and records go to the configured or per-user cache; builds do not
 modify the installed/source package. H4's optional GMP/MPFR dependencies are
 documented separately from the general kernels.
 
-`pgm.infer` keeps the existing UAI singleton contract and policies. `accepted`
-remains the default. `pgm.method(name)` resolves a lazy provider with immutable
+`pgm.infer` keeps the UAI singleton contract and always uses the automatic
+switchboard. The public request and CLI expose questions and guarantee/resource
+constraints, not a scheduling-policy choice. Historical policy selection lives
+behind private benchmark interfaces; result policy/version fields remain audit
+metadata. `pgm.method(name)` resolves a lazy provider with immutable
 capability metadata and delegates to its existing native API. For example,
 `pgm.method("cbi").solve` and `.verify` are the CBI solver and checker. The
 switchboard's method resolver and UAI worker use this same registry.

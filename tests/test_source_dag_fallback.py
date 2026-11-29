@@ -75,7 +75,7 @@ def test_newly_inserted_support_scout_does_not_enable_source_dag():
     meta = dict(cards=[2, 2], evidence={}, max_effective_arity=3,
                 native_forecast=None, support_reduction_hint=True,
                 pairwise_forest=False, binary_pairwise_bipartite=False)
-    choices = automatic.candidates(meta, InferenceRequest("fixture.uai", policy="automatic"), 10)
+    choices = automatic.candidates(meta, InferenceRequest("fixture.uai"), 10)
     packet = choices[0]["configuration"]["native_exact"]
     assert packet["support_scout"] is True and packet["source_dag_fallback"] is False
 
@@ -84,7 +84,7 @@ def test_preexisting_early_structural_retains_bounded_source_fallback():
     meta = dict(cards=[2, 2], evidence={}, max_effective_arity=3,
         native_forecast=dict(order=[0, 1], sum_product=100_000_000, native_bytes_estimate=1 << 20),
         support_reduction_hint=False, pairwise_forest=False, binary_pairwise_bipartite=False)
-    choices = automatic.candidates(meta, InferenceRequest("fixture.uai", policy="automatic"), 10)
+    choices = automatic.candidates(meta, InferenceRequest("fixture.uai"), 10)
     assert choices[0]["backend"] == "structural" and choices[0]["allowance_fraction"] == .25
     packet = choices[0]["configuration"]["native_exact"]
     assert packet["identity"] is None and packet["support_scout"] is False and packet["source_dag_fallback"] is True

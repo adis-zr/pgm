@@ -5,6 +5,7 @@ import pytest
 
 from pgm import policies
 from pgm.contracts import InferenceRequest
+from pgm._policy_api import InferenceRequest as ReferenceRequest
 from pgm.policies import automatic, experimental
 
 
@@ -16,7 +17,7 @@ def metadata(*, cardinality=2, arity=3, work=100, memory=1 << 20):
 
 
 def request(mode="auto"):
-    return InferenceRequest("unused.uai", budget=20, memory_mib=256,
+    return ReferenceRequest("unused.uai", budget=20, memory_mib=256,
                             mode=mode, policy="experimental")
 
 
@@ -78,8 +79,8 @@ def test_work_and_memory_boundaries_use_the_actual_attempt_allowance():
     assert choices[0]["allowance_fraction"] == 0.25
 
 
-def test_policy_registration_does_not_promote_or_reallocate_risk():
-    assert policies.DEFAULT_POLICY == "accepted"
+def test_automatic_default_keeps_the_measured_risk_allocation():
+    assert policies.DEFAULT_POLICY == "automatic"
     assert policies.get("automatic") is automatic
     assert automatic.VERSION != experimental.VERSION
     assert automatic.NATIVE_ROWS_PER_SECOND == experimental.NATIVE_ROWS_PER_SECOND
@@ -127,8 +128,8 @@ def test_deferral_keeps_existing_structural_and_response_precedence(early):
 
 def test_dispatch_uses_features_not_model_identity_or_exposure():
     meta = metadata(cardinality=4, work=None, memory=None)
-    observed = InferenceRequest("exposed/development_seen.uai", policy="automatic")
-    unseen = InferenceRequest("holdout/new_task.uai", policy="automatic")
+    observed = InferenceRequest("exposed/development_seen.uai")
+    unseen = InferenceRequest("holdout/new_task.uai")
     assert automatic.candidates(meta, observed, 10) == automatic.candidates(meta, unseen, 10)
     changed_metadata = dict(meta, task="a_different_name", exposure_status="unseen",
                             binding=dict(model_sha256="changed", evidence_sha256="changed"))
@@ -172,6 +173,6 @@ def test_native_dispatch_is_independent_of_names_and_source_bindings():
     meta = metadata()
     meta["support_reduction_hint"] = True
     renamed = dict(meta, task="different", exposure_status="unseen", binding={"model_sha256": "foreign"})
-    original_request = InferenceRequest("exposed/original.uai", policy="automatic")
-    renamed_request = InferenceRequest("unseen/renamed.uai", policy="automatic")
+    original_request = InferenceRequest("exposed/original.uai")
+    renamed_request = InferenceRequest("unseen/renamed.uai")
     assert automatic.candidates(meta, original_request, 20) == automatic.candidates(renamed, renamed_request, 20)

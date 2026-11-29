@@ -36,7 +36,7 @@ def check_answer(result, truth):
 
 def test_automatic_higher_order_execution_contains_independent_truth(tmp_path):
     path, truth = higher_order_model(tmp_path)
-    result = infer(path, policy="automatic", budget=6, memory_mib=256).to_dict()
+    result = infer(path, budget=6, memory_mib=256).to_dict()
     check_answer(result, truth)
     assert [a["backend"] for a in result["attempts"]] == ["structural"]
     assert result["dispatch"][0]["attempted"]
@@ -61,7 +61,7 @@ def test_automatic_refusal_preserves_real_block_fallback_and_risk(tmp_path, monk
 
     monkeypatch.setattr(switchboard, "run_attempt", refuse_structural)
     delta = F(1, 1234567)
-    result = infer(path, policy="automatic", budget=6, memory_mib=256,
+    result = infer(path, budget=6, memory_mib=256,
                    delta=delta).to_dict()
     check_answer(result, truth)
     assert [a["backend"] for a in result["attempts"]] == ["structural", "block"]
