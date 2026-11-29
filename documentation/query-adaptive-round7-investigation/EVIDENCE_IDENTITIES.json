@@ -1,0 +1,15 @@
+{
+  "SUMMARY.json": "d6129d8878131a26deea760bdfd87cf22002cf06cfe42c901d84a06c814a320a",
+  "crossover/ANALYSIS.json": "d6bdf868ab7536c5eb300cc295d8237344be131902627f7179124956bff2f67a",
+  "crossover/FREEZE.json": "aa901998586abad52a73a35cd048de2ac6191ec245f7f3b50bc8615dafc78d6e",
+  "crossover/RECEIPTS.jsonl": "f66f2fdd3c8d652e8ce8f8744867651f1c8a2e5b51a1e0473ae6734a6e0a6b15",
+  "fixed/ANALYSIS.json": "178e07d8cf5915e6fa0abc9769ec485675fe24ff81fabefc2b06a67d8d6f94c6",
+  "fixed/FIXED_FREEZE.json": "9594221f5235ec428d515ecedcf26e7750d8a52b0876de14b6940d9e4a5bb526",
+  "fixed/RECEIPTS.jsonl": "59a176dd02b0a125bd7c17039a57a644468f18cddffa6c18bb7a8f63cfeecf9c",
+  "timed/ANALYSIS.json": "f67798f24c5668bfb6ffde766ee1f71a0ee417716452d4b18b1f94c30317cc82",
+  "timed/FREEZE.json": "6a514cdbaca0d89b02f828e224647a52b51564e398898aa3ea77ff722ada1e3a",
+  "timed/PAIRS.csv": "a52825e811a0cca46855ec98881c26bb67bfff0315be8be42f9c45852e10fa54",
+  "timed/RECEIPTS.jsonl": "851ae76ba424a1019222d67d88aab3f247dfccab7eab60ed3dfefbe08fb6af06",
+  "timed/REPORT.md": "493b7666f0542e8bfee5af5dd5864703477ec7c2a61b67ad456ae5952c92a8b0",
+  "timed/WORK.json": "05d877e520b22cdd66be740db4aaaeeb5514a4e15aab5165d3d8458d1e7fd37b"
+}

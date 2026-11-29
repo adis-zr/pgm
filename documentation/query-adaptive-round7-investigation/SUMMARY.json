@@ -1,0 +1,236 @@
+{
+  "analysis_kind": "post-outcome descriptive supplement; no gate changes",
+  "conditional_phase": "NOT_RELEASED: no justified production repair",
+  "coordinate_counts": {
+    "1jer": {
+      "A": [
+        267,
+        240,
+        298,
+        298,
+        282,
+        171
+      ],
+      "B": [
+        298,
+        214,
+        240,
+        282,
+        267,
+        298
+      ],
+      "C": [
+        213,
+        214,
+        282,
+        282,
+        300,
+        282
+      ]
+    },
+    "1qt9": {
+      "A": [
+        15,
+        15,
+        15,
+        31,
+        15,
+        15
+      ],
+      "B": [
+        15,
+        15,
+        15,
+        31,
+        15,
+        15
+      ],
+      "C": [
+        31,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    },
+    "BN_13": {
+      "A": [
+        162,
+        160,
+        154,
+        162,
+        152,
+        160
+      ],
+      "B": [
+        164,
+        164,
+        162,
+        160,
+        164,
+        154
+      ],
+      "C": [
+        154,
+        160,
+        160,
+        154,
+        164,
+        166
+      ]
+    },
+    "ObjectDetection_24": {
+      "A": [
+        1185,
+        1214,
+        1217,
+        1233,
+        1212,
+        1211
+      ],
+      "B": [
+        1225,
+        1244,
+        1192,
+        1230,
+        0,
+        1233
+      ],
+      "C": [
+        1120,
+        1192,
+        1151,
+        1211,
+        1230,
+        1184
+      ]
+    }
+  },
+  "coverage": {
+    "loss_models": {
+      "B_vs_A": {
+        "lost_complete_variable_instances": 45,
+        "lost_coordinate_instances": 1363,
+        "pairs": 24,
+        "pairs_with_coordinate_losses": 9
+      },
+      "C_vs_A": {
+        "lost_complete_variable_instances": 40,
+        "lost_coordinate_instances": 346,
+        "pairs": 24,
+        "pairs_with_coordinate_losses": 12
+      },
+      "C_vs_B": {
+        "lost_complete_variable_instances": 67,
+        "lost_coordinate_instances": 405,
+        "pairs": 24,
+        "pairs_with_coordinate_losses": 12
+      }
+    },
+    "query_guard": {
+      "B_vs_A": {
+        "lost_complete_variable_instances": 0,
+        "lost_coordinate_instances": 0,
+        "pairs": 0,
+        "pairs_with_coordinate_losses": 0
+      },
+      "C_vs_A": {
+        "lost_complete_variable_instances": 0,
+        "lost_coordinate_instances": 0,
+        "pairs": 8,
+        "pairs_with_coordinate_losses": 0
+      },
+      "C_vs_B": {
+        "lost_complete_variable_instances": 0,
+        "lost_coordinate_instances": 0,
+        "pairs": 0,
+        "pairs_with_coordinate_losses": 0
+      }
+    },
+    "sentinel": {
+      "B_vs_A": {
+        "lost_complete_variable_instances": 0,
+        "lost_coordinate_instances": 0,
+        "pairs": 6,
+        "pairs_with_coordinate_losses": 0
+      },
+      "C_vs_A": {
+        "lost_complete_variable_instances": 0,
+        "lost_coordinate_instances": 0,
+        "pairs": 6,
+        "pairs_with_coordinate_losses": 0
+      },
+      "C_vs_B": {
+        "lost_complete_variable_instances": 0,
+        "lost_coordinate_instances": 0,
+        "pairs": 6,
+        "pairs_with_coordinate_losses": 0
+      }
+    }
+  },
+  "disjoint_pairs": [],
+  "historical_integration_status": "HOLD_UNCHANGED",
+  "independent_boundary_recheck": {
+    "crossover": {
+      "all_equal_frozen_identity": true,
+      "boundaries": 16
+    },
+    "fixed": {
+      "all_equal_frozen_identity": true,
+      "boundaries": 32
+    }
+  },
+  "interval_pairs_compared": 26451,
+  "query_guards": [
+    {
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "seed": 1,
+      "task": "DBN_16--single8"
+    },
+    {
+      "baseline_complete": false,
+      "candidate_complete": true,
+      "seed": 2,
+      "task": "DBN_16--single8"
+    },
+    {
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "seed": 1,
+      "task": "DBN_16--single8_deterministic"
+    },
+    {
+      "baseline_complete": false,
+      "candidate_complete": true,
+      "seed": 2,
+      "task": "DBN_16--single8_deterministic"
+    },
+    {
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "seed": 1,
+      "task": "DBN_16--single8_loose"
+    },
+    {
+      "baseline_complete": false,
+      "candidate_complete": true,
+      "seed": 2,
+      "task": "DBN_16--single8_loose"
+    },
+    {
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "seed": 1,
+      "task": "DBN_16--small8"
+    },
+    {
+      "baseline_complete": false,
+      "candidate_complete": true,
+      "seed": 2,
+      "task": "DBN_16--small8"
+    }
+  ],
+  "timed_cells": 106
+}
