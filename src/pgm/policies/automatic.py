@@ -14,7 +14,7 @@ from __future__ import annotations
 from . import experimental
 
 NAME = "automatic"
-VERSION = "structural-portfolio-7"
+VERSION = "structural-portfolio-8"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -49,10 +49,21 @@ def _admitted_identity(meta, request, allowance):
     return dict(forecast)
 
 
-def candidates(meta, request, remaining):
+def candidates(meta, request, remaining, *, project_stream=True):
     choices = _incumbent_first(meta, request, remaining)
     if request.mode == "exact":
         return choices
+    projection = meta.get("stream_query_forecast")
+    if (project_stream and projection is not None and not meta.get("pairwise_forest")
+            and meta.get("binary_pairwise_bipartite") and meta.get("stream_native_admissible")
+            and projection["native_admissible"]
+            and projection["projected_scheduling_units"] <= NATIVE_ROWS_PER_SECOND * max(0.0, remaining)):
+        stream = dict(backend="structural", allowance_fraction=1.0, structural_route="stream",
+                      reason="admitted query-projected binary bipartite stream; global normalization retained",
+                      configuration=dict(query_stream_projection=True, query_stream_forecast=projection))
+        # Preserve the same downstream order that an admitted legacy stream
+        # receives. A previous unaffordable forecast may have put response first.
+        return [stream] + [c for c in choices if c["backend"] not in ("structural", "response")] + [c for c in choices if c["backend"] == "response"]
     first = choices[0]
     if (first["backend"] == "structural"
             and (meta.get("pairwise_forest") or first.get("structural_route") == "stream")):
@@ -91,6 +102,7 @@ def record():
                     risk="deterministic; existing prospective PAC allocations unchanged"),
                   query_adaptation="global forward normalization retained; reverse ancestor closure and recovery target requested variables; confidence allocation fixed before observations; no implicit contract relaxation",
                   query_cost="native units ceil((full forward volume + selected reverse volume)/2); unchanged full memory estimate; scheduling forecast only",
+                  stream_query_cost="legacy component units rescaled by retained/full native add+mul count; source preparation and global normalization retained, rate unchanged; full workspace plus mask/counters admitted; no runtime guarantee",
                   exact_contraction_admission="explicit native order admitted against its actual attempt allowance and memory forecast; deterministic rounding enclosures, not a strict exact label",
                   native_order_refinement="bounded weighted-min-fill competition after admission; same physical native work/memory units; incumbent retained on optional refusal",
                   source_dag_fallback="original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",

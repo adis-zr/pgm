@@ -239,7 +239,7 @@ class _SupportHint:
         return restricted, bijective
 
 
-def _structure(cards, evidence, scopes, source_entries, context):
+def _structure(cards, evidence, scopes, source_entries, context, query_variables=None):
     n = len(cards)
     context.charge(n * 512 + 128, "structural graph vertices and union-find")
     parent = list(range(n))
@@ -305,9 +305,21 @@ def _structure(cards, evidence, scopes, source_entries, context):
     result["binary_pairwise"] = True
     colors = {}
     pairs = []
+    selected = None
+    projection_charge = len(cards)*96 + len(groups)*2048 + 256
+    if query_variables is not None:
+        if context.used + projection_charge <= context.cap:
+            context.charge(projection_charge, "stream query membership and retained cost records")
+            selected = set(query_variables).intersection(free)
+        else:
+            result["stream_query_forecast_refusal"] = "MEMORY: optional mask forecast unavailable"
+    if selected is not None and len(selected) == len(free):
+        selected = None
+    projection = [] if selected is not None else None
     valid = True
     work = source_entries
     native_memory = 0
+    query_memory = 0
     event_max = 0
     native_ok = True
     for start in free:
@@ -316,10 +328,13 @@ def _structure(cards, evidence, scopes, source_entries, context):
         colors[start] = 0
         stack = [start]
         counts = [0, 0]
+        sides = [[], []] if projection is not None else None
         while stack:
             context.poll("while checking bipartiteness")
             v = stack.pop()
             counts[colors[v]] += 1
+            if sides is not None:
+                sides[colors[v]].append(v)
             for w in adjacency[v]:
                 if w not in colors:
                     colors[w] = 1 - colors[v]
@@ -332,11 +347,22 @@ def _structure(cards, evidence, scopes, source_entries, context):
             native_ok = False
             work = None
             continue
+        if sides is not None:
+            from .stream_cost import arithmetic_counts
+            # Match stream._prepare: sorted sides, swapping only if the first
+            # is larger; equal sides keep the color rooted at the smallest ID.
+            aa, bb = map(sorted, sides)
+            if len(aa) > len(bb):
+                aa, bb = bb, aa
+            projection.append(arithmetic_counts(m, k,
+                [i for i, v in enumerate(aa) if v in selected],
+                [i for i, v in enumerate(bb) if v in selected]))
         if work is not None:
             work += (1 << m) * (8 * (m + k) + 4)
         treebase = 1 << m.bit_length()
         event = (2*k+1)*(2*treebase) + (1 << m)*((2*k+1)*(treebase.bit_length()+1)+8*k+2*m+8)
         memory = 2*k*(2*treebase*16+128) + 4*m*k*8 + 256*(m+k+1)
+        query_memory = max(query_memory, memory + (m+k+24 if projection is not None and not projection[-1]["full_component"] else 0))
         event_max = max(event_max, event)
         native_memory = max(native_memory, memory)
         native_ok &= (k <= 2**28 and m*k <= ((1 << 31)-1)//4 and event < 1 << 64
@@ -346,6 +372,17 @@ def _structure(cards, evidence, scopes, source_entries, context):
                   stream_native_admissible=bool(valid and native_ok),
                   stream_native_memory_bytes=native_memory,
                   stream_native_event_bound=event_max)
+    if projection is not None and valid and native_ok:
+        result["stream_query_forecast"] = dict(
+            components=projection, query_variables=sorted(selected),
+            full_arithmetic=sum(p["full_arithmetic"] for p in projection),
+            retained_arithmetic=sum(p["retained_arithmetic"] for p in projection),
+            full_scheduling_units=sum(p["full_scheduling_units"] for p in projection),
+            projected_scheduling_units=sum(p["projected_scheduling_units"] for p in projection),
+            native_memory_bytes=query_memory,
+            native_admissible=query_memory <= min(512 << 20, context.cap),
+            source_preparation="unchanged", memory="full workspace plus query mask and counters",
+            role="scheduling heuristic from physical arithmetic ratio; not a time or accuracy guarantee")
     return result
 
 
@@ -729,7 +766,7 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                         support_hint_peak_bytes=support_hint_peak_bytes,
                         max_arity=max(map(len, scopes), default=0),
                         max_effective_arity=max(map(len, conditioned), default=0))
-    context.meta.update(_structure(cards, evidence, conditioned, source_entries, context))
+    context.meta.update(_structure(cards, evidence, conditioned, source_entries, context, query_variables))
     base_charge = context.used
     remaining = max(0.0, deadline-time.monotonic())
     forecast_deadline = min(deadline, time.monotonic()+min(0.1*remaining, 0.5))

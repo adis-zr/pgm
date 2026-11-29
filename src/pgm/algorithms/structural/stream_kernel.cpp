@@ -53,12 +53,27 @@ struct Tree {
  }
  V root()const{return t[1];}
 };
-extern "C" int stream_run(int m,int n,const double* phi,const double* rho,
+// The legacy specialization retains its arithmetic and four-counter ABI.  A
+// query mask only projects numerator recovery; every configuration still
+// contributes to the full component normalizer and its rounding certificate.
+template<bool Projected>
+static int stream_run_impl(int m,int n,const double* phi,const double* rho,
  const double* psi,double deadline_abs,double* nums,uint64_t* exps,double* zout,
- uint64_t* ezout,uint64_t* counts) {
+ uint64_t* ezout,uint64_t* counts,const uint8_t* selected) {
  try {
  Kernel k; k.deadline=deadline_abs; k.poll(); if(k.status)return k.status;
  if(std::fegetround()!=FE_TONEAREST || m<0 || n<0 || m>=63) return 3;
+ uint64_t recovery_adds=0,numerator_muls=0,suffix_muls=0;
+ int first_b=0;
+ if constexpr(Projected){
+  if(!selected)return 7;
+  first_b=n;
+  for(int i=0;i<m+n;++i){
+   if((i&1023)==0){k.poll();if(k.status)return k.status;}
+   if(selected[i]>1)return 7;
+   if(i>=m && selected[i] && first_b==n)first_b=i-m;
+  }
+ }
  // Linux CPython time.monotonic and this CLOCK_MONOTONIC share one epoch/suspend policy.
  std::vector<double> leaves(std::max(1,m),1.0);
  for(int i=0;i<m;++i)leaves[i]=phi[2*i];
@@ -88,18 +103,43 @@ extern "C" int stream_run(int m,int n,const double* phi,const double* rho,
   for(int j=0;j<n;++j)ss[j]=k.add(qt[2*j].root(),qt[2*j+1].root());
   pre[0]=ut.root();for(int j=0;j<n;++j)pre[j+1]=k.mul(pre[j],ss[j]);
   V W=pre[n];Z=k.add(Z,W);
-  for(int i=0;i<m;++i)if((gray>>i)&1)N[i]=k.add(N[i],W);
+  for(int i=0;i<m;++i)if((gray>>i)&1){
+   if constexpr(Projected){if(!selected[i])continue; ++recovery_adds;}
+   N[i]=k.add(N[i],W);
+  }
   V suffix={1,0};
-  for(int j=n-1;j>=0;--j){
-   V term=k.mul(k.mul(pre[j],qt[2*j+1].root()),suffix);
-   N[m+j]=k.add(N[m+j],term);suffix=k.mul(suffix,ss[j]);
+  for(int j=n-1;j>=first_b;--j){
+   if(!Projected || selected[m+j]){
+    V term=k.mul(k.mul(pre[j],qt[2*j+1].root()),suffix);
+    N[m+j]=k.add(N[m+j],term);
+    if constexpr(Projected){++recovery_adds;numerator_muls+=2;}
+   }
+   // The suffix at first_b is never consumed by projected recovery.  All
+   // products that ARE consumed retain the legacy right-to-left order.
+   if(!Projected || j>first_b){
+    suffix=k.mul(suffix,ss[j]);
+    if constexpr(Projected)++suffix_muls;
+   }
   }
   ++k.configs;
  }
  k.poll();
  counts[0]=k.configs;counts[1]=k.adds;counts[2]=k.muls;counts[3]=k.updates;
+ if constexpr(Projected){counts[4]=recovery_adds;counts[5]=numerator_muls;counts[6]=suffix_muls;}
  *zout=Z.x;*ezout=Z.e;
  for(int i=0;i<m+n;++i){nums[i]=N[i].x;exps[i]=N[i].e;}
  return k.status;
  }catch(const std::bad_alloc&){return 5;}catch(...){return 6;}
+}
+
+extern "C" int stream_run(int m,int n,const double* phi,const double* rho,
+ const double* psi,double deadline_abs,double* nums,uint64_t* exps,double* zout,
+ uint64_t* ezout,uint64_t* counts) {
+ return stream_run_impl<false>(m,n,phi,rho,psi,deadline_abs,nums,exps,zout,ezout,counts,nullptr);
+}
+
+extern "C" int stream_run_query(int m,int n,const double* phi,const double* rho,
+ const double* psi,double deadline_abs,double* nums,uint64_t* exps,double* zout,
+ uint64_t* ezout,uint64_t* counts,const uint8_t* selected) {
+ return stream_run_impl<true>(m,n,phi,rho,psi,deadline_abs,nums,exps,zout,ezout,counts,selected);
 }

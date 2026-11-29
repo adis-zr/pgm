@@ -59,6 +59,33 @@ def verify_output(intervals, points, epsilon=F(1,200)):
             assert lo<=q<=hi and max(abs(q-lo),abs(q-hi))<=epsilon
     return True
 
+def _verify_query_output(intervals, points, cards, query_variables):
+    """Require the complete selected inventory, with explicit absent-row sentinels."""
+    selected = frozenset(query_variables)
+    assert len(intervals) == len(points) == len(cards)
+    for v, (row, point, cardinality) in enumerate(zip(intervals, points, cards)):
+        if v in selected:
+            assert row is not None and point is not None, 'requested row missing'
+            assert len(row) == len(point) == cardinality
+        else:
+            assert row is None and point is None, 'unrequested row present'
+    verify_output([intervals[v] for v in query_variables], [points[v] for v in query_variables])
+
+
+def _lift_stream_queries(reduced, intervals, points, query_variables):
+    """Reuse the support decoder on selected originals, preserving original indices."""
+    from pgm.algorithms.structural import reduction
+    selected_decoder = dict(status=reduced['status'],
+                            decoder=[reduced['decoder'][v] for v in query_variables])
+    selected_i, selected_p = reduction.lift(selected_decoder, intervals, points)
+    out_i = [None] * len(reduced['decoder'])
+    out_p = [None] * len(out_i)
+    for v, row, point in zip(query_variables, selected_i, selected_p):
+        out_i[v] = row
+        out_p[v] = point
+    return out_i, out_p
+
+
 def _dag_forecast(stats):
     return sum(stats.get(k,0) for k in ('scalar_ops_predicted','normalization_adds','normalization_divisions','additive_recognition_subtractions','additive_recognition_additions'))
 
@@ -119,7 +146,7 @@ def rss_bytes():
     return ru if sys.platform=='darwin' else ru*1024
 
 CEX_CAP_BYTES=3*1024**3          # the 3 GiB worker policy; the compiled executor charges every native heap allocation against (cap - host RSS at entry - measured host-side lowering bytes - plan/output arrays) BEFORE allocating
-def _execute_component(plan,deadline):
+def _execute_component(plan,deadline,query_variables=None):
     """execute one component's selected deterministic route; EVERY backend refusal family is normalized at this boundary to support.ResourceStop with reason in
     {DEADLINE, MEMORY, REPRESENTATION, RANGE/WIDTH/FPENV (after the exact fallback)}; invalid-source errors (ValueError) propagate unchanged (candidate v3)"""
     import resource, sys; from pgm.algorithms.structural import dag, support, stream, stream_float, cex_executor
@@ -147,10 +174,19 @@ def _execute_component(plan,deadline):
             raise support.ResourceStop(e.kind,e.stats)   # DEADLINE / MEMORY / REPRESENTATION (a volume this kernel cannot address) are typed resource refusals, final for this attempt; never a zero-evidence claim
     ft=time.monotonic()
     try:
-        try:return stream_float.solve(plan['model'],deadline=deadline)
+        try:
+            if query_variables is None:
+                return stream_float.solve(plan['model'],deadline=deadline)
+            return stream_float.solve(plan['model'],deadline=deadline,query_variables=query_variables)
         except stream_float.RangeError as e:
             plan['discovery'].append(dict(kind='binary64_attempt',status='range_refusal',wall_s=time.monotonic()-ft,reason=str(e),stats=getattr(e,'stats',None)))
-            return stream.solve(plan['model'],deadline=deadline)
+            result = stream.solve(plan['model'],deadline=deadline)
+            if query_variables is not None:
+                selected = frozenset(query_variables)
+                result['intervals'] = [row if v in selected else None for v, row in enumerate(result['intervals'])]
+                result['points'] = [row if v in selected else None for v, row in enumerate(result['points'])]
+                result['stats']['query_projection_fallback'] = 'all-numerator exact reference; selected output only'
+            return result
     except stream.UnsupportedError as e:
         # the stream backend's REPRESENTATION refusals (configuration counters, indexing, event counts, working buffers, non-bipartite) are compatible typed
         # resource refusals of this route, never an invalid source: normalized to the common typed stop so a controller may continue (candidate v3, review R10)
@@ -159,14 +195,14 @@ def _execute_component(plan,deadline):
     except stream.DeadlineExceeded as e:
         raise support.ResourceStop('DEADLINE',dict(route='stream',stats=getattr(e,'stats',None)))
 
-def solve(model, deadline=None, route='auto'):
+def solve(model, deadline=None, route='auto', query_variables=None):
     trace={'phase':'entry','completed_components':[],'component_plans':[]}
-    try:return _solve(model,deadline,route,trace)
+    try:return _solve(model,deadline,route,trace,query_variables)
     except Exception as e:
         e.stats={'core_trace':trace,'last_attempt':getattr(e,'stats',None)}
         raise
 
-def _solve(model, deadline, route, trace):
+def _solve(model, deadline, route, trace, query_variables=None):
     from pgm.algorithms.structural import dag, reduction
     t=time.monotonic()
     def check(stage):
@@ -178,6 +214,11 @@ def _solve(model, deadline, route, trace):
         if len(s)!=len(set(s)) or any(type(v) is not int or not 0<=v<len(cards) for v in s):raise ValueError('invalid scope')
         if len(f['values'])!=math.prod(cards[v] for v in s) or any(w<0 for w in f['values']):raise ValueError('invalid source values')
     if any(type(v) is not int or not 0<=v<len(cards) or type(a) is not int or not 0<=a<cards[v] for v,a in model.get('evidence',{}).items()):raise ValueError('invalid evidence')
+    if query_variables is not None:
+        from pgm.algorithms.structural import cex_executor
+        query_variables = cex_executor.normalize_query_variables(query_variables, cards, model.get('evidence', {}))
+        if query_variables is not None and route != 'stream':
+            raise ValueError('core query projection requires the stream route')
     original_cards=list(cards);raw_plan=None;root_discovery=[]
     if route=='auto':
         from pgm.algorithms.structural import forest
@@ -204,6 +245,10 @@ def _solve(model, deadline, route, trace):
     trace['reduction']=reduced['stats']
     if reduced.get('status')=='ZERO_EVIDENCE':raise ValueError('ZERO_EVIDENCE')
     rm=reduced['model'];split=components(rm,deadline=deadline);split_s=time.monotonic()-t
+    reduced_queries = None if query_variables is None else tuple(sorted({
+        reduced['decoder'][v]['variable'] for v in query_variables
+        if reduced['decoder'][v]['kind'] != 'fixed'}))
+    reduced_selected = None if reduced_queries is None else frozenset(reduced_queries)
     check('source');planned=[]
     unchanged=(len(rm['cards'])==len(cards) and not model.get('evidence') and
                not any(reduced['stats'].get(k,0) for k in ('aliases','states_removed','scalar_factors_cancelled')))
@@ -226,20 +271,42 @@ def _solve(model, deadline, route, trace):
     else:
         intervals=[None]*len(rm['cards']);points=[None]*len(intervals)
         for old,p in planned:
-            check('component execution');ct=time.monotonic();result=_execute_component(p,deadline)
+            check('component execution');ct=time.monotonic()
+            local_queries = None if reduced_selected is None else tuple(i for i, v in enumerate(old) if v in reduced_selected)
+            # Even an empty local query executes the component's positive-mass check.
+            result = (_execute_component(p, deadline) if local_queries is None else
+                      _execute_component(p, deadline, query_variables=local_queries))
             if result.get('status')=='ZERO_EVIDENCE':raise ValueError('ZERO_EVIDENCE')
             rows=result['intervals'];ps=result.get('points')
-            if ps is None:ps=[[(lo+hi)/2 for lo,hi in row] for row in rows]
+            if ps is None:ps=[None if row is None else [(lo+hi)/2 for lo,hi in row] for row in rows]
             assert len(rows)==len(old) and len(ps)==len(old)
+            if local_queries is not None:
+                # A component whose entire local inventory was requested retains
+                # the native legacy path. Its rows still have this exact inventory.
+                _verify_query_output(rows, ps, p['model']['cards'], local_queries)
             for v,row,q in zip(old,rows,ps):intervals[v]=row;points[v]=q
             records.append(dict(variables=old,route=p['kind'],discovery=p['discovery'],execution_wall_s=time.monotonic()-ct,stats=result.get('stats'),certificate=result.get('certificate')))
             trace['completed_components'].append(dict(route=p['kind'],variables=len(old),stats=result.get('stats')))
-        assert len(intervals)==len(rm['cards']) and all(len(row)==d for row,d in zip(intervals,rm['cards']))
+        if reduced_queries is None:
+            assert len(intervals)==len(rm['cards']) and all(len(row)==d for row,d in zip(intervals,rm['cards']))
+            verify_output(intervals,points)
+            intervals,points=reduction.lift(reduced,intervals,points)
+        else:
+            _verify_query_output(intervals, points, rm['cards'], reduced_queries)
+            intervals,points=_lift_stream_queries(reduced, intervals, points, query_variables)
+        decoder=reduced['decoder']
+    if query_variables is None:
+        assert len(intervals)==len(original_cards) and all(len(row)==d for row,d in zip(intervals,original_cards))
         verify_output(intervals,points)
-        intervals,points=reduction.lift(reduced,intervals,points);decoder=reduced['decoder']
-    assert len(intervals)==len(original_cards) and all(len(row)==d for row,d in zip(intervals,original_cards))
-    verify_output(intervals,points);check('publication')
-    return dict(intervals=intervals,points=points,stats=dict(reduction=reduced['stats'],split_s=split_s,total_s=time.monotonic()-t,components=records,root_discovery=root_discovery),decoder=decoder,reduction_certificate=reduced.get('certificate'),necessity=dict(explicit_output_fields=sum(original_cards),scope='Omega(K) writes for the explicit original singleton output; not a numerical time lower bound',intrinsic_optimality='OPEN'),status='EXACT_OR_ENCLOSED_PROTOTYPE')
+    else:
+        _verify_query_output(intervals, points, original_cards, query_variables)
+    check('publication')
+    stats=dict(reduction=reduced['stats'],split_s=split_s,total_s=time.monotonic()-t,components=records,root_discovery=root_discovery)
+    if query_variables is not None:
+        stats['query_projection'] = dict(original_variables=list(query_variables), reduced_variables=list(reduced_queries),
+                                        component_mass_checks='all components retained')
+    output_fields = sum(original_cards) if query_variables is None else sum(original_cards[v] for v in query_variables)
+    return dict(intervals=intervals,points=points,stats=stats,decoder=decoder,reduction_certificate=reduced.get('certificate'),necessity=dict(explicit_output_fields=output_fields,scope='Omega(K) writes for the explicit original singleton output; not a numerical time lower bound',intrinsic_optimality='OPEN'),status='EXACT_OR_ENCLOSED_PROTOTYPE')
 
 def publish(intervals, points, digits=8, epsilon=F(1,200)):
     """Outward decimal endpoints and exact grid simplex points (epsilon: the publication contract checked at the end; default 1/200)."""

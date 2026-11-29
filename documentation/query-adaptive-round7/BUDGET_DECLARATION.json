@@ -1,0 +1,18 @@
+{
+  "round": "query-adaptive-7",
+  "declared_before_development_inference": true,
+  "baseline": "b26959890dcf75c1fa72f822d31482655d4dad39",
+  "ceiling_seconds": 12000,
+  "phase_seconds": {
+    "development_and_qualification": 1800,
+    "all_marginal_external": 4200,
+    "exposed_query": 3600,
+    "unseen_external": 1200,
+    "packaging_and_restore": 600,
+    "contingency": 600
+  },
+  "accounting": "Wall time of executed inference, qualification, benchmark, analysis and restore commands; serial scored cells under the existing process-tree supervisor. Download, static inspection, implementation and prose labor recorded separately. Failed and superseded attempts retained. Reassign phase budgets before affected runs; never enlarge the total implicitly.",
+  "execution_policy": "No scored execution until implementation and experiment protocol are committed and frozen. No model-identity dispatch, fitted rates, benchmark-result lookup or changed user guarantees. All prior 61 external inputs and 60 query contracts are exposed. Additional external evaluation is selected by a frozen outcome-independent rule from tasks absent in available exposure records.",
+  "planned_cells": {"all_marginal": 488, "query": 600, "unseen": 80},
+  "notes": ["The ceiling is a maximum, not a target.", "The library default remains completely automatic; ablation is private benchmark machinery."]
+}

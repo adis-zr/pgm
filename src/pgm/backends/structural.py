@@ -40,7 +40,15 @@ def run(bound, context: AdapterContext) -> dict:
                     "mechanism": {"route": "structural", "structural_route": result.get("dispatch_route", "native_exact"),
                                   "stats": result.get("stats"), "reason": result.get("reason")}}
     else:
-        result = core.solve(model, deadline=context.deadline, route=context.structural_route)
+        project_stream = (context.policy == 'automatic' and context.mode != 'exact'
+                          and context.structural_route == 'stream'
+                          and (context.configuration or {}).get('query_stream_projection') is True
+                          and context.queries is not None)
+        if project_stream:
+            result = core.solve(model, deadline=context.deadline, route=context.structural_route,
+                                query_variables=tuple(sorted({v for v, _ in context.queries})))
+        else:
+            result = core.solve(model, deadline=context.deadline, route=context.structural_route)
     rows = []
     for v, (bounds, points) in enumerate(zip(result["intervals"], result["points"])):
         if bounds is None:
