@@ -1,0 +1,21 @@
+{
+  "round": "query-adaptive7-preservation-investigation",
+  "baseline": "b26959890dcf75c1fa72f822d31482655d4dad39",
+  "candidate": "00e3c24e82e0f2aded73a0cdc6550bf9435c6067",
+  "declared_before_new_inference": true,
+  "ceiling_seconds": 6000,
+  "phase_seconds": {
+    "development_and_qualification": 650,
+    "timed_diagnostic_and_query_guards": 1650,
+    "fixed_work": 600,
+    "conditional_repair_preservation": 2200,
+    "analysis_packaging_restore": 400,
+    "contingency": 500
+  },
+  "accounting": "Recorded enclosing command wall times for inference, qualification, benchmarks, analysis and restoration; nested supervisor charges reported separately and never counted twice. Static inspection, implementation/prose and downloading are not inference charges. Retain failed attempts. Reassign phase allowances prospectively if needed; never silently enlarge total.",
+  "primary_design": "Three immutable arms A/B=baseline in separate roots, C=published candidate; four affected models, six balanced order blocks with seeds1/2:72 cells at20s outer19.5s internal. Eighteen 2s Grid query sentinel cells and sixteen 8s DBN query guards. No inference performed before this declaration.",
+  "fixed_work": "Nonpublishing baseline/candidate diagnostics compare construction, samples and full certificate state at frozen work prefixes; independent supervisor and real deadlines remain. Constructor diagnostics are separate from scored public contracts.",
+  "conditional_phase": "A full paired61-model preservation run is released only if a concrete inference/performance repair is justified. Its 244-cell worstcase is4880s; observed cost may be lower. Reserve or reassign sufficient remaining budget before launching it, otherwise report it unexecuted. A test-only lifecycle repair does not count as a repair of the inference preservation hold.",
+  "decision": "Original round7 HOLD and scored evidence never rewritten. No equivalence claim from absence of significance or A/A disagreement. No production change merely to make a result pass. No merge or remote push during this investigation.",
+  "assumption": "6000s is this task's explicit maximum, not a target. It is chosen for the authorized bounded investigation; no new rate fitting or model-specific production dispatch."
+}
