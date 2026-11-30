@@ -201,6 +201,16 @@ def supervised(config, task, arm, replicate, folder, ledger, scope, job):
                        stdout=stream, stderr=stream, check=False)
 
 
+def censored_runtime_failure(config, arm, receipt):
+    """A failed libDAI process supplies no answer, even if it wrote MAR bytes."""
+    rules = (config.get('protocol') or {}).get('output_validation') or {}
+    return bool(rules.get('nonzero_exit_comparator') == 'censored_nonanswer'
+        and arm in COMPARATORS and receipt.get('outcome') == 'NONZERO_EXIT'
+        and type(receipt.get('returncode')) is int and receipt['returncode'] != 0
+        and receipt.get('cleanup_unresolved') is False and receipt.get('group_empty_at_receipt') is True
+        and receipt.get('nested_groups_live_at_receipt') == 0)
+
+
 def read_cell(config, task, arm, replicate, folder, receipt, identity_ok, job=None):
     """Preserve existing exact geometry/resource readers, add immutable job binding."""
     if job is None:
@@ -229,7 +239,7 @@ def read_cell(config, task, arm, replicate, folder, receipt, identity_ok, job=No
             raise ValueError('Frozen launch/receipt binding mismatch')
         row['identity_before_ok'] = launch.get('identity_before_ok') is True
         row['identity_ok'] = bool(identity_ok and row['identity_before_ok'])
-        if prior.censored_comparator(config, arm, receipt):
+        if prior.censored_comparator(config, arm, receipt) or censored_runtime_failure(config, arm, receipt):
             row.update(prior.censored_fields(receipt))
         else:
             view = dict(config, budget_s=outer, pgm_allowance_s=outer-.5)
@@ -335,6 +345,18 @@ def config_from_args(args):
         budget_s=20, scored_ceiling_s=21000, total_ceiling_s=24000, external_charge_ledgers=[str(p.resolve()) for p in args.charge_ledger])
 
 
+def prepare_setup_task(target):
+    """The public CLI binds adjacent model.evid bytes, as benchmark inputs do."""
+    folder = target/'fixture'
+    folder.mkdir()
+    fixture = folder/'asym2.uai'
+    shutil.copyfile(REPO/'tests/parity/fixtures/asym2.uai', fixture)
+    evidence = Path(str(fixture)+'.evid')
+    evidence.write_text('0\n')
+    return dict(name='setup_asym2', model=str(fixture), evidence=str(evidence),
+                model_sha256=sha(fixture), evidence_sha256=sha(evidence))
+
+
 def setup(args):
     target = args.run_dir/'setup'
     if target.exists():
@@ -355,10 +377,7 @@ def setup(args):
         if receipt['outcome'] != 'COMPLETED' or receipt['returncode'] != 0 or receipt.get('cleanup_unresolved') is not False:
             raise RuntimeError('Native build failed:'+key)
         config['roots'][key]['natives'] = common.native_manifest(config, key)
-    fixture = REPO/'tests/parity/fixtures/asym2.uai'
-    evidence = target/'asym2.uai.evid'
-    evidence.write_text('0\n')
-    task = dict(name='setup_asym2', model=str(fixture), evidence=str(evidence), model_sha256=sha(fixture), evidence_sha256=sha(evidence))
+    task = prepare_setup_task(target)
     rows = []
     cards, _ = checks.metadata(task)
     coordinates = [[0, state] for state in range(cards[0])]

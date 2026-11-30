@@ -91,7 +91,8 @@ def config():
     return dict(runtime_python='/python', libdai_binary='/libdai', epsilon='1/200', delta='1/1000000', budget_s=20,
         protocol={'output_validation': {'claimed_publication_timestamps':'finite_within_cli_and_recorded_api_budgets',
             'late_empty_deadline_refusal':'typed_nonanswer_with_clean_outer_completion',
-            'resource_killed_comparator':'censored_nonanswer'}},
+            'resource_killed_comparator':'censored_nonanswer',
+            'nonzero_exit_comparator':'censored_nonanswer'}},
         roots={key:dict(path='/'+key,native_cache='/cache/'+key) for key in ('baseline','candidate','harness')},
         compilers={'CC':'/cc','CXX':'/cxx'})
 
@@ -257,3 +258,45 @@ def test_pre_scoring_receipts_are_hash_bound_and_portable(tmp_path):
     assert cfg['pre_scoring_charged_s'] == 3.75
     source.unlink()
     assert r.charged_seconds([run/record['path'],run/cfg['setup_receipts']['path']]) == 3.75
+
+
+def test_setup_fixture_matches_the_public_adjacent_evidence_boundary(tmp_path):
+    from pgm.model.uai import read_uai
+    task = r.prepare_setup_task(tmp_path)
+    assert Path(task['evidence']) == Path(task['model']+'.evid')
+    assert Path(task['model']).parent == tmp_path/'fixture'
+    model, binding = read_uai(task['model'])
+    assert model['evidence'] == {}
+    assert binding == {key:task[key] for key in ('model_sha256','evidence_sha256')}
+    assert Path(task['model']).read_bytes() == (r.REPO/'tests/parity/fixtures/asym2.uai').read_bytes()
+
+
+@pytest.mark.parametrize('arm', r.COMPARATORS)
+def test_nonzero_comparator_keeps_bytes_but_never_reads_an_answer(tmp_path,monkeypatch,arm):
+    cfg, task, job, receipt, _ = make_cell(tmp_path)
+    job.update(arm=arm,job=f'all_marginal--m__{arm}__r1')
+    receipt.update(job=job['job'],outcome='NONZERO_EXIT',returncode=1)
+    r.atomic_json(tmp_path/'launch.json',dict(job=job,task=task,arm=arm,replicate=1,identity_before_ok=True,
+        command=r.command(cfg,task,arm,1,tmp_path,job=job)))
+    (tmp_path/'output.MAR').write_text('partial or malformed bytes preserved\n')
+    (tmp_path/'stderr.log').write_text('algorithm failed\n')
+    def never_parse(*args):
+        raise AssertionError('An unsuccessful comparator output must not be parsed')
+    monkeypatch.setattr(r,'check_libdai_query',never_parse)
+    row = r.read_cell(cfg,task,arm,1,tmp_path,receipt,True,job)
+    assert row['censored_output'] and row['censored_reason'] == 'NONZERO_EXIT'
+    assert not row['complete_within_contract'] and not row['output_valid']
+    assert row['contract_valid'] and not row.get('published_rows')
+    assert row['artifact_sha256']['output.MAR'] == r.sha(tmp_path/'output.MAR')
+    assert row['artifact_sha256']['stderr.log'] == r.sha(tmp_path/'stderr.log')
+
+
+@pytest.mark.parametrize('changes', [dict(outcome='COMPLETED'),dict(returncode=0),dict(returncode=None),
+    dict(returncode=True),dict(cleanup_unresolved=True),dict(group_empty_at_receipt=False),dict(nested_groups_live_at_receipt=1)])
+def test_runtime_failure_censor_never_hides_invalid_receipts(changes):
+    receipt=dict(outcome='NONZERO_EXIT',returncode=1,cleanup_unresolved=False,group_empty_at_receipt=True,nested_groups_live_at_receipt=0)
+    assert r.censored_runtime_failure(config(),'LIBDAI_JT',receipt)
+    assert not r.censored_runtime_failure(config(),'PGM_AUTOMATIC',receipt)
+    assert not r.censored_runtime_failure(config(),'LIBDAI_JT',dict(receipt,**changes))
+    cfg=config(); del cfg['protocol']['output_validation']['nonzero_exit_comparator']
+    assert not r.censored_runtime_failure(cfg,'LIBDAI_JT',receipt)
