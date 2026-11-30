@@ -538,9 +538,15 @@ def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuri
                                   heap_rebuilds=rebuilds),
                 note="scope-only physical forecast; not a support-size or runtime certificate")
     if query_buckets is not None:
-        context.charge(256 * len(free) + 512, "query forecast rank map and reverse closure")
+        context.charge(448 * len(free) + 1024, "query forecast rank, consumer map and reverse closure")
         rank = {v: i for i, v in enumerate(order)}
-        needed = set(selected)
+        consumer = {}
+        for v, product, separator in query_buckets:
+            context.poll("query forecast consumer links", deadline)
+            consumer[v] = min(separator, key=rank.__getitem__) if separator else None
+        from .computation import ancestor_closure
+        needed = ancestor_closure(consumer, selected,
+            poll=lambda: context.poll("query forecast shared reverse closure", deadline))
         reverse = 0
         count = 0
         for v, product, separator in query_buckets:
@@ -548,12 +554,15 @@ def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuri
             if v in needed:
                 reverse += product
                 count += 1
-                if separator:
-                    needed.add(min(separator, key=rank.__getitem__))
         result.update(full_sum_product=sp, forward_volume=sp,
                       selected_reverse_volume=reverse, query_reverse_buckets=count,
                       query_variables=sorted(selected),
                       sum_product=(sp + reverse + 1) // 2,
+                      query_dependency_plan=dict(
+                          schema="bucket-demand-closure-1", forward_buckets=len(query_buckets),
+                          reverse_buckets=count, omitted_reverse_buckets=len(query_buckets)-count,
+                          all_forward_retained=True, global_mass_required=True,
+                          lowering="free-variable forest; native observed unit buckets are outside this volume proxy"),
                       query_work_note="forward-equivalent scheduling units: ceil((full forward + selected reverse)/2); heuristic only; full memory retained")
     return result
 

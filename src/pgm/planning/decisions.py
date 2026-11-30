@@ -111,6 +111,22 @@ def _query_work(choice, problem, request):
     return "full structural computation; public result cropped afterward"
 
 
+def _deferred_computation(choice):
+    if choice["backend"] != "block":
+        return None
+    return dict(
+        schema="deferred-bucket-computation-1",
+        available_after="admitted reduction and block contraction",
+        query_source="shared query problem, mapped through existing exact reductions",
+        consumers=["deterministic block numerators", "PAC conditional responses"],
+        global_obligations=["all forward messages", "all root factors", "positive mass and normalizer"],
+        recovery="requested numerator roots and their reverse dependency closure",
+        cost_units="realized bucket volumes and retained adjoint projections",
+        cost_status="unknown until lowering; no fitted time conversion",
+        sampling_law="unchanged", confidence_allocation="unchanged",
+        optional_refusal="retain the existing query-specific recovery path")
+
+
 def _estimates(meta, choice, policy):
     """Use only already-computed physical summaries, never rebuild an order."""
     result = dict(total_seconds=None, construction_seconds=None,
@@ -241,6 +257,7 @@ def validate_plan(meta, problem, request, choices, *, remaining, deadline):
             minimum_treewidth=None,
             treewidth_note="physical volume concerns a chosen elimination order, not minimum treewidth",
             query_work=_query_work(original, problem, request),
+            deferred_computation=_deferred_computation(original),
             publication_guarantees=guarantees,
             guarantees_require_execution_certificate=True,
             prospective_delta=str(risk),
