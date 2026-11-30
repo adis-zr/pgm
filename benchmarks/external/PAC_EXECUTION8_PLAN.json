@@ -1,0 +1,209 @@
+{
+  "arms": [
+    "MAIN_AUTOMATIC",
+    "PARENT_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "baseline_commit": "b26959890dcf75c1fa72f822d31482655d4dad39",
+  "budget": {
+    "all_marginal_seconds": 12200,
+    "analysis_packaging_restore_seconds": 1000,
+    "contingency_seconds": 300,
+    "former_unseen_seconds": 800,
+    "profile_fixed_work_seconds": 3000,
+    "qualification_setup_seconds": 2500,
+    "query_seconds": 4200,
+    "total_ceiling_seconds": 24000
+  },
+  "budget_accounting": "All supervised compute, including failed launches, qualification failures, diagnostic reruns, and superseded jobs, is retained and charged exactly once. Nested receipts are linked but not double-counted. The nominal evaluation maximum is 17200 seconds; actual receipts are authoritative. Any phase reallocation must be declared before the affected work. No budget is an obligation to consume it.",
+  "cohorts": {
+    "all_marginal": {
+      "expected_cells": 610,
+      "nominal_max_contract_seconds": 12200,
+      "tasks": 61
+    },
+    "former_unseen": {
+      "expected_cells": 100,
+      "nominal_max_contract_seconds": 800,
+      "tasks": 10
+    },
+    "query": {
+      "expected_cells": 600,
+      "nominal_max_contract_seconds": 4200,
+      "tasks": 60
+    }
+  },
+  "contract": {
+    "delta": "1/1000000",
+    "epsilon": "1/200",
+    "grace_seconds": 0,
+    "memory_mib": 3072,
+    "outer_seconds": 20,
+    "pgm_seconds": 19.5
+  },
+  "execution": "Serial fresh processes, with matched seed and before/after arm-order reversal. Prebuild separate native caches. Freeze clean committed source roots, harness, protocol, runtime, native artifacts, input/evidence and query identities before scoring, and verify each arm closure before and after every cell. Do not overlap timed cells with builds, tests or profilers. Retain every first outcome; no silent retries or substitutions.",
+  "expected_cells": 610,
+  "exposure": "Every input is exposed. The 61 inherited external tasks, 60 inherited query contracts, and 10 former held-out external queries keep their immutable bytes and contracts. Former held-out status is historical only; this round makes no fresh generalization claim.",
+  "fixed_work": {
+    "arithmetic": "Compare dtype, shape and exact contiguous bytes or canonical exact values. Exclude addresses, timing, and allocation ownership metadata only; differences in logical arithmetic state cannot be masked by a tolerance.",
+    "baseline_arm": "PARENT_AUTOMATIC",
+    "candidate_arm": "PGM_AUTOMATIC",
+    "gate": "IDENTICAL on every frozen paired checkpoint; any mismatch blocks scoring until repaired and requalified on a newly committed candidate.",
+    "limits": "Equal work does not imply identical timed publication. Timed construction, timed certificate checks, and deadline/finalization can choose different prefixes; all timed losses are still recorded and gated.",
+    "required_identity": [
+      "input and evidence binding",
+      "requested coordinate inventory and risk allocation",
+      "construction, elimination order, proposals and response tables",
+      "RNG state and sample stream",
+      "importance weights and response values",
+      "complete certificate and partition accumulators",
+      "certificate intervals evaluated at identical explicit draw checkpoints"
+    ],
+    "scope": "Use multiple seeds, at least two prefixes of each long-running case, and boundary controls for partial batches, zero-sized requests where supported, non-contiguous response views, dense/shared recovery, and buffer ownership if the selected change affects them. Keep checks applicable to the actual change."
+  },
+  "former_unseen_arms": [
+    "MAIN_AUTOMATIC",
+    "PARENT_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "former_unseen_expected_cells": 100,
+  "implementation_scope": {
+    "maximum_general_production_optimizations": 1,
+    "permitted": "One general PAC execution optimization justified by measured sampling, response recovery, certificate, allocation, or memory-traffic costs; supporting tests, instrumentation, harness, and documentation.",
+    "prohibited": [
+      "model-name, model-hash, family-name or benchmark-result dispatch",
+      "per-model rates or thresholds",
+      "policy scheduling or risk-allocation tuning",
+      "new proposal family or inference theory",
+      "different RNG stream or sample ordering",
+      "different floating arithmetic or reduction order",
+      "changing certificate checkpoints to manufacture a timing gain",
+      "dropping requested coordinates or prior published results",
+      "altering original Round7 results or its HOLD"
+    ],
+    "selection": "Profile the pinned parent before selecting the change. Commit the measured profile, bottleneck attribution, proposed operation/allocation transformation, and risks before implementation and scoring. The selection may conclude that no change is justified."
+  },
+  "jt_exact_algorithm": {
+    "additional_arm": "PARENT_AUTOMATIC",
+    "agreement": "Numerical JT agreement uses the existing 5e-10 serialization allowance; it does not promote JT points to certified truth or change public proof labels.",
+    "baseline_missing_provenance": "Infer only an unambiguous sole publishing attempt; otherwise UNKNOWN. Never silently classify an old mixed result.",
+    "classes": [
+      "STRICT_EXACT",
+      "EXACT_ALGORITHM_ENCLOSURE",
+      "DETERMINISTIC_APPROXIMATION",
+      "PAC",
+      "MIXED",
+      "UNKNOWN",
+      "NO_PUBLICATION"
+    ],
+    "cohort": "Both-repeat full mutual completions against qualified LIBDAI_JT, with every non-evidence candidate row source bound to an exact mathematical algorithm in each repeat. Classify from producing attempts.mechanism, never the last attempted backend or DETERMINISTIC alone.",
+    "exact_algorithm_enclosure": "Known exact mathematical contraction/structural/source-DAG/signed/ancestral/layered route with deterministic numerical or model-normalization enclosures; distinct from approximate inference and PAC.",
+    "primary_arm": "PGM_AUTOMATIC",
+    "secondary_arm": "MAIN_AUTOMATIC",
+    "statistics": "For full mutuals and each actual algorithm class: cohort identities, per-repeat median and geometric mean candidate/JT ratio, p90/max/tail ratios >10 and >100, median/max absolute excess seconds, full per-task ratio and additive overhead. Report unknown/excluded denominators.",
+    "strict_exact": "All original rows are zero-width EXACT; do not infer rational arithmetic implementation merely from a public exact value.",
+    "typical_same_order": "SUPPORTED only with a nonempty eligible cohort and median candidate/JT supervised end-to-end wall <=10 in EACH repeat. Report INCOMPLETE if matrix incomplete, INCONCLUSIVE if no eligible cohort, otherwise NOT_SUPPORTED. No mandatory speed win."
+  },
+  "output_validation": {
+    "claimed_publication_timestamps": "finite_within_cli_and_recorded_api_budgets",
+    "claimed_publication_timestamps_definition": "Any published coordinate or completing status requires a finite nonboolean CLI wall within 19.5 seconds, regardless of a true deadline flag. When API timing fields are present, api_wall_s must be finite and within the recorded positive requested_budget_s (itself no greater than the CLI allowance), and api_hard_deadline_respected must be true. Contradictory timestamps are faults; no numerical grace is added.",
+    "late_empty_deadline_refusal": "typed_nonanswer_with_clean_outer_completion",
+    "late_empty_deadline_refusal_definition": "A PGM result with outcome DEADLINE, aggregate NONE, zero published rows, every original coordinate NOT_PUBLISHED with no lo/hi/point payload, hard_deadline_respected=false, correct inventory/binding, and clean terminal outer completion within 20 seconds is a valid refusal, never a completion. Its truthful internal/CLI times are reported. Every other old contract fault is retained; any late published row remains invalid. This prospective rule does not alter the first round's strict FAIL verdict.",
+    "resource_killed_comparator": "censored_nonanswer",
+    "resource_killed_comparator_definition": "For LIBDAI_JT/BP only, terminal TIMEOUT_KILL or MEMORY_KILL means no accepted answer. Any partial MAR/side bytes are retained and counted as a censored failed cell, not parsed as a completed answer or assigned a latency ratio. Identity, unique receipt, input and artifact hashes, and cleanup are still checked. A malformed output from a completed comparator remains a validity fault."
+  },
+  "packet": "Ship the source bundle with all necessary ancestors, frozen raw outputs/receipts/logs, source/native/input manifests, profile and fixed-work evidence, result analyses, qualification, budget ledger, reproduction commands and repair/publication instructions. Restore and replay from the shipped packet in an empty location. Do not rely on creator-only paths.",
+  "parent_commit": "8d236b49e2ee3c957fd5fdbc4bbdac612b3340b5",
+  "parent_production_equivalent_commit": "00e3c24e82e0f2aded73a0cdc6550bf9435c6067",
+  "partial_reporting": "Every per-repeat loss is a release hold. Count exact coordinate keys and complete original-variable distributions separately; coordinate gains never stand in for model completions.",
+  "performance": {
+    "broad_dominance": "No broad speed or scaling claim from one PAC case. Report full-suite same-host coverage, proof classes, paired ratios, fixed size/family groups and exact-algorithm JT comparison; distinguish throughput, local gains and overall advantage.",
+    "censoring": "Failed or killed comparator contracts receive no completion latency ratio and no timeout-as-speedup. Report completion coverage and censoring separately.",
+    "confirmed_overhead_flag": "Candidate/comparator supervised end-to-end wall >1.25 AND additive excess >0.1 seconds in EACH matched repeat, on both-repeat mutual completions. Evaluate separately against MAIN and PARENT. Zero confirmed flags against either is required for integration eligibility.",
+    "fixed_work_reporting": "Report candidate/parent CPU and wall ratios per component and complete loop, per prefix and seed. Do not confuse profiled throughput with request latency or infer speedup from work counts alone.",
+    "libdai": "Full requested-output comparison under the same outer memory/time contracts; query comparator computes and validates the entire MAR before cropping. Charge full comparator work/output wall. JT point agreement is numerical evidence, not a new rigorous certificate; BP points/convergence are never certificates.",
+    "material_end_to_end_gain": "candidate/base end-to-end wall <=0.8 AND baseline-candidate wall >=0.1 seconds in each replicate, on mutual both-repeat completions. Report all confirmed gains by task, own-policy pair and family across the full suite. Descriptive only; a faster instance is not mandatory for repair eligibility.",
+    "report": "Full completion sets, gains/losses, latency, memory, routes, phase costs, fixed variable-count groups 1-100/101-1000/1001+, family groups, BP convergence/error diagnostics and the full libDAI comparison. Query/contract cell matrix in CONTRACTS.csv and physical work, dispatch reasons and actual producers, separately from full-suite libDAI ratios.",
+    "timing_pairs": [
+      "PGM_AUTOMATIC/PARENT_AUTOMATIC",
+      "PGM_AUTOMATIC/MAIN_AUTOMATIC",
+      "PARENT_AUTOMATIC/MAIN_AUTOMATIC",
+      "PGM_AUTOMATIC/LIBDAI_JT",
+      "PGM_AUTOMATIC/LIBDAI_BP"
+    ]
+  },
+  "policy_versions": {
+    "MAIN_AUTOMATIC": "structural-portfolio-7",
+    "PARENT_AUTOMATIC": "structural-portfolio-8",
+    "PGM_AUTOMATIC": "structural-portfolio-8"
+  },
+  "preservation": {
+    "comparators": [
+      "MAIN_AUTOMATIC",
+      "PARENT_AUTOMATIC"
+    ],
+    "complete_variables": "Every same-repeat comparator complete original-variable distribution must remain complete in candidate; require all requested original states, not one rare-state coordinate.",
+    "completion": "Every same-repeat comparator completion must complete in candidate.",
+    "coordinates": "Every same-repeat comparator published requested original variable:state key must be published in candidate. Apply regardless of whole-task completion.",
+    "decision": "Any per-repeat loss in any cohort against either comparator is HOLD. Report exact lost keys, complete variables, tasks, and repeated-key intersections separately; gains cannot cancel losses.",
+    "historical_hold": "The Round7 frozen integration HOLD remains an immutable historical result. This new round makes its own prospective integration decision; no old gate or cell is relabelled.",
+    "same_source_variability": "Parent/main and same-source diagnostic variability describe uncertainty and plausible causes. They do not erase a scored loss or turn a failed preservation gate into PASS. Additional diagnostic repeats must be labelled and cannot replace primary cells."
+  },
+  "profile": {
+    "decision": "The profile must identify a removable cost and the code must implement that transformation generally. Component timing, fixed-work throughput, and end-to-end effects are separate findings; a plausible source rewrite alone is insufficient.",
+    "methods": "Measure exclusive CPU and wall time for disjoint components, batch dimensions, counts, dtype/strides/layout and allocation lifetimes. Report analytically counted array bytes as a traffic estimate, not hardware-measured memory bandwidth. If hardware counters are unavailable, say so. Separate profiling overhead and state hashing from producer costs.",
+    "required_components": [
+      "sampling",
+      "response_recovery",
+      "certificate_accumulation",
+      "certificate_inversion_and_publication_checks",
+      "allocation_and_array_layout",
+      "memory_traffic"
+    ],
+    "selection_bias": "Known failing ObjectDetection_24 and BN_13 are exposed performance diagnostics. Include a smaller execution path and applicable query/shared-response paths so a general optimization is not validated only on one model. Freeze the concrete profile and fixed-work inventory before those runs.",
+    "selection_rule": {
+      "definition": "An eligible change must address a component accounting for at least 15 percent of measured exclusive PAC loop CPU in each of the two frozen seed profiles of at least one exposed case, and an avoidable materialized array of at least 1 MiB per full batch (or the same amount of avoidable full-array copying) in that component. Count owning allocations/copies, not views. Record all profile cases and costs, including cases not satisfying the rule. Passing this screen supports investigation, not an optimization benefit claim.",
+      "minimum_avoidable_materialized_array_bytes_per_full_batch": 1048576,
+      "minimum_component_fraction": 0.15,
+      "timing_claim": "No speedup threshold is selected after observing candidate timings. Material end-to-end and overhead thresholds are fixed elsewhere in this declaration; fixed-work ratios are reported per case and seed."
+    },
+    "source": "Pinned parent production bytes, with instrumentation isolated from scored execution."
+  },
+  "query_arms": [
+    "MAIN_AUTOMATIC",
+    "PARENT_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "query_expected_cells": 600,
+  "question": "Can one profile-supported, general implementation change reduce PAC execution cost without changing fixed-work arithmetic, publication guarantees, or same-round delivered answers?",
+  "release": {
+    "decision": "ELIGIBLE only if all required gates pass; otherwise HOLD. Profile attribution, optimization benefit, inference progress and libDAI comparisons are separate verdicts. ELIGIBLE is permission to consider integration, not an automatic remote push.",
+    "no_change": "If no profile-supported optimization survives exact-state checks, report NO_SUPPORTED_CHANGE. Run/report the authorized comparison without inventing an optimization or clearing the historical HOLD.",
+    "required": [
+      "complete_matrix_all_three_cohorts",
+      "strict_validity",
+      "fixed_work_arithmetic_identity",
+      "qualification_pass",
+      "every_repeat_main_completion_preservation",
+      "every_repeat_main_coordinate_preservation",
+      "every_repeat_main_complete_variable_preservation",
+      "every_repeat_parent_completion_preservation",
+      "every_repeat_parent_coordinate_preservation",
+      "every_repeat_parent_complete_variable_preservation",
+      "no_confirmed_main_overhead",
+      "no_confirmed_parent_overhead"
+    ]
+  },
+  "replay": "Frozen source/harness/raw artifact checks; byte-identical reports on the same platform. Cross-platform diagnostic rounding differences need a separate exact adjudication; no blanket tolerance.",
+  "replicates": [
+    1,
+    2
+  ],
+  "schema": "PGM_PAC_EXECUTION_PLAN_8"
+}

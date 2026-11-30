@@ -1,0 +1,102 @@
+{
+  "aa_arms": [
+    "MAIN_A",
+    "MAIN_B"
+  ],
+  "arms": [
+    "MAIN_AUTOMATIC",
+    "PGM_AUTOMATIC",
+    "LIBDAI_JT",
+    "LIBDAI_BP"
+  ],
+  "baseline_commit": "b26959890dcf75c1fa72f822d31482655d4dad39",
+  "budget": {
+    "charge": "unique_actual_terminal_receipts",
+    "exhaustion": "INCOMPLETE_no_unbudgeted_continuation",
+    "reserved_seconds": 3000,
+    "scored_seconds": 21000,
+    "total_seconds": 24000
+  },
+  "candidate_commit": "00e3c24e82e0f2aded73a0cdc6550bf9435c6067",
+  "cohorts": {
+    "aa": {
+      "cells": 128,
+      "role": "diagnostic_only",
+      "tasks": 8
+    },
+    "all_marginal": {
+      "cells": 1220,
+      "role": "primary_exposed",
+      "tasks": 61
+    },
+    "former_unseen": {
+      "cells": 200,
+      "role": "descriptive_exposed",
+      "tasks": 10
+    },
+    "query": {
+      "cells": 1200,
+      "role": "primary_exposed",
+      "tasks": 60
+    }
+  },
+  "comparator_replicates": [
+    1,
+    5
+  ],
+  "expected_cells": 2748,
+  "output_validation": {
+    "claimed_publication_timestamps": "finite_within_cli_and_recorded_api_budgets",
+    "claimed_publication_timestamps_definition": "Any published coordinate or completing status requires a finite nonboolean CLI wall within the respective frozen per-contract API allowance, regardless of a true deadline flag. When API timing fields are present, api_wall_s must be finite and within the recorded positive requested_budget_s (itself no greater than that CLI allowance), and api_hard_deadline_respected must be true. Contradictory timestamps are faults; no numerical grace is added.",
+    "late_empty_deadline_refusal": "typed_nonanswer_with_clean_outer_completion",
+    "late_empty_deadline_refusal_definition": "A PGM result with outcome DEADLINE, aggregate NONE, zero published rows, every requested original coordinate NOT_PUBLISHED with no lo/hi/point payload, hard_deadline_respected=false, correct inventory/binding, and clean terminal outer completion within the respective frozen per-contract outer deadline is a valid refusal, never a completion. Every other old contract fault is retained; any late published row remains invalid. This prospective rule does not alter historical verdicts.",
+    "resource_killed_comparator": "censored_nonanswer",
+    "resource_killed_comparator_definition": "For LIBDAI_JT/BP only, terminal TIMEOUT_KILL or MEMORY_KILL means no accepted answer. Any partial MAR/side bytes are retained and counted as a censored failed cell, not parsed as a completed answer or assigned a latency ratio. Identity, unique receipt, input and artifact hashes, and cleanup are still checked. A malformed output from a completed comparator remains a validity fault."
+  },
+  "performance": {
+    "benefit_alpha": 0.01,
+    "benefit_hypotheses": 2,
+    "benefit_panel": "50 strict-subset query contracts \u00d78",
+    "benefit_thresholds": {
+      "completion": 0.02,
+      "time_utility": 0.05
+    },
+    "decision": "PASS all8NI+onebenefit; DEGRADED anyNI upper<margin; otherwise INCONCLUSIVE",
+    "family_alpha": 0.05,
+    "method": "paired-bounded-kl-gain-loss-v1",
+    "ni_alpha": 0.00375,
+    "ni_hypotheses": 8,
+    "ni_margins": {
+      "complete_variable_coverage": -0.02,
+      "completion": -0.02,
+      "coordinate_coverage": -0.02,
+      "time_utility": -0.05
+    },
+    "unseen_claim": false
+  },
+  "policy_versions": {
+    "MAIN_A": "structural-portfolio-7",
+    "MAIN_AUTOMATIC": "structural-portfolio-7",
+    "MAIN_B": "structural-portfolio-7",
+    "PGM_AUTOMATIC": "structural-portfolio-8"
+  },
+  "preserve_old_decisions": true,
+  "production_change": false,
+  "randomization": {
+    "aa": "first8 all-marginal tasks ranked by SHA256 canonical JSON [query-performance9-aa-v1,input_binding]; no outcomes",
+    "order": "hash-keyed task permutation each repetition; per-task fourAB/fourBA; pairs adjacent; DAI afterpair at repetitions1and5",
+    "seed": "SHA256 canonical JSON of tag/model/evidence/cohort/profile/query hash/query coordinates/repetition; first64bits masked to63bits",
+    "tag": "query-performance9-seed-v1"
+  },
+  "replicates": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "schema": "PGM_QUERY_PERFORMANCE_PLAN_9"
+}

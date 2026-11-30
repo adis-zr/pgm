@@ -22,6 +22,8 @@ Run libDAI JT and BP on repetitions 1 and 5 only, with identical outer contracts
 
 Source and input identities, exact requested inventory, sound result types, epsilon-safe geometry, risk budgets, cleanup/ownership, deadline publication and resource-accounting consistency are hard requirements. Preserve the established cross-arm deterministic-consistency checks. Missing, duplicate, foreign or identity-invalid cells cannot be silently excluded. A hard-validity failure is FAIL, independent of performance.
 
+An unexpected PGM process crash is a library-validity failure; a launch failure is an experiment failure for any arm. A correctly launched libDAI algorithm that exits nonzero is an observed comparator failure, retained as a nonanswer with its exit status and stderr, never a fast completion. This distinction is necessary because the unchanged libDAI driver lets algorithm exceptions terminate the process. Clean resource kills are censored nonanswers. No output from an unsuccessful external process is accepted or used as a numerical reference.
+
 Fixed-work arithmetic equivalence is inherited evidence from the diagnosis/round8 packets, not a newly measured performance claim. The current experiment does not modify the production arithmetic. The Mac monolithic-pytest memory issue is expressly outside this experiment; a statistical PASS does not waive Mac qualification or authorize main promotion.
 
 ## Outcomes and decision rules
