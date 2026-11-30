@@ -14,7 +14,7 @@ The fixed-tape theorem preserves requested numerators and proves monotone select
 - Final serial Linux qualification passed on its first chain: 1,328 tests, six private-fixture skips, 47 subtests, identical same-host parity, DGP10 12/12, oracle PASS, 39 portable inherited controls and 51 explicitly blocked private inputs; specialist and enforcing wheel gates passed.
 - Installed-wheel mechanism check passed outside the repository under Python isolated mode. Host-built native qualification and the frozen libDAI binary identities are recorded. This is not Mac qualification.
 - Fresh supervised mechanism: 24/24 cells, validity PASS, requested fixed-work arithmetic IDENTICAL, mechanism SUPPORTED. Branching PAC recovery performs 6 rather than 15 reverse steps over three batches, with all 15 forward steps unchanged. Deterministic branching recovery reduces rescale calls 17 to 8 with all five forward eliminations retained. The chain PAC control correctly saves no reverse steps.
-- Packet controls: 30 tests and 46 subtests passed. Earlier first outcomes and repaired diagnostic probes remain in the evidence.
+- Packet controls: 31 tests and 46 subtests passed. Earlier first outcomes and repaired diagnostic probes remain in the evidence.
 
 ## Frozen external experiment
 
@@ -70,10 +70,12 @@ The original source `ddd23a9a68fb474c9998cd725ec278136da4eac6` remains historica
 
 Before the fresh matrix, a diagnostic transaction defect was repaired: exact recovery had registered unfinished plan metadata before a compiler DEADLINE. Rows were already safely withheld; the malformed diagnostic is now registered only after READY/FALLBACK exists. Three deterministic outer-solve probes give two failures/one pass before and three passes after, preserving partial READY counters. The repaired source received a fresh full qualifier, mechanism run and all 726 external cells. Two earlier pre-freeze mechanism-launch failures and their fixes are retained. No frozen inference result was relabelled.
 
-Fresh scored cells use 2,732.804852 seconds plus 10.540204 seconds setup. Original terminal cells and setup use 1,353.679299 seconds. Including the separate 600-second interruption reservation, the cumulative benchmark uses 4,697.024355 of 6,000 seconds. The exact unique-receipt overall accounting, both qualification charges, both mechanisms and installed-wheel check are in `CUMULATIVE_ACCOUNTING.json`. Development, analysis and packaging logs are separate; no measured receipt is invented.
+Fresh scored cells use 2,732.804852 seconds plus 10.540204 seconds setup. Original terminal cells and setup use 1,353.679299 seconds. Including the separate 600-second interruption reservation, the cumulative benchmark uses 4,697.024355 of 6,000 seconds. The exact unique-receipt accounting is 1,071 terminal outer receipts and 4,580.613826 measured seconds; adding the separate 600-second reserve uses 5,180.613826 of the 9,000-second overall ceiling. Both qualification charges, both mechanisms and the installed-wheel check are included in `CUMULATIVE_ACCOUNTING.json`. Development, analysis and packaging logs are separate; no measured receipt is invented.
 
 The fresh matrix ran in 12 resource-admitted segments at completed task-group boundaries. Frozen job order, rates, inputs, repetitions, seeds and contracts never changed. The outer driver only reserved each segment under the cumulative ceiling. Original source, repaired source, all raw records, first failures and amendments remain authenticated.
 
 ## Review and next decision
 
 The frozen release label is `REVIEW_REQUIRED`, with `OBSERVED_LOSSES`. My integration recommendation is **HOLD**. Import the complete bundle into an isolated checkout, replay the evidence, and qualify the exact delivery on Mac using the included Claude prompt. Do not merge, push main, or waive the observed regression on the strength of fixed-work identity. The architectural mechanism is supported; better end-to-end inference is not yet demonstrated.
+
+Packaging disclosure: the first accounting pass refused a deliberately malformed API-receipt fixture created by the qualification tests. The packet helper now reads the nine declared outer charge ledgers; all owned-process logs and injected fixtures remain in the evidence and are covered by their outer qualifier receipt. A new control distinguishes those fixtures from malformed outer receipts. The failed packaging attempt and corrected control are recorded; no source, frozen analyzer or scored cell changed.
