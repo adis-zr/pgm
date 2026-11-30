@@ -1,0 +1,24 @@
+{
+  "round": "query-performance9",
+  "declared_before_new_inference": true,
+  "baseline_commit": "b26959890dcf75c1fa72f822d31482655d4dad39",
+  "candidate_commit": "00e3c24e82e0f2aded73a0cdc6550bf9435c6067",
+  "production_parent": "8d236b49e2ee3c957fd5fdbc4bbdac612b3340b5",
+  "ceiling_seconds": 24000,
+  "phase_seconds": {
+    "environment_qualification_and_harness_controls": 1800,
+    "scored_aa_and_primary": 21000,
+    "analysis_packaging_restore": 1200
+  },
+  "accounting": "Charge serial cell terminal supervisor wall times, setup/build terminal receipts, and recorded qualification/analysis/restore commands. Never count a nested enclosing wrapper twice. Retain every failure and incomplete attempt. Static source inspection, implementation, documentation, input/archive transfer and transfer verification are disclosed but are not inference compute. No unrecorded inference probes.",
+  "matrix": {
+    "pgm_pairs": "131 contracts * 8 repetitions * 2 arms = 2096 cells",
+    "libdai": "131 contracts * 2 repetitions * 2 arms = 524 cells",
+    "aa": "8 full-suite inputs * 8 repetitions * 2 identical main labels = 128 cells",
+    "total": 2748,
+    "nominal_maximum_contract_seconds": 36960
+  },
+  "budget_stop": "Nominal contract ceilings exceed the actual-compute budget. Admit a cell only if its full outer allowance fits both remaining scored and total budgets. If the ceiling is reached, stop and report INCOMPLETE without extrapolating a release verdict. Do not increase the total or retry scored cells to obtain a favorable outcome.",
+  "scope": "No production code change, no round8 scratch reuse, no Mac qualifier repair, no merge or remote push. Prespecified performance re-evaluation of held round7 against published main. Earlier HOLDs and evidence remain unchanged.",
+  "disclosure": "This 24000-second ceiling is the assistant's bounded experiment allocation under the user's authorization to run the better performance experiment; it is not a separately user-specified number. Existing Linux/Python environment restored from scratch; native setup and libDAI host qualification will run before scoring. All benchmark inputs are exposed."
+}
