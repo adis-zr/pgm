@@ -1402,12 +1402,13 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     interior = [x for x in live[i].interior if wanted(x)]
                     if not interior: continue
                     program_record = dict(executor='block_exact', block_index=i)
-                    _record_computation_plan(out['mechanism'], program_record)
                     try:
                         Ns = block_numerators_exact(blockfac[i], iorder[i], Dblk[i], cards, deadline, target_variables=target_variables,
                             plan_byte_cap=min(1 << 20, max(0, USABLE - exact_peak - exact_program_bytes)), plan_record=program_record)
                     except RangeRefused as e: unrec += interior; out['mechanism'].setdefault('exact_block_refusals', []).append(str(e)[:120]); continue
                     finally:
+                        if program_record.get('status') in ('READY', 'FALLBACK'):
+                            _record_computation_plan(out['mechanism'], program_record)
                         exact_program_bytes += program_record.get('metadata_bytes', 0)
                         out['mechanism']['exact_recovery_program_bytes_reserved'] = exact_program_bytes
                     for x in live[i].interior:

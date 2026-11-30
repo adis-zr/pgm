@@ -33,7 +33,7 @@
     },
     {
       "baseline_blob": "9af5bb85af762b56e049958e5bed9a42f88361da",
-      "implementation_blob": "454db561aa5c27f80a13718ee2eec59cfece3fa6",
+      "implementation_blob": "99ddc9b263f30336c9e1491594c244ae70f1832a",
       "path": "src/pgm/algorithms/block/integrated.py",
       "unchanged": false
     },

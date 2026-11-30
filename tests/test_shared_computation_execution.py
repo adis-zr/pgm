@@ -210,3 +210,104 @@ def test_compiler_deadline_refusal_is_terminal_even_if_a_test_clock_recedes(monk
     cards, factors, order, block = fixture()
     with pytest.raises(I.Deadline):
         I.SharedBlock(block, factors, order, cards, {5: 0}, {0}, deadline=1.)
+
+
+def _solve_exact_plan_transaction_control():
+    # Contract only leaf 0: the triangle's next output has volume four, above
+    # table_cap=2. The exact separator pass must then call interior recovery.
+    scopes = [(0, 1), (1, 2), (2, 3), (1, 3)]
+    values = [[1, 2, 3, 5], [2, 3, 5, 7], [3, 5, 7, 11], [5, 7, 11, 13]]
+    model = dict(cards=[2] * 4, evidence={}, factors=[
+        dict(scope=scope, values=list(map(F, vals)))
+        for scope, vals in zip(scopes, values)])
+    return I.solve('<exact-plan-transaction-control>', budget=10, model=model,
+                   binding={'test': 'exact_plan_transaction'},
+                   support_closure=False, evidence_expansion=False,
+                   layered_contraction=False, ancestral_response=False,
+                   table_cap=2, enum_cap=0, mb_cap=64, route='exact',
+                   crosscheck=False, requested_queries=[(0, 0)])
+
+
+def _assert_exact_plan_deadline_inventory(result, helper_hits, phase):
+    assert helper_hits == [(0,)], 'the exact interior-recovery branch must execute'
+    assert result['mechanism']['eliminated_vars'] == 1
+    assert result['mechanism']['mb_unsplit'] is True
+    assert result['outcome'] == 'DEADLINE'
+    assert result['deadline_phase'] == phase
+    assert result['K'] == 8
+    assert {(r['var'], r['state']) for r in result['answers']} == {
+        (v, state) for v in range(4) for state in range(2)}
+    assert len(result['answers']) == 8
+    assert result['published'] == 0
+    assert all(r['guarantee'] == 'NOT_PUBLISHED' for r in result['answers'])
+    assert result['positive_mass_witness'] is not True
+
+
+@pytest.mark.parametrize('expiry', ['helper_entry', 'compiler'])
+def test_exact_outer_deadline_does_not_publish_unconstructed_plan(monkeypatch, expiry):
+    clock = {'value': 0.}
+    monkeypatch.setattr(I, 'tnow', lambda: clock['value'])
+    monkeypatch.setattr(I.BR, 'tnow', lambda: clock['value'])
+    helper_hits = []
+    compiler_hits = []
+    original = I.block_numerators_exact
+
+    def helper(*args, **kwargs):
+        helper_hits.append(tuple(args[1]))
+        if expiry == 'helper_entry':
+            clock['value'] = 10.
+        return original(*args, **kwargs)
+
+    def refused(*args, **kwargs):
+        compiler_hits.append(True)
+        raise C.PlanRefused('DEADLINE', 'injected authoritative compiler expiry')
+
+    monkeypatch.setattr(I, 'block_numerators_exact', helper)
+    monkeypatch.setattr(C, 'compile_bucket_program', refused)
+    result = _solve_exact_plan_transaction_control()
+    _assert_exact_plan_deadline_inventory(
+        result, helper_hits,
+        'block_plan_entry' if expiry == 'helper_entry' else 'shared_computation_plan')
+    assert compiler_hits == ([] if expiry == 'helper_entry' else [True])
+    assert result['mechanism'].get('computation_plans', []) == []
+    assert result['mechanism'].get('computation_plan_count', 0) == 0
+    assert result['mechanism']['exact_recovery_program_bytes_reserved'] == 0
+
+
+def test_exact_outer_execution_deadline_keeps_ready_incomplete_plan(monkeypatch):
+    clock = {'value': 0.}
+    monkeypatch.setattr(I, 'tnow', lambda: clock['value'])
+    monkeypatch.setattr(I.BR, 'tnow', lambda: clock['value'])
+    helper_hits = []
+    execution_hits = []
+    active = {'helper': False}
+    original_helper = I.block_numerators_exact
+    original_eliminate = I.ft_eliminate
+
+    def helper(*args, **kwargs):
+        helper_hits.append(tuple(args[1]))
+        active['helper'] = True
+        return original_helper(*args, **kwargs)
+
+    def eliminate(*args, **kwargs):
+        result = original_eliminate(*args, **kwargs)
+        if active['helper']:
+            execution_hits.append(args[1])
+            clock['value'] = 10.
+        return result
+
+    monkeypatch.setattr(I, 'block_numerators_exact', helper)
+    monkeypatch.setattr(I, 'ft_eliminate', eliminate)
+    result = _solve_exact_plan_transaction_control()
+    _assert_exact_plan_deadline_inventory(result, helper_hits, 'block_root_derivatives')
+    assert execution_hits == [0]
+    assert result['mechanism']['computation_plan_count'] == 1
+    record, = result['mechanism']['computation_plans']
+    assert record['status'] == 'READY'
+    assert record['executor'] == 'block_exact'
+    assert record['metadata_bytes'] > 0
+    assert result['mechanism']['exact_recovery_program_bytes_reserved'] == record['metadata_bytes']
+    assert record['execution_counts_scope'] == 'single_call_including_incomplete_work'
+    assert record['execution_counts']['forward_steps'] == 1
+    assert record['execution_counts']['reverse_steps'] == 0
+    assert record['execution_counts']['completed'] is False
