@@ -35,7 +35,7 @@ def test_expired_absolute_supervisor_deadline_never_launches(tmp_path):
     assert receipt["group_empty_at_receipt"] and not receipt["cleanup_unresolved"]
 
 
-def test_attempt_forwards_one_absolute_deadline_to_supervisor_and_worker(tmp_path, monkeypatch):
+def test_attempt_forwards_nested_work_deadline_to_supervisor_and_worker(tmp_path, monkeypatch):
     seen = []
 
     class FinishedProcess:
@@ -56,8 +56,11 @@ def test_attempt_forwards_one_absolute_deadline_to_supervisor_and_worker(tmp_pat
                                            deadline, tmp_path, 0)
     command = seen[0]
     supervisor, worker = command[:command.index("--")], command[command.index("--")+1:]
-    assert float(supervisor[supervisor.index("--deadline-monotonic")+1]) == deadline
-    assert float(worker[worker.index("--deadline")+1]) == deadline
+    assert float(supervisor[supervisor.index("--deadline-monotonic")+1]) == record["work_deadline_s"]
+    assert float(worker[worker.index("--deadline")+1]) == record["work_deadline_s"]
+    assert record["return_deadline_s"] == deadline
+    assert record["work_deadline_s"] < deadline
+    assert abs(deadline-record["work_deadline_s"]-record["return_reserve_s"]) < 1e-8
     assert result is None and record["accepted"] is False
 
 
