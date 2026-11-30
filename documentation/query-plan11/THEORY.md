@@ -24,8 +24,8 @@ every method now executes one universal operation graph.
 Bucket elimination and bucket-tree message propagation provide the existing
 foundation: Rina Dechter, [*Bucket Elimination: A Unifying Framework for
 Probabilistic Inference*](https://arxiv.org/abs/1302.3572), and Kalev Kask, Rina
-Dechter, Javier Larrosa and Fabio Cozman, [*Unifying Tree Decompositions for
-Reasoning in Graphical Models*](https://ics.uci.edu/~dechter/publications/r92.pdf).
+Dechter, Javier Larrosa and Fabio Cozman, [*Bucket-Tree Elimination for
+Automated Reasoning*](https://ics.uci.edu/~dechter/publications/r92.pdf).
 
 Fix nonnegative factors after evidence and a particular elimination order. An
 operation eliminating variable `v_i` consumes an ordered bucket `B_i`. Its union
@@ -157,6 +157,11 @@ cost plan, or a new complexity bound for arbitrary dense inference. Compilation,
 interpreter overhead, memory behavior, and scheduling still have costs. The
 bounded compiler can decline and preserve the existing unpruned alternative.
 
+Demand has variable granularity in this implementation. Requesting selected
+states of a variable still invokes the existing whole-variable numerator
+calculation. No state-level work minimality or independent state pruning is
+claimed.
+
 ## Physical work and construction contract
 
 For a union scope `U_i`, the dense bag volume is
@@ -173,6 +178,21 @@ volume of its consumer, even if its own output scope is smaller. Cardinality
 therefore matters directly; graph width alone is insufficient. These are
 symbolic dense contraction counts, not measured bandwidth or exact processor
 instruction counts. Input sparsity does not make a dense intermediate sparse.
+
+One can write the physical-work vector as
+
+\[
+ W(P,Q)=W_F(P)+W_C(P,A_P(Q))+W_N(P,Q),
+\]
+
+where the terms count forward work, demanded reverse contexts, and requested
+numerator contractions in their respective units. Each component is monotone
+under removal of query variables on the fixed tape. Any fixed nonnegative
+linear price of these units inherits that monotonicity. Construction, memory
+admission, certification and publication costs must still be accounted for;
+this expression is not an end-to-end time bound. Existing compatible structural
+prices reuse the common closure. Block prices remain physical vectors with an
+explicitly unknown conversion to seconds, rather than invented coefficients.
 
 Production counters distinguish their scope. Deterministic recovery records
 one call, including partial work on interruption, with an explicit `completed`
