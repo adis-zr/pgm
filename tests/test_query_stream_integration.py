@@ -137,7 +137,8 @@ def test_all_variables_retain_legacy_result_inventory():
 ])
 def test_adapter_projection_scope(monkeypatch, policy, mode, enabled, projected):
     model = cycle()
-    bound = BoundModel(Path('unused.uai'), model, {'model_sha256': 'fixture'},
+    bound = BoundModel(Path('unused.uai'), model,
+                       {'model_sha256': 'a' * 64, 'evidence_sha256': 'b' * 64},
                        original_inventory(model), original_inventory(model, observed=True))
     calls = []
     def fake(actual, **kwargs):
@@ -148,7 +149,7 @@ def test_adapter_projection_scope(monkeypatch, policy, mode, enabled, projected)
             result['points'] = [row if v == 1 else None for v, row in enumerate(result['points'])]
         return result
     monkeypatch.setattr(core, 'solve', fake)
-    context = AdapterContext(deadline=time.monotonic()+10, epsilon=F(1, 200), delta=F(0), seed=0,
+    context = AdapterContext(deadline=time.monotonic()+10, epsilon=F(1, 200), delta=F(0), request_delta=F(1, 10**6), seed=0,
                              memory_bytes=512 << 20, mode=mode, policy=policy, structural_route='stream',
                              configuration={'query_stream_projection': enabled}, queries=((1, 1),))
     result = structural.run(bound, context)

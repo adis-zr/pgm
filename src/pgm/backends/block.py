@@ -18,6 +18,7 @@ def module():
 
 
 def run(bound, context: AdapterContext) -> dict:
+    problem = context.bound_problem(bound)
     integrated = module()
     memory_policy(integrated, context.memory_bytes)
     cfg = dict(context.configuration or {})
@@ -35,7 +36,7 @@ def run(bound, context: AdapterContext) -> dict:
                             mb_cap=int(cfg.get("mb_cap", 1 << 24)), batch=int(cfg.get("batch", 1024)),
                             crosscheck=bool(cfg.get("crosscheck", True)), model=bound.model, binding=bound.binding,
                             compute_deadline=compute_deadline, return_deadline=context.deadline,
-                            requested_queries=context.queries)
+                            requested_queries=problem.queries)
 
     if context.policy == "automatic" and context.mode != "exact" and result.get("outcome") == "NUMERIC_RANGE_REFUSED" and result.get("published", 0) == 0:
         from .conditional import after_range_refusal

@@ -221,6 +221,8 @@ def run_attempt(choice, request, deadline, directory, number):
         worker += ["--queries", json.dumps(request.queries, separators=(",", ":"))]
     if binding:
         worker += ["--expected-binding", json.dumps(binding, sort_keys=True)]
+    if choice.get("expected_problem") is not None:
+        worker += ["--expected-problem", choice["expected_problem"], "--request-delta", str(request.delta)]
     env = os.environ.copy()
     src = str(Path(__file__).resolve().parents[2])
     env["PYTHONPATH"] = src + os.pathsep + env.get("PYTHONPATH", "")
@@ -287,6 +289,8 @@ def run_attempt(choice, request, deadline, directory, number):
             staged = json.loads(output.read_text())
             record.update(outcome=staged.get("outcome", "REFUSED"), published=staged.get("published", 0),
                           guarantee=staged.get("guarantee"), mechanism=staged.get("mechanism"),
+                          worker_problem=(staged.get("query_problem") or {}).get("fingerprint"),
+                          worker_delta=staged.get("delta"),
                           worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"))
             candidate = staged
     except (OSError, ValueError, subprocess.SubprocessError) as e:

@@ -15,7 +15,7 @@ from pgm.validation.publication import AdapterRefused, normalize_result
 
 def inputs(**changes):
     model = dict(cards=[2], factors=[], evidence={})
-    binding = dict(model_sha256="test", evidence_sha256="test")
+    binding = dict(model_sha256="a" * 64, evidence_sha256="b" * 64)
     bound = BoundModel(Path("unused.uai"), model, binding, [(0, 0), (0, 1)], [(0, 0), (0, 1)])
     args = dict(deadline=time.monotonic()+10, epsilon=F(1, 200), delta=F(1, 1000000),
                 seed=0, memory_bytes=3 << 30, mode="auto", policy="automatic")

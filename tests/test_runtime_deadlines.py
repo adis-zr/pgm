@@ -80,32 +80,39 @@ def test_ownership_identity_does_not_parse_obsolete_wall_clock_fields(tmp_path, 
 
 
 def test_late_api_fallback_inventory_is_prepared_before_final_sample(tmp_path, monkeypatch):
-    binding = dict(model_sha256="model", evidence_sha256="evidence")
-    meta = dict(binding=binding, cards=[2], evidence={})
+    binding = dict(model_sha256="a" * 64, evidence_sha256="b" * 64)
+    meta = dict(binding=binding, cards=[2], evidence={}, scopes=[], n_factors=0)
     choice = dict(backend="block", structural_route="auto", allowance_fraction=1)
     candidate = dict(outcome="COMPLETE", binding=binding, positive_mass_witness=True,
                      answers=[dict(variable=0, var=0, state=a, lo="1/2", hi="1/2",
                                    point="1/2", guarantee="EXACT") for a in range(2)])
     monkeypatch.setattr(switchboard, "inspect_model", lambda *a, **k: meta)
     monkeypatch.setattr(switchboard, "candidate_plan", lambda *a, **k: [choice])
-    monkeypatch.setattr(switchboard, "run_attempt", lambda *a, **k:
-                        (candidate, dict(backend="block", outcome="COMPLETE", wall_s=0)))
+    def attempt(planned, *args, **kwargs):
+        return dict(candidate, query_problem={"fingerprint": planned["expected_problem"]}), dict(
+            backend="block", outcome="COMPLETE", wall_s=0)
+    monkeypatch.setattr(switchboard, "run_attempt", attempt)
     samples = []
     allocations = []
     empty = switchboard._empty
+    expired = [False]
 
     def clock():
-        samples.append(1)
-        return 102.0 if len(samples) == 4 else 100.0
+        samples.append(expired[0])
+        return 102.0 if expired[0] else 100.0
 
     def prepare_empty(inventory):
+        assert not expired[0], "late inventory allocated after authoritative sample"
+        rows = empty(inventory)
         allocations.append(len(samples))
-        return empty(inventory)
+        expired[0] = True
+        return rows
 
     monkeypatch.setattr(switchboard, "_empty", prepare_empty)
     monkeypatch.setattr(switchboard.time, "monotonic", clock)
     result = switchboard.solve(InferenceRequest(tmp_path / "unused", budget=1)).to_dict()
-    assert allocations == [3] and len(samples) == 4
+    assert len(allocations) == 1 and allocations[0] == len(samples) - 1
+    assert samples[-1] is True and not any(samples[:-1])
     assert result["outcome"] == "DEADLINE" and result["published"] == 0
     assert result["wall_s"] == 2 and result["hard_deadline_respected"] is False
     assert len(result["answers"]) == 2

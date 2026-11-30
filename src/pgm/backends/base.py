@@ -4,8 +4,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as F
 import time
+from typing import TYPE_CHECKING
 
 from ..validation.publication import AdapterRefused
+
+if TYPE_CHECKING:
+    from ..planning.problem import QueryProblem
 
 
 @dataclass(frozen=True)
@@ -20,9 +24,33 @@ class AdapterContext:
     configuration: dict | None = None
     policy: str | None = None
     queries: tuple[tuple[int, int], ...] | None = None  # original coordinates; None means the full nonobserved inventory
+    problem: QueryProblem | None = None  # independently reconstructed by the worker
+    request_delta: F | None = None  # total request allowance, distinct from this attempt's share
 
     def remaining(self) -> float:
         return remaining(self.deadline)
+
+    def bound_problem(self, bound):
+        """Use the common problem; direct adapter callers cross the same boundary.
+
+        This compatibility entry does not reinterpret the model or reduce its
+        factors. Public workers supply the already admitted immutable object.
+        """
+        from ..planning.problem import QueryProblem
+        total_delta = self.request_delta if self.request_delta is not None else self.delta
+        if self.problem is None:
+            return QueryProblem.from_bound(bound, queries=self.queries, epsilon=self.epsilon,
+                                           request_delta=total_delta, mode=self.mode, seed=self.seed,
+                                           memory_bytes=self.memory_bytes, deadline=self.deadline)
+        problem = self.problem
+        if (not isinstance(problem, QueryProblem) or dict(problem.binding) != bound.binding
+                or problem.queries != self.queries or problem.epsilon != self.epsilon
+                or problem.request_delta != total_delta or problem.mode != self.mode
+                or problem.seed != self.seed or problem.memory_bytes != self.memory_bytes
+                or not 0 <= self.delta <= total_delta):
+            raise AdapterRefused("BINDING", "adapter context disagrees with its bound query problem")
+        self.remaining()
+        return problem
 
 
 def remaining(deadline: float) -> float:

@@ -18,6 +18,7 @@ def native_module():
 
 
 def run(bound, context: AdapterContext) -> dict:
+    problem = context.bound_problem(bound)
     if context.mode != "auto":
         raise AdapterRefused("INELIGIBLE", "response backend requires a PAC-permitted request")
     runner = module()
@@ -28,4 +29,4 @@ def run(bound, context: AdapterContext) -> dict:
     return runner.solve_response(bound.model, bound.binding, budget=left, admission_stop=max(0.0, left - 0.35),
                                  seed=context.seed, epsilon=context.epsilon, delta=context.delta,
                                  policy="revised", response=True, input_path=str(bound.path),
-                                 requested_queries=context.queries)
+                                 requested_queries=problem.queries)

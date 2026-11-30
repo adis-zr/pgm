@@ -24,6 +24,9 @@ from ..validation.publication import (AdapterRefused, DETERMINISTIC_LABELS, PAC_
                                       suppressed, write_result, empty_rows as _empty_rows)
 from .base import AdapterContext
 from ..registry import backend, selectable_backends
+from ..planning.problem import QueryProblem
+from ..planning import PlanningRefused
+from .. import policies
 
 F = Fraction
 BACKENDS = {name: backend(name).run for name in selectable_backends()}
@@ -83,7 +86,7 @@ def _validated_queries(raw, cards):
 
 def run(args) -> dict:
     started = time.monotonic()
-    inventory, binding = [], {}
+    inventory, binding, problem = [], {}, None
     timings = {}
     result = {"backend": args.backend, "outcome": "REFUSED", "answers": [], "mechanism": {}}
     try:
@@ -92,9 +95,30 @@ def run(args) -> dict:
         inventory, binding = bound.inventory, bound.binding
         result["binding"] = binding
         queries = _validated_queries(getattr(args, "queries", None), bound.cards)
+        # The public controller transports the total request allowance separately
+        # from the prospective share spent by this worker. Legacy direct worker
+        # callers still compile the common problem but have no external digest.
+        expected_problem = getattr(args, "expected_problem", None)
+        request_delta = getattr(args, "request_delta", None)
+        if expected_problem is not None or request_delta is not None:
+            share = policies.get(args.policy).RISK_SHARES.get(args.backend, F(0))
+            if (expected_problem is None or request_delta is None
+                    or args.delta != request_delta * share):
+                raise AdapterRefused("BINDING", "worker risk allowance differs from the selected policy allocation")
+        else:
+            # Direct internal adapter probes predate public policy allocation;
+            # their explicit delta is their whole local contract.
+            request_delta = args.delta
+        with _record_stage(timings, "query_problem_s"):
+            problem = QueryProblem.from_bound(bound, queries=queries, epsilon=args.epsilon,
+                                             request_delta=request_delta, mode=args.mode, seed=args.seed,
+                                             memory_bytes=args.memory_bytes, deadline=args.deadline)
+        if expected_problem is not None and expected_problem != problem.fingerprint:
+            raise AdapterRefused("BINDING", "controller and worker query problems disagree")
         context = AdapterContext(deadline=args.deadline, epsilon=args.epsilon, delta=args.delta, seed=args.seed,
                                  memory_bytes=args.memory_bytes, mode=args.mode, structural_route=args.structural_route,
-                                 configuration=args.configuration, policy=args.policy, queries=queries)
+                                 configuration=args.configuration, policy=args.policy, queries=problem.queries,
+                                 problem=problem, request_delta=request_delta)
         context.remaining()
         # Existing runners print diagnostics; keep stdout available for one
         # adapter record and retain backend output in the worker's stderr log.
@@ -106,8 +130,8 @@ def run(args) -> dict:
         if e.bound is not None:
             inventory, binding = e.bound.inventory, e.bound.binding; result["binding"] = binding
         result = suppressed(result, inventory, e.kind, e.reason)
-    except AdapterRefused as e:
-        result = suppressed(result, inventory, e.kind, e.reason)
+    except (AdapterRefused, PlanningRefused) as e:
+        result = suppressed(result, inventory, e.kind, getattr(e, "reason", str(e)))
     except Exception as e:
         kind = getattr(e, "kind", None)
         if isinstance(e, TimeoutError):
@@ -128,6 +152,7 @@ def run(args) -> dict:
                   epsilon=str(args.epsilon), delta=str(args.delta), seed=args.seed,
                   memory_mib=args.memory_mib, deadline_monotonic=args.deadline, policy=getattr(args, "policy", None),
                   configuration=getattr(args, "configuration", None), runtime_timings=timings)
+    result["query_problem"] = problem.compact_record() if problem is not None else None
     return write_result(args.output, result, inventory, args.deadline, started)
 
 
@@ -147,6 +172,8 @@ def main(argv=None):
     ap.add_argument("--configuration", default=None, help="JSON: the explicit backend configuration selected by the policy")
     ap.add_argument("--queries", default=None, help="JSON: original (variable, state) pairs; omitted means all nonobserved coordinates; [] is an empty request")
     ap.add_argument("--expected-binding", default=None, help="JSON: the controller's source binding (model_sha256 / evidence_sha256); a mismatch is a typed BINDING refusal")
+    ap.add_argument("--expected-problem", default=None, help="controller's source-and-contract-bound query problem digest")
+    ap.add_argument("--request-delta", type=F, default=None, help="total request risk; --delta is this attempt's policy share")
     args = ap.parse_args(argv)
     args.configuration = json.loads(args.configuration) if args.configuration else None
     args.expected_binding = json.loads(args.expected_binding) if args.expected_binding else None

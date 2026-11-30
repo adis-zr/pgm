@@ -17,6 +17,7 @@ def native_modules():
 
 
 def run(bound, context: AdapterContext) -> dict:
+    problem = context.bound_problem(bound)
     core = modules()
     memory_policy(core, context.memory_bytes)
     remaining(context.deadline)
@@ -27,7 +28,7 @@ def run(bound, context: AdapterContext) -> dict:
         from ..algorithms.structural import native_exact
         result = native_exact.solve(model, deadline=context.deadline,
                                     cap_bytes=min(context.memory_bytes, core.CEX_CAP_BYTES), configuration=native_configuration,
-                                    query_variables=None if context.queries is None else tuple(sorted({v for v, _ in context.queries})))
+                                    query_variables=problem.query_variables)
         if (result.get("status") == native_exact.NO_ADMITTED_NATIVE_PLAN
                 and native_configuration.get("source_dag_fallback") is True):
             result = native_exact.source_dag_fallback(model, deadline=context.deadline,
@@ -43,10 +44,10 @@ def run(bound, context: AdapterContext) -> dict:
         project_stream = (context.policy == 'automatic' and context.mode != 'exact'
                           and context.structural_route == 'stream'
                           and (context.configuration or {}).get('query_stream_projection') is True
-                          and context.queries is not None)
+                          and problem.queries is not None)
         if project_stream:
             result = core.solve(model, deadline=context.deadline, route=context.structural_route,
-                                query_variables=tuple(sorted({v for v, _ in context.queries})))
+                                query_variables=problem.query_variables)
         else:
             result = core.solve(model, deadline=context.deadline, route=context.structural_route)
     rows = []

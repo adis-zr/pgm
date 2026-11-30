@@ -16,6 +16,9 @@ def modules():
 
 
 def run(bound, context: AdapterContext) -> dict:
+    # This route intentionally solves the full model. Its original-query
+    # contract is still checked here; the controller performs final cropping.
+    context.bound_problem(bound)
     planner_module, core = modules()
     memory_policy(planner_module.CE, context.memory_bytes)
     memory_policy(planner_module.PA.IG, context.memory_bytes)

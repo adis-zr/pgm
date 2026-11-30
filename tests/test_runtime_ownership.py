@@ -165,17 +165,20 @@ def test_valid_receipt_is_recognised_after_a_real_supervised_run():
 
 # ---------------------------------------------------------------- acceptance follows the FINAL cleanup (the reviewer's injection, inverted)
 def _fake_switchboard_run(cleanup_sequence):
-    binding = {"model_sha256": "model", "evidence_sha256": "evidence"}
+    binding = {"model_sha256": "a" * 64, "evidence_sha256": "b" * 64}
     class FakeProcess:
         returncode = 0; pid = 123456789
         def __init__(self, cmd, **kwargs):
             Path(cmd[cmd.index("--ledger") + 1]).write_text(json.dumps(dict(kind="RECEIPT", outcome="COMPLETED", cleanup_unresolved=False, group_empty_at_receipt=True, nested_groups_live_at_receipt=0)) + "\n")
-            Path(cmd[cmd.index("--output") + 1]).write_text(json.dumps(dict(outcome="COMPLETE", binding=binding, positive_mass_witness=True, answers=[dict(variable=0, var=0, state=a, lo="1/2", hi="1/2", point="1/2", guarantee="EXACT") for a in range(2)], published=2, guarantee="EXACT", wall_s=.01)))
+            Path(cmd[cmd.index("--output") + 1]).write_text(json.dumps(dict(outcome="COMPLETE", binding=binding,
+                query_problem={"fingerprint": cmd[cmd.index("--expected-problem") + 1]},
+                positive_mass_witness=True, answers=[dict(variable=0, var=0, state=a, lo="1/2", hi="1/2", point="1/2", guarantee="EXACT") for a in range(2)], published=2, guarantee="EXACT", wall_s=.01)))
         def poll(self): return self.returncode
     calls = []
     def cleanup(*args, **kwargs):
         calls.append(1); return dict(unresolved=list(cleanup_sequence[min(len(calls), len(cleanup_sequence)) - 1]))
-    choice = dict(backend="block", structural_route="auto", allowance_fraction=1); meta = dict(binding=binding, cards=[2], evidence={})
+    choice = dict(backend="block", structural_route="auto", allowance_fraction=1)
+    meta = dict(binding=binding, cards=[2], evidence={}, scopes=[], n_factors=0)
     with patch.object(attempts.subprocess, "Popen", FakeProcess), patch.object(attempts, "kill_owned", cleanup), patch.object(switchboard, "inspect_model", return_value=meta), patch.object(switchboard, "candidate_plan", return_value=[choice]):
         return switchboard.solve(InferenceRequest("/unused/model.uai")).to_dict(), len(calls)
 

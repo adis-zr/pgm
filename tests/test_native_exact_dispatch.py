@@ -152,7 +152,9 @@ def test_optional_order_refinement_refusal_retains_admitted_plan(monkeypatch, fa
 
 def test_exact_mode_retains_legacy_route(monkeypatch):
     m = model()
-    b = BoundModel(Path("unused.uai"), m, {"model_sha256": "fixture"}, original_inventory(m), original_inventory(m, observed=True))
+    b = BoundModel(Path("unused.uai"), m,
+                   {"model_sha256": "a" * 64, "evidence_sha256": "b" * 64},
+                   original_inventory(m), original_inventory(m, observed=True))
     monkeypatch.setattr(native_exact, "solve", forbidden)
     calls = []
     def legacy(actual, **kwargs):

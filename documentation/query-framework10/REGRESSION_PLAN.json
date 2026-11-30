@@ -1,0 +1,25 @@
+{
+  "schema": "PGM_QUERY_FRAMEWORK_REGRESSION_PLAN_10",
+  "baseline_commit": "53fd59435c21076299ba1585243da0999d238c88",
+  "cohorts": {"all_marginal": 61, "query": 60},
+  "arms": ["MAIN_AUTOMATIC", "PGM_AUTOMATIC", "LIBDAI_JT", "LIBDAI_BP"],
+  "policy_versions": {"MAIN_AUTOMATIC": "structural-portfolio-8", "PGM_AUTOMATIC": "structural-portfolio-8"},
+  "replicates": [1, 2],
+  "comparator_replicates": [1],
+  "expected_cells": 726,
+  "total_ceiling_s": 6000,
+  "per_cell_cleanup_reserve_s": 2,
+  "memory_mib": 3072,
+  "epsilon": "1/200",
+  "delta": "1/1000000",
+  "exposure": "All 61 models and all 60 query contracts are exposed regression inputs; no unseen claim.",
+  "ordering": "Hash-order tasks; adjacent PGM pairs; reverse each task's PGM order on repeat 2; comparator arms after the repeat-1 pair in hash order.",
+  "seeds": "Unchanged run_query_performance9.derived_seed(task, cohort, replicate).",
+  "decision": "Hard validity and complete inventory required. Report every completion, coordinate and complete-variable gain/loss; descriptive costs only. No statistical noninferiority, speed, dominance, or automatic promotion gate.",
+  "output_validation": {
+    "claimed_publication_timestamps": "finite_within_cli_and_recorded_api_budgets",
+    "late_empty_deadline_refusal": "typed_nonanswer_with_clean_outer_completion",
+    "nonzero_exit_comparator": "censored_nonanswer",
+    "resource_killed_comparator": "censored_nonanswer"
+  }
+}

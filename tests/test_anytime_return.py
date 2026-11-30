@@ -15,6 +15,7 @@ import pytest
 from pgm.algorithms.block import integrated as ig
 from pgm.backends import block
 from pgm.backends.base import AdapterContext
+from pgm.model.uai import BoundModel, original_inventory
 from pgm.runtime.deadlines import publication_reserve
 from pgm.validation.publication import normalize_result, write_result
 
@@ -79,7 +80,11 @@ def test_adapter_cannot_override_stronger_mode_to_pac(monkeypatch, mode):
         return seen
     monkeypatch.setattr(block, "module", lambda: SimpleNamespace(solve=fake_solve))
     monkeypatch.setattr(block, "remaining", lambda deadline: 10.0)
-    bound = SimpleNamespace(path=Path("model.uai"), model={}, binding={})
+    fixture = dict(cards=[2], factors=[], evidence={})
+    bound = BoundModel(Path("model.uai"), fixture,
+                       {"model_sha256": "a" * 64, "evidence_sha256": "b" * 64},
+                       original_inventory(fixture), original_inventory(fixture, observed=True))
+    monkeypatch.setattr("time.monotonic", lambda: 100.0)
     context = AdapterContext(deadline=110.0, epsilon=F(1, 200), delta=F(0), seed=9,
                              memory_bytes=256 << 20, mode=mode,
                              configuration={"route_by_mode": {mode: "pac"}})

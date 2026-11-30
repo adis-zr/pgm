@@ -26,7 +26,9 @@ def test_inspection_discounts_only_query_reverse_capable_policy(
         # Cross the real policy's affordability boundary, so accidentally
         # applying the query price changes dispatch rather than just metadata.
         work = 1 if 'query_variables' in kwargs else 10**15
-        return dict(cards=[3, 3, 3], evidence={}, binding={'test': 'policy-boundary'},
+        return dict(cards=[3, 3, 3], evidence={},
+                    binding={'model_sha256': 'a' * 64, 'evidence_sha256': 'b' * 64},
+                    scopes=[(0, 1, 2)], n_factors=1,
                     max_effective_arity=3, pairwise_forest=False,
                     binary_pairwise_bipartite=False, hard_zero_entries=0,
                     native_forecast=dict(sum_product=work, native_bytes_estimate=1 << 20,

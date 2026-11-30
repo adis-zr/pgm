@@ -19,6 +19,8 @@ import math
 
 from .contracts import InferenceRequest, InferenceResult
 from .planning import inspect_model, PlanningRefused
+from .planning.problem import QueryProblem
+from .planning.decisions import validate_plan
 from . import policies
 from .policies import experimental as _experimental
 from .registry import method as resolve_method
@@ -56,9 +58,10 @@ def solve(request: InferenceRequest) -> InferenceResult:
     outcome = "REFUSED"
     error = None
     choices = []
+    problem = None
     # Observational timers only: the existing monotonic deadline remains authoritative.
     # All diagnostics are assembled before its final sample.
-    phases = dict(inspection_s=0.0, planning_s=0.0, attempts_s=0.0, publication_s=0.0)
+    phases = dict(inspection_s=0.0, query_problem_s=0.0, planning_s=0.0, attempts_s=0.0, publication_s=0.0)
     try:
         phase_start = time.perf_counter()
         try:
@@ -70,9 +73,13 @@ def solve(request: InferenceRequest) -> InferenceResult:
             phases["inspection_s"] = time.perf_counter() - phase_start
         binding = meta["binding"]
         cards, evidence = meta["cards"], meta["evidence"]
-        inventory = list(request.queries) if request.queries is not None else [(v,a) for v,c in enumerate(cards) if v not in evidence for a in range(c)]
-        if any(v < 0 or v >= len(cards) or a < 0 or a >= cards[v] for v,a in inventory):
-            raise PlanningRefused("INVALID_TASK", "query outside original model domain", inventory=inventory, metadata=meta)
+        phase_start = time.perf_counter()
+        try:
+            problem = QueryProblem.from_metadata(meta, request, deadline=work_deadline,
+                                                 memory_bytes=request.memory_mib << 20)
+        finally:
+            phases["query_problem_s"] = time.perf_counter() - phase_start
+        inventory = list(problem.requested_coordinates)
         query_set = set(inventory)
         meta["query_contract"] = dict(requested_coordinates=len(inventory),
                                      requested_variables=len({v for v, _ in inventory}),
@@ -82,6 +89,8 @@ def solve(request: InferenceRequest) -> InferenceResult:
                                      global_positive_mass_required=True)
         phase_start = time.perf_counter()
         choices = candidate_plan(meta, request, max(0, work_deadline-time.monotonic()))          # dispatches to the request's policy (tests may substitute the plan)
+        choices = validate_plan(meta, problem, request, choices,
+                                remaining=max(0, work_deadline-time.monotonic()), deadline=work_deadline)
         phases["planning_s"] = time.perf_counter() - phase_start
         with tempfile.TemporaryDirectory(prefix="pgm-infer-") as temporary:
             for number, choice in enumerate(choices):
@@ -91,7 +100,8 @@ def solve(request: InferenceRequest) -> InferenceResult:
                 attempt_deadline = now + (work_deadline-now) * choice["allowance_fraction"]
                 phase_start = time.perf_counter()
                 try:
-                    result, record = run_attempt(dict(choice, expected_binding=binding), request, attempt_deadline, Path(temporary), number)
+                    result, record = run_attempt(dict(choice, expected_binding=binding, expected_problem=problem.fingerprint),
+                                                 request, attempt_deadline, Path(temporary), number)
                 finally:
                     phases["attempts_s"] += time.perf_counter() - phase_start
                 attempts.append(record)
@@ -104,6 +114,19 @@ def solve(request: InferenceRequest) -> InferenceResult:
                     continue
                 if result.get("binding") != binding:
                     raise ValueError("input identity changed across an inference attempt")
+                if (result.get("query_problem") or {}).get("fingerprint") != problem.fingerprint:
+                    # An entry/parse refusal can precede reconstruction. It
+                    # contributes no rows or mass witness; retain its typed
+                    # refusal and let the next admitted option try.
+                    if (result.get("query_problem") is None
+                            and result.get("outcome") in {"DEADLINE", "MEMORY", "BITS", "INVALID_TASK", "BINDING"}
+                            and result.get("published", 0) == 0
+                            and result.get("positive_mass_witness") is not True
+                            and all(r.get("guarantee") == "NOT_PUBLISHED" for r in result.get("answers", []))):
+                        record["query_problem_not_constructed"] = True
+                        outcome = result["outcome"]
+                        continue
+                    raise ValueError("query problem identity changed across an inference attempt")
                 outcome = result.get("outcome", "REFUSED")
                 if outcome == "ZERO_EVIDENCE":
                     chosen = {}; witness = False
@@ -161,8 +184,10 @@ def solve(request: InferenceRequest) -> InferenceResult:
                   max_published_radius=max((float(max(F(r["point"])-F(r["lo"]),F(r["hi"])-F(r["point"]))) for r in rows if r["guarantee"] != "NOT_PUBLISHED"), default=None))
     result["dispatch"] = [dict(backend=c["backend"], reason=c.get("reason"),
                                allowance_fraction=c["allowance_fraction"],
-                               structural_route=c["structural_route"], attempted=i < len(attempts))
+                               structural_route=c["structural_route"], attempted=i < len(attempts),
+                               planning_evidence=c.get("planning_evidence"))
                           for i, c in enumerate(choices)]
+    result["query_problem"] = problem.compact_record() if problem is not None else None
     # Prepare the late-suppression inventory before the single publication
     # sample. A late result may select it, but must not build O(K) rows after it.
     late_rows = rows if published == 0 else _empty(inventory)

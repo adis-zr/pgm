@@ -1,0 +1,572 @@
+{
+  "baseline": "53fd59435c21076299ba1585243da0999d238c88",
+  "count": 113,
+  "all_identical": true,
+  "files": [
+    {
+      "path": "src/pgm/algorithms/__init__.py",
+      "sha256": "e4bcbb9ba01a3ffd9772cda83a4adb5714bc25afacbdd5eabc695bcf6a8e9eb5",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/block/__init__.py",
+      "sha256": "8671e65d7b80e1f48efe1b85d87fd073a6652856a774a0cf60c43c371f8cb5c8",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/block/ancestral_response.py",
+      "sha256": "97701f28e5f6d8b885d187e498aab726224d6ed32e2eb642f1811458d8f91d4e",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/block/blockres.py",
+      "sha256": "485cb78af168b242524cf45848d9ffe4f82905e3036de331ddb2e60a1d5b9866",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/block/integrated.py",
+      "sha256": "7be1346465e54644b804316b3c27fe50b25044fb3a3bc8918b6eccdd2a57e65d",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/block/layered_contraction.py",
+      "sha256": "742514093aa03f55b427c34987a9d477be76b012e2c231d8fcbb7a206ab317cd",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/block/signed_evidence.py",
+      "sha256": "e4272a7f1893e882627ad63fdee3efe219f06b36c4e9188b9f4fe414050f7141",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/block/support_closure.py",
+      "sha256": "ae53029afd026bf19a74af894e007f36f677cfff7d2bb1eb359147ab6782b4e6",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/README.md",
+      "sha256": "4fd445c0a4de907fb7feba7d85644b57c1a112040865b6c6d2a9e6056ec4cf37",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/__init__.py",
+      "sha256": "4c8ab40b0d441e00a4ac52d3bace359f8f9c14f830684a80d36813f68aa205ad",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/api.py",
+      "sha256": "91163786ff89201e94349803ae5a3fad871154bc229b878d7de8010c74024eff",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/arith.py",
+      "sha256": "2cddc671e0884b67b33b98b12e041bbe51e1d32f33c71c7db34ab42eb1b8f0d5",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/cli.py",
+      "sha256": "0c92dec81d14da9bf65f35ff2ab55a0a786fde5f531a8174e50590d7b44b1736",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/coarse.py",
+      "sha256": "3564bc82142164d574bc96a0814cd3f9bcf5d53cdd06477ede4960a4743ff79b",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/exact.py",
+      "sha256": "7a24e8d845f8469a173b587a7db272f1416a651b789f2c12f7f82a945b106e9b",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/influence.py",
+      "sha256": "c4bfb25a23e7c89203af8e813ed222a2cac6cfc3fda7e5c8f4638095439025d9",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/model.py",
+      "sha256": "baa3ee17184995c827d22701d4d2fcfb72f8c96db64014f2c75fd1c35936848b",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/plan.py",
+      "sha256": "8a3e48bac2ea677b3bc188c570e7c3e1cdace62b12bbb2e6c6051caa4f6ec024",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/region.py",
+      "sha256": "3f121f72c9c7297480c09793eda8ebdc434c15d4693c3b4eab64d180f0be5ae9",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/transfer.py",
+      "sha256": "3afaad87bb52c7f1ed622f2b68ebb19b16b4df0cd5ecee857bcdf6c4ceb99c0f",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/tree.py",
+      "sha256": "52850c3a44e89cd0e1dc21f7a3f2f5af31528a47f9499c32a6816879931ebd47",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cbi/verify.py",
+      "sha256": "be9aece51ce3fedf4cf240e2d6742368f22ad7e9809c7eaab511289092f9ebbe",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/__init__.py",
+      "sha256": "89f33bd7d40136fabbb413f9ca76625d36ce7ff128d4af57b5a1145ee81897c2",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/checker.py",
+      "sha256": "a14608e359d83208b9e8768abc041930a8e73090ef5eeda672b023a0aa692d83",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/compiler.py",
+      "sha256": "7e09c9d4e4d2385054e57153576169dafe4e9342c327f57abb9668c152df7291",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/diag.py",
+      "sha256": "0e89d664f936f4eb8ec53b7190b8e41f5fd7ebf6d7477ac50113ad44ce172d38",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/frontier.py",
+      "sha256": "2fe22cda69f44c38c46689f026b60f25a468144f42c430fc7edf524957db9881",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/numerics.py",
+      "sha256": "b3325a5bcd0e21cf060ace2e9008f2737e34023893fca1d0b68c5e3582ffd6ec",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/oracle.py",
+      "sha256": "dd6e23f36de95559d4137482eda273bb9f8aabbe522eacd21bc26cf959ab2b7e",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/reference.py",
+      "sha256": "4cc5fdbfab68c243eec40bc728286cd0bf948bb8bb291a70b1a007e896313672",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/solve.py",
+      "sha256": "2b57e1d80b75b85644616e78b5bde61b26406f7655f66f624ff058ebafb436ac",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/structural.py",
+      "sha256": "ae1b148b23c9e1e619988134233e7ef491bf29b9ad06ca8d583270525cef8857",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/task.py",
+      "sha256": "c389131ce8ecce3fa4cee084e37b4bf68cbdf76707d3a7897082932247ee7382",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/cqr/views.py",
+      "sha256": "23dac816716cfcfe2299ad467e3b369a0ba8d605c9b94b01d7ccee17e9187f2d",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/__init__.py",
+      "sha256": "ddb4c4f383696c519cde9d5432b5554c0cb95551c0b31b8a833bc687f13b41dc",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/arm.py",
+      "sha256": "904184ca1a1fc7ff83faad84cff46a3ff2cd84edba9bade06ae43d0dba7e8725",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/build.py",
+      "sha256": "1853d9f807c7f57c771b203953838b060c6cc96b983ae36d10779a3c3a5af537",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/certs.py",
+      "sha256": "e60c055bdf19e795ac3dd1e1f9fd7e7b36617e6c2389ce6b8e5643f7ace883b2",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/emit.py",
+      "sha256": "0b91e85b6d6ecd46064b42ca1ebe348c083c43b46e9a4ee32cdbc2c2a2d24f57",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/grid.py",
+      "sha256": "bd42ec4923e3da2c441c87556ee3c54d0d8aee4e5099750250f6c924f1aaeb1f",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/kernels.py",
+      "sha256": "e91bad77f6a37e1f8823b0340475afdb454ca991f747d79c4976c8b3830861a9",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/masses.py",
+      "sha256": "08fed84810186dc949aecc3ebc6dbbdd16f374ff644b70857ccec104aa8372f9",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/model.py",
+      "sha256": "cca3c218497e5d20e1f2ad9ece939bb2f9d90275893ab4012b16f9e1a2269f3e",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/native/h4pcheck.cpp",
+      "sha256": "11b6a4c5d021eb922af2c4d5ded03c886a02ce14951f1255494c5ad8cad22429",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/native/h4point.cpp",
+      "sha256": "8b92fff67281f1073a953580e061fc21ed1a4edf29f65d18910bdea165052df8",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/native/h4rect.cpp",
+      "sha256": "07781f3d00206adbd2cd771e557485a2afecdec68a0058ba8268d784bdb7b03a",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/refenum.py",
+      "sha256": "7acf292c2ea9252cedb9529d63f27138f5a25b74cefe62d94dbcdc57ec62b2cc",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/h4/tables.py",
+      "sha256": "83a8a95132e0e45a3bd108eaefad576c30c16ebe786f52e842dfc1f565efbed8",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/PHASE_RATES.json",
+      "sha256": "47fcb0024754e54bf957b41c7c9cf0391f7cebfb0a15fe18664ab28bf88c18a6",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/PHASE_RATES_R1.json",
+      "sha256": "db2786e451760380714b98b3df50af059c6a41c620fe1b660088fe7923c86a44",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/__init__.py",
+      "sha256": "a37e02c17b1aab41a9d87a6ee684972da6c836eb4adc553b82db1f557b1408c2",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/check_global.py",
+      "sha256": "fa5179c074062198c7e1c20c0238ba13c235889bea7e3b1eaf5633276a9d9c0f",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/check_joint.py",
+      "sha256": "87e47d79fb0819c7d5a43e2ca63a49ca7cccc1011cee234b3e09745d4efd0ce9",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/check_residual.py",
+      "sha256": "92282927c77b9d40d6340be8c89d3577ebd6fc22d0ea8772775add7f549e2a31",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/coarse_envelope.py",
+      "sha256": "ba87b076d5b7f6252b8a7284dfc4d2ba423bfb40321ca07e328b6065ec11bfae",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/cost_model.py",
+      "sha256": "6c46fa61203c8b0b817a8bff1a9de7c3e111406e4c4f3e64b2431f03578c14f7",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/global_circuit.py",
+      "sha256": "5121f5f97dc2cf4d316f7e5fe87dd76fa148e8a0b413ec426cb960d137d8ecca",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/global_optimize.py",
+      "sha256": "4e05a403bcef636c54385cd29ffaf1fc30996f443be64a5f995fc4690c718756",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/global_stream.py",
+      "sha256": "fa68a90591a3a004bc2c9f1a4d981ec8fa46ffcb3a364536bdfe1ddf0237968f",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/grouped_envelope.py",
+      "sha256": "4a937c73ca5514d51b341a82c3834c8b52a0e6394dda2063df3433af50ee54a6",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_optimize.py",
+      "sha256": "a2a07d724932523b8c0499a2eb2bf318d9ace7e8d984d5061880ba67d6a1309b",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_proposal.py",
+      "sha256": "991b6ac9e281bd50df9aac301bf0fcd32aeadd936dd25d55ae7032b1b08d1a9b",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_stream.py",
+      "sha256": "722bd738aaada2ffcc70851383194d52ba786c65305035c4c7e26adf8b8166dc",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/joint_witness.py",
+      "sha256": "555acf694a61244b324e8babd9266934b381b7546499acedb896d05f58cd25d6",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/lifted_decoder.py",
+      "sha256": "85bce8f1ca300eee86d4c9fc55c1791d7cddb3717c73ecefd5f275587b898993",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/lp_worker.py",
+      "sha256": "0b4707d9504dcfaef47ef76233d875882ed6033adaf67760683ad4e94d221a50",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/pac_actions.py",
+      "sha256": "468a6f8a6b11ccb8399c67cad6d023240b8aa8b8e17c6c335213bb95b4d748ff",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/reservation.py",
+      "sha256": "6b715c71704bbcbccfaa4c659782f5508f700de0f131907b9e722fd3b9da738c",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_bank.py",
+      "sha256": "50481c6eaf0e9da29def85c8cea55f8c74db77eeb82052e8dd4681edca86911f",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_local.py",
+      "sha256": "a019f158feb6cea322b6575f40ff96b295cd4aca9154ab928fa3f36eaea42619",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_max_envelope.py",
+      "sha256": "2bcdf0bc38ffb03f3ce00d3359c3bd0dee0415c29e43584b912fbfe3af8ccb18",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/residual_stream.py",
+      "sha256": "fe5c95cbf2f837037cce934bab6c03337946a639645de81c4e006c86cb8295fa",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/unified_pac_planner.py",
+      "sha256": "8c7ee052e42db8d0e7c69a6927d333bce95cac3945b6bc9a3357cd4ce8ee3979",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/quotient/unified_planner.py",
+      "sha256": "0a9dd074e9bf94add1a2383707502eb818c84fb74c78072a958cc33f3290d759",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/__init__.py",
+      "sha256": "7b14a46d268d88d13a5c779b21fd522f0990305fc8defac8d8c18c53b2d43f71",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/checked_tilt.py",
+      "sha256": "a631a74a1fb6e910f9cae1303bc5693b127b6a983ac1a951779d83932ed12a79",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/heatbath_exact.py",
+      "sha256": "0f2afa8dcc3cbeb9f498beffcc23157ef648c5293fc5d9eac49657d39c86f510",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/heatbath_native.c",
+      "sha256": "af6ba910827dd126c47f8ed94eb6f58b43701c72c70596e2f2fac8c809fd08d4",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/heatbath_native.py",
+      "sha256": "4fcf70ef381864895f92a9cddeb9691dd9940d2a8912a03cc18881831663fbdf",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/markov_certificate.py",
+      "sha256": "eec83413bd2138517c862efaa87969bb0f1a92e3c349fc1ea1b792cacaf6facf",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/response_certificate.py",
+      "sha256": "c7ce6432c2eb877cd5df0fc7675c2e1b56eb67bfe7b1263bf01196c274f2e4bb",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/spectral_heatbath_run.py",
+      "sha256": "0d8d47175b5d231f62e04fb72a0a1d693111721ec8bf088c29f1fa93b028dc3d",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/response/spectral_witness.py",
+      "sha256": "f42aa76d240f813ff766eeb8892f168703b2e5266ce5692f4989cf27c39965c1",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/sf/__init__.py",
+      "sha256": "705d49b41ca8209fa493667cf07de5a7a68391743f44bac3dd60b3a28b8b5051",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/sf/check.py",
+      "sha256": "b678f1440c372e691cef274f6c9739e3471f2bd6043335642e3339ad1f2ba6e5",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/sf/core.py",
+      "sha256": "85c72dd53635a2d1a39be2e5a33ed742385057acfe73ac907f8a66ec51e6cdee",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/sf/routes.py",
+      "sha256": "0dbd5aa00351bed2f6ffdd4a76b19e6ebc2196fe5df5b435e1f11e6e5164f3b1",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/__init__.py",
+      "sha256": "1196a000cc4714de918579c1e9ad667b46d48ab24f3800e69015a2c039a89a92",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/cex_build.json",
+      "sha256": "0bc2741d8dc52a48ff9514bc26141ae158adcbcb9c6ec7390e9749b7ec2b9eeb",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/cex_executor.py",
+      "sha256": "217d6f9ec4457d738614e299e9780f958f1544b4062226cfb80e59911a6456a3",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/cex_kernel.cpp",
+      "sha256": "10a949a9b33c8494a0dfe4c4a4c044d6a0285fdd67af6380488f7b8fec5a25f8",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/closure_scout.py",
+      "sha256": "3c3dd79a2ad39bda27aac3d851a631f5fcaba83430c88675e18cb1827866960f",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/conditional_bounds.py",
+      "sha256": "0f8f0b2f2a025ba997a8a4a38e3029865bf3b70dae433879a515f37786d5c389",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/core.py",
+      "sha256": "7cf7e02470655ae21f890ba1347f63a29fe3cbf7b61969790eb774af9087b3e5",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/dag.py",
+      "sha256": "22f7b5ade972706184723d5881d5a2437c5b2256077664776359b96e90c92892",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/forest.py",
+      "sha256": "ea393daf61ee0885f574e95cdb8e3e1862e081ae0415f4e42c6baa7d13e30e89",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/geometry.py",
+      "sha256": "303bfb6f086c93b53d2e493e02cf5fbeaba265487cf5576dc8d9fb8f103c2e90",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/libcex_kernel.dylib",
+      "sha256": "720a0771f0c7ca52f2e43f62d71bec2f5c00b14567ee20a798e32bc3ef5d3a2b",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/libstream_kernel.so",
+      "sha256": "5b1862487a9b5e33c06c22cd574542d1abb5f84db6357cf2f2ba8c2b75887dad",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/native_exact.py",
+      "sha256": "5c2c0654972801920f2536a5983dc24a9825cf75b018a89e0d7602c5d3e1f1e6",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/planning.py",
+      "sha256": "2ffcd85350a3ae0d8de54480854a8df95eec38925824cff4b499f0a971d846b7",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/reduction.py",
+      "sha256": "7899047ec2feca256d695d4529e7ce1ae5a89182bc2e64d3b98c7bf7f02a9342",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream.py",
+      "sha256": "21bf01d26fd1daf5a565462af6a62a59701a51879d6fef45f366dfbcfff39bf3",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_build.json",
+      "sha256": "91cf2bf83accae146d5169e4ecae3b960484e8b1b64fbcf9c50bcf55915f531b",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_float.py",
+      "sha256": "82e043f7a2958096ac048222b5a6df470eee6ce27ebfd101338d9ceaa2bc839f",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/stream_kernel.cpp",
+      "sha256": "ede82d302c674b26a794afba0f4871967ba7b21c6632ed37481c24aeacb1f074",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/algorithms/structural/support.py",
+      "sha256": "bd17fdd05a938bce690e6789055508f23c6a7757c37a4b1a040c688386f26139",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/specialists/__init__.py",
+      "sha256": "c292f7c201b65c69b8efed2ace1f26b33176cef99a146c4e0e00ff6ec09e265e",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/specialists/cbi.py",
+      "sha256": "3c9f5957b8cfe6ba2713df826827a956e6b25b8569806818ba7bef126a066fdb",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/specialists/cqr.py",
+      "sha256": "4968c3c50c001766c9550552d3a4e472cbd4f30b7e2f7017758fbc6bc31b7c31",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/specialists/errors.py",
+      "sha256": "a80f4b3289de9ebd17f4df9d0a480d94a7e43c63d4d4d4bfcb79ae743628dd74",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/specialists/h4a.py",
+      "sha256": "2b2bfdd28807cb8951d1ed9727d678d35d3ec536676af5e413d5e3361d4090e2",
+      "identical": true
+    },
+    {
+      "path": "src/pgm/specialists/sf.py",
+      "sha256": "e7c4491d92da88017deb7f397a82466f207f0c03b2bd7552e93af989d0dc1ced",
+      "identical": true
+    }
+  ]
+}

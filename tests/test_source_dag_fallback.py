@@ -26,12 +26,13 @@ def declined():
 
 
 def bound(model):
-    return BoundModel(Path("unread.uai"), model, {"model_sha256": "fixture"},
+    return BoundModel(Path("unread.uai"), model,
+                      {"model_sha256": "a" * 64, "evidence_sha256": "b" * 64},
                       original_inventory(model), original_inventory(model, observed=True))
 
 
 def context(fallback=True):
-    return AdapterContext(deadline=time.monotonic()+10, epsilon=F(1, 200), delta=F(0), seed=1,
+    return AdapterContext(deadline=time.monotonic()+10, epsilon=F(1, 200), delta=F(0), request_delta=F(1, 10**6), seed=1,
         memory_bytes=256 << 20, mode="auto", policy="automatic", structural_route="support",
         configuration={"native_exact": {"identity": None, "source_dag_fallback": fallback}})
 

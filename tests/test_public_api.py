@@ -140,7 +140,8 @@ def mocked_choices(monkeypatch, meta, results):
     monkeypatch.setattr(switchboard, "inspect_model", lambda *a, **k: meta)
     monkeypatch.setattr(switchboard, "candidate_plan", lambda *a: choices)
     def attempt(choice, request, deadline, directory, number):
-        return results[number], dict(choice, outcome=results[number]["outcome"], wall_s=0)
+        candidate = dict(results[number], query_problem={"fingerprint": choice["expected_problem"]})
+        return candidate, dict(choice, outcome=candidate["outcome"], wall_s=0)
     monkeypatch.setattr(switchboard, "run_attempt", attempt)
 
 
@@ -186,8 +187,14 @@ def test_final_timestamp_suppresses_assembled_answers(tmp_path, monkeypatch):
                answers=[dict(variable=0, state=a, lo="1/2", hi="1/2", point="1/2", guarantee="EXACT")
                         for a in (0, 1)])
     mocked_choices(monkeypatch, meta, [raw])
-    ticks = iter((100.0, 100.0, 100.0, 102.0))
-    monkeypatch.setattr(switchboard.time, "monotonic", lambda: next(ticks))
+    expired = [False]
+    original_empty = switchboard._empty
+    def prepare_late_inventory(inventory):
+        rows = original_empty(inventory)
+        expired[0] = True
+        return rows
+    monkeypatch.setattr(switchboard, "_empty", prepare_late_inventory)
+    monkeypatch.setattr(switchboard.time, "monotonic", lambda: 102.0 if expired[0] else 100.0)
     actual = infer(path, queries=[(0, 0), (0, 1)], budget=1)
     assert actual.outcome == "DEADLINE" and actual.data["published"] == 0
     assert actual.data["max_published_radius"] is None

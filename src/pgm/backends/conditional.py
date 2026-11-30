@@ -29,6 +29,7 @@ def after_range_refusal(primary, bound, context, compute_deadline):
             or primary.get("outcome") != "NUMERIC_RANGE_REFUSED"
             or primary.get("published", 0) != 0):
         return primary
+    problem = context.bound_problem(bound)
     from ..algorithms.structural import conditional_bounds
     from ..validation.publication import normalize_result, merge_row
     import psutil
@@ -50,7 +51,7 @@ def after_range_refusal(primary, bound, context, compute_deadline):
         return result
     available = min(MAX_MEMORY_BYTES, max(0, context.memory_bytes -
                     psutil.Process().memory_info().rss - PROCESS_RESERVE_BYTES))
-    bounds = conditional_bounds.solve(bound.model, queries=context.queries,
+    bounds = conditional_bounds.solve(bound.model, queries=problem.queries,
         deadline=started + allowance, memory_bytes=available,
         epsilon=context.epsilon, max_passes=passes)
     record.update({key: value for key, value in bounds.items() if key != "bounds"})

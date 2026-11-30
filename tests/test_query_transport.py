@@ -15,7 +15,7 @@ from pgm.runtime import attempts
 def _bound(tmp_path):
     model = dict(cards=[2, 3, 2], evidence={0: 1}, factors=[])
     return BoundModel(tmp_path / 'unused.uai', model,
-                      dict(model_sha256='model', evidence_sha256='evidence'),
+                      dict(model_sha256='a' * 64, evidence_sha256='b' * 64),
                       original_inventory(model), original_inventory(model, observed=True))
 
 
