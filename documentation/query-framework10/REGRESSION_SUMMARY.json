@@ -1,0 +1,913 @@
+{
+  "analysis_sha256": "933ee5afabc1269d8f83b8ac11ae1cc1a9c703496b4d25873b28332ec802cf7a",
+  "archive_identity": {
+    "archived_artifacts": 24,
+    "required_artifacts": 24,
+    "source_objects": {
+      "roots": {
+        "baseline": {
+          "checked_files": 275,
+          "commit": "53fd59435c21076299ba1585243da0999d238c88",
+          "source_files": 275,
+          "status": "CHECKED"
+        },
+        "candidate": {
+          "checked_files": 284,
+          "commit": "323c789171a0c74aa01bc473b7f5d4e367c3d493",
+          "source_files": 284,
+          "status": "CHECKED"
+        },
+        "harness": {
+          "checked_files": 284,
+          "commit": "323c789171a0c74aa01bc473b7f5d4e367c3d493",
+          "source_files": 284,
+          "status": "CHECKED"
+        }
+      },
+      "scope": "SHA256 of frozen Git blobs; no original checkout path is read.",
+      "status": "CHECKED"
+    },
+    "verified_packet_files": [
+      {
+        "path": "artifacts/af6ba910827dd126c47f8ed94eb6f58b43701c72c70596e2f2fac8c809fd08d4_heatbath_native.c",
+        "sha256": "af6ba910827dd126c47f8ed94eb6f58b43701c72c70596e2f2fac8c809fd08d4"
+      },
+      {
+        "path": "artifacts/10a949a9b33c8494a0dfe4c4a4c044d6a0285fdd67af6380488f7b8fec5a25f8_cex_kernel.cpp",
+        "sha256": "10a949a9b33c8494a0dfe4c4a4c044d6a0285fdd67af6380488f7b8fec5a25f8"
+      },
+      {
+        "path": "artifacts/ede82d302c674b26a794afba0f4871967ba7b21c6632ed37481c24aeacb1f074_stream_kernel.cpp",
+        "sha256": "ede82d302c674b26a794afba0f4871967ba7b21c6632ed37481c24aeacb1f074"
+      },
+      {
+        "path": "artifacts/a5bd9585ba20fca8235ff90ac70727e204464a3dbf1b3ed6f4d84002b0348aaf_heatbath_build.json",
+        "sha256": "a5bd9585ba20fca8235ff90ac70727e204464a3dbf1b3ed6f4d84002b0348aaf"
+      },
+      {
+        "path": "artifacts/44550994fa5f4c8c27b8b4e5018fdd0d6875e331d404c376197611ba96fca4f0_heatbath_e276f482888e1e6c.dylib",
+        "sha256": "44550994fa5f4c8c27b8b4e5018fdd0d6875e331d404c376197611ba96fca4f0"
+      },
+      {
+        "path": "artifacts/6640c45b29bb51ac6f2548f3dab840c30f895d40de5f8acf71b6e3ce7d21e07a_cex_build.json",
+        "sha256": "6640c45b29bb51ac6f2548f3dab840c30f895d40de5f8acf71b6e3ce7d21e07a"
+      },
+      {
+        "path": "artifacts/d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9_cex_d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9.dylib",
+        "sha256": "d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9"
+      },
+      {
+        "path": "artifacts/d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9_libcex_kernel.dylib",
+        "sha256": "d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9"
+      },
+      {
+        "path": "artifacts/dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13_libstream_kernel.so",
+        "sha256": "dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13"
+      },
+      {
+        "path": "artifacts/f060e09f1bd6551cbffdfe55a996ef7890ed68e2f5725c8c4a4aeaca0fff4a31_stream_build.json",
+        "sha256": "f060e09f1bd6551cbffdfe55a996ef7890ed68e2f5725c8c4a4aeaca0fff4a31"
+      },
+      {
+        "path": "artifacts/dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13_stream_dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13.so",
+        "sha256": "dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13"
+      },
+      {
+        "path": "artifacts/1e057c33338061daa3c3d6837e1698685500453f5d0796e5b5606efe1e74adae_heatbath_build.json",
+        "sha256": "1e057c33338061daa3c3d6837e1698685500453f5d0796e5b5606efe1e74adae"
+      },
+      {
+        "path": "artifacts/44550994fa5f4c8c27b8b4e5018fdd0d6875e331d404c376197611ba96fca4f0_heatbath_e276f482888e1e6c.dylib",
+        "sha256": "44550994fa5f4c8c27b8b4e5018fdd0d6875e331d404c376197611ba96fca4f0"
+      },
+      {
+        "path": "artifacts/d720931d440b29ca68704991b46144921f2d7d144f609e67e64002f1d0402406_cex_build.json",
+        "sha256": "d720931d440b29ca68704991b46144921f2d7d144f609e67e64002f1d0402406"
+      },
+      {
+        "path": "artifacts/d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9_cex_d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9.dylib",
+        "sha256": "d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9"
+      },
+      {
+        "path": "artifacts/d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9_libcex_kernel.dylib",
+        "sha256": "d69d04275a5269cdbb34147e33ddfbe7d97d2563d7828c12579d2c49953b6ce9"
+      },
+      {
+        "path": "artifacts/dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13_libstream_kernel.so",
+        "sha256": "dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13"
+      },
+      {
+        "path": "artifacts/f060e09f1bd6551cbffdfe55a996ef7890ed68e2f5725c8c4a4aeaca0fff4a31_stream_build.json",
+        "sha256": "f060e09f1bd6551cbffdfe55a996ef7890ed68e2f5725c8c4a4aeaca0fff4a31"
+      },
+      {
+        "path": "artifacts/dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13_stream_dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13.so",
+        "sha256": "dbfbd070f60bb917287555a37f0547d1573f8f10d51fe2a5417290ed1a28fe13"
+      },
+      {
+        "path": "artifacts/af6ba910827dd126c47f8ed94eb6f58b43701c72c70596e2f2fac8c809fd08d4_heatbath_native.c",
+        "sha256": "af6ba910827dd126c47f8ed94eb6f58b43701c72c70596e2f2fac8c809fd08d4"
+      },
+      {
+        "path": "artifacts/10a949a9b33c8494a0dfe4c4a4c044d6a0285fdd67af6380488f7b8fec5a25f8_cex_kernel.cpp",
+        "sha256": "10a949a9b33c8494a0dfe4c4a4c044d6a0285fdd67af6380488f7b8fec5a25f8"
+      },
+      {
+        "path": "artifacts/ede82d302c674b26a794afba0f4871967ba7b21c6632ed37481c24aeacb1f074_stream_kernel.cpp",
+        "sha256": "ede82d302c674b26a794afba0f4871967ba7b21c6632ed37481c24aeacb1f074"
+      },
+      {
+        "path": "artifacts/6c20a18874dd2eaff6ac5ca2e1db2a91d4091a440968fc7baa130cfdd5bee0c3_LIBDAI_QUALIFICATION.json",
+        "sha256": "6c20a18874dd2eaff6ac5ca2e1db2a91d4091a440968fc7baa130cfdd5bee0c3"
+      },
+      {
+        "path": "artifacts/beb2850290bdbdf353e08e8e8e9695fc8b39f5c3baa693032303e88ac9474a8a_libdai_mar",
+        "sha256": "beb2850290bdbdf353e08e8e8e9695fc8b39f5c3baa693032303e88ac9474a8a"
+      }
+    ]
+  },
+  "budget": {
+    "pre_scoring_s": 10.38169252300031,
+    "scored_s": 2874.5331023360013,
+    "total_at_analysis_s": 2884.9147948590016,
+    "total_ceiling_s": 6000,
+    "total_unique_receipts": 732
+  },
+  "censored_comparators": [
+    {
+      "job": "all_marginal--1aie__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--1jer__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--1npl__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--1qt9__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--BN_12__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--BN_13__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--BN_15__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--BN_31__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--CSP_11__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--CSP_13__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "all_marginal--DBN_12__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "all_marginal--DBN_15__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "all_marginal--DBN_16__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--Grids_15__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--Grids_17__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--MUNIN1__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--ObjectDetection_24__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--ObjectDetection_30__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--ObjectDetection_39__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--ObjectDetection_43__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--Promedus_14__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--Promedus_18__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--blockmap_10_01-0009__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "all_marginal--fs-07__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--linkage_13__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--mastermind_03_08_05-0003__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--mastermind_05_08_03-0002__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--or_chain_186.fg__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--or_chain_188.fg__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "all_marginal--or_chain_209.fg__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--1jer--all8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--1jer--single2__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--1jer--single8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--1jer--single8_deterministic__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--1jer--single8_loose__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--1jer--small8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--DBN_16--all8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--DBN_16--single2__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--DBN_16--single8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--DBN_16--single8_deterministic__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--DBN_16--single8_loose__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--DBN_16--small8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--Grids_11--single2__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--ObjectDetection_56--all8__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--ObjectDetection_56--single2__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--ObjectDetection_56--single8__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--ObjectDetection_56--single8_loose__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--blockmap_10_01-0009--all8__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--blockmap_10_01-0009--single2__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--blockmap_10_01-0009--single8__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--blockmap_10_01-0009--single8_deterministic__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--blockmap_10_01-0009--single8_loose__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--blockmap_10_01-0009--small8__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--fs-07--all8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--fs-07--single2__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--fs-07--single8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--fs-07--single8_deterministic__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--fs-07--single8_loose__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--fs-07--small8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--mastermind_05_08_03-0002--all8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--mastermind_05_08_03-0002--single2__LIBDAI_JT__r1",
+      "reason": "TIMEOUT_KILL"
+    },
+    {
+      "job": "query--mastermind_05_08_03-0002--single8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--mastermind_05_08_03-0002--single8_deterministic__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--mastermind_05_08_03-0002--single8_loose__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    },
+    {
+      "job": "query--mastermind_05_08_03-0002--small8__LIBDAI_JT__r1",
+      "reason": "NONZERO_EXIT"
+    }
+  ],
+  "cohorts": {
+    "all_marginal": {
+      "arms": {
+        "LIBDAI_BP": {
+          "cells": 61,
+          "complete": 61,
+          "complete_every_repeat": [
+            "1aie",
+            "1jer",
+            "1npl",
+            "1qt9",
+            "ALARM",
+            "ANDES",
+            "ASIA",
+            "Alchemy_11",
+            "BARLEY",
+            "BN_12",
+            "BN_13",
+            "BN_15",
+            "BN_31",
+            "CHILD",
+            "CSP_11",
+            "CSP_12",
+            "CSP_13",
+            "DBN_11",
+            "DBN_12",
+            "DBN_14",
+            "DBN_15",
+            "DBN_16",
+            "DIABETES",
+            "Grids_11",
+            "Grids_14",
+            "Grids_15",
+            "Grids_17",
+            "HAILFINDER",
+            "INSURANCE",
+            "MILDEW",
+            "MUNIN1",
+            "ObjectDetection_24",
+            "ObjectDetection_30",
+            "ObjectDetection_34",
+            "ObjectDetection_39",
+            "ObjectDetection_43",
+            "ObjectDetection_56",
+            "Pedigree_11",
+            "Pedigree_12",
+            "Pedigree_13",
+            "Promedus_12",
+            "Promedus_14",
+            "Promedus_18",
+            "Promedus_33",
+            "Promedus_36",
+            "Promedus_37",
+            "Segmentation_11",
+            "Segmentation_12",
+            "Segmentation_13",
+            "Segmentation_16",
+            "WATER",
+            "WIN95PTS",
+            "blockmap_10_01-0009",
+            "fs-07",
+            "linkage_13",
+            "mastermind_03_08_04-0003",
+            "mastermind_03_08_05-0003",
+            "mastermind_05_08_03-0002",
+            "or_chain_186.fg",
+            "or_chain_188.fg",
+            "or_chain_209.fg"
+          ],
+          "published_coordinates": null
+        },
+        "LIBDAI_JT": {
+          "cells": 61,
+          "complete": 31,
+          "complete_every_repeat": [
+            "ALARM",
+            "ANDES",
+            "ASIA",
+            "Alchemy_11",
+            "BARLEY",
+            "CHILD",
+            "CSP_12",
+            "DBN_11",
+            "DBN_14",
+            "DIABETES",
+            "Grids_11",
+            "Grids_14",
+            "HAILFINDER",
+            "INSURANCE",
+            "MILDEW",
+            "ObjectDetection_34",
+            "ObjectDetection_56",
+            "Pedigree_11",
+            "Pedigree_12",
+            "Pedigree_13",
+            "Promedus_12",
+            "Promedus_33",
+            "Promedus_36",
+            "Promedus_37",
+            "Segmentation_11",
+            "Segmentation_12",
+            "Segmentation_13",
+            "Segmentation_16",
+            "WATER",
+            "WIN95PTS",
+            "mastermind_03_08_04-0003"
+          ],
+          "published_coordinates": null
+        },
+        "MAIN_AUTOMATIC": {
+          "cells": 122,
+          "complete": 91,
+          "complete_every_repeat": [
+            "ALARM",
+            "ANDES",
+            "ASIA",
+            "Alchemy_11",
+            "BARLEY",
+            "BN_31",
+            "CHILD",
+            "CSP_11",
+            "CSP_12",
+            "DBN_11",
+            "DBN_12",
+            "DBN_14",
+            "DBN_15",
+            "DBN_16",
+            "Grids_11",
+            "Grids_14",
+            "HAILFINDER",
+            "INSURANCE",
+            "MILDEW",
+            "MUNIN1",
+            "ObjectDetection_34",
+            "ObjectDetection_56",
+            "Pedigree_11",
+            "Pedigree_12",
+            "Pedigree_13",
+            "Promedus_12",
+            "Promedus_18",
+            "Promedus_33",
+            "Promedus_36",
+            "Promedus_37",
+            "Segmentation_11",
+            "Segmentation_12",
+            "Segmentation_13",
+            "Segmentation_16",
+            "WATER",
+            "WIN95PTS",
+            "blockmap_10_01-0009",
+            "fs-07",
+            "linkage_13",
+            "mastermind_03_08_04-0003",
+            "mastermind_03_08_05-0003",
+            "mastermind_05_08_03-0002",
+            "or_chain_186.fg",
+            "or_chain_188.fg",
+            "or_chain_209.fg"
+          ],
+          "published_coordinates": 111482
+        },
+        "PGM_AUTOMATIC": {
+          "cells": 122,
+          "complete": 91,
+          "complete_every_repeat": [
+            "ALARM",
+            "ANDES",
+            "ASIA",
+            "Alchemy_11",
+            "BARLEY",
+            "BN_31",
+            "CHILD",
+            "CSP_11",
+            "CSP_12",
+            "DBN_11",
+            "DBN_12",
+            "DBN_14",
+            "DBN_15",
+            "DBN_16",
+            "Grids_11",
+            "Grids_14",
+            "HAILFINDER",
+            "INSURANCE",
+            "MILDEW",
+            "MUNIN1",
+            "ObjectDetection_34",
+            "ObjectDetection_56",
+            "Pedigree_11",
+            "Pedigree_12",
+            "Pedigree_13",
+            "Promedus_12",
+            "Promedus_18",
+            "Promedus_33",
+            "Promedus_36",
+            "Promedus_37",
+            "Segmentation_11",
+            "Segmentation_12",
+            "Segmentation_13",
+            "Segmentation_16",
+            "WATER",
+            "WIN95PTS",
+            "blockmap_10_01-0009",
+            "fs-07",
+            "linkage_13",
+            "mastermind_03_08_04-0003",
+            "mastermind_03_08_05-0003",
+            "mastermind_05_08_03-0002",
+            "or_chain_186.fg",
+            "or_chain_188.fg",
+            "or_chain_209.fg"
+          ],
+          "published_coordinates": 111628
+        }
+      },
+      "completion_gains": [
+        {
+          "replicate": 2,
+          "task": "ObjectDetection_30"
+        }
+      ],
+      "completion_losses": [
+        {
+          "replicate": 1,
+          "task": "ObjectDetection_30"
+        }
+      ],
+      "coordinate_gains": 217,
+      "coordinate_losses": 71,
+      "costs": [
+        {
+          "descriptive_only": true,
+          "median_paired_wall_ratio": 1.0074118844384223,
+          "mutual_completions": 90,
+          "reference": "MAIN_AUTOMATIC"
+        },
+        {
+          "descriptive_only": true,
+          "median_paired_wall_ratio": 2.2537943999172647,
+          "mutual_completions": 30,
+          "reference": "LIBDAI_JT"
+        },
+        {
+          "descriptive_only": true,
+          "median_paired_wall_ratio": 20.483452907731355,
+          "mutual_completions": 45,
+          "reference": "LIBDAI_BP"
+        }
+      ],
+      "variable_gains": 60,
+      "variable_losses": 13
+    },
+    "query": {
+      "arms": {
+        "LIBDAI_BP": {
+          "cells": 60,
+          "complete": 60,
+          "complete_every_repeat": [
+            "1jer--all8",
+            "1jer--single2",
+            "1jer--single8",
+            "1jer--single8_deterministic",
+            "1jer--single8_loose",
+            "1jer--small8",
+            "CSP_12--all8",
+            "CSP_12--single2",
+            "CSP_12--single8",
+            "CSP_12--single8_deterministic",
+            "CSP_12--single8_loose",
+            "CSP_12--small8",
+            "DBN_16--all8",
+            "DBN_16--single2",
+            "DBN_16--single8",
+            "DBN_16--single8_deterministic",
+            "DBN_16--single8_loose",
+            "DBN_16--small8",
+            "Grids_11--all8",
+            "Grids_11--single2",
+            "Grids_11--single8",
+            "Grids_11--single8_deterministic",
+            "Grids_11--single8_loose",
+            "Grids_11--small8",
+            "ObjectDetection_56--all8",
+            "ObjectDetection_56--single2",
+            "ObjectDetection_56--single8",
+            "ObjectDetection_56--single8_deterministic",
+            "ObjectDetection_56--single8_loose",
+            "ObjectDetection_56--small8",
+            "Pedigree_13--all8",
+            "Pedigree_13--single2",
+            "Pedigree_13--single8",
+            "Pedigree_13--single8_deterministic",
+            "Pedigree_13--single8_loose",
+            "Pedigree_13--small8",
+            "WATER--all8",
+            "WATER--single2",
+            "WATER--single8",
+            "WATER--single8_deterministic",
+            "WATER--single8_loose",
+            "WATER--small8",
+            "blockmap_10_01-0009--all8",
+            "blockmap_10_01-0009--single2",
+            "blockmap_10_01-0009--single8",
+            "blockmap_10_01-0009--single8_deterministic",
+            "blockmap_10_01-0009--single8_loose",
+            "blockmap_10_01-0009--small8",
+            "fs-07--all8",
+            "fs-07--single2",
+            "fs-07--single8",
+            "fs-07--single8_deterministic",
+            "fs-07--single8_loose",
+            "fs-07--small8",
+            "mastermind_05_08_03-0002--all8",
+            "mastermind_05_08_03-0002--single2",
+            "mastermind_05_08_03-0002--single8",
+            "mastermind_05_08_03-0002--single8_deterministic",
+            "mastermind_05_08_03-0002--single8_loose",
+            "mastermind_05_08_03-0002--small8"
+          ],
+          "published_coordinates": null
+        },
+        "LIBDAI_JT": {
+          "cells": 60,
+          "complete": 25,
+          "complete_every_repeat": [
+            "CSP_12--all8",
+            "CSP_12--single2",
+            "CSP_12--single8",
+            "CSP_12--single8_deterministic",
+            "CSP_12--single8_loose",
+            "CSP_12--small8",
+            "Grids_11--all8",
+            "Grids_11--single8",
+            "Grids_11--single8_deterministic",
+            "Grids_11--single8_loose",
+            "Grids_11--small8",
+            "ObjectDetection_56--single8_deterministic",
+            "ObjectDetection_56--small8",
+            "Pedigree_13--all8",
+            "Pedigree_13--single2",
+            "Pedigree_13--single8",
+            "Pedigree_13--single8_deterministic",
+            "Pedigree_13--single8_loose",
+            "Pedigree_13--small8",
+            "WATER--all8",
+            "WATER--single2",
+            "WATER--single8",
+            "WATER--single8_deterministic",
+            "WATER--single8_loose",
+            "WATER--small8"
+          ],
+          "published_coordinates": null
+        },
+        "MAIN_AUTOMATIC": {
+          "cells": 120,
+          "complete": 85,
+          "complete_every_repeat": [
+            "CSP_12--all8",
+            "CSP_12--single2",
+            "CSP_12--single8",
+            "CSP_12--single8_deterministic",
+            "CSP_12--single8_loose",
+            "CSP_12--small8",
+            "DBN_16--single8",
+            "DBN_16--small8",
+            "Grids_11--all8",
+            "Grids_11--single8",
+            "Grids_11--single8_deterministic",
+            "Grids_11--single8_loose",
+            "Grids_11--small8",
+            "ObjectDetection_56--single8",
+            "ObjectDetection_56--single8_deterministic",
+            "ObjectDetection_56--single8_loose",
+            "ObjectDetection_56--small8",
+            "Pedigree_13--all8",
+            "Pedigree_13--single2",
+            "Pedigree_13--single8",
+            "Pedigree_13--single8_deterministic",
+            "Pedigree_13--single8_loose",
+            "Pedigree_13--small8",
+            "WATER--all8",
+            "WATER--single2",
+            "WATER--single8",
+            "WATER--single8_deterministic",
+            "WATER--single8_loose",
+            "WATER--small8",
+            "blockmap_10_01-0009--all8",
+            "blockmap_10_01-0009--single8",
+            "blockmap_10_01-0009--single8_deterministic",
+            "blockmap_10_01-0009--single8_loose",
+            "blockmap_10_01-0009--small8",
+            "fs-07--single8",
+            "fs-07--single8_loose",
+            "mastermind_05_08_03-0002--all8",
+            "mastermind_05_08_03-0002--single8",
+            "mastermind_05_08_03-0002--single8_deterministic",
+            "mastermind_05_08_03-0002--single8_loose",
+            "mastermind_05_08_03-0002--small8"
+          ],
+          "published_coordinates": 28690
+        },
+        "PGM_AUTOMATIC": {
+          "cells": 120,
+          "complete": 84,
+          "complete_every_repeat": [
+            "CSP_12--all8",
+            "CSP_12--single8",
+            "CSP_12--single8_deterministic",
+            "CSP_12--single8_loose",
+            "CSP_12--small8",
+            "DBN_16--single8_deterministic",
+            "DBN_16--small8",
+            "Grids_11--all8",
+            "Grids_11--single8",
+            "Grids_11--single8_deterministic",
+            "Grids_11--single8_loose",
+            "Grids_11--small8",
+            "ObjectDetection_56--all8",
+            "ObjectDetection_56--single8",
+            "ObjectDetection_56--single8_deterministic",
+            "ObjectDetection_56--single8_loose",
+            "ObjectDetection_56--small8",
+            "Pedigree_13--all8",
+            "Pedigree_13--single8",
+            "Pedigree_13--single8_deterministic",
+            "Pedigree_13--single8_loose",
+            "Pedigree_13--small8",
+            "WATER--all8",
+            "WATER--single2",
+            "WATER--single8",
+            "WATER--single8_deterministic",
+            "WATER--single8_loose",
+            "WATER--small8",
+            "blockmap_10_01-0009--all8",
+            "blockmap_10_01-0009--single8",
+            "blockmap_10_01-0009--single8_deterministic",
+            "blockmap_10_01-0009--single8_loose",
+            "blockmap_10_01-0009--small8",
+            "fs-07--single8",
+            "fs-07--single8_loose",
+            "mastermind_05_08_03-0002--all8",
+            "mastermind_05_08_03-0002--single8",
+            "mastermind_05_08_03-0002--single8_deterministic",
+            "mastermind_05_08_03-0002--single8_loose",
+            "mastermind_05_08_03-0002--small8"
+          ],
+          "published_coordinates": 29658
+        }
+      },
+      "completion_gains": [
+        {
+          "replicate": 2,
+          "task": "DBN_16--single8_deterministic"
+        },
+        {
+          "replicate": 1,
+          "task": "ObjectDetection_56--all8"
+        }
+      ],
+      "completion_losses": [
+        {
+          "replicate": 2,
+          "task": "CSP_12--single2"
+        },
+        {
+          "replicate": 2,
+          "task": "DBN_16--single8"
+        },
+        {
+          "replicate": 1,
+          "task": "Pedigree_13--single2"
+        }
+      ],
+      "coordinate_gains": 976,
+      "coordinate_losses": 8,
+      "costs": [
+        {
+          "descriptive_only": true,
+          "median_paired_wall_ratio": 1.0252458387497796,
+          "mutual_completions": 82,
+          "reference": "MAIN_AUTOMATIC"
+        },
+        {
+          "descriptive_only": true,
+          "median_paired_wall_ratio": 1.3607432341421648,
+          "mutual_completions": 24,
+          "reference": "LIBDAI_JT"
+        },
+        {
+          "descriptive_only": true,
+          "median_paired_wall_ratio": 15.192272390932107,
+          "mutual_completions": 42,
+          "reference": "LIBDAI_BP"
+        }
+      ],
+      "variable_gains": 68,
+      "variable_losses": 3
+    }
+  },
+  "completeness": "PASS",
+  "deterministic_conflicts": [],
+  "expected_cells": 726,
+  "freeze_sha256": "03aea8f5d8a2191b7c95d0709b31af1a9fc56eee7f84ce0d086b7a5531122a10",
+  "issues": [],
+  "jobs_sha256": "7d74e06a2a6b756eae9df6b0bd3203260f67ca3a7ba9c3072baf9920a3a64741",
+  "jt_coordinates_compared": 80590,
+  "jt_outside_allowance": 0,
+  "note": "Exposed regression only; no statistical noninferiority, speed dominance, or automatic promotion claim.",
+  "observed_preservation": "OBSERVED_LOSSES",
+  "pac_conflicts": [],
+  "recorded_cells": 726,
+  "release": "REVIEW_REQUIRED",
+  "schema": "PGM_QUERY_FRAMEWORK_REGRESSION_ANALYSIS_10",
+  "speed_claim": false,
+  "statistical_decision": null,
+  "validity": "PASS"
+}

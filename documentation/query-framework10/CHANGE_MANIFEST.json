@@ -1,0 +1,198 @@
+{
+  "baseline": "53fd59435c21076299ba1585243da0999d238c88",
+  "files": [
+    {
+      "baseline_blob": "45625b52ca0622285dec042a9970f66f469eaaa6",
+      "implementation_blob": "7fa9a75fb76e606856b3bfeeb0411562651667f5",
+      "path": "README.md"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "89d4679bbd8dc2cffd61ffa683f8ff238857dea2",
+      "path": "benchmarks/external/query_framework10.py"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "df69e93e4bcd8c59853a8e3b51fbd1f2aed0a044",
+      "path": "documentation/query-framework10/ARCHITECTURE.md"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "2777ca38073ae219dcd88e52933c0535b3bc8c66",
+      "path": "documentation/query-framework10/BOUNDARY_AUDIT.md"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "19b78fc444308da25b99285c52afa7a03ec61f1c",
+      "path": "documentation/query-framework10/DEVELOPMENT.md"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "3e20d2ce97f4f17f1aa4ab57212cfe4ff842f1c6",
+      "path": "documentation/query-framework10/PROTECTED_ALGORITHMS.json"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "b813d50ff743abf4cfd74d61a8d60f188e6b8b69",
+      "path": "documentation/query-framework10/PROTOCOL.md"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "7dda1414d1f11ccf8b6db8397010889e4ea2c970",
+      "path": "documentation/query-framework10/REGRESSION_PLAN.json"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "7bd1a4fbaa459ce2097067ffa223a43e5bf770ab",
+      "path": "documentation/query-framework10/REGRESSION_PLAN.md"
+    },
+    {
+      "baseline_blob": "10ef1b3fdb08f44fd53a60bc20a1275b83d27e0a",
+      "implementation_blob": "9f2308355510f13fbe514fe267fdf441bab90aa5",
+      "path": "pyproject.toml"
+    },
+    {
+      "baseline_blob": "87b267c1addb90934e9d8961872b7295b91d62ef",
+      "implementation_blob": "5b8d5370925f168f92fa80d8a4fc2a3a42ffe189",
+      "path": "src/pgm/__init__.py"
+    },
+    {
+      "baseline_blob": "0207e536d8bdeee61f14c2659489e8d587c4fadc",
+      "implementation_blob": "47ab7f0989f2a85ce87e4730e6170c8d9327ca34",
+      "path": "src/pgm/backends/base.py"
+    },
+    {
+      "baseline_blob": "05484bc62954aed0422faf050878f28bdf0effa6",
+      "implementation_blob": "2f70cdc5afe1657b3f803c605c2810155594b99a",
+      "path": "src/pgm/backends/block.py"
+    },
+    {
+      "baseline_blob": "23c43934492413a2f0173ffbe215c5784c19d195",
+      "implementation_blob": "b9dd97ed377a336f34df60120abf30cbe12cd634",
+      "path": "src/pgm/backends/conditional.py"
+    },
+    {
+      "baseline_blob": "e0b14f7ee534c5e8416249f82a8539041477a14a",
+      "implementation_blob": "c71d13e625678e6d853ff1bff8f3dc273093dfb5",
+      "path": "src/pgm/backends/quotient.py"
+    },
+    {
+      "baseline_blob": "af04910ad8c3246dad4180e3c49e6b69edb86db6",
+      "implementation_blob": "09fbe2494f933f73145f0b1a6d432bfb6fb35620",
+      "path": "src/pgm/backends/response.py"
+    },
+    {
+      "baseline_blob": "57e83281b6e6d1ad8c94ece27b2e6221971eb957",
+      "implementation_blob": "f5ac2680fd87dec3ae97c0a6c0d3db2b340eca75",
+      "path": "src/pgm/backends/structural.py"
+    },
+    {
+      "baseline_blob": "df1183dbfa3526e626f713d366060b9abdeac586",
+      "implementation_blob": "c0df3348431a06c1259cc5e67e7886af59c122f2",
+      "path": "src/pgm/backends/worker.py"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "1b3d3e73dfdf85aa35319f5238ef17a8b65d7bf6",
+      "path": "src/pgm/planning/decisions.py"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "617e526daee78d5d321f15d97ee82fb96438dfd4",
+      "path": "src/pgm/planning/problem.py"
+    },
+    {
+      "baseline_blob": "2ce4e6b5ca75bda19898110e43ac1e0c813d0313",
+      "implementation_blob": "9329c19e3a40ab2517c60993ad454193214783a8",
+      "path": "src/pgm/runtime/attempts.py"
+    },
+    {
+      "baseline_blob": "e1df73aa989589326645354e24b3487f5ae99728",
+      "implementation_blob": "1e4d5d6f0dbe63ad08ad87e52f223f28d79a74e7",
+      "path": "src/pgm/switchboard.py"
+    },
+    {
+      "baseline_blob": "25281b05a604f7a8cf3c5fc80a6c26cf5613dc39",
+      "implementation_blob": "5851e2cb2d01c554543501925706946f50cd5f0e",
+      "path": "tests/test_anytime_return.py"
+    },
+    {
+      "baseline_blob": "4b19cb25d20e04d6ee1ad1bb715bbce72b460e41",
+      "implementation_blob": "b449d103a5309e3417b34a5bb9b87cb39df20c2a",
+      "path": "tests/test_conditional_adapter.py"
+    },
+    {
+      "baseline_blob": "a4430bf40754d80ba5379729b8f6da7f4578c67e",
+      "implementation_blob": "5775f434ce924fb2d08424c31bbe5af56a5fc835",
+      "path": "tests/test_native_exact_dispatch.py"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "fe347fb5613b1f6403735d43449d1d0604d2bf02",
+      "path": "tests/test_planning_decisions.py"
+    },
+    {
+      "baseline_blob": "8c9d9592fb371f19f3f88a1ffa8c8649cef2de25",
+      "implementation_blob": "9989dd3985a213c1e05f818613f8133cef332c63",
+      "path": "tests/test_public_api.py"
+    },
+    {
+      "baseline_blob": "cbc9a8995121ea21c41398d7422ab5c80db17db9",
+      "implementation_blob": "76be4bfd7edfa9b8dd2038b7734a0ba671f88edd",
+      "path": "tests/test_public_provenance.py"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "b1031a6417b3945141d71bd4aa39918a45bb5306",
+      "path": "tests/test_query_framework_benchmark.py"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "cf07b4b0e0a97a7b84a15835091ee3bf9f0ab2e5",
+      "path": "tests/test_query_framework_integration.py"
+    },
+    {
+      "baseline_blob": "d087a01d9666abff070c6043ced83208e3b1f62f",
+      "implementation_blob": "65c1534d20c1823f59645b647d21a19a2778f9f6",
+      "path": "tests/test_query_policy_boundary.py"
+    },
+    {
+      "baseline_blob": null,
+      "implementation_blob": "031be6af2eb2aff06b20a7a2b5451c61170d5231",
+      "path": "tests/test_query_problem.py"
+    },
+    {
+      "baseline_blob": "4f6956fe895d674f8a06943e536dad0f45da3c72",
+      "implementation_blob": "52629dd4daac0584f759304bb8dde398a29341fb",
+      "path": "tests/test_query_stream_integration.py"
+    },
+    {
+      "baseline_blob": "67136515ccaa3d232e71c13a51a069d9b3ce0908",
+      "implementation_blob": "da27d0fb01811728b5d1560d6e5ff335aad26207",
+      "path": "tests/test_query_transport.py"
+    },
+    {
+      "baseline_blob": "8d21a4de094cb920d293e33f223f8284ed4a2b96",
+      "implementation_blob": "660237bc2f37826602026ee97a8d2553dd77d687",
+      "path": "tests/test_runtime_deadlines.py"
+    },
+    {
+      "baseline_blob": "3c15c7011c0c843a9403049d8c1c8396366050c9",
+      "implementation_blob": "7aeb2ad4f81eb00fc5ad4c9e40d53c005686149f",
+      "path": "tests/test_runtime_ownership.py"
+    },
+    {
+      "baseline_blob": "f53b963dcd4502971c0052e33f3283dccc14bc3e",
+      "implementation_blob": "f9524d457a9fd88b7fee16a1dfc699336f3a6774",
+      "path": "tests/test_runtime_startup.py"
+    },
+    {
+      "baseline_blob": "fce14b40e4261cf5d385a9a6c6fcefce13bb740c",
+      "implementation_blob": "d4551898b59a4612323e3a17d8a0892013cf8aa5",
+      "path": "tests/test_source_dag_fallback.py"
+    }
+  ],
+  "implementation_commit": "323c789171a0c74aa01bc473b7f5d4e367c3d493",
+  "protected_algorithm_specialist_diff_empty": true,
+  "protected_count": 113
+}

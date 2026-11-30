@@ -1,0 +1,43 @@
+{
+  "accounting_note": "Copied prefix is counted once. The interrupted attempt has no terminal receipt. Its 600-second reserve is conservative, explicitly not measured execution.",
+  "analysis_packaging": "Analysis, code editing, archive creation and restoration are outside the supervised inference/qualification allowance; retain their logs.",
+  "ceiling_s": 9000,
+  "development": "Unsupervised lightweight implementation controls, native/toolchain setup and packet tests are logged separately; no scientific inference progress claimed from those probes.",
+  "failed_qualification_launches_without_receipt": [
+    "qualification1: missing outer PYTHONPATH, no test or cell ran"
+  ],
+  "qualification_measured_s": 454.98241227700055,
+  "qualification_receipts": [
+    {
+      "jid": "qualification2|20261130T181321Z|6",
+      "outcome": "NONZERO_EXIT",
+      "returncode": 1,
+      "wall_s": 230.8939785269995
+    },
+    {
+      "jid": "qualification3|20261130T181847Z|6",
+      "outcome": "COMPLETED",
+      "returncode": 0,
+      "wall_s": 224.08843375000106
+    }
+  ],
+  "regression": {
+    "ceiling_s": 6000,
+    "charge_plus_reserve_s": 3486.384084637002,
+    "discarded_completed_receipts": 1,
+    "discarded_completed_s": 1.4692897780005296,
+    "interruption_reservation_s": 600,
+    "measured_terminal_s": 2886.384084637002,
+    "original_status": "INCOMPLETE",
+    "reservation_is_measured_receipt": false,
+    "schema": "query-framework10-all-attempts-1",
+    "selected_scored_receipts": 726,
+    "selected_scored_s": 2874.5331023360013,
+    "setup_receipts": 6,
+    "setup_s": 10.38169252300031,
+    "unique_terminal_receipts": 733
+  },
+  "schema": "query-framework10-round-charges-1",
+  "total_including_interruption_reservation_s": 3941.3664969140027,
+  "total_measured_terminal_s": 3341.3664969140027
+}
