@@ -1,0 +1,1089 @@
+{
+  "budget_accounting": {
+    "pre_scoring_receipts": 20,
+    "pre_scoring_s": 21.128453116001083,
+    "scope": "Frozen pre-scoring ledgers plus scored receipts. Later analysis/packaging costs are separately reconciled in the delivery sidecar.",
+    "scored_s": 10037.327893687014,
+    "total_at_analysis_s": 10058.456346803016,
+    "total_ceiling_s": 24000,
+    "total_unique_receipts": 2768,
+    "verified_prior_ledgers": [
+      {
+        "path": "setup/RECEIPTS.jsonl",
+        "sha256": "71067e4f4146f74c62e7677fb111054284381de5b6741b07d94df7b6c00141d0"
+      },
+      {
+        "path": "charge_ledgers/976a03c1a2800cce89eeccf62cd8ff4def1e4069067267be57f70c27ac42ff6a_PREFLIGHT_CHARGES2.jsonl",
+        "sha256": "976a03c1a2800cce89eeccf62cd8ff4def1e4069067267be57f70c27ac42ff6a"
+      },
+      {
+        "path": "charge_ledgers/3f062998eed62a6ab8ca745a633e11fe45db668e58b950257ca5d2d8f47db4a2_RECEIPTS.jsonl",
+        "sha256": "3f062998eed62a6ab8ca745a633e11fe45db668e58b950257ca5d2d8f47db4a2"
+      }
+    ]
+  },
+  "charge_s": 10037.327893687014,
+  "completeness": "PASS",
+  "descriptive": {
+    "cohorts": {
+      "aa": {
+        "arms": {
+          "MAIN_A": {
+            "complete_cells": 40,
+            "complete_every_repetition": [
+              "DIABETES",
+              "MUNIN1",
+              "ObjectDetection_56",
+              "Promedus_37",
+              "linkage_13"
+            ],
+            "completion_rate": 0.625,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 64,
+            "recorded_cells": 64
+          },
+          "MAIN_B": {
+            "complete_cells": 40,
+            "complete_every_repetition": [
+              "DIABETES",
+              "MUNIN1",
+              "ObjectDetection_56",
+              "Promedus_37",
+              "linkage_13"
+            ],
+            "completion_rate": 0.625,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 64,
+            "recorded_cells": 64
+          }
+        },
+        "libdai_comparisons": {}
+      },
+      "all_marginal": {
+        "arms": {
+          "LIBDAI_BP": {
+            "complete_cells": 122,
+            "complete_every_repetition": [
+              "1aie",
+              "1jer",
+              "1npl",
+              "1qt9",
+              "ALARM",
+              "ANDES",
+              "ASIA",
+              "Alchemy_11",
+              "BARLEY",
+              "BN_12",
+              "BN_13",
+              "BN_15",
+              "BN_31",
+              "CHILD",
+              "CSP_11",
+              "CSP_12",
+              "CSP_13",
+              "DBN_11",
+              "DBN_12",
+              "DBN_14",
+              "DBN_15",
+              "DBN_16",
+              "DIABETES",
+              "Grids_11",
+              "Grids_14",
+              "Grids_15",
+              "Grids_17",
+              "HAILFINDER",
+              "INSURANCE",
+              "MILDEW",
+              "MUNIN1",
+              "ObjectDetection_24",
+              "ObjectDetection_30",
+              "ObjectDetection_34",
+              "ObjectDetection_39",
+              "ObjectDetection_43",
+              "ObjectDetection_56",
+              "Pedigree_11",
+              "Pedigree_12",
+              "Pedigree_13",
+              "Promedus_12",
+              "Promedus_14",
+              "Promedus_18",
+              "Promedus_33",
+              "Promedus_36",
+              "Promedus_37",
+              "Segmentation_11",
+              "Segmentation_12",
+              "Segmentation_13",
+              "Segmentation_16",
+              "WATER",
+              "WIN95PTS",
+              "blockmap_10_01-0009",
+              "fs-07",
+              "linkage_13",
+              "mastermind_03_08_04-0003",
+              "mastermind_03_08_05-0003",
+              "mastermind_05_08_03-0002",
+              "or_chain_186.fg",
+              "or_chain_188.fg",
+              "or_chain_209.fg"
+            ],
+            "completion_rate": 1.0,
+            "output_kind": "uncertified point estimates",
+            "planned_cells": 122,
+            "recorded_cells": 122
+          },
+          "LIBDAI_JT": {
+            "complete_cells": 62,
+            "complete_every_repetition": [
+              "ALARM",
+              "ANDES",
+              "ASIA",
+              "Alchemy_11",
+              "BARLEY",
+              "CHILD",
+              "CSP_12",
+              "DBN_11",
+              "DBN_14",
+              "DIABETES",
+              "Grids_11",
+              "Grids_14",
+              "HAILFINDER",
+              "INSURANCE",
+              "MILDEW",
+              "ObjectDetection_34",
+              "ObjectDetection_56",
+              "Pedigree_11",
+              "Pedigree_12",
+              "Pedigree_13",
+              "Promedus_12",
+              "Promedus_33",
+              "Promedus_36",
+              "Promedus_37",
+              "Segmentation_11",
+              "Segmentation_12",
+              "Segmentation_13",
+              "Segmentation_16",
+              "WATER",
+              "WIN95PTS",
+              "mastermind_03_08_04-0003"
+            ],
+            "completion_rate": 0.5081967213114754,
+            "output_kind": "numerical exact-algorithm point estimates",
+            "planned_cells": 122,
+            "recorded_cells": 122
+          },
+          "MAIN_AUTOMATIC": {
+            "complete_cells": 416,
+            "complete_every_repetition": [
+              "ALARM",
+              "ANDES",
+              "ASIA",
+              "Alchemy_11",
+              "BARLEY",
+              "BN_12",
+              "BN_15",
+              "BN_31",
+              "CHILD",
+              "CSP_11",
+              "CSP_12",
+              "CSP_13",
+              "DBN_11",
+              "DBN_12",
+              "DBN_14",
+              "DBN_15",
+              "DBN_16",
+              "DIABETES",
+              "Grids_11",
+              "Grids_14",
+              "HAILFINDER",
+              "INSURANCE",
+              "MILDEW",
+              "MUNIN1",
+              "ObjectDetection_30",
+              "ObjectDetection_34",
+              "ObjectDetection_39",
+              "ObjectDetection_43",
+              "ObjectDetection_56",
+              "Pedigree_11",
+              "Pedigree_12",
+              "Pedigree_13",
+              "Promedus_12",
+              "Promedus_18",
+              "Promedus_33",
+              "Promedus_36",
+              "Promedus_37",
+              "Segmentation_11",
+              "Segmentation_12",
+              "Segmentation_13",
+              "Segmentation_16",
+              "WATER",
+              "WIN95PTS",
+              "blockmap_10_01-0009",
+              "fs-07",
+              "linkage_13",
+              "mastermind_03_08_04-0003",
+              "mastermind_03_08_05-0003",
+              "mastermind_05_08_03-0002",
+              "or_chain_186.fg",
+              "or_chain_188.fg",
+              "or_chain_209.fg"
+            ],
+            "completion_rate": 0.8524590163934426,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 488,
+            "recorded_cells": 488
+          },
+          "PGM_AUTOMATIC": {
+            "complete_cells": 416,
+            "complete_every_repetition": [
+              "ALARM",
+              "ANDES",
+              "ASIA",
+              "Alchemy_11",
+              "BARLEY",
+              "BN_12",
+              "BN_15",
+              "BN_31",
+              "CHILD",
+              "CSP_11",
+              "CSP_12",
+              "CSP_13",
+              "DBN_11",
+              "DBN_12",
+              "DBN_14",
+              "DBN_15",
+              "DBN_16",
+              "DIABETES",
+              "Grids_11",
+              "Grids_14",
+              "HAILFINDER",
+              "INSURANCE",
+              "MILDEW",
+              "MUNIN1",
+              "ObjectDetection_30",
+              "ObjectDetection_34",
+              "ObjectDetection_39",
+              "ObjectDetection_43",
+              "ObjectDetection_56",
+              "Pedigree_11",
+              "Pedigree_12",
+              "Pedigree_13",
+              "Promedus_12",
+              "Promedus_18",
+              "Promedus_33",
+              "Promedus_36",
+              "Promedus_37",
+              "Segmentation_11",
+              "Segmentation_12",
+              "Segmentation_13",
+              "Segmentation_16",
+              "WATER",
+              "WIN95PTS",
+              "blockmap_10_01-0009",
+              "fs-07",
+              "linkage_13",
+              "mastermind_03_08_04-0003",
+              "mastermind_03_08_05-0003",
+              "mastermind_05_08_03-0002",
+              "or_chain_186.fg",
+              "or_chain_188.fg",
+              "or_chain_209.fg"
+            ],
+            "completion_rate": 0.8524590163934426,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 488,
+            "recorded_cells": 488
+          }
+        },
+        "libdai_comparisons": {
+          "MAIN_AUTOMATIC/LIBDAI_BP": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 20.760753914113224,
+            "mutual_contracts": 52
+          },
+          "MAIN_AUTOMATIC/LIBDAI_JT": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 2.3201274453012832,
+            "mutual_contracts": 31
+          },
+          "PGM_AUTOMATIC/LIBDAI_BP": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 19.017863260766262,
+            "mutual_contracts": 52
+          },
+          "PGM_AUTOMATIC/LIBDAI_JT": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 2.476020139444385,
+            "mutual_contracts": 31
+          }
+        }
+      },
+      "former_unseen": {
+        "arms": {
+          "LIBDAI_BP": {
+            "complete_cells": 20,
+            "complete_every_repetition": [
+              "ObjectDetection_19",
+              "ObjectDetection_75",
+              "Promedus_19",
+              "Promedus_24",
+              "blockmap_10_03-0010",
+              "blockmap_15_03-0010",
+              "mastermind_03_08_04-0002",
+              "mastermind_05_08_03-0015",
+              "or_chain_107.fg",
+              "or_chain_161.fg"
+            ],
+            "completion_rate": 1.0,
+            "output_kind": "uncertified point estimates",
+            "planned_cells": 20,
+            "recorded_cells": 20
+          },
+          "LIBDAI_JT": {
+            "complete_cells": 2,
+            "complete_every_repetition": [
+              "Promedus_24"
+            ],
+            "completion_rate": 0.1,
+            "output_kind": "numerical exact-algorithm point estimates",
+            "planned_cells": 20,
+            "recorded_cells": 20
+          },
+          "MAIN_AUTOMATIC": {
+            "complete_cells": 56,
+            "complete_every_repetition": [
+              "ObjectDetection_75",
+              "Promedus_19",
+              "Promedus_24",
+              "blockmap_10_03-0010",
+              "mastermind_03_08_04-0002",
+              "or_chain_107.fg",
+              "or_chain_161.fg"
+            ],
+            "completion_rate": 0.7,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 80,
+            "recorded_cells": 80
+          },
+          "PGM_AUTOMATIC": {
+            "complete_cells": 56,
+            "complete_every_repetition": [
+              "ObjectDetection_75",
+              "Promedus_19",
+              "Promedus_24",
+              "blockmap_10_03-0010",
+              "mastermind_03_08_04-0002",
+              "or_chain_107.fg",
+              "or_chain_161.fg"
+            ],
+            "completion_rate": 0.7,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 80,
+            "recorded_cells": 80
+          }
+        },
+        "libdai_comparisons": {
+          "MAIN_AUTOMATIC/LIBDAI_BP": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 15.17190994280583,
+            "mutual_contracts": 7
+          },
+          "MAIN_AUTOMATIC/LIBDAI_JT": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 14.278825263812951,
+            "mutual_contracts": 1
+          },
+          "PGM_AUTOMATIC/LIBDAI_BP": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 14.966077964530829,
+            "mutual_contracts": 7
+          },
+          "PGM_AUTOMATIC/LIBDAI_JT": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 13.798434295304327,
+            "mutual_contracts": 1
+          }
+        }
+      },
+      "query": {
+        "arms": {
+          "LIBDAI_BP": {
+            "complete_cells": 120,
+            "complete_every_repetition": [
+              "1jer--all8",
+              "1jer--single2",
+              "1jer--single8",
+              "1jer--single8_deterministic",
+              "1jer--single8_loose",
+              "1jer--small8",
+              "CSP_12--all8",
+              "CSP_12--single2",
+              "CSP_12--single8",
+              "CSP_12--single8_deterministic",
+              "CSP_12--single8_loose",
+              "CSP_12--small8",
+              "DBN_16--all8",
+              "DBN_16--single2",
+              "DBN_16--single8",
+              "DBN_16--single8_deterministic",
+              "DBN_16--single8_loose",
+              "DBN_16--small8",
+              "Grids_11--all8",
+              "Grids_11--single2",
+              "Grids_11--single8",
+              "Grids_11--single8_deterministic",
+              "Grids_11--single8_loose",
+              "Grids_11--small8",
+              "ObjectDetection_56--all8",
+              "ObjectDetection_56--single2",
+              "ObjectDetection_56--single8",
+              "ObjectDetection_56--single8_deterministic",
+              "ObjectDetection_56--single8_loose",
+              "ObjectDetection_56--small8",
+              "Pedigree_13--all8",
+              "Pedigree_13--single2",
+              "Pedigree_13--single8",
+              "Pedigree_13--single8_deterministic",
+              "Pedigree_13--single8_loose",
+              "Pedigree_13--small8",
+              "WATER--all8",
+              "WATER--single2",
+              "WATER--single8",
+              "WATER--single8_deterministic",
+              "WATER--single8_loose",
+              "WATER--small8",
+              "blockmap_10_01-0009--all8",
+              "blockmap_10_01-0009--single2",
+              "blockmap_10_01-0009--single8",
+              "blockmap_10_01-0009--single8_deterministic",
+              "blockmap_10_01-0009--single8_loose",
+              "blockmap_10_01-0009--small8",
+              "fs-07--all8",
+              "fs-07--single2",
+              "fs-07--single8",
+              "fs-07--single8_deterministic",
+              "fs-07--single8_loose",
+              "fs-07--small8",
+              "mastermind_05_08_03-0002--all8",
+              "mastermind_05_08_03-0002--single2",
+              "mastermind_05_08_03-0002--single8",
+              "mastermind_05_08_03-0002--single8_deterministic",
+              "mastermind_05_08_03-0002--single8_loose",
+              "mastermind_05_08_03-0002--small8"
+            ],
+            "completion_rate": 1.0,
+            "output_kind": "uncertified point estimates",
+            "planned_cells": 120,
+            "recorded_cells": 120
+          },
+          "LIBDAI_JT": {
+            "complete_cells": 58,
+            "complete_every_repetition": [
+              "CSP_12--all8",
+              "CSP_12--single2",
+              "CSP_12--single8",
+              "CSP_12--single8_deterministic",
+              "CSP_12--single8_loose",
+              "CSP_12--small8",
+              "Grids_11--all8",
+              "Grids_11--single2",
+              "Grids_11--single8",
+              "Grids_11--single8_deterministic",
+              "Grids_11--single8_loose",
+              "Grids_11--small8",
+              "ObjectDetection_56--all8",
+              "ObjectDetection_56--single8",
+              "ObjectDetection_56--single8_deterministic",
+              "ObjectDetection_56--single8_loose",
+              "ObjectDetection_56--small8",
+              "Pedigree_13--all8",
+              "Pedigree_13--single2",
+              "Pedigree_13--single8",
+              "Pedigree_13--single8_deterministic",
+              "Pedigree_13--single8_loose",
+              "Pedigree_13--small8",
+              "WATER--all8",
+              "WATER--single2",
+              "WATER--single8",
+              "WATER--single8_deterministic",
+              "WATER--single8_loose",
+              "WATER--small8"
+            ],
+            "completion_rate": 0.48333333333333334,
+            "output_kind": "numerical exact-algorithm point estimates",
+            "planned_cells": 120,
+            "recorded_cells": 120
+          },
+          "MAIN_AUTOMATIC": {
+            "complete_cells": 330,
+            "complete_every_repetition": [
+              "CSP_12--all8",
+              "CSP_12--single2",
+              "CSP_12--single8",
+              "CSP_12--single8_deterministic",
+              "CSP_12--single8_loose",
+              "CSP_12--small8",
+              "Grids_11--all8",
+              "Grids_11--single8",
+              "Grids_11--single8_deterministic",
+              "Grids_11--single8_loose",
+              "Grids_11--small8",
+              "ObjectDetection_56--all8",
+              "ObjectDetection_56--single8",
+              "ObjectDetection_56--single8_deterministic",
+              "ObjectDetection_56--single8_loose",
+              "ObjectDetection_56--small8",
+              "Pedigree_13--all8",
+              "Pedigree_13--single2",
+              "Pedigree_13--single8",
+              "Pedigree_13--single8_deterministic",
+              "Pedigree_13--single8_loose",
+              "Pedigree_13--small8",
+              "WATER--all8",
+              "WATER--single2",
+              "WATER--single8",
+              "WATER--single8_deterministic",
+              "WATER--single8_loose",
+              "WATER--small8",
+              "blockmap_10_01-0009--all8",
+              "blockmap_10_01-0009--single2",
+              "blockmap_10_01-0009--single8",
+              "blockmap_10_01-0009--single8_deterministic",
+              "blockmap_10_01-0009--single8_loose",
+              "blockmap_10_01-0009--small8",
+              "fs-07--single8",
+              "fs-07--single8_loose",
+              "mastermind_05_08_03-0002--all8",
+              "mastermind_05_08_03-0002--single8",
+              "mastermind_05_08_03-0002--single8_deterministic",
+              "mastermind_05_08_03-0002--single8_loose",
+              "mastermind_05_08_03-0002--small8"
+            ],
+            "completion_rate": 0.6875,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 480,
+            "recorded_cells": 480
+          },
+          "PGM_AUTOMATIC": {
+            "complete_cells": 362,
+            "complete_every_repetition": [
+              "CSP_12--all8",
+              "CSP_12--single2",
+              "CSP_12--single8",
+              "CSP_12--single8_deterministic",
+              "CSP_12--single8_loose",
+              "CSP_12--small8",
+              "DBN_16--single8",
+              "DBN_16--single8_deterministic",
+              "DBN_16--single8_loose",
+              "DBN_16--small8",
+              "Grids_11--all8",
+              "Grids_11--single8",
+              "Grids_11--single8_deterministic",
+              "Grids_11--single8_loose",
+              "Grids_11--small8",
+              "ObjectDetection_56--all8",
+              "ObjectDetection_56--single8",
+              "ObjectDetection_56--single8_deterministic",
+              "ObjectDetection_56--single8_loose",
+              "ObjectDetection_56--small8",
+              "Pedigree_13--all8",
+              "Pedigree_13--single2",
+              "Pedigree_13--single8",
+              "Pedigree_13--single8_deterministic",
+              "Pedigree_13--single8_loose",
+              "Pedigree_13--small8",
+              "WATER--all8",
+              "WATER--single2",
+              "WATER--single8",
+              "WATER--single8_deterministic",
+              "WATER--single8_loose",
+              "WATER--small8",
+              "blockmap_10_01-0009--all8",
+              "blockmap_10_01-0009--single8",
+              "blockmap_10_01-0009--single8_deterministic",
+              "blockmap_10_01-0009--single8_loose",
+              "blockmap_10_01-0009--small8",
+              "fs-07--single8",
+              "fs-07--single8_loose",
+              "mastermind_05_08_03-0002--all8",
+              "mastermind_05_08_03-0002--single8",
+              "mastermind_05_08_03-0002--single8_deterministic",
+              "mastermind_05_08_03-0002--single8_loose",
+              "mastermind_05_08_03-0002--small8"
+            ],
+            "completion_rate": 0.7541666666666667,
+            "output_kind": "certified exact/deterministic/PAC intervals",
+            "planned_cells": 480,
+            "recorded_cells": 480
+          }
+        },
+        "libdai_comparisons": {
+          "MAIN_AUTOMATIC/LIBDAI_BP": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 10.401604956712507,
+            "mutual_contracts": 42
+          },
+          "MAIN_AUTOMATIC/LIBDAI_JT": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 1.4336310249118336,
+            "mutual_contracts": 29
+          },
+          "PGM_AUTOMATIC/LIBDAI_BP": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 12.20000501499535,
+            "mutual_contracts": 46
+          },
+          "PGM_AUTOMATIC/LIBDAI_JT": {
+            "aggregation": "Median over contracts of each contract median of paired per-repeat PGMwall/libDAIwall, repeats1and5, conditionalonmutualcompletion; descriptiveonly.",
+            "median_of_contract_median_wall_ratios": 1.3808822924364792,
+            "mutual_contracts": 29
+          }
+        }
+      }
+    },
+    "interpretation": "LibDAI full-MAR end-to-end costs are charged before query cropping. BP points are not certificates; JT is numerical exact-algorithm output. Latency ratios use mutual completions only and are not release gates. Missing full answers are censored and receive the full deadline in restricted-time summaries."
+  },
+  "expected_cells": 2748,
+  "frozen_harness": "62edbc7efd613e87ba41ebbb71d51be6b01e697f",
+  "geometry": {
+    "jt_coordinate_comparisons": 826420,
+    "jt_outside": 0,
+    "published_coordinate_instances": 1403903
+  },
+  "limitations": [
+    "All61 external models,60 query contracts and10 former holdouts are exposed. Repeated contracts are not independent new models. Primary inference concerns this fixed suite only.",
+    "Hard certificate, geometry, risk, caller witness, inventory, source, native, input, deadline and cleanup checks are never relaxed. A PAC guarantee is not a runtime-completion probability.",
+    "Eight noninferiority intervals share error at most0.03; the two alternative benefit lower bounds share error at most0.02. Material benefit requires a positive lower bound and a frozen material point estimate, not a lower bound exceeding the material threshold.",
+    "Every timed completion, coordinate and complete-variable loss is retained descriptively. A/A and former-unseen performance never adjust primary gates, margins, repetitions or cell selection.",
+    "The confidence bounds assume independent bounded paired observations and a stable target execution regime. Balanced randomized order and A/A diagnostics do not prove these assumptions.",
+    "Failed full answers are censored at the contract; their normalized time utility is0. Actual early-refusal time does not earn a speedup. Nonanswer records do not supply observed full-answer times.",
+    "LibDAI full-MAR work and output are charged before cropping. BP gives uncertified points; JT uses the inherited numerical comparison tolerance. Successful-only ratios are descriptive.",
+    "Complete-variable coverage requires all original states, including for subset-state queries. Coordinates, distributions and full requests are distinct units.",
+    "Statistical PASS is not automatic production promotion. Existing Mac qualification and historical frozen results remain separate and unchanged."
+  ],
+  "recorded_cells": 2748,
+  "release": {
+    "decision": "PASS",
+    "historical_hold_unchanged": true,
+    "integration_status": "Separate production qualification and review required; historical HOLDs unchanged.",
+    "mac_qualification_unresolved": true,
+    "production_merge_authorized": false,
+    "statistical_decision": "PASS"
+  },
+  "schema": "PGM_QUERY_PERFORMANCE_ANALYSIS_9",
+  "source_report": "evidence/run/ANALYSIS.json",
+  "statistics": {
+    "aa": {
+      "descriptive_only": true,
+      "metrics": {
+        "complete_variable_coverage": {
+          "gain_bounds": {
+            "lower": 0.0,
+            "upper": 0.06709303020987159
+          },
+          "gain_mean": 0.0001346982758620701,
+          "hypothesis_alpha": 0.05,
+          "loss_bounds": {
+            "lower": 1.3208637670495088e-28,
+            "upper": 0.07199897943170463
+          },
+          "loss_mean": 0.001212284482758624,
+          "lower": -0.07199897943170465,
+          "mean": -0.0010775862068965539,
+          "method": "paired-bounded-kl-gain-loss-v1",
+          "n": 64,
+          "tail_alpha": 0.0125,
+          "two_sided": true,
+          "upper": 0.0670930302098716
+        },
+        "completion": {
+          "gain_bounds": {
+            "lower": 0.0,
+            "upper": 0.06617774702077081
+          },
+          "gain_mean": 0.0,
+          "hypothesis_alpha": 0.05,
+          "loss_bounds": {
+            "lower": 0.0,
+            "upper": 0.06617774702077081
+          },
+          "loss_mean": 0.0,
+          "lower": -0.06617774702077082,
+          "mean": 0.0,
+          "method": "paired-bounded-kl-gain-loss-v1",
+          "n": 64,
+          "tail_alpha": 0.0125,
+          "two_sided": true,
+          "upper": 0.06617774702077082
+        },
+        "coordinate_coverage": {
+          "gain_bounds": {
+            "lower": 0.0,
+            "upper": 0.06773592734689506
+          },
+          "gain_mean": 0.00025035569827424947,
+          "hypothesis_alpha": 0.05,
+          "loss_bounds": {
+            "lower": 3.1753351400452315e-24,
+            "upper": 0.07298822527776698
+          },
+          "loss_mean": 0.0014697773486174004,
+          "lower": -0.072988225277767,
+          "mean": -0.001219421650343151,
+          "method": "paired-bounded-kl-gain-loss-v1",
+          "n": 64,
+          "tail_alpha": 0.0125,
+          "two_sided": true,
+          "upper": 0.06773592734689507
+        },
+        "time_utility": {
+          "gain_bounds": {
+            "lower": 5.036045743407195e-18,
+            "upper": 0.07525112494294142
+          },
+          "gain_mean": 0.0020962087148440403,
+          "hypothesis_alpha": 0.05,
+          "loss_bounds": {
+            "lower": 1.9901675267374517e-18,
+            "upper": 0.07505474758335368
+          },
+          "loss_mean": 0.002039928509374178,
+          "lower": -0.07505474758335369,
+          "mean": 5.628020546986218e-05,
+          "method": "paired-bounded-kl-gain-loss-v1",
+          "n": 64,
+          "tail_alpha": 0.0125,
+          "two_sided": true,
+          "upper": 0.07525112494294144
+        }
+      },
+      "never_changes_gates": true,
+      "paired_repetitions": 64
+    },
+    "assumptions": "Independent bounded paired observations with a stable target execution regime. AB/BA balance mitigates order effects but does not prove independence or stationarity. A/A is diagnostic only.",
+    "benefits": {
+      "completion": {
+        "gain_bounds": {
+          "lower": 0.04686475701219178,
+          "upper": null
+        },
+        "gain_mean": 0.085,
+        "hypothesis_alpha": 0.01,
+        "loss_bounds": {
+          "lower": null,
+          "upper": 0.026318220911868896
+        },
+        "loss_mean": 0.005,
+        "lower": 0.020546536100322883,
+        "mean": 0.08,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 400,
+        "tail_alpha": 0.005,
+        "two_sided": false,
+        "upper": null
+      },
+      "time_utility": {
+        "gain_bounds": {
+          "lower": 0.012421325627900714,
+          "upper": null
+        },
+        "gain_mean": 0.0343392324006129,
+        "hypothesis_alpha": 0.01,
+        "loss_bounds": {
+          "lower": null,
+          "upper": 0.027852807419015246
+        },
+        "loss_mean": 0.005771539055315884,
+        "lower": -0.015431481791114534,
+        "mean": 0.028567693345297015,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 400,
+        "tail_alpha": 0.005,
+        "two_sided": false,
+        "upper": null
+      }
+    },
+    "decision": {
+      "all_noninferiority": true,
+      "any_material_benefit": true,
+      "benefit": {
+        "completion": {
+          "material_point_gain": true,
+          "material_threshold": 0.02,
+          "positive_lower_bound": true,
+          "supported": true
+        },
+        "time_utility": {
+          "material_point_gain": false,
+          "material_threshold": 0.05,
+          "positive_lower_bound": false,
+          "supported": false
+        }
+      },
+      "claim_scope": "finite fixed exposed panels; independent paired replications assumed",
+      "decision": "PASS",
+      "family_alpha": 0.05,
+      "integration_authorized": false,
+      "noninferiority": {
+        "all_marginal.complete_variable_coverage": {
+          "confident_degradation": false,
+          "margin": -0.02,
+          "noninferior": true
+        },
+        "all_marginal.completion": {
+          "confident_degradation": false,
+          "margin": -0.02,
+          "noninferior": true
+        },
+        "all_marginal.coordinate_coverage": {
+          "confident_degradation": false,
+          "margin": -0.02,
+          "noninferior": true
+        },
+        "all_marginal.time_utility": {
+          "confident_degradation": false,
+          "margin": -0.05,
+          "noninferior": true
+        },
+        "query.complete_variable_coverage": {
+          "confident_degradation": false,
+          "margin": -0.02,
+          "noninferior": true
+        },
+        "query.completion": {
+          "confident_degradation": false,
+          "margin": -0.02,
+          "noninferior": true
+        },
+        "query.coordinate_coverage": {
+          "confident_degradation": false,
+          "margin": -0.02,
+          "noninferior": true
+        },
+        "query.time_utility": {
+          "confident_degradation": false,
+          "margin": -0.05,
+          "noninferior": true
+        }
+      }
+    },
+    "estimand": "Equal-weight mean over the fixed exposed contracts and independently seeded paired repetitions. No unseen-model inference.",
+    "noninferiority": {
+      "all_marginal.complete_variable_coverage": {
+        "gain_bounds": {
+          "lower": 3.7984839128386367e-16,
+          "upper": 0.01651050710190432
+        },
+        "gain_mean": 0.0005298698380948236,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 5.644170867823857e-13,
+          "upper": 0.01713991361125862
+        },
+        "loss_mean": 0.0007157636503312027,
+        "lower": -0.017139913611258245,
+        "mean": -0.00018589381223637917,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 488,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.016510507101339906
+      },
+      "all_marginal.completion": {
+        "gain_bounds": {
+          "lower": 0.0,
+          "upper": 0.014185905507011006
+        },
+        "gain_mean": 0.0,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 0.0,
+          "upper": 0.014185905507011006
+        },
+        "loss_mean": 0.0,
+        "lower": -0.014185905507011008,
+        "mean": 0.0,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 488,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.014185905507011008
+      },
+      "all_marginal.coordinate_coverage": {
+        "gain_bounds": {
+          "lower": 1.5221042082608402e-17,
+          "upper": 0.016315875382034363
+        },
+        "gain_mean": 0.0004751074058706065,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 2.345459482605285e-21,
+          "upper": 0.015927730246228303
+        },
+        "loss_mean": 0.00037013872472889213,
+        "lower": -0.015927730246228292,
+        "mean": 0.00010496868114171432,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 488,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.016315875382034366
+      },
+      "all_marginal.time_utility": {
+        "gain_bounds": {
+          "lower": 2.770487552908235e-06,
+          "upper": 0.021952060481093615
+        },
+        "gain_mean": 0.0024660386140366143,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 4.176294045808249e-06,
+          "upper": 0.02233212361517484
+        },
+        "loss_mean": 0.0026235909126018186,
+        "lower": -0.022329353127621937,
+        "mean": -0.00015755229856520423,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 488,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.021947884187047812
+      },
+      "query.complete_variable_coverage": {
+        "gain_bounds": {
+          "lower": 0.03572974572781957,
+          "upper": 0.1237288385703705
+        },
+        "gain_mean": 0.07153211805555555,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 6.012548001465564e-05,
+          "upper": 0.026573631776540405
+        },
+        "loss_mean": 0.004392361111111111,
+        "lower": 0.009156113951279162,
+        "mean": 0.06713975694444445,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 480,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.12366871309035585
+      },
+      "query.completion": {
+        "gain_bounds": {
+          "lower": 0.03523809434824833,
+          "upper": 0.12284893633697543
+        },
+        "gain_mean": 0.07083333333333333,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 4.756894901148858e-05,
+          "upper": 0.026090971124842436
+        },
+        "loss_mean": 0.004166666666666667,
+        "lower": 0.009147123223405893,
+        "mean": 0.06666666666666667,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 480,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.12280136738796395
+      },
+      "query.coordinate_coverage": {
+        "gain_bounds": {
+          "lower": 0.03571278147247779,
+          "upper": 0.12369853212692906
+        },
+        "gain_mean": 0.07150803424818203,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 5.846079966277288e-05,
+          "upper": 0.02651373047040935
+        },
+        "loss_mean": 0.004364199702869654,
+        "lower": 0.00919905100206844,
+        "mean": 0.06714383454531238,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 480,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.1236400713272663
+      },
+      "query.time_utility": {
+        "gain_bounds": {
+          "lower": 0.009174907812158972,
+          "upper": 0.06802358408241362
+        },
+        "gain_mean": 0.02965714334712667,
+        "hypothesis_alpha": 0.00375,
+        "loss_bounds": {
+          "lower": 0.00013852514367966205,
+          "upper": 0.02865879735246003
+        },
+        "loss_mean": 0.0053979461958339435,
+        "lower": -0.01948388954030106,
+        "mean": 0.024259197151292728,
+        "method": "paired-bounded-kl-gain-loss-v1",
+        "n": 480,
+        "tail_alpha": 0.0009375,
+        "two_sided": true,
+        "upper": 0.06788505893873396
+      }
+    },
+    "strict_subset_pairs": 400,
+    "strict_subset_tasks": [
+      "1jer--single2",
+      "1jer--single8",
+      "1jer--single8_deterministic",
+      "1jer--single8_loose",
+      "1jer--small8",
+      "CSP_12--single2",
+      "CSP_12--single8",
+      "CSP_12--single8_deterministic",
+      "CSP_12--single8_loose",
+      "CSP_12--small8",
+      "DBN_16--single2",
+      "DBN_16--single8",
+      "DBN_16--single8_deterministic",
+      "DBN_16--single8_loose",
+      "DBN_16--small8",
+      "Grids_11--single2",
+      "Grids_11--single8",
+      "Grids_11--single8_deterministic",
+      "Grids_11--single8_loose",
+      "Grids_11--small8",
+      "ObjectDetection_56--single2",
+      "ObjectDetection_56--single8",
+      "ObjectDetection_56--single8_deterministic",
+      "ObjectDetection_56--single8_loose",
+      "ObjectDetection_56--small8",
+      "Pedigree_13--single2",
+      "Pedigree_13--single8",
+      "Pedigree_13--single8_deterministic",
+      "Pedigree_13--single8_loose",
+      "Pedigree_13--small8",
+      "WATER--single2",
+      "WATER--single8",
+      "WATER--single8_deterministic",
+      "WATER--single8_loose",
+      "WATER--small8",
+      "blockmap_10_01-0009--single2",
+      "blockmap_10_01-0009--single8",
+      "blockmap_10_01-0009--single8_deterministic",
+      "blockmap_10_01-0009--single8_loose",
+      "blockmap_10_01-0009--small8",
+      "fs-07--single2",
+      "fs-07--single8",
+      "fs-07--single8_deterministic",
+      "fs-07--single8_loose",
+      "fs-07--small8",
+      "mastermind_05_08_03-0002--single2",
+      "mastermind_05_08_03-0002--single8",
+      "mastermind_05_08_03-0002--single8_deterministic",
+      "mastermind_05_08_03-0002--single8_loose",
+      "mastermind_05_08_03-0002--small8"
+    ]
+  },
+  "terminal_receipts": 2748,
+  "validity": "PASS"
+}

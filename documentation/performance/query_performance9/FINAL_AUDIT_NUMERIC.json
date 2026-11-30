@@ -1,0 +1,122 @@
+{
+  "audit": "Independent numerical gate reconstruction from PAIRS.csv, without importing the frozen analyzer or statistical module",
+  "hypotheses": [
+    {
+      "hypothesis": "all_marginal.complete_variable_coverage",
+      "independent": {
+        "lower": -0.01713991361125812,
+        "mean": -0.00018589381223637917,
+        "n": 488,
+        "upper": 0.0165105071013398
+      },
+      "max_endpoint_difference": 1.249000902703301e-16,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "all_marginal.completion",
+      "independent": {
+        "lower": -0.014185905507011005,
+        "mean": 0.0,
+        "n": 488,
+        "upper": 0.014185905507011005
+      },
+      "max_endpoint_difference": 3.469446951953614e-18,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "all_marginal.coordinate_coverage",
+      "independent": {
+        "lower": -0.01592773024622833,
+        "mean": 0.00010496868114171432,
+        "n": 488,
+        "upper": 0.01631587538203444
+      },
+      "max_endpoint_difference": 7.28583859910259e-17,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "all_marginal.time_utility",
+      "independent": {
+        "lower": -0.02232935312762182,
+        "mean": -0.00015755229856520423,
+        "n": 488,
+        "upper": 0.021947884187047687
+      },
+      "max_endpoint_difference": 1.249000902703301e-16,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "query.complete_variable_coverage",
+      "independent": {
+        "lower": 0.009156113951279202,
+        "mean": 0.06713975694444445,
+        "n": 480,
+        "upper": 0.12366871309035594
+      },
+      "max_endpoint_difference": 9.71445146547012e-17,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "query.completion",
+      "independent": {
+        "lower": 0.009147123223406089,
+        "mean": 0.06666666666666667,
+        "n": 480,
+        "upper": 0.12280136738796393
+      },
+      "max_endpoint_difference": 1.960237527853792e-16,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "query.coordinate_coverage",
+      "independent": {
+        "lower": 0.009199051002068494,
+        "mean": 0.06714383454531238,
+        "n": 480,
+        "upper": 0.12364007132726622
+      },
+      "max_endpoint_difference": 8.326672684688674e-17,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "query.time_utility",
+      "independent": {
+        "lower": -0.01948388954030101,
+        "mean": 0.024259197151292728,
+        "n": 480,
+        "upper": 0.06788505893873399
+      },
+      "max_endpoint_difference": 5.204170427930421e-17,
+      "noninferior": true
+    },
+    {
+      "hypothesis": "benefit.completion",
+      "independent": {
+        "lower": 0.020546536100322924,
+        "mean": 0.08,
+        "n": 400,
+        "upper": null
+      },
+      "max_endpoint_difference": 4.163336342344337e-17,
+      "supported": true
+    },
+    {
+      "hypothesis": "benefit.time_utility",
+      "independent": {
+        "lower": -0.015431481791114652,
+        "mean": 0.028567693345297015,
+        "n": 400,
+        "upper": null
+      },
+      "max_endpoint_difference": 1.1796119636642288e-16,
+      "supported": false
+    }
+  ],
+  "maximum_endpoint_difference": 1.960237527853792e-16,
+  "numerical_tolerance": 1e-12,
+  "numerical_tolerance_role": "Audit implementation cross-check only; frozen gates and decisions used literal stored endpoints and were not changed",
+  "pairs_csv_sha256": "9dc992fede1e34f19d165b4394c21ba621f5f8bcc1b7d5c8e8584272033b081c",
+  "production_merge_authorized": false,
+  "report_sha256": "2e7a1d1f3801714da5c56628999c01da2b01967fe7dd9576fd5131cf06a066f5",
+  "status": "PASS"
+}

@@ -1,0 +1,509 @@
+{
+  "all_checks_passed": true,
+  "benefit_completion_pairs": {
+    "gain": 34,
+    "loss": 2,
+    "tie": 364
+  },
+  "benefits": {
+    "completion": {
+      "gain_bounds": {
+        "lower": 0.04686475701219178,
+        "upper": null
+      },
+      "gain_mean": 0.085,
+      "hypothesis_alpha": 0.01,
+      "loss_bounds": {
+        "lower": null,
+        "upper": 0.026318220911868896
+      },
+      "loss_mean": 0.005,
+      "lower": 0.020546536100322883,
+      "mean": 0.08,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 400,
+      "tail_alpha": 0.005,
+      "two_sided": false,
+      "upper": null
+    },
+    "time_utility": {
+      "gain_bounds": {
+        "lower": 0.012421325627900714,
+        "upper": null
+      },
+      "gain_mean": 0.0343392324006129,
+      "hypothesis_alpha": 0.01,
+      "loss_bounds": {
+        "lower": null,
+        "upper": 0.027852807419015246
+      },
+      "loss_mean": 0.005771539055315884,
+      "lower": -0.015431481791114534,
+      "mean": 0.028567693345297015,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 400,
+      "tail_alpha": 0.005,
+      "two_sided": false,
+      "upper": null
+    }
+  },
+  "completion_counts": {
+    "all_marginal": {
+      "MAIN_AUTOMATIC": 416,
+      "PGM_AUTOMATIC": 416
+    },
+    "former_unseen": {
+      "MAIN_AUTOMATIC": 56,
+      "PGM_AUTOMATIC": 56
+    },
+    "query": {
+      "MAIN_AUTOMATIC": 330,
+      "PGM_AUTOMATIC": 362
+    }
+  },
+  "decision": {
+    "all_noninferiority": true,
+    "any_material_benefit": true,
+    "benefit": {
+      "completion": {
+        "material_point_gain": true,
+        "material_threshold": 0.02,
+        "positive_lower_bound": true,
+        "supported": true
+      },
+      "time_utility": {
+        "material_point_gain": false,
+        "material_threshold": 0.05,
+        "positive_lower_bound": false,
+        "supported": false
+      }
+    },
+    "claim_scope": "finite fixed exposed panels; independent paired replications assumed",
+    "decision": "PASS",
+    "family_alpha": 0.05,
+    "integration_authorized": false,
+    "noninferiority": {
+      "all_marginal.complete_variable_coverage": {
+        "confident_degradation": false,
+        "margin": -0.02,
+        "noninferior": true
+      },
+      "all_marginal.completion": {
+        "confident_degradation": false,
+        "margin": -0.02,
+        "noninferior": true
+      },
+      "all_marginal.coordinate_coverage": {
+        "confident_degradation": false,
+        "margin": -0.02,
+        "noninferior": true
+      },
+      "all_marginal.time_utility": {
+        "confident_degradation": false,
+        "margin": -0.05,
+        "noninferior": true
+      },
+      "query.complete_variable_coverage": {
+        "confident_degradation": false,
+        "margin": -0.02,
+        "noninferior": true
+      },
+      "query.completion": {
+        "confident_degradation": false,
+        "margin": -0.02,
+        "noninferior": true
+      },
+      "query.coordinate_coverage": {
+        "confident_degradation": false,
+        "margin": -0.02,
+        "noninferior": true
+      },
+      "query.time_utility": {
+        "confident_degradation": false,
+        "margin": -0.05,
+        "noninferior": true
+      }
+    }
+  },
+  "input_hashes": {
+    "ANALYSIS.json": "456ef9fc360c6709fa18c4798bd724345e990a90028d40ab3d926c41c69affb3",
+    "CONTRACTS.csv": "c42d30909f31c4c782f8373af19013224cc972a14e390573d23cb86456c5a520",
+    "FREEZE.json": "4953be5f1f5ab58fb246a2885ae7fc4710eea2f94d5971e2666023a6212ac79c",
+    "PAIRS.csv": "9dc992fede1e34f19d165b4394c21ba621f5f8bcc1b7d5c8e8584272033b081c"
+  },
+  "noninferiority": {
+    "all_marginal.complete_variable_coverage": {
+      "gain_bounds": {
+        "lower": 3.7984839128386367e-16,
+        "upper": 0.01651050710190432
+      },
+      "gain_mean": 0.0005298698380948236,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 5.644170867823857e-13,
+        "upper": 0.01713991361125862
+      },
+      "loss_mean": 0.0007157636503312027,
+      "lower": -0.017139913611258245,
+      "mean": -0.00018589381223637917,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 488,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.016510507101339906
+    },
+    "all_marginal.completion": {
+      "gain_bounds": {
+        "lower": 0.0,
+        "upper": 0.014185905507011006
+      },
+      "gain_mean": 0.0,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 0.0,
+        "upper": 0.014185905507011006
+      },
+      "loss_mean": 0.0,
+      "lower": -0.014185905507011008,
+      "mean": 0.0,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 488,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.014185905507011008
+    },
+    "all_marginal.coordinate_coverage": {
+      "gain_bounds": {
+        "lower": 1.5221042082608402e-17,
+        "upper": 0.016315875382034363
+      },
+      "gain_mean": 0.0004751074058706065,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 2.345459482605285e-21,
+        "upper": 0.015927730246228303
+      },
+      "loss_mean": 0.00037013872472889213,
+      "lower": -0.015927730246228292,
+      "mean": 0.00010496868114171432,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 488,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.016315875382034366
+    },
+    "all_marginal.time_utility": {
+      "gain_bounds": {
+        "lower": 2.770487552908235e-06,
+        "upper": 0.021952060481093615
+      },
+      "gain_mean": 0.0024660386140366143,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 4.176294045808249e-06,
+        "upper": 0.02233212361517484
+      },
+      "loss_mean": 0.0026235909126018186,
+      "lower": -0.022329353127621937,
+      "mean": -0.00015755229856520423,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 488,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.021947884187047812
+    },
+    "query.complete_variable_coverage": {
+      "gain_bounds": {
+        "lower": 0.03572974572781957,
+        "upper": 0.1237288385703705
+      },
+      "gain_mean": 0.07153211805555555,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 6.012548001465564e-05,
+        "upper": 0.026573631776540405
+      },
+      "loss_mean": 0.004392361111111111,
+      "lower": 0.009156113951279162,
+      "mean": 0.06713975694444445,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 480,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.12366871309035585
+    },
+    "query.completion": {
+      "gain_bounds": {
+        "lower": 0.03523809434824833,
+        "upper": 0.12284893633697543
+      },
+      "gain_mean": 0.07083333333333333,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 4.756894901148858e-05,
+        "upper": 0.026090971124842436
+      },
+      "loss_mean": 0.004166666666666667,
+      "lower": 0.009147123223405893,
+      "mean": 0.06666666666666667,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 480,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.12280136738796395
+    },
+    "query.coordinate_coverage": {
+      "gain_bounds": {
+        "lower": 0.03571278147247779,
+        "upper": 0.12369853212692906
+      },
+      "gain_mean": 0.07150803424818203,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 5.846079966277288e-05,
+        "upper": 0.02651373047040935
+      },
+      "loss_mean": 0.004364199702869654,
+      "lower": 0.00919905100206844,
+      "mean": 0.06714383454531238,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 480,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.1236400713272663
+    },
+    "query.time_utility": {
+      "gain_bounds": {
+        "lower": 0.009174907812158972,
+        "upper": 0.06802358408241362
+      },
+      "gain_mean": 0.02965714334712667,
+      "hypothesis_alpha": 0.00375,
+      "loss_bounds": {
+        "lower": 0.00013852514367966205,
+        "upper": 0.02865879735246003
+      },
+      "loss_mean": 0.0053979461958339435,
+      "lower": -0.01948388954030106,
+      "mean": 0.024259197151292728,
+      "method": "paired-bounded-kl-gain-loss-v1",
+      "n": 480,
+      "tail_alpha": 0.0009375,
+      "two_sided": true,
+      "upper": 0.06788505893873396
+    }
+  },
+  "pair_counts": {
+    "aa": 64,
+    "all_marginal": 488,
+    "former_unseen": 80,
+    "query": 480
+  },
+  "primary_pairs_with_any_completion_or_coverage_loss": [
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.038461538461538464",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.047058823529411764",
+      "lost_coordinates": "36",
+      "lost_variables": "1",
+      "replicate": "2",
+      "task": "1aie"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.038461538461538464",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.047058823529411764",
+      "lost_coordinates": "36",
+      "lost_variables": "1",
+      "replicate": "5",
+      "task": "1aie"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.038461538461538464",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.047058823529411764",
+      "lost_coordinates": "36",
+      "lost_variables": "1",
+      "replicate": "6",
+      "task": "1aie"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "0.0",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.0014074595355383634",
+      "lost_coordinates": "2",
+      "lost_variables": "0",
+      "replicate": "4",
+      "task": "1jer"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "0.0",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.010484927916120573",
+      "lost_coordinates": "16",
+      "lost_variables": "0",
+      "replicate": "8",
+      "task": "1npl"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.008620689655172487",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.008620689655172487",
+      "lost_coordinates": "2",
+      "lost_variables": "1",
+      "replicate": "5",
+      "task": "BN_13"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.008620689655172376",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.008620689655172376",
+      "lost_coordinates": "2",
+      "lost_variables": "1",
+      "replicate": "6",
+      "task": "BN_13"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.09999999999999998",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.004761904761904745",
+      "lost_coordinates": "6",
+      "lost_variables": "6",
+      "replicate": "4",
+      "task": "ObjectDetection_24"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.06666666666666665",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.0031746031746031633",
+      "lost_coordinates": "4",
+      "lost_variables": "4",
+      "replicate": "6",
+      "task": "ObjectDetection_24"
+    },
+    {
+      "cohort": "all_marginal",
+      "complete_variable_coverage": "-0.050000000000000044",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.0023809523809523725",
+      "lost_coordinates": "3",
+      "lost_variables": "3",
+      "replicate": "8",
+      "task": "ObjectDetection_24"
+    },
+    {
+      "cohort": "query",
+      "complete_variable_coverage": "-0.010416666666666671",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.006333567909922594",
+      "lost_coordinates": "9",
+      "lost_variables": "1",
+      "replicate": "1",
+      "task": "1jer--all8"
+    },
+    {
+      "cohort": "query",
+      "complete_variable_coverage": "-0.010416666666666671",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.007037297677691776",
+      "lost_coordinates": "10",
+      "lost_variables": "1",
+      "replicate": "2",
+      "task": "1jer--all8"
+    },
+    {
+      "cohort": "query",
+      "complete_variable_coverage": "-0.010416666666666671",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.007037297677691776",
+      "lost_coordinates": "10",
+      "lost_variables": "1",
+      "replicate": "5",
+      "task": "1jer--all8"
+    },
+    {
+      "cohort": "query",
+      "complete_variable_coverage": "-0.010416666666666671",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.0077410274454609435",
+      "lost_coordinates": "11",
+      "lost_variables": "1",
+      "replicate": "7",
+      "task": "1jer--all8"
+    },
+    {
+      "cohort": "query",
+      "complete_variable_coverage": "-1.0",
+      "completion": "-1.0",
+      "coordinate_coverage": "-1.0",
+      "lost_coordinates": "2",
+      "lost_variables": "1",
+      "replicate": "3",
+      "task": "Grids_11--single2"
+    },
+    {
+      "cohort": "query",
+      "complete_variable_coverage": "-1.0",
+      "completion": "-1.0",
+      "coordinate_coverage": "-1.0",
+      "lost_coordinates": "2",
+      "lost_variables": "1",
+      "replicate": "5",
+      "task": "blockmap_10_01-0009--single2"
+    },
+    {
+      "cohort": "query",
+      "complete_variable_coverage": "-0.06666666666666665",
+      "completion": "0.0",
+      "coordinate_coverage": "-0.06666666666666665",
+      "lost_coordinates": "14",
+      "lost_variables": "7",
+      "replicate": "2",
+      "task": "fs-07--all8"
+    }
+  ],
+  "primary_tasks_with_negative_mean_completion_or_coverage": [
+    {
+      "cohort": "all_marginal",
+      "means": {
+        "complete_variable_coverage": -0.009615384615384616,
+        "completion": 0.0,
+        "coordinate_coverage": -0.011764705882352941,
+        "time_utility": 0.0
+      },
+      "task": "1aie"
+    },
+    {
+      "cohort": "all_marginal",
+      "means": {
+        "complete_variable_coverage": -0.012500000000000011,
+        "completion": 0.0,
+        "coordinate_coverage": -0.0005952380952380931,
+        "time_utility": 0.0
+      },
+      "task": "ObjectDetection_24"
+    },
+    {
+      "cohort": "query",
+      "means": {
+        "complete_variable_coverage": -0.125,
+        "completion": -0.125,
+        "coordinate_coverage": -0.125,
+        "time_utility": -0.05468787231257011
+      },
+      "task": "blockmap_10_01-0009--single2"
+    }
+  ],
+  "scope": "independent reconstruction from pair/contract CSVs; no inference rerun and no full analyzer rerun",
+  "statistics_module_sha256": "2574e8c48de026d2e1371dc47917509a87e2cf37cf495fa7bd5d5dc8f8379d64",
+  "wall_s": 4.972973785001159
+}
