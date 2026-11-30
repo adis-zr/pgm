@@ -33,3 +33,16 @@ any scored cell, the new mechanism harness received a local serializer preservin
 dtype, shape and C-order byte hash for empty arrays. The nonempty representation
 is unchanged. Two regression controls were added; the labelled second harness
 run passed 102 tests. No production code or frozen measurement was changed.
+
+Full serial qualification at f004caa passed on its first chain: 1,320 tests,
+six private-fixture skips, identical same-host parity, DGP10 12/12, oracle PASS,
+39 portable inherited controls and 51 named private-input blocks, specialist
+conformance and installed-wheel gate PASS. Its exact receipt is packaged.
+
+The first mechanism freeze launch then stopped before creating a freeze or any
+cell: the harness's exclusive lock made its own destination nonempty. The
+harness now permits exactly that regular lock file and rejects all other prior
+content, symlinks, directories and repeated freezes. Four controls were added;
+the labelled third harness check passed 106 tests. Production source and package
+metadata remain byte-identical to the qualified f004caa. The failed pre-freeze
+launch log is preserved. This is not a scored-cell amendment or a rerun.

@@ -161,3 +161,42 @@ def test_nonempty_array_projection_is_identical_to_existing_checker():
     import numpy as np
     value=dict(response=np.arange(12,dtype=np.float64).reshape(3,4)[:,::2],tuple=(1,2.5),fraction=m.F(1,3))
     assert m.numerical_record(value)==m.fixed.canonical(value)
+
+
+def freeze_arguments(tmp_path,monkeypatch):
+    baseline=tmp_path/'baseline';candidate=tmp_path/'candidate'
+    monkeypatch.setattr(campaign.inherited,'git',lambda root,*args: campaign.BASELINE if Path(root)==baseline else 'c'*40)
+    monkeypatch.setattr(campaign.inherited,'source_manifest',lambda root: {})
+    monkeypatch.setattr(campaign,'identity',lambda config: None)
+    return ['freeze','--run-dir',str(tmp_path/'run'),'--baseline-root',str(baseline),
+            '--candidate-root',str(candidate),'--candidate-commit','c'*40]
+
+
+def test_actual_main_freeze_accepts_own_lock_but_rejects_repeated_freeze(tmp_path,monkeypatch):
+    args=freeze_arguments(tmp_path,monkeypatch)
+    assert campaign.main(args)==0
+    folder=tmp_path/'run';frozen=(folder/'FREEZE.json').read_bytes()
+    assert (folder/'.runner.lock').is_file()
+    assert json.loads(frozen)['jobs']==campaign.jobs()
+    with pytest.raises(RuntimeError,match='empty apart from'):
+        campaign.main(args)
+    assert (folder/'FREEZE.json').read_bytes()==frozen
+
+
+def test_actual_main_freeze_rejects_other_existing_content(tmp_path,monkeypatch):
+    args=freeze_arguments(tmp_path,monkeypatch);folder=tmp_path/'run';folder.mkdir()
+    (folder/'unexpected').write_text('preserve me')
+    with pytest.raises(RuntimeError,match='empty apart from'):
+        campaign.main(args)
+    assert not (folder/'FREEZE.json').exists() and (folder/'unexpected').read_text()=='preserve me'
+
+
+@pytest.mark.parametrize('kind',['directory','symlink'])
+def test_freeze_exception_is_only_for_a_regular_lock(tmp_path,monkeypatch,kind):
+    from types import SimpleNamespace
+    freeze_arguments(tmp_path,monkeypatch);folder=tmp_path/'run';folder.mkdir();lock=folder/'.runner.lock'
+    if kind=='directory':lock.mkdir()
+    else:
+        target=tmp_path/'target';target.write_text('');lock.symlink_to(target)
+    with pytest.raises(RuntimeError,match='empty apart from'):
+        campaign.freeze(SimpleNamespace(run_dir=folder))

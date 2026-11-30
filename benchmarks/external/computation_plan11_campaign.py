@@ -47,7 +47,8 @@ def identity(config):
 
 
 def freeze(args):
-    if args.run_dir.exists() and any(args.run_dir.iterdir()):raise RuntimeError('Mechanism freeze destination must be empty')
+    if args.run_dir.exists() and any(p.name!='.runner.lock' or p.is_symlink() or not p.is_file() for p in args.run_dir.iterdir()):
+        raise RuntimeError('Mechanism freeze destination must be empty apart from its regular runner lock')
     roots={'baseline':Path(args.baseline_root).resolve(),'candidate':Path(args.candidate_root).resolve()}
     if inherited.git(roots['baseline'],'rev-parse','HEAD')!=BASELINE:raise RuntimeError('Wrong baseline')
     if inherited.git(roots['candidate'],'rev-parse','HEAD')!=args.candidate_commit:raise RuntimeError('Wrong candidate')
