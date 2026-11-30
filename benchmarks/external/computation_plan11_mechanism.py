@@ -104,6 +104,20 @@ def exact_reference(spec):
 
 
 def numerical_record(value):
+    """Same typed numeric projection, including empty requested-output arrays."""
+    if isinstance(value,np.ndarray):
+        if value.dtype.hasobject:raise TypeError('object arrays cannot identify binary arithmetic')
+        a=np.ascontiguousarray(value)
+        return {'array':dict(dtype=value.dtype.str,shape=list(value.shape),
+            sha256=hashlib.sha256(a.tobytes(order='C')).hexdigest())}
+    if isinstance(value,dict):
+        entries=[(numerical_record(k),numerical_record(v)) for k,v in value.items()]
+        entries.sort(key=lambda item:json.dumps(item[0],sort_keys=True))
+        return {'mapping':entries}
+    if isinstance(value,(list,tuple)):return {'sequence':[numerical_record(x) for x in value]}
+    if isinstance(value,(set,frozenset)):
+        entries=[numerical_record(x) for x in value];entries.sort(key=lambda x:json.dumps(x,sort_keys=True))
+        return {'set':entries}
     return fixed.canonical(value)
 
 

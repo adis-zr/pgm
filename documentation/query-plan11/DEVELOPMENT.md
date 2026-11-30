@@ -26,3 +26,10 @@ PAC conditional-response recovery. The native forecast shares the ancestor-closu
 primitive; its existing native executor is unchanged. Exact forward ft_eliminate
 still derives its union internally. No claim is made that every library backend
 now executes this one tape.
+
+A source review after the first harness controls identified an empty-array
+serialization edge in the inherited diagnostic helper. Before qualification or
+any scored cell, the new mechanism harness received a local serializer preserving
+dtype, shape and C-order byte hash for empty arrays. The nonempty representation
+is unchanged. Two regression controls were added; the labelled second harness
+run passed 102 tests. No production code or frozen measurement was changed.

@@ -145,3 +145,19 @@ def test_diagnostics_are_not_inference_outputs():
     baseline,candidate=paired_records()
     result=m.compare(baseline,candidate)
     assert result['diagnostic_only'] is True and result['performance_claim'] is False
+
+
+def test_empty_array_projection_keeps_shape_dtype_and_empty_byte_identity():
+    import hashlib
+    import numpy as np
+    value=dict(response=np.empty((7,0),dtype=np.float64))
+    encoded=m.numerical_record(value)
+    array=encoded['mapping'][0][1]['array']
+    assert array==dict(dtype=np.dtype(np.float64).str,shape=[7,0],sha256=hashlib.sha256(b'').hexdigest())
+    assert m.numerical_record(np.empty((0,7)))!=m.numerical_record(np.empty((7,0)))
+
+
+def test_nonempty_array_projection_is_identical_to_existing_checker():
+    import numpy as np
+    value=dict(response=np.arange(12,dtype=np.float64).reshape(3,4)[:,::2],tuple=(1,2.5),fraction=m.F(1,3))
+    assert m.numerical_record(value)==m.fixed.canonical(value)
