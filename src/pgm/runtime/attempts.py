@@ -238,8 +238,12 @@ def run_attempt(choice, request, deadline, directory, number):
                   outcome="NOT_STARTED", peak_tree_rss_bytes=0, wall_s=0.0,
                   work_deadline_s=work_deadline, return_deadline_s=deadline,
                   return_reserve_s=return_reserve)
-    if start >= deadline:
-        record["outcome"] = "DEADLINE"
+    # Preparing a large query/configuration is charged too. Do not launch a
+    # supervisor after that preparation has exhausted the child's work window.
+    launch = time.monotonic()
+    if launch >= work_deadline:
+        record.update(outcome="DEADLINE", accepted=False, wall_s=launch-start,
+                      hard_deadline_respected=launch <= deadline)
         return None, record
     process = None; candidate = None
     try:
