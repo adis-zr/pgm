@@ -46,3 +46,11 @@ content, symlinks, directories and repeated freezes. Four controls were added;
 the labelled third harness check passed 106 tests. Production source and package
 metadata remain byte-identical to the qualified f004caa. The failed pre-freeze
 launch log is preserved. This is not a scored-cell amendment or a rerun.
+
+A second pre-freeze launch reached source identity validation and exposed a
+Path/string mismatch in the new mechanism harness's call to the inherited
+manifest helper. Again no freeze or cell was produced. The call was corrected,
+and a real temporary Git checkout now exercises the CLI freeze, identity,
+repeated-freeze and dirty-source checks without mocking those helpers. The
+labelled fourth harness run passed 107 tests. Both failed launch logs are kept;
+production source remains identical to the qualified implementation.

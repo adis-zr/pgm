@@ -200,3 +200,28 @@ def test_freeze_exception_is_only_for_a_regular_lock(tmp_path,monkeypatch,kind):
         target=tmp_path/'target';target.write_text('');lock.symlink_to(target)
     with pytest.raises(RuntimeError,match='empty apart from'):
         campaign.freeze(SimpleNamespace(run_dir=folder))
+
+
+def test_real_tiny_git_repository_freezes_with_actual_identity_helpers(tmp_path,monkeypatch):
+    import subprocess
+    repo=tmp_path/'tiny';repo.mkdir();package=repo/'src/pgm';package.mkdir(parents=True)
+    (package/'__init__.py').write_text("__version__='test'\n")
+    subprocess.run(['git','init','-q',str(repo)],check=True)
+    subprocess.run(['git','-C',str(repo),'add','src'],check=True)
+    subprocess.run(['git','-C',str(repo),'-c','user.name=Harness control','-c','user.email=harness@example.invalid',
+                    'commit','-q','-m','Tiny source identity'],check=True)
+    head=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
+    monkeypatch.setattr(campaign,'BASELINE',head)
+    run=tmp_path/'run'
+    args=['freeze','--run-dir',str(run),'--baseline-root',str(repo),'--candidate-root',str(repo),'--candidate-commit',head]
+    assert campaign.main(args)==0
+    config=json.loads((run/'FREEZE.json').read_text())
+    expected=campaign.inherited.source_manifest(repo)
+    assert expected['src/pgm/__init__.py']==campaign.sha(package/'__init__.py')
+    assert all(root['source_manifest']==expected and root['commit']==head for root in config['roots'].values())
+    campaign.identity(config)
+    before=(run/'FREEZE.json').read_bytes()
+    with pytest.raises(RuntimeError,match='empty apart from'):campaign.main(args)
+    assert (run/'FREEZE.json').read_bytes()==before
+    (package/'__init__.py').write_text("__version__='changed'\n")
+    with pytest.raises(RuntimeError,match='Commit all source'):campaign.identity(config)

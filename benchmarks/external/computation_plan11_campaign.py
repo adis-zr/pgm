@@ -39,7 +39,7 @@ def jobs():
 def identity(config):
     for key,value in config['roots'].items():
         inherited.common.clean_tree(value['path'])
-        if inherited.git(value['path'],'rev-parse','HEAD')!=value['commit'] or inherited.source_manifest(value['path'])!=value['source_manifest']:
+        if inherited.git(value['path'],'rev-parse','HEAD')!=value['commit'] or inherited.source_manifest(Path(value['path']))!=value['source_manifest']:
             raise RuntimeError('Source identity changed:'+key)
     for name,value in config['harness'].items():
         if sha(HERE/name)!=value:raise RuntimeError('Harness changed:'+name)
