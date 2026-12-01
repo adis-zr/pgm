@@ -48,6 +48,10 @@ STOPS = {0: 'OK', 1: 'DEADLINE', 2: 'MEMORY', 3: 'RANGE', 4: 'BADPLAN', 5: 'FPEN
 # count records nonzero-operand products the old path would have attempted;
 # it is not a wall-time estimate or a claim about omitted additions.
 COUNTERS = ('forward_rows', 'reverse_rows', 'multiplications', 'additions', 'join_index_rows', 'join_probes', 'join_rows_generated', 'dense_rows', 'sparse_rows', 'rescale_entries', 'polls', 'messages_entries', 'contexts_entries', 'max_label', 'buckets_dense', 'buckets_sparse', 'source_values_converted', 'peak_logical_bytes', 'logical_bytes_at_exit', 'peak_join_rows', 'max_live_message_entries', 'allocations', 'numerator_buckets', 'context_only_buckets', 'numerator_rows', 'context_only_rows', 'numerator_multiplications', 'numerator_additions', 'omitted_numerator_multiplications')
+# Every native diagnostic is produced in char[200], including its terminating
+# NUL. This preserves all message bytes while seven added counter words use
+# the former 56 bytes of unused reason padding (29*8+200 == 22*8+256).
+REASON_BYTES = 200
 NUMERICAL_STOPS = ('RANGE', 'WIDTH', 'FPENV')            # the caller may run the exact reference on the same plan after these
 RESOURCE_STOPS = ('DEADLINE', 'MEMORY', 'REPRESENTATION')  # final for this attempt
 
@@ -313,15 +317,15 @@ def execute(model, order, deadline=None, cap_bytes=3 * 1024 ** 3, dense_fill_thr
     if meta.get('zero_evidence'):
         terminal_deadline('before the ZERO_EVIDENCE return'); return {'status': 'ZERO_EVIDENCE', 'intervals': None, 'stats': stats}
     n = meta['n']; cards = meta['cards']; ev = meta['evidence']; tot = sum(cards)
-    arrays_bytes = len(words) * 8 + max(1, len(vals)) * 8 + tot * 8 + n * 16 + 8 + 16 + len(COUNTERS) * 8 + 256
+    arrays_bytes = len(words) * 8 + max(1, len(vals)) * 8 + tot * 8 + n * 16 + 8 + 16 + len(COUNTERS) * 8 + REASON_BYTES
     stats['host_plan_output_arrays_bytes'] = arrays_bytes; B.charge(arrays_bytes, 'ctypes plan / output arrays')
     stats['host_budget_live_at_kernel_call_bytes'] = B.live; kcap = host_budget_bytes - B.live
     if kcap <= 0: raise Stop('MEMORY', 'host-side charges (%d live under budget %d) leave no kernel capacity' % (B.live, host_budget_bytes), stats)
     stats['kernel_cap_bytes'] = kcap; stats['phase'] = 'kernel'; t = time.monotonic(); terminal_deadline('after lowering')
     W = (C.c_int64 * len(words))(*words); V = (C.c_double * max(1, len(vals)))(*vals)
-    N = (C.c_double * tot)(); NE = (C.c_int64 * n)(); NL = (C.c_int64 * n)(); Z = (C.c_double * 1)(); ZM = (C.c_int64 * 2)(); CT = (C.c_uint64 * len(COUNTERS))(); RS = C.create_string_buffer(256)
+    N = (C.c_double * tot)(); NE = (C.c_int64 * n)(); NL = (C.c_int64 * n)(); Z = (C.c_double * 1)(); ZM = (C.c_int64 * 2)(); CT = (C.c_uint64 * len(COUNTERS))(); RS = C.create_string_buffer(REASON_BYTES)
     with _KERNEL_LOCK:
-        rc = lib.cex_run(W, len(words), V, len(vals), kcap, float('inf') if deadline is None else deadline, dense_fill_threshold, N, NE, NL, Z, ZM, CT, len(COUNTERS), RS, 256)
+        rc = lib.cex_run(W, len(words), V, len(vals), kcap, float('inf') if deadline is None else deadline, dense_fill_threshold, N, NE, NL, Z, ZM, CT, len(COUNTERS), RS, REASON_BYTES)
     stats['kernel_s'] = time.monotonic() - t; stats['counters'] = {k: int(CT[i]) for i, k in enumerate(COUNTERS)}; stats['kernel_status'] = STOPS.get(rc, 'UNKNOWN_%d' % rc); stats['kernel_reason'] = RS.value.decode(errors='replace')
     if rc == 7: terminal_deadline('before the ZERO_EVIDENCE return'); B.report(); return {'status': 'ZERO_EVIDENCE', 'intervals': None, 'stats': stats}
     if rc != 0: B.report(); raise Stop(STOPS.get(rc, 'FAULT'), stats['kernel_reason'], stats)

@@ -90,6 +90,12 @@ def _mux_roles(f, cards, counter, poll):
     return roles
 
 
+def _demanded_coefficients(order, marks, poll):
+    for candidate in order:
+        poll('inside the coefficient demand order')
+        if marks[candidate]: yield candidate
+
+
 def recognize(model, deadline=math.inf, binding=None, construction_s=1.0, byte_limit=CONSTRUCTION_BYTES, max_query_entries=MAX_QUERY_ENTRIES, max_live_terms=MAX_LIVE_TERMS, *, query_variables=None, query_fingerprint=None):
     t0 = tnow(); dl = min(deadline, t0 + construction_s); cards = model['cards']; n = len(cards); ev = model.get('evidence', {}); facs = model['factors']; B = Budget(byte_limit)
     def poll(where):
@@ -248,9 +254,33 @@ def recognize(model, deadline=math.inf, binding=None, construction_s=1.0, byte_l
     for b in sorted({t[0] for t in transport.values()}): newf.append(dict(scope=(mapping[b],), values=[F(1, 2), F(1, 2)]))
     newf.append(dict(scope=(), values=[scalar]))                                                       # the erasure scalar: cancelled by lower(), restored once in the Z enclosure
     red = dict(cards=[cards[v] for v in retained_vars], factors=newf, evidence={mapping[v]: a for v, a in ev.items()})
-    # ---- 7. sparse affine Walsh responses of every allele (retained alleles are indicators), transported to the boundaries
+    # ---- 7. sparse affine Walsh responses (retained alleles are indicators).
+    # Model recognition/erasure above stays complete. Only symbolic response
+    # computation follows demand: a retained indicator or founder constant is
+    # a dependency boundary, not permission to skip that variable's sources.
+    # None (including normalized explicit-all) preserves the historical loop
+    # without a new variable-size container, charge or clock poll.
+    coefficient_order = order
+    if selected is not None:
+        poll('before the coefficient demand closure')
+        # Successful full topological sorting left every indeg value zero.
+        # Its already-charged allele slots are dead after stage 2: reuse them
+        # as marks, without a new set/stack, key, charge or budget reset.
+        for v in selected:
+            poll('inside the coefficient demand seeds')
+            if v in removedA: indeg[v] = 1
+        k = len(order)
+        while k:
+            poll('inside the coefficient demand closure')
+            k -= 1; v = order[k]
+            if indeg[v] and v not in retainedA and v not in founders:
+                pa, pb, s, fi = defs[v]
+                indeg[pa] = 1; indeg[pb] = 1
+        # Constant traversal scratch only; the original order and marks stay
+        # in their existing containers. No new full-query per-node branch.
+        coefficient_order = _demanded_coefficients(order, indeg, poll)
     coeff = {}; live = 0
-    for v in order:
+    for v in coefficient_order:
         poll('inside the response recursion')
         if v in retainedA: B.charge(cards[v] * _term_cost(0), 'retained indicator terms'); live += cards[v]; coeff[v] = [{(v, a, ()): F(1)} for a in range(cards[v])]
         elif v in founders: B.charge(cards[v] * _term_cost(0), 'founder prior terms'); live += cards[v]; coeff[v] = [({(-1, -1, ()): x} if x else {}) for x in priors[v]]
@@ -377,7 +407,7 @@ def recognize(model, deadline=math.inf, binding=None, construction_s=1.0, byte_l
             requested_variables=requested, requested_full_state_coordinates=requested_coordinates,
             original_inventory_coordinates=original_coordinates, query_fingerprint=query_fingerprint,
             decoded_removed_alleles=len(decoder), compiled_auxiliary_entries=entries,
-            coefficient_recursion='all recognized alleles; unchanged',
+            coefficient_recursion='requested removed-allele parental closure; retained indicators and founder constants terminate dependencies',
             native_outputs='all coordinates of the actual augmented model; unchanged executor',
             normalization='each fresh unobserved auxiliary sums to one for every retained assignment; full core and scalar retained')
     return P

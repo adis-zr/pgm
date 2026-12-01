@@ -198,9 +198,11 @@ def test_facts_and_estimates_never_become_a_numerical_certificate():
     assert info["publication_guarantees"] == ["EXACT", "DETERMINISTIC"]
 
 
-def test_quotient_declares_full_model_work_without_fictitious_query_savings():
+def test_quotient_distinguishes_exact_query_work_from_full_statistical_inventory():
     info = validate([choice("quotient")])[0]["planning_evidence"]
-    assert info["query_work"].startswith("full original model")
+    assert info["query_work"].startswith("requested ancestral response construction and recovery")
+    assert "statistical quotient/PAC work retains the full response inventory" in info["query_work"]
+    assert "global model obligations retained" in info["query_work"]
     assert info["forecasts"]["solve_units"] is None
     assert info["forecasts"]["total_seconds"] is None
 

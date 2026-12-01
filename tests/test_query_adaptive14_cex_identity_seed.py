@@ -160,16 +160,28 @@ def raw(lib, words, values, cards, *, cap=128 << 20, deadline=float('inf'),
     return result
 
 
-def assert_seed_delta(old, new, observed):
-    """The only counter difference is the independently observed seed work."""
+def assert_nonseed_counters(old, new, packed_mask_bytes=0):
+    """Exact counters except the separately specified packed-mask storage delta."""
+    excluded = {'multiplications'}
+    if packed_mask_bytes:
+        # Parsed format-3 cases use one original n-int mask rather than two.
+        # A pre-mask peak can dominate, hence the closed peak-drop interval.
+        assert old['allocations'] - new['allocations'] == 1
+        assert 0 <= old['peak_logical_bytes'] - new['peak_logical_bytes'] <= packed_mask_bytes
+        excluded.update(('allocations', 'peak_logical_bytes'))
+    assert {k: v for k, v in old.items() if k not in excluded} == {
+        k: v for k, v in new.items() if k not in excluded}
+
+
+def assert_seed_delta(old, new, observed, packed_mask_bytes=0):
+    """Independently observed seed work plus the exact declared mask saving."""
     assert old['rc'] == new['rc'] == observed['rc']
     for key in ('N', 'NE', 'NL', 'Z', 'ZM', 'reason'):
         assert old[key] == new[key] == observed[key], key
     assert old['counters'] == observed['counters']
     removed = sum(observed['seed_counts'])
     assert old['counters']['multiplications'] - new['counters']['multiplications'] == removed
-    assert {k: v for k, v in old['counters'].items() if k != 'multiplications'} == {
-        k: v for k, v in new['counters'].items() if k != 'multiplications'}
+    assert_nonseed_counters(old['counters'], new['counters'], packed_mask_bytes)
     assert new['counters']['logical_bytes_at_exit'] == 0
     return removed
 
@@ -178,7 +190,12 @@ def compare(kernels, words, values, cards, **kwargs):
     old = raw(kernels['old'], words, values, cards, **kwargs)
     new = raw(kernels['new'], words, values, cards, **kwargs)
     observed = raw(kernels['old_hooks'], words, values, cards, **kwargs)
-    assert_seed_delta(old, new, observed)
+    packed_mask_bytes = len(cards) * C.sizeof(C.c_int) if words[0] == 3 else 0
+    if packed_mask_bytes:
+        # These existing format-3 controls complete parsing; malformed and
+        # entry-refusal controls below use format 2 and retain exact storage.
+        assert old['rc'] in (0, 7)
+    assert_seed_delta(old, new, observed, packed_mask_bytes)
     return old, new, observed
 
 
@@ -318,8 +335,8 @@ def test_real_executor_return_retains_intervals_labels_and_binds_changed_kernel(
     observed = raw(seed_kernels['old_hooks'], words, values, model['cards'])
     assert old['stats']['counters'] == observed['counters']
     assert old['stats']['counters']['multiplications'] - new['stats']['counters']['multiplications'] == sum(observed['seed_counts'])
-    assert {k: v for k, v in old['stats']['counters'].items() if k != 'multiplications'} == {
-        k: v for k, v in new['stats']['counters'].items() if k != 'multiplications'}
+    assert_nonseed_counters(old['stats']['counters'], new['stats']['counters'],
+        len(model['cards']) * C.sizeof(C.c_int) if words[0] == 3 else 0)
 
 
 @pytest.mark.parametrize('value', [0.0, -0.0, 1.0, math.ldexp(1.0, -1022),

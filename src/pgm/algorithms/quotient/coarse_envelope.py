@@ -276,11 +276,11 @@ def run_executor(cmodel, order, scalar, deadline, stats_out, label):
         S = Solve(); S.order = list(order); S.stats = st
         if meta.get('zero_evidence'): S.zero = True; S.Z_lo = S.Z_hi = F(0); S.N_lo = S.N_hi = None; S.p = None; S.certificate = None; return S
         n = meta['n']; cards = meta['cards']; tot = sum(cards)
-        B.charge(len(words) * 8 + max(1, len(vals)) * 8 + tot * 8 + n * 16 + 8 + 16 + len(CX.COUNTERS) * 8 + 256, 'ctypes arrays'); kcap = hb - B.live
+        B.charge(len(words) * 8 + max(1, len(vals)) * 8 + tot * 8 + n * 16 + 8 + 16 + len(CX.COUNTERS) * 8 + CX.REASON_BYTES, 'ctypes arrays'); kcap = hb - B.live
         if kcap <= 0: raise Refused('MEMORY', 'host charges leave no kernel capacity', st)
-        W = (C.c_int64 * len(words))(*words); V = (C.c_double * max(1, len(vals)))(*vals); N = (C.c_double * tot)(); NE = (C.c_int64 * n)(); NL = (C.c_int64 * n)(); Z = (C.c_double * 1)(); ZM = (C.c_int64 * 2)(); CT = (C.c_uint64 * len(CX.COUNTERS))(); RS = C.create_string_buffer(256)
+        W = (C.c_int64 * len(words))(*words); V = (C.c_double * max(1, len(vals)))(*vals); N = (C.c_double * tot)(); NE = (C.c_int64 * n)(); NL = (C.c_int64 * n)(); Z = (C.c_double * 1)(); ZM = (C.c_int64 * 2)(); CT = (C.c_uint64 * len(CX.COUNTERS))(); RS = C.create_string_buffer(CX.REASON_BYTES)
         guard('before the kernel'); t = tnow()
-        with CX._KERNEL_LOCK: rc = lib.cex_run(W, len(words), V, len(vals), kcap, float(deadline), 0.25, N, NE, NL, Z, ZM, CT, len(CX.COUNTERS), RS, 256)
+        with CX._KERNEL_LOCK: rc = lib.cex_run(W, len(words), V, len(vals), kcap, float(deadline), 0.25, N, NE, NL, Z, ZM, CT, len(CX.COUNTERS), RS, CX.REASON_BYTES)
         st['kernel_s'] = tnow() - t; st['counters'] = {k: int(CT[i]) for i, k in enumerate(CX.COUNTERS)}; st['kernel_status'] = CX.STOPS.get(rc, 'UNKNOWN_%d' % rc); st['kernel_reason'] = RS.value.decode(errors='replace')
         if rc == 7: S.zero = True; S.Z_lo = S.Z_hi = F(0); S.N_lo = S.N_hi = None; S.p = None; S.certificate = None; return S
         if rc != 0: raise Refused(CX.STOPS.get(rc, 'FAULT'), st['kernel_reason'], st)

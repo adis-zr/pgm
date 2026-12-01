@@ -241,7 +241,7 @@ def test_native_mask_owners_unwind_on_badplan_memory_and_deadline():
     assert refused['rc'] == 2, refused['reason']
     assert refused['counters']['logical_bytes_at_exit'] == 0
     assert refused['counters']['peak_logical_bytes'] <= 1
-    # Both demand masks have been allocated before the duplicate query is read.
+    # The packed demand mask is allocated before the duplicate query is read.
     malformed = _raw(model, (0,), query_trailer=[2, 0, 0])
     assert malformed['rc'] == 4, malformed['reason']
     assert malformed['counters']['peak_logical_bytes'] > 0

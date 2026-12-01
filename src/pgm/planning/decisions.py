@@ -97,7 +97,8 @@ def _configuration(choice, problem, request):
 
 def _query_work(choice, problem, request):
     if choice["backend"] == "quotient":
-        return "full original model and output recovery; public result cropped afterward"
+        return ("requested ancestral response construction and recovery when that exact route applies; "
+                "statistical quotient/PAC work retains the full response inventory; global model obligations retained")
     if choice["backend"] == "response":
         return "requested response observers; global chain and normalization retained"
     if choice["backend"] == "block":

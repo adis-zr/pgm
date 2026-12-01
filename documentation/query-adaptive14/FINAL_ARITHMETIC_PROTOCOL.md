@@ -58,17 +58,19 @@ selected Gray-bit iteration;
 static binary-axis representation invariance and explicit-stream-only discovery;
 indexed recovery inspection with an owned compiler cutoff; two-sided recovery
 pricing, completed-hash positivity reuse and automatic-only incomparable-policy
-bypass; demanded-block recovery inventories; original-query ancestral decoder
-and normalized auxiliary construction; demand on the unsplit macro reverse
+bypass; demanded-block recovery inventories; original-query ancestral coefficient,
+decoder and normalized auxiliary construction; packed native demand flags and
+restored counter/diagnostic host payloads; demand on the unsplit macro reverse
 tape; authenticated completion-observation reconciliation; and bounded
-engine-phase diagnostic transport. The contract contains exactly 36 required
-paths: 30 modifications and six additions. Twenty-eight reviewed source blobs are
+engine-phase diagnostic transport. The contract contains exactly 39 required
+paths: 33 modifications and six additions. Thirty-one reviewed source blobs are
 pinned before freeze: support closure and its scout certificate transport, the four spectral paths, conditional
 bounds, the stream kernel and wrapper, forced-stream core discovery, CEX
 conversion and native kernel, the two stream-forecast metadata helpers, the three recovery
 integration/planning/inspection paths, the new macro-adjoint module and the six
 completion-observation paths (including the updated attempt diagnostics), plus
-ancestral response construction and its three quotient demand-transport paths.
+ancestral response construction and its three quotient demand-transport paths,
+the layered/coarse native callers and the planning decision description.
 The spectral metadata retention/copy/release
 changes carry their explicit 4096-byte charge when a construction record is
 retained; direct legacy calls preserve the original record and retained charge. Existing logarithm,
@@ -87,6 +89,18 @@ Frozen I/J outcomes and their earlier declarations remain separate. This
 amendment changes source disclosure only: none of the 24 workload definitions,
 rational truth checks, numerical comparisons or actual-counter equality rules
 is changed.
+
+The subsequent reconstruction is reviewed against K
+`76586a585bacab4c8362fc61971b073deffe2af8`. It adds the layered native caller,
+coarse native caller and planning decision description as three required
+modified paths, pins all three, and repins ancestral response construction,
+the CEX wrapper and native kernel. The coefficient reconstruction matches the
+previously reviewed V3 code/test bytes; that identity is not an executed result.
+The native storage controls are an explicitly new reconstruction. Separate
+source, mathematical and test-design reviews precede execution; the current
+clean candidate and harness must still be committed and frozen. This amendment
+changes source disclosure only and preserves every job, comparator, oracle,
+counter equality rule, deadline and original benchmark protocol.
 
 Exact identity substitution requires unchanged canonical factor axes and
 representatives, builtin integer identity state maps and canonical source row
@@ -125,6 +139,26 @@ k-based rounding labels. Later products, sums, global root and required reverse
 contexts remain. Counted floating multiply calls intentionally decrease; the
 schedule identity records this arithmetic change. This is not an equality claim
 for native operation counters or a relaxed error envelope.
+
+The later native storage repair packs requested-numerator and reverse-context
+flags into the original charged integer mask. Query parsing sets both flags;
+ancestor propagation ORs only the context flag, preserving selected consumer
+numerators. Format 2 still has no mask. K's source parsing, global forward/root
+work, arithmetic, labels, output buffers, counter ABI and cleanup remain.
+Parsed format-3 calls remove exactly one allocation, with a named peak reduction
+between zero and `n*sizeof(int)` because an earlier peak can dominate. Separate
+factorless proper-query controls have no optional cursor choice and require
+the exact original R13 cap to succeed again while retaining K's refusal there.
+No general cap-sensitive schedule or elapsed-time dominance is claimed.
+
+All three Python native callers now charge, allocate and pass the shared
+200-byte reason capacity. Historical and current native diagnostics are bounded
+by `char[200]`, preserving every produced message including a terminating NUL.
+The 29 counter words plus this buffer equal the original 22 words plus 256
+bytes: the combined payload remains 432 bytes. This restores named host-array
+admission, not a whole-process RSS bound. Independent wrapper controls observe
+actual ctypes storage, charge and FFI capacity and retain maximum-length
+diagnostics; these are separate from numerical inference controls.
 
 The earlier stream change compiles the already validated
 conditioned-side mask and visits selected Gray bits in the original ascending
@@ -261,14 +295,33 @@ arguments. Other auxiliaries do not depend on it. This identity preserves the
 complete core weight and global normalizer, including zero-mass assignments;
 normalized marginal claims still require the existing positive normalizer.
 All source/evidence/role validation, retained core factors and priors, path
-proxies, erasure scalars, full coefficient recursion and the LC executor remain.
+proxies, erasure scalars and full-model mass obligations remain.
 The executor lowers and certifies the actual selected augmented graph. Its
 order, floating arithmetic, operation counts and interval endpoints may change
 relative to an all-auxiliary solve; exact truth/enclosure validity is required,
 not bit or counter identity between those two ancestral computations.
 
+The coefficient constructor separately evaluates only the parental closure of
+requested removed alleles. Retained indicators and founder constants terminate
+the computational dependencies. Full topological validation leaves the already
+charged `indeg` dictionary zeroed; marking existing slots in reverse order and
+filtering the original forward order introduces no new key or variable-size
+container. Topological induction gives K's identical coefficients for every
+required node, with the unchanged recurrence, term/bit guards and selected
+transport. The selected augmented graph, physical order, native input and
+forecast remain identical to K when both constructors complete.
+
+Its cumulative named-container charges form a subsequence of K's corresponding
+selected charges. It cannot newly refuse a byte cap at which that construction
+completed; a proper query requiring every coefficient keeps the exact byte
+boundary. The corresponding live-term guard cannot worsen. These are counter
+properties, not process-RSS or completion guarantees. Dependency/filter work
+adds deadline polls and may cost time. Unrequested source defects, cycles,
+invalid priors and zero global mass still face the unchanged validation path.
+
 Historical None/default construction keeps the original Plan and call shape,
-without a new demand descriptor, inventory scan, charge or poll. An explicit
+without a new demand descriptor, inventory scan, charge, poll or recognizer
+closure cell. An explicit
 all-variable mask pays validation before returning to that construction; a
 proper subset owns separately admitted original-target metadata. Its forecast
 reprices the actual augmented graph and retained decoder terms with unchanged
@@ -288,6 +341,9 @@ uses separate structural metadata: its statistical inventories, stream keys,
 confidence shares, sampler, RNG and fallback scheduling remain unchanged.
 Full public-query identity is caller-verified certificate metadata; selected
 plans additionally retain their source-bound query fingerprint.
+The planning decision text now distinguishes this requested ancestral work
+from full statistical quotient/PAC inventories and global obligations; it
+changes no forecast, admission or numerical certificate.
 
 The unsplit exact macro route can bind effective query demand to physical input
 occurrences and their consumer closure. Selected separator blocks preserve the
@@ -342,21 +398,23 @@ artifact inventory invalidate the campaign.
 
 These are nonpublishing NumPy shared/exact controls. Their direct fixtures do
 not provide a bound public `QueryProblem` and retain the incumbent recovery
-path. They neither exercise the native CEX demand mask, exact conversion or
-checked identity-seed arithmetic,
+path. They neither exercise the native CEX demand mask, packed-mask/three-caller
+storage repair, exact conversion or checked identity-seed arithmetic,
 stream mask scan or invariant-update ABI, explicit-stream discovery or its
 arithmetic-forecast metadata,
 conditional algebra/fallback, two-sided owner pricing,
 positivity-scan reuse, automatic incomparable-policy preparation, demanded-block
 inventory construction or guarded support identity substitution and scout proof
-transport, target-selected ancestral decoder/auxiliary construction and its
+transport, target-selected ancestral coefficient/decoder/auxiliary construction and its
 caller transport/publication, query-selected macro adjoints, completion reconciliation
 or phase-diagnostic transport, nor establish adaptive recovery or spectral
 construction speed. Native all/subset/empty demand
 has separate real-kernel exact-oracle and operation-counter controls; public
 wiring and spectral construction have their own prospectively frozen evidence.
 Ancestral query construction has separate exact-rational, actual-native,
-original-ID adapter and unchanged-fallback-stream controls; the 24 cells do not
+coefficient visitation/charge, original-ID adapter and unchanged-fallback-stream
+controls. Native storage has separate R13/K byte-boundary, output/counter,
+refusal-cleanup and three-wrapper FFI controls. The 24 cells do not
 run that route or establish arithmetic identity after auxiliary omission.
 Do not describe the 24-cell identity result as native savings, public-query
 coverage preservation or whole-runtime equivalence. Those claims require the

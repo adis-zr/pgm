@@ -35,14 +35,17 @@ def test_all_declared_modifications_and_additions_are_bound_with_exact_operation
     config = frozen_config()
     review = h.inference_source_review(config)
     assert review['status'] == 'DECLARED_CHANGES'
-    assert len(review['differences']) == len(h.SOURCE_CHANGE_CONTRACT) == 36
-    assert Counter(rule['operation'] for rule in h.SOURCE_CHANGE_CONTRACT.values()) == {'M': 30, 'A': 6}
+    assert len(review['differences']) == len(h.SOURCE_CHANGE_CONTRACT) == 39
+    assert Counter(rule['operation'] for rule in h.SOURCE_CHANGE_CONTRACT.values()) == {'M': 33, 'A': 6}
     assert h.SOURCE_CHANGE_CONTRACT['src/pgm/algorithms/block/macro_adjoint.py']['operation'] == 'A'
     assert h.SOURCE_CHANGE_CONTRACT['src/pgm/algorithms/structural/stream_float.py']['operation'] == 'M'
     for path in ('src/pgm/algorithms/block/ancestral_response.py',
+                 'src/pgm/algorithms/block/layered_contraction.py',
+                 'src/pgm/algorithms/quotient/coarse_envelope.py',
                  'src/pgm/algorithms/quotient/pac_actions.py',
                  'src/pgm/algorithms/quotient/unified_pac_planner.py',
-                 'src/pgm/backends/quotient.py'):
+                 'src/pgm/backends/quotient.py',
+                 'src/pgm/planning/decisions.py'):
         assert h.SOURCE_CHANGE_CONTRACT[path]['operation'] == 'M'
     assert review['unchanged_files'] == 2
     assert review['scope'] == ['src/pgm/', 'pyproject.toml']
@@ -111,14 +114,16 @@ def test_declared_path_does_not_authorize_the_wrong_filesystem_operation(declare
 
 
 def test_reviewed_narrow_blobs_cannot_change_under_an_unchanged_declaration():
-    assert len(h.NARROW_SOURCE_BLOBS) == 28
+    assert len(h.NARROW_SOURCE_BLOBS) == 31
     assert set(h.NARROW_SOURCE_BLOBS) == {
         'src/pgm/algorithms/block/integrated.py',
         'src/pgm/algorithms/block/ancestral_response.py',
+        'src/pgm/algorithms/block/layered_contraction.py',
         'src/pgm/algorithms/block/macro_adjoint.py',
         'src/pgm/algorithms/block/recovery_plan.py',
         'src/pgm/algorithms/block/recovery_work.py',
         'src/pgm/algorithms/block/support_closure.py',
+        'src/pgm/algorithms/quotient/coarse_envelope.py',
         'src/pgm/algorithms/quotient/pac_actions.py',
         'src/pgm/algorithms/quotient/unified_pac_planner.py',
         'src/pgm/algorithms/response/spectral_interaction_exact.py',
@@ -134,6 +139,7 @@ def test_reviewed_narrow_blobs_cannot_change_under_an_unchanged_declaration():
         'src/pgm/backends/response.py',
         'src/pgm/backends/quotient.py',
         'src/pgm/backends/worker.py',
+        'src/pgm/planning/decisions.py',
         'src/pgm/planning/features.py',
         'src/pgm/planning/stream_cost.py',
         'src/pgm/runtime/attempts.py',

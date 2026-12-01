@@ -110,13 +110,14 @@ struct Exec {
     vec<int> rank; double deadline = 0; int stop = OK; char reason[200] = {0}; Counters C; uint64_t since_poll = 0; double dense_fill_threshold = 0.25;
     int64_t live_msg_entries = 0; int64_t cap_bytes = 0;
     // Empty on format 2: the original all-singleton arithmetic path.  Format
-    // 3 keeps immutable requested outputs separately from their reverse-context
-    // closure over actual consumers. Both masks use the charged allocator.
+    // 3 keeps the immutable requested-output bit beside its reverse-context
+    // closure bit in the original charged mask. Propagation must preserve both.
     // A context-only ancestor must propagate adjoints, but its own singleton
     // numerator is not consumed. All global forward/root work is unchanged.
-    bool selective_reverse = false; vec<int> reverse_needed, numerator_requested;
-    bool needs_reverse(int bucket) const { return !selective_reverse || reverse_needed[bucket] != 0; }
-    bool needs_numerator(int bucket) const { return !selective_reverse || numerator_requested[bucket] != 0; }
+    enum DemandFlag { REVERSE_NEEDED = 1, NUMERATOR_REQUESTED = 2 };
+    bool selective_reverse = false; vec<int> reverse_needed;
+    bool needs_reverse(int bucket) const { return !selective_reverse || (reverse_needed[bucket] & REVERSE_NEEDED) != 0; }
+    bool needs_numerator(int bucket) const { return !selective_reverse || (reverse_needed[bucket] & NUMERATOR_REQUESTED) != 0; }
     // ---------------- deadline / rounding environment
     bool check(const char* where) { ++C.polls; if (std::fegetround() != FE_TONEAREST) { stop = FPENV; std::snprintf(reason, sizeof reason, "rounding mode is not nearest at %s", where); return false; } if (now_mono() > deadline) { stop = DEADLINE; std::snprintf(reason, sizeof reason, "deadline expired at %s", where); return false; } return true; }
     bool poll(uint64_t w) { since_poll += w; if (since_poll >= 4096) { since_poll = 0; return check("poll"); } return true; }
@@ -344,7 +345,7 @@ struct Exec {
             // pass computes the ancestor closure.  This does not prune forward
             // work: every disconnected component still contributes to Z.
             for (int i = 0; i < n; ++i) {
-                for (int child : bucket_msg[i]) if (reverse_needed[child]) reverse_needed[i] = 1;
+                for (int child : bucket_msg[i]) if (reverse_needed[child] & REVERSE_NEEDED) reverse_needed[i] |= REVERSE_NEEDED;
                 if (!poll(1 + bucket_msg[i].size())) return false;
             }
         }
@@ -465,12 +466,12 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
                 int best = E.n; for (int w : r.scope) best = std::min(best, E.rank[w]); E.bucket_src[best].push_back((int)s);
             }
             if (format == 3) {
-                E.selective_reverse = true; E.reverse_needed.assign(E.n, 0); E.numerator_requested.assign(E.n, 0);
+                E.selective_reverse = true; E.reverse_needed.assign(E.n, 0);
                 int64_t nq = rd(); if (nq < 0 || nq > E.n) bad("query count");
                 for (int64_t q = 0; q < nq; ++q) {
                     int64_t v = rd(); if (v < 0 || v >= E.n) bad("query variable");
                     int bucket = E.rank[(int)v]; if (E.reverse_needed[bucket]) bad("duplicate query variable");
-                    E.reverse_needed[bucket] = 1; E.numerator_requested[bucket] = 1; if (!E.poll(1)) throw 2;
+                    E.reverse_needed[bucket] = Exec::REVERSE_NEEDED | Exec::NUMERATOR_REQUESTED; if (!E.poll(1)) throw 2;
                 }
             }
             if (vp != nvals || p != plen) bad("plan / value length mismatch");
@@ -494,5 +495,5 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
     std::strncpy(reason_out, reason, (size_t)std::max<int64_t>(0, reason_len - 1)); if (reason_len > 0) reason_out[reason_len - 1] = 0;
     return stop;
 }
-const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-query-ancestor-reverse/v1.6-dense-incremental-addressing/requested-numerators-14/checked-identity-seeds-14i"; }
+const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-query-ancestor-reverse/v1.6-dense-incremental-addressing/requested-numerators-14/checked-identity-seeds-14i/packed-demand-15"; }
 }

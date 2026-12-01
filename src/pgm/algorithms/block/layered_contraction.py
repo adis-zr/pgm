@@ -402,13 +402,13 @@ def execute(plan, model, deadline, cap_bytes, host_reserved_bytes):
         if meta.get('zero_evidence'): raise ZeroEvidence('a restricted source factor is identically zero')
         if meta['scalar_factors_cancelled'] != plan.cancelled_count: raise ExecutorRefused('BADPLAN', 'cancelled scalar count %d != recognised %d' % (meta['scalar_factors_cancelled'], plan.cancelled_count), stats)
         n = meta['n']; cards = meta['cards']; ev = meta['evidence']; tot = sum(cards)
-        arrays_bytes = len(words) * 8 + max(1, len(vals)) * 8 + tot * 8 + n * 16 + 8 + 16 + len(CX.COUNTERS) * 8 + 256; B.charge(arrays_bytes, 'ctypes plan / output arrays'); kcap = hb - B.live
+        arrays_bytes = len(words) * 8 + max(1, len(vals)) * 8 + tot * 8 + n * 16 + 8 + 16 + len(CX.COUNTERS) * 8 + CX.REASON_BYTES; B.charge(arrays_bytes, 'ctypes plan / output arrays'); kcap = hb - B.live
         if kcap <= 0: raise ExecutorRefused('MEMORY', 'host-side charges leave no kernel capacity', stats)
         stats['kernel_cap_bytes'] = kcap; stats['phase'] = 'kernel'; t = tnow(); guard('after lowering')
         W = (C.c_int64 * len(words))(*words); V = (C.c_double * max(1, len(vals)))(*vals)
-        N = (C.c_double * tot)(); NE = (C.c_int64 * n)(); NL = (C.c_int64 * n)(); Z = (C.c_double * 1)(); ZM = (C.c_int64 * 2)(); CT = (C.c_uint64 * len(CX.COUNTERS))(); RS = C.create_string_buffer(256)
+        N = (C.c_double * tot)(); NE = (C.c_int64 * n)(); NL = (C.c_int64 * n)(); Z = (C.c_double * 1)(); ZM = (C.c_int64 * 2)(); CT = (C.c_uint64 * len(CX.COUNTERS))(); RS = C.create_string_buffer(CX.REASON_BYTES)
         with CX._KERNEL_LOCK:
-            rc = lib.cex_run(W, len(words), V, len(vals), kcap, float(deadline), 0.25, N, NE, NL, Z, ZM, CT, len(CX.COUNTERS), RS, 256)
+            rc = lib.cex_run(W, len(words), V, len(vals), kcap, float(deadline), 0.25, N, NE, NL, Z, ZM, CT, len(CX.COUNTERS), RS, CX.REASON_BYTES)
         stats['kernel_s'] = tnow() - t; stats['counters'] = {k: int(CT[i]) for i, k in enumerate(CX.COUNTERS)}; stats['kernel_status'] = CX.STOPS.get(rc, 'UNKNOWN_%d' % rc); stats['kernel_reason'] = RS.value.decode(errors='replace')
         if rc == 7: raise ZeroEvidence(stats['kernel_reason'] or 'kernel zero evidence')
         if rc != 0: raise ExecutorRefused(CX.STOPS.get(rc, 'FAULT'), stats['kernel_reason'], stats)
