@@ -1043,11 +1043,18 @@ def tiled_member_derivatives(DRa, As, union, cards, scopes, want, tile_budget, d
     return outs
 
 
-def backward_derivatives(mbp, cards, deadline, release=False, tile_budget=None):
+def backward_derivatives(mbp, cards, deadline, release=False, tile_budget=None, *,
+                         target_inputs=None, plan_byte_cap=None, plan_record=None,
+                         source_binding=None, reduction_owner=None,
+                         construction_deadline=None):
     """D[id(f)] = dZ/df over f.scope for every input block table of an UNSPLIT mini-bucket pass: D(final scalars) = 1; at step (v, bucket, R): D_f = sum_{union minus scope f} D_R x prod_{g in bucket, g != f} g
     (zero-safe: prefix / suffix products, no division). Every product is range-pre-checked and every rho exact (the same lemma as the forward pass). Round 13: the step's products are
     TILED (tiled_member_derivatives, workspace <= tile_budget) and, with release=True, a message's mantissa is freed right after its CONSUMER step has used it (round 14; its only reader
     in the reverse walk), so a message's mantissa and its derivative never coexist beyond that step; the forward tables are then gone and a PAC fallback must rebuild the construction."""
+    if target_inputs is not None:
+        return _backward_derivatives_demanded(mbp, cards, deadline, release, tile_budget,
+            target_inputs, plan_byte_cap, plan_record, source_binding, reduction_owner,
+            construction_deadline)
     roots = mbp.scalars; m = len(roots)
     if any(float(r.M) == 0.0 for r in roots): raise RangeRefused('backward: a zero scalar root (Z = 0 must be reported as ZERO_EVIDENCE before any normalized publication)')
     pre = [None] * m; suf = [None] * m; acc = None
@@ -1076,7 +1083,209 @@ def backward_derivatives(mbp, cards, deadline, release=False, tile_budget=None):
             for f in bucket:
                 if id(f) not in inputs_ids and f.scope: f.M = None         # the member's only reader in the reverse walk was this step (its consumer); its derivative now carries it
         if id(R) not in inputs_ids: D.pop(id(R), None)                     # the derivative of R has no further consumer
+    if plan_record is not None:
+        plan_record.setdefault('schema', 'macro-adjoint-demand-1')
+        plan_record.setdefault('status', 'FULL_QUERY_FAST_PATH')
+        plan_record.setdefault('fingerprint', None)
+        plan_record.setdefault('metadata_bytes', 0)
+        plan_record.update(execution_counts=dict(reverse_steps=len(mbp.fwd),
+            member_adjoints=sum(len(bucket) for _, bucket, _ in mbp.fwd), root_seeds=len(roots),
+            skipped_steps=0, skipped_member_adjoints=0, completed=True),
+            execution_counts_scope='completed full reverse call; unavailable if interrupted')
     return D
+
+
+def _backward_derivatives_demanded(mbp, cards, deadline, release, tile_budget,
+                                  target_inputs, plan_byte_cap, plan_record, source_binding, reduction_owner,
+                                  construction_deadline):
+    # The ordinary all-query caller never imports or recognizes a demand plan.
+    started = tnow()
+    if started >= deadline: raise Deadline('macro_adjoint_plan')
+    from pgm.algorithms.block import macro_adjoint as MA
+    record = {} if plan_record is None else plan_record
+    record.update(schema=MA.SCHEMA, fingerprint=None, metadata_bytes=0,
+                  execution_counts=None, full_forward_retained=True,
+                  global_root_mass_retained=True)
+    if (not isinstance(target_inputs, (tuple, list, set, frozenset))
+            or len(target_inputs) > len(mbp.inputs)
+            or any(type(i) is not int or not 0 <= i < len(mbp.inputs) for i in target_inputs)):
+        raise ValueError('invalid macro target-input inventory')
+    cap = (1 << 20) if plan_byte_cap is None else plan_byte_cap
+    if type(cap) is not int or cap < 0 or cap.bit_length() > 63:
+        raise ValueError('invalid macro demand byte allowance')
+    cutoff = (started + _recovery_construction_allowance(deadline - started)
+              if construction_deadline is None else construction_deadline)
+    if (isinstance(cutoff, bool) or not isinstance(cutoff, (int, float))
+            or not math.isfinite(cutoff) or cutoff > deadline):
+        raise ValueError('macro construction cutoff must fit the owned compute deadline')
+    record.update(construction_deadline=cutoff, construction_byte_cap=cap)
+
+    def guard():
+        now = tnow()
+        if now >= deadline: raise Deadline('macro_adjoint_plan')
+        if now >= cutoff:
+            raise MA.MacroPlanRefused('CONSTRUCTION_ALLOWANCE', 'optional macro demand allowance exhausted')
+
+    plan = None
+    try:
+        guard()
+        if 1024 + 128 * len(target_inputs) > cap:
+            raise MA.MacroPlanRefused('MEMORY', 'macro input-demand normalization exceeds headroom')
+        selected = frozenset(target_inputs)
+        if len(selected) != len(target_inputs):
+            raise ValueError('macro target inputs repeat an occurrence')
+        if len(selected) == len(mbp.inputs):
+            record['status'] = 'FULL_INPUT_FAST_PATH'
+        else:
+            plan = MA.compile_demand(mbp, cards, selected, byte_cap=cap,
+                                     guard=guard, source_binding=source_binding,
+                                     reduction_owner=reduction_owner)
+            binding_visits = plan.check(mbp, cards, guard=guard, source_binding=source_binding,
+                                        reduction_owner=reduction_owner)
+            record.update(plan.record(), binding_verification_visits=binding_visits)
+        selected = None
+    except MA.MacroPlanRefused as error:
+        if error.kind not in ('MEMORY', 'CONSTRUCTION_ALLOWANCE'):
+            raise
+        plan = None
+        record.update(status='FALLBACK', refusal_kind=error.kind, reason=error.reason[:240])
+    # Failed recognizer frames have left the exception scope before fallback;
+    # no forward value has been released or changed during recognition.
+    selected = None
+    record['recognition_s'] = tnow() - started
+    if tnow() >= deadline: raise Deadline('macro_adjoint_plan')
+    if plan is None:
+        return backward_derivatives(mbp, cards, deadline, release=release, tile_budget=tile_budget,
+                                    plan_record=record)
+    counts = dict(reverse_steps=0, member_adjoints=0, root_seeds=0,
+                  skipped_steps=0, skipped_member_adjoints=0, completed=False)
+    record.update(execution_counts=counts,
+        execution_counts_scope='completed roots/members/steps; omissions at completed consumer positions; completed marks whole call')
+    roots = mbp.scalars; m = len(roots)
+    if any(float(r.M) == 0.0 for r in roots): raise RangeRefused('backward: a zero scalar root (Z = 0 must be reported as ZERO_EVIDENCE before any normalized publication)')
+    pre = [None] * m; suf = [None] * m; acc = None
+    for i in range(m): pre[i] = acc; acc = roots[i] if acc is None else ft_scalar_product([acc, roots[i]])
+    acc = None
+    for i in range(m - 1, -1, -1): suf[i] = acc; acc = roots[i] if acc is None else ft_scalar_product([acc, roots[i]])
+    D = {}; inputs_ids = {id(f) for f in mbp.inputs}
+    for i, r in enumerate(roots):
+        if i not in plan.root_indices: continue
+        parts = [x for x in (pre[i], suf[i]) if x is not None]; D[id(r)] = ft_scalar_product(parts) if parts else FT((), np.array(1.0), 0, F(0))
+        counts['root_seeds'] += 1
+    for step_index in range(len(mbp.fwd) - 1, -1, -1):
+        if tnow() >= deadline: raise Deadline('backward')
+        v, bucket, R = mbp.fwd[step_index]
+        wanted = plan.member_indices[step_index]
+        if step_index in plan.needed_steps:
+            DR = D.get(id(R))
+            if DR is None: raise ValueError('macro demand lost a required consumer derivative')
+            union = tuple(sorted(set().union(*(set(f.scope) for f in bucket)))); k = len(bucket)
+            if sum(f.R for f in bucket) + DR.R > RANGE_BUDGET: raise RangeRefused('backward product of %d tables could underflow (range bits %d > %d)' % (k + 1, sum(f.R for f in bucket) + DR.R, RANGE_BUDGET))
+            A = [f.M.reshape([cards[u] if u in f.scope else 1 for u in union]) for f in bucket]; DRa = DR.M.reshape([cards[u] if u in DR.scope else 1 for u in union])
+            outs = tiled_member_derivatives(DRa, A, union, cards, [f.scope for f in bucket], wanted, tile_budget or TILE_BUDGET, deadline)
+            for i in wanted:
+                f = bucket[i]
+                e = DR.e + sum(g.e for j, g in enumerate(bucket) if j != i); rho = comb(DR.rho, *[g.rho for j, g in enumerate(bucket) if j != i], pow1pu(k))
+                axes = tuple(ai for ai, u in enumerate(union) if u not in f.scope); nsum = prod(cards[union[ai]] for ai in axes) if axes else 1; rho = comb(rho, pow1pu(nsum - 1))
+                raw = outs.pop(i); Df = np.asarray(raw, dtype=float).reshape([cards[u] for u in f.scope]) if f.scope else np.asarray(raw, dtype=float).reshape(())
+                Df, e = _rescale(np.ascontiguousarray(Df), e); del raw
+                D[id(f)] = FT(f.scope, Df, e, rho); del Df
+                counts['member_adjoints'] += 1
+            del A, DRa, outs
+        # Even a skipped producer owns the last read position of its members.
+        # Its output may already have served as a sibling at a visited parent.
+        if release:
+            for f in bucket:
+                if id(f) not in inputs_ids and f.scope: f.M = None
+        if id(R) not in inputs_ids: D.pop(id(R), None)
+        if step_index in plan.needed_steps:
+            counts['reverse_steps'] += 1
+            counts['skipped_member_adjoints'] += len(bucket) - len(wanted)
+        else:
+            counts['skipped_steps'] += 1
+            counts['skipped_member_adjoints'] += len(bucket)
+    counts['completed'] = True
+    return D
+
+
+def _macro_backward_for_queries(mbp, blocks, blocks_int, separator, targets, cards,
+                                deadline, byte_cap, binding, query_problem, reduction_owner):
+    """One admitted optional phase: output-block selection plus tape closure."""
+    started = tnow()
+    from pgm.algorithms.block import macro_adjoint as MA
+    cutoff = started + _recovery_construction_allowance(deadline - started)
+    record = dict(schema=MA.SCHEMA, fingerprint=None, metadata_bytes=0,
+                  selection_metadata_bytes=0, construction_deadline=cutoff,
+                  construction_byte_cap=byte_cap, execution_counts=None,
+                  full_forward_retained=True, global_root_mass_retained=True)
+    selected = separator_blocks = owner_binding = None
+    # This fixed reserve owns the bounded diagnostic while the returned owner
+    # map is still live in solve. It is separate from selection/map storage,
+    # the source/query binding copy and compiler scratch; none may reuse it.
+    record_reserve = 16384
+    binding_bytes = _computation_record_bytes(binding) + (512 if query_problem is not None else 0)
+    selection_bytes = 4096 + 256 * (len(separator) + len(blocks)) + binding_bytes
+    optional_bytes = selection_bytes + record_reserve
+    record.update(record_reservation_bytes=0, owner_binding_reservation_bytes=0,
+                  optional_reservation_request_bytes=optional_bytes)
+
+    def guard():
+        now = tnow()
+        if now >= deadline: raise Deadline('macro_adjoint_selection')
+        if now >= cutoff:
+            raise MA.MacroPlanRefused('CONSTRUCTION_ALLOWANCE', 'optional macro demand allowance exhausted during selection')
+
+    refused = False
+    try:
+        guard()
+        if optional_bytes > byte_cap:
+            raise MA.MacroPlanRefused('MEMORY', 'macro output selection exceeds admitted headroom')
+        record.update(record_reservation_bytes=record_reserve,
+                      owner_binding_reservation_bytes=binding_bytes)
+        selected = set(); separator_blocks = {}
+        for x in separator:
+            guard()
+            if x in targets: separator_blocks[x] = None
+        for i, block in enumerate(blocks):
+            for x in block.scope:
+                guard()
+                if x not in separator_blocks: continue
+                best = separator_blocks[x]
+                if best is None or block.M.size < blocks[best].M.size:
+                    separator_blocks[x] = i
+        for best in separator_blocks.values():
+            guard()
+            if best is None: raise ValueError('requested separator has no physical block')
+            selected.add(best)
+        for i, block in enumerate(blocks_int):
+            for x in block.interior:
+                guard()
+                if x in targets:
+                    selected.add(i); break
+        owner_binding = dict(binding)
+        if query_problem is not None:
+            owner_binding['query_problem_sha256'] = query_problem.fingerprint
+        guard()
+    except MA.MacroPlanRefused as error:
+        refused = True
+        record.update(status='FALLBACK', refusal_kind=error.kind, reason=error.reason[:240])
+    # Failed selection locals are dropped after its exception scope and before
+    # any forward value can be released by the unchanged full reverse path.
+    if refused:
+        selected = separator_blocks = owner_binding = None
+        record['recognition_s'] = tnow() - started
+        if tnow() >= deadline: raise Deadline('macro_adjoint_selection')
+        D = backward_derivatives(mbp, cards, deadline, release=True, plan_record=record)
+        return D, None, record
+    selection_s = tnow() - started
+    record['selection_metadata_bytes'] = selection_bytes
+    D = backward_derivatives(mbp, cards, deadline, release=True, target_inputs=selected,
+        plan_byte_cap=byte_cap - optional_bytes, plan_record=record,
+        source_binding=owner_binding, reduction_owner=reduction_owner,
+        construction_deadline=cutoff)
+    record['recognition_s'] = selection_s + record.get('recognition_s', 0.0)
+    record['metadata_peak_bytes'] = optional_bytes + record.get('metadata_bytes', 0)
+    return D, separator_blocks, record
 
 
 
@@ -1212,14 +1421,25 @@ def compact_outward(lo, hi, Q=1 << 52):
     L = max(F(0), F(math.floor(lo * Q), Q)); H = min(F(1), F(-((-hi * Q).numerator // (-hi * Q).denominator), Q)); return L, H
 
 
-def executor_crosscheck(blocks_int, S, order, deadline, cap_bytes):
+def executor_crosscheck(blocks_int, S, order, deadline, cap_bytes, query_variables=None):
     """the existing certified executor (cex/newarm/cex_executor.py) on the discovered SEPARATOR model (exact rational block tables, renumbered) and the discovered elimination order;
     returns dict(status, rows (per separator variable: list of (lo, hi) Fractions) or None, stats subset)"""
     from pgm.algorithms.structural import cex_executor as NCEX
     ren = {v: i for i, v in enumerate(S)}; cards_s = [BLOCK_CARDS[v] for v in S]
+    selected = None
+    if query_variables is not None:
+        if (not isinstance(query_variables, (tuple, list, set, frozenset))
+                or any(type(v) is not int or v not in ren for v in query_variables)
+                or len(set(query_variables)) != len(query_variables)):
+            raise ValueError('invalid macro crosscheck output demand')
+        selected = [ren[v] for v in S if v in query_variables]
     model = dict(cards=cards_s, evidence={}, factors=[dict(scope=tuple(ren[v] for v in f.scope), values=[F(int(x)) for x in np.asarray(f.arr, dtype=object).reshape(-1).tolist()]) for f in blocks_int])
     t0 = tnow()
-    try: r = NCEX.execute(model, [ren[v] for v in order], deadline=deadline, cap_bytes=cap_bytes, host_reserved_bytes=NCEX.rss_bytes())     # joint budget: the executor may use only what the host's peak leaves under the cap
+    try:
+        if selected is None:
+            r = NCEX.execute(model, [ren[v] for v in order], deadline=deadline, cap_bytes=cap_bytes, host_reserved_bytes=NCEX.rss_bytes())
+        else:
+            r = NCEX.execute(model, [ren[v] for v in order], deadline=deadline, cap_bytes=cap_bytes, host_reserved_bytes=NCEX.rss_bytes(), query_variables=selected)
     except NCEX.Stop as e: return dict(status='STOP:' + str(getattr(e, 'kind', '?')), reason=str(getattr(e, 'reason', e))[:200], wall_s=tnow() - t0)
     except Exception as e: return dict(status='ERROR', reason=repr(e)[:200], wall_s=tnow() - t0)
     return dict(status=r['status'], rows=r.get('intervals'), wall_s=tnow() - t0, max_width=(r.get('stats') or {}).get('max_width_float'), kernel_s=(r.get('stats') or {}).get('kernel_s'))
@@ -1581,11 +1801,30 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 Zft = ft_scalar_product(mbp.scalars); unresolved = 0
                 if float(Zft.M) == 0.0: return finish_('ZERO_EVIDENCE')
                 if Zft.rho >= 1: raise RangeRefused('normalizer enclosure reaches zero (rho_Z = %s): deterministic ratios unresolved' % float(Zft.rho))
-                D = backward_derivatives(mbp, cards, deadline, release=True); Dblk = [D[id(fi)] for fi in mbp.inputs]; pub_exact = {}; ph['exact_backward'] = tnow() - t0
+                separator_blocks = None; macro_record_bytes = 0
+                if target_variables is None:
+                    D = backward_derivatives(mbp, cards, deadline, release=True)
+                    Dblk = [D[id(fi)] for fi in mbp.inputs]
+                else:
+                    D, separator_blocks, macro_record = _macro_backward_for_queries(
+                        mbp, blocks, live, S, target_variables, cards, deadline,
+                        min(1 << 20, max(0, USABLE - exact_peak)), binding,
+                        query_problem, closure)
+                    Dblk = [D.get(id(fi)) for fi in mbp.inputs]
+                    charge = _computation_record_bytes(macro_record)
+                    if charge <= max(0, USABLE - exact_peak):
+                        out['mechanism']['macro_adjoint'] = macro_record
+                        macro_record_bytes = charge
+                    else:
+                        out['mechanism']['macro_adjoint_record_omitted'] = True
+                    del macro_record
+                pub_exact = {}; ph['exact_backward'] = tnow() - t0
                 for x in S:
                     if not wanted(x): continue
                     if tnow() >= deadline: raise Deadline('exact_separator')
-                    bi = min((i for i, b in enumerate(blocks) if x in b.scope), key=lambda i: blocks[i].M.size); b = blocks[bi]
+                    bi = (separator_blocks[x] if separator_blocks is not None else
+                          min((i for i, b in enumerate(blocks) if x in b.scope), key=lambda i: blocks[i].M.size)); b = blocks[bi]
+                    if Dblk[bi] is None: raise ValueError('macro demand omitted a requested separator adjoint')
                     union, P, e, rho = ft_product([b, Dblk[bi]], cards); axes = tuple(ai for ai, u in enumerate(union) if u != x); nsum = prod(cards[union[ai]] for ai in axes) if axes else 1
                     Nx = P.sum(axis=axes) if axes else P; rho = comb(rho, pow1pu(nsum - 1)); Nx, e = _rescale(np.asarray(Nx, dtype=float).reshape([cards[x]]), e); Nft = FT((x,), Nx, e, rho)
                     for v in range(cards[x]):
@@ -1593,10 +1832,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         if r_ is not None and valid_publication(r_[0], r_[1], eps): pub_exact[qix[(x, v)]] = r_
                         else: unresolved += 1
                 # interior variables: ONE shared forward / backward pass per block seeded by D_b (replaces the per-variable retained elimination)
-                unrec = []; exact_program_peak = 0; exact_program_total = 0; exact_record_bytes = 0; exact_metadata_peak = 0
+                separator_blocks = None
+                unrec = []; exact_program_peak = 0; exact_program_total = 0; exact_record_bytes = macro_record_bytes; exact_metadata_peak = macro_record_bytes
                 for i, b in enumerate(blocks):
                     interior = [x for x in live[i].interior if wanted(x)]
                     if not interior: continue
+                    if Dblk[i] is None: raise ValueError('macro demand omitted a requested interior adjoint')
                     program_record = dict(executor='block_exact', block_index=i)
                     try:
                         Ns = block_numerators_exact(blockfac[i], iorder[i], Dblk[i], cards, deadline, target_variables=target_variables,
@@ -1631,7 +1872,14 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 ph['exact_route'] = tnow() - t0
                 xc = None
                 if crosscheck:
-                    BLOCK_CARDS = cards; t0 = tnow(); xc = executor_crosscheck(live, S, mbp.order, deadline, 3 * 1024 ** 3); ph['executor_crosscheck'] = tnow() - t0; dis = 0; cmp_ = 0; need = 0; missing = 0
+                    BLOCK_CARDS = cards; t0 = tnow()
+                    if target_variables is None:
+                        xc = executor_crosscheck(live, S, mbp.order, deadline, 3 * 1024 ** 3)
+                    else:
+                        check_variables = [x for x in S if any(qix[(x, v)] in pub_exact for v in range(cards[x]))]
+                        xc = executor_crosscheck(live, S, mbp.order, deadline, 3 * 1024 ** 3,
+                                                query_variables=check_variables)
+                    ph['executor_crosscheck'] = tnow() - t0; dis = 0; cmp_ = 0; need = 0; missing = 0
                     rows_ = xc.get('rows')
                     for si, x in enumerate(S):
                         for v in range(cards[x]):
