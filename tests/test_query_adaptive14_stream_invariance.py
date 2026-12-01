@@ -193,6 +193,20 @@ static uint64_t test_clock_calls=0,test_clock_stop=1;
 static double now_mono(){return ++test_clock_calls>=test_clock_stop ? 2.0 : 0.0;}
 extern "C" void test_stop_clock(uint64_t stop){test_clock_calls=0;test_clock_stop=stop;}
 '''
+DELEGATION_SHIM = r'''
+static uint64_t test_legacy_entries=0,test_legacy_entry_clock=0;
+static double test_legacy_deadline=0;
+static bool test_fail_tree_reserve=false,test_reports_failure_counts=false;
+extern "C" void test_reset_delegation(){
+ test_legacy_entries=0;test_legacy_entry_clock=0;test_legacy_deadline=0;
+ test_fail_tree_reserve=false;test_reports_failure_counts=false;
+}
+extern "C" uint64_t test_delegation_entries(){return test_legacy_entries;}
+extern "C" uint64_t test_delegation_entry_clock(){return test_legacy_entry_clock;}
+extern "C" double test_delegation_deadline(){return test_legacy_deadline;}
+extern "C" int test_delegation_reports_failures(){return test_reports_failure_counts;}
+extern "C" void test_fail_next_tree_reserve(){test_fail_tree_reserve=true;}
+'''
 SCHEDULE_FIELDS = ('comparisons','invariant','varying','omitted_updates',
                    'omitted_mults','dense_flips','sparse_flips','complete')
 
@@ -218,8 +232,22 @@ def native_pair(tmp_path_factory):
     candidate=(stream_float.BASE/'stream_kernel.cpp').read_text()
     clocked,changes=re.subn(r'static double now_mono\(\)\{[^\n]*\}',CLOCK_SHIM,candidate,count=1)
     assert changes==1, 'controlled-clock fixture must replace exactly the clock adapter'
+    observed=clocked.replace('struct Kernel {',DELEGATION_SHIM+'\nstruct Kernel {',1)
+    entry='uint64_t* ezout,uint64_t* counts,const uint8_t* selected) {\n Kernel k;'
+    assert observed.count(entry)==1
+    observed=observed.replace(entry,'''uint64_t* ezout,uint64_t* counts,const uint8_t* selected) {
+ ++test_legacy_entries;test_legacy_entry_clock=test_clock_calls;
+ test_legacy_deadline=deadline_abs;test_reports_failure_counts=ReportFailureCounts;
+ Kernel k;''',1)
+    reserve='std::vector<Tree> qt;qt.reserve(2*n);'
+    # This exact line occurs in both executors. Only its first occurrence,
+    # inside the legacy helper, receives a fault at the reserve boundary.
+    assert observed.count(reserve)==2
+    observed=observed.replace(reserve,'''std::vector<Tree> qt;
+ if(test_fail_tree_reserve){test_fail_tree_reserve=false;throw std::bad_alloc();}
+ qt.reserve(2*n);''',1)
     libraries={}
-    for label,source in [('legacy',FROZEN_CPP),('candidate',candidate),('clocked',clocked)]:
+    for label,source in [('legacy',FROZEN_CPP),('candidate',candidate),('clocked',clocked),('observed',observed)]:
         cpp=folder/(label+'.cpp');binary=folder/(label+'.so')
         cpp.write_text(source+'\n'+ROUNDING_SHIM)
         # Keep these explicit: a candidate flag change cannot silently weaken
@@ -231,8 +259,14 @@ def native_pair(tmp_path_factory):
                               capture_output=True,text=True,timeout=60)
         assert result.returncode==0,result.stderr
         libraries[label]=_configure(C.CDLL(str(binary)),label!='legacy')
-    libraries['clocked'].test_stop_clock.argtypes=[C.c_uint64]
-    libraries['clocked'].test_stop_clock.restype=None
+    for label in ('clocked','observed'):
+        libraries[label].test_stop_clock.argtypes=[C.c_uint64]
+        libraries[label].test_stop_clock.restype=None
+    observed_lib=libraries['observed']
+    for name,result in [('test_reset_delegation',None),('test_delegation_entries',C.c_uint64),
+                        ('test_delegation_entry_clock',C.c_uint64),('test_delegation_deadline',C.c_double),
+                        ('test_delegation_reports_failures',C.c_int),('test_fail_next_tree_reserve',None)]:
+        fn=getattr(observed_lib,name);fn.argtypes=[];fn.restype=result
     return libraries
 
 
@@ -459,6 +493,115 @@ def test_stopped_native_prefix_reports_actual_not_planned_savings(native_pair):
             seen_partial=True
             assert schedule['omitted_updates']<independent_schedule(m,n,values)['omitted_updates']
     assert seen_recognition_prefix and seen_partial and seen_complete
+
+
+@pytest.mark.parametrize('m,n',[(0,0),(0,3),(1,0),(3,4)])
+@pytest.mark.parametrize('selection',['all','empty','mixed'])
+def test_zero_invariance_delegates_once_with_legacy_bits_and_actual_work(native_pair,m,n,selection):
+    values=raw_values(m,n,'dense')
+    mask=None if selection=='all' else [int(selection=='mixed' and i%2==0) for i in range(m+n)]
+    legacy=native_call(native_pair['legacy'],m,n,values,mask)
+    lib=native_pair['observed'];lib.test_reset_delegation();lib.test_stop_clock(1<<60)
+    result=native_call(lib,m,n,values,mask,invariant=True,deadline=1.0)
+    assert lib.test_delegation_entries()==1
+    assert lib.test_delegation_reports_failures()==1
+    assert lib.test_delegation_deadline()==1.0
+    assert_same_arithmetic(legacy,result)
+    assert result['counts']==legacy['counts']
+    assert result['schedule']==independent_schedule(m,n,values)
+    assert result['schedule']['invariant']==result['schedule']['omitted_updates']==0
+
+
+@pytest.mark.parametrize('kind',['sparse','unary_only','constant'])
+@pytest.mark.parametrize('projected',[False,True])
+def test_real_invariance_retains_scheduler_without_legacy_delegation(native_pair,kind,projected):
+    m,n=3,4;values=raw_values(m,n,kind);mask=[1,0,0,1,0,0,1] if projected else None
+    lib=native_pair['observed'];lib.test_reset_delegation();lib.test_stop_clock(1<<60)
+    result=native_call(lib,m,n,values,mask,invariant=True,deadline=1.0)
+    expected=independent_schedule(m,n,values)
+    assert expected['invariant']>0 and expected['omitted_updates']>0
+    assert lib.test_delegation_entries()==0
+    assert result['status']==0 and result['schedule']==expected
+    legacy=native_call(native_pair['legacy'],m,n,values,mask)
+    assert_same_arithmetic(legacy,result)
+    assert legacy['counts'][2]-result['counts'][2]==expected['omitted_mults']
+    assert legacy['counts'][3]-result['counts'][3]==expected['omitted_updates']
+
+
+@pytest.mark.parametrize('projected',[False,True])
+def test_dense_delegation_deadline_prefix_keeps_clock_and_truthful_counters(native_pair,projected):
+    lib=native_pair['observed'];m,n=6,3;values=raw_values(m,n,'dense')
+    mask=[1,0,0,0,0,0,0,0,1] if projected else None
+    # Exact poll indices for this fixed geometry: outer entry, optional mask,
+    # two per recognized axis, recognition exit; delegated entry/mask, two
+    # unary-tree polls, three per pair tree, then initial configuration poll.
+    recognized=2+int(projected)+2*m
+    first_config=recognized+1+int(projected)+2+6*3+1
+    completed=first_config+(1<<m)
+    cases=[(4,0,False),(recognized,0,False),(recognized+1,0,True),
+           (first_config,0,True),(first_config+1,2,True),
+           (first_config+7,8,True),(completed,1<<m,True),(completed+1,1<<m,True)]
+    for stop,configs,recognition_complete in cases:
+        lib.test_reset_delegation();lib.test_stop_clock(stop)
+        result=native_call(lib,m,n,values,mask,invariant=True,deadline=1.0)
+        schedule=result['schedule'];counts=result['counts']
+        assert result['status']==(0 if stop==completed+1 else 2)
+        assert counts[0]==configs
+        assert schedule['complete']==int(recognition_complete)
+        assert schedule['comparisons']==schedule['varying']
+        assert schedule['invariant']==schedule['omitted_updates']==schedule['omitted_mults']==0
+        assert schedule['dense_flips']==max(configs-1,0) and schedule['sparse_flips']==0
+        assert lib.test_delegation_entries()==int(recognition_complete)
+        if not recognition_complete:
+            assert counts==[0]*len(counts)
+            assert 0<schedule['comparisons']<=m*(2*n+1)
+            continue
+        assert schedule['comparisons']==m*(2*n+1)
+        assert lib.test_delegation_entry_clock()==recognized
+        assert lib.test_delegation_deadline()==1.0
+        assert lib.test_delegation_reports_failures()==1
+        if stop==recognized+1:
+            assert counts==[0]*len(counts)
+            assert result['z']==7.25 and result['nums']==[7.25]*(m+n)
+        elif stop==first_config:
+            # Both tree kinds have eight leaves; setup completed 7*(1+6)
+            # multiplies but no configuration, transition or numerator work.
+            assert counts==[0,0,49,0]+([0,0,0] if projected else [])
+        else:
+            # Remove only the recognizer's known poll prefix. The old exported
+            # executor then stops at the identical arithmetic boundary.
+            lib.test_reset_delegation();lib.test_stop_clock(stop-recognized)
+            reference=native_call(lib,m,n,values,mask,deadline=1.0)
+            assert result['status']==reference['status']
+            assert counts==reference['counts']
+            assert bits(result['z'])==bits(reference['z']) and result['ez']==reference['ez']
+            assert list(map(bits,result['nums']))==list(map(bits,reference['nums']))
+            assert result['exps']==reference['exps']
+
+
+@pytest.mark.parametrize('projected',[False,True])
+def test_delegated_setup_allocation_failure_keeps_work_and_legacy_failure_abi(native_pair,projected):
+    lib=native_pair['observed'];m,n=3,4;values=raw_values(m,n,'dense')
+    mask=[1,0,0,1,0,0,1] if projected else None
+    for invariant in (False,True):
+        lib.test_reset_delegation();lib.test_stop_clock(1<<60);lib.test_fail_next_tree_reserve()
+        result=native_call(lib,m,n,values,mask,invariant=invariant,deadline=1.0)
+        assert result['status']==5 and lib.test_delegation_entries()==1
+        assert lib.test_delegation_reports_failures()==int(invariant)
+        assert result['z']==7.25 and result['ez']==123
+        assert result['nums']==[7.25]*(m+n) and result['exps']==[123]*(m+n)
+        if invariant:
+            # Unary tree setup really multiplied three internal nodes before
+            # the injected pair-tree reserve failure. Do not report zero work.
+            assert result['counts']==[0,0,3,0]+([0,0,0] if projected else [])
+            assert result['schedule']==independent_schedule(m,n,values,flips=0)
+        else:
+            assert result['counts']==[123]*(7 if projected else 4)
+    for invariant in (False,True):
+        lib.test_reset_delegation();lib.test_stop_clock(1)
+        result=native_call(lib,m,n,values,mask,invariant=invariant,deadline=1.0)
+        assert result['status']==2
+        assert result['counts']==([0] if invariant else [123])*(7 if projected else 4)
 
 
 def public_source(variant='positive'):

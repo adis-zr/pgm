@@ -56,22 +56,30 @@ struct Tree {
 // The legacy specialization retains its arithmetic and four-counter ABI.  A
 // query mask only projects numerator recovery; every configuration still
 // contributes to the full component normalizer and its rounding certificate.
-template<bool Projected>
+template<bool Projected,bool ReportFailureCounts=false>
 static int stream_run_impl(int m,int n,const double* phi,const double* rho,
  const double* psi,double deadline_abs,double* nums,uint64_t* exps,double* zout,
  uint64_t* ezout,uint64_t* counts,const uint8_t* selected) {
- try {
- Kernel k; k.deadline=deadline_abs; k.poll(); if(k.status)return k.status;
- if(std::fegetround()!=FE_TONEAREST || m<0 || n<0 || m>=63) return 3;
+ Kernel k; k.deadline=deadline_abs;
  uint64_t recovery_adds=0,numerator_muls=0,suffix_muls=0;
+ auto report_base=[&](){
+  counts[0]=k.configs;counts[1]=k.adds;counts[2]=k.muls;counts[3]=k.updates;
+  if constexpr(Projected){counts[4]=recovery_adds;counts[5]=numerator_muls;counts[6]=suffix_muls;}
+ };
+ // Only internal delegation requests counters on early/caught refusals. The
+ // exported legacy entrypoints retain their previous output behavior.
+ auto fail=[&](int status){if constexpr(ReportFailureCounts)report_base();return status;};
+ try {
+ k.poll(); if(k.status)return fail(k.status);
+ if(std::fegetround()!=FE_TONEAREST || m<0 || n<0 || m>=63) return fail(3);
  uint64_t selected_a=0;
  int first_b=0;
  if constexpr(Projected){
-  if(!selected)return 7;
+  if(!selected)return fail(7);
   first_b=n;
   for(int i=0;i<m+n;++i){
-   if((i&1023)==0){k.poll();if(k.status)return k.status;}
-   if(selected[i]>1)return 7;
+   if((i&1023)==0){k.poll();if(k.status)return fail(k.status);}
+   if(selected[i]>1)return fail(7);
    if(i<m && selected[i])selected_a|=uint64_t(1)<<i;
    if(i>=m && selected[i] && first_b==n)first_b=i-m;
   }
@@ -134,12 +142,11 @@ static int stream_run_impl(int m,int n,const double* phi,const double* rho,
   ++k.configs;
  }
  k.poll();
- counts[0]=k.configs;counts[1]=k.adds;counts[2]=k.muls;counts[3]=k.updates;
- if constexpr(Projected){counts[4]=recovery_adds;counts[5]=numerator_muls;counts[6]=suffix_muls;}
+ report_base();
  *zout=Z.x;*ezout=Z.e;
  for(int i=0;i<m+n;++i){nums[i]=N[i].x;exps[i]=N[i].e;}
  return k.status;
- }catch(const std::bad_alloc&){return 5;}catch(...){return 6;}
+ }catch(const std::bad_alloc&){return fail(5);}catch(...){return fail(6);}
 }
 
 extern "C" int stream_run(int m,int n,const double* phi,const double* rho,
@@ -235,6 +242,20 @@ static int stream_run_invariant_impl(int m,int n,const double* phi,const double*
    }
   }
   offsets[m]=pair_ids.size();k.poll();if(k.status){report();return k.status;}extra[7]=1;
+  if(extra[1]==0){
+   // Completed recognition proves that no tree update can be omitted. Keep
+   // its charged metadata and diagnostics, but use the existing dense loop
+   // without per-transition schedule lookups or zero-omission accounting.
+   int status=stream_run_impl<Projected,true>(m,n,phi,rho,psi,deadline_abs,
+                                            nums,exps,zout,ezout,counts,selected);
+   // Each entered legacy transition reaches ++configs, even after a poll
+   // marks a refusal; the loop has no allocation/throw sites. Pre-loop stops
+   // have zero configurations. These are actual handled flips, not a plan.
+   extra[5]=counts[0]?counts[0]-1:0;
+   for(size_t i=0;i<8;++i)counts[(Projected?7:4)+i]=extra[i];
+   // Outer report() would overwrite the delegated arithmetic with zeros.
+   return status;
+  }
   std::vector<double> leaves(std::max(1,m),1.0);
   for(int i=0;i<m;++i)leaves[i]=phi[2*i];
   Tree ut(leaves,&k);std::vector<Tree> qt;qt.reserve(2*n);
