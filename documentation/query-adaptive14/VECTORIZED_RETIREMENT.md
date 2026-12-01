@@ -9,7 +9,7 @@ this alone explains or repairs the end-to-end losses. See
 
 `Certificate(..., retirement_kernel='vectorized')` retains the original
 unmasked NumPy arithmetic on full `(B, original K)` matrices during partial
-retirement, then commit the resulting K-sized increments only to live histories.
+retirement, then commits the resulting K-sized increments only to live histories.
 The vectorized path is now the default; explicit `retirement_kernel='masked'`
 remains available for controlled comparison. Both use unchanged full-width
 reductions, global weights/moments, betting schedule, original risk/K, sampler,
