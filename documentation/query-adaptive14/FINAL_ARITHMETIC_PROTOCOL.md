@@ -52,11 +52,14 @@ validated worker publication projection; live-coordinate and stopped-response
 retirement; structural compute/return allocation; bound shared recovery
 planning and its explicit work heuristic; the post-GAC fixed-point redundant-pass
 repair; the separately reviewed spectral constructor selector; discarded initial
-conditional-extrema storage; selected Gray-bit iteration; and authenticated
+conditional-extrema storage; exact reciprocal initial odds and bounded bit-refusal
+fallback; redundant exact-conversion elimination; selected Gray-bit iteration;
+indexed recovery inspection with an owned compiler cutoff; and authenticated
 completion-observation reconciliation. The contract contains exactly 27 required
-paths: 22 modifications and five additions. Thirteen narrowly reviewed source
+paths: 22 modifications and five additions. Seventeen reviewed source
 blobs are pinned before freeze: support closure, the four spectral paths,
-conditional bounds, the stream kernel and the six completion-observation paths.
+conditional bounds, the stream kernel, CEX conversion, the three recovery
+integration/planning/inspection paths and the six completion-observation paths.
 The spectral metadata retention/copy/release
 changes carry their explicit 4096-byte charge when a construction record is
 retained; direct legacy calls preserve the original record and retained charge. Existing logarithm,
@@ -65,13 +68,38 @@ because a construction selector is being connected. All other theorem,
 certificate, support, rank, sampling and rate definitions stay protected by
 the exact source closure.
 
-The conditional change omits initial extrema matrices and their storage charges,
-while retaining every exact rational operation; ordinary propagation still
-collects the extrema. The stream change compiles the already validated
+The initial conditional path omits discarded per-neighbor extrema, reuses exact
+reciprocal odds, and directly normalizes isolated unary rows only after the
+existing global support admission. Completed rational endpoints are unchanged;
+the exact operation sequence and intermediate resource use intentionally differ.
+A BITS-only refusal may try the previous construction once after releasing the
+failed helper's live arena. Trial operations, polls and peak charges remain;
+MEMORY and DEADLINE do not retry. All original caps and transactional row commits
+remain. Ordinary neighbor propagation still collects and uses full extrema.
+
+The CEX conversion change replaces rational powers in the positive floor-log2
+test with exact integer comparisons, reuses the input rational when its shift
+is zero, and constructs the converted float's exact rational value once.
+It preserves binary64 values, rounding labels and all exact range/envelope
+checks. It adds no source-value cache and does not remove duplicate source
+occurrences. The stream change compiles the already validated
 conditioned-side mask and visits selected Gray bits in the original ascending
 order. Existing requested numerator values, floating operation counters, global
 mass work, independent-side suffix work and the native ABI are unchanged. It
 removes index/mask scans; it is not a new claim of numerator arithmetic savings.
+
+Recovery inspection preserves occurrence multiplicity, operand order, all
+primary/auxiliary physical counts and the pre-removal replay peak formula.
+Its `recovery-scope-work-2` admission policy explicitly separates raw snapshot
+references and canonical scope work: each has a 65,536-item cap, with a combined
+maximum of 131,072. This is a prospective admission change, not the previous
+single-cap rule. Temporary legacy and shared inspection indexes are reserved
+before construction and released after success or refusal. Shared inspection
+also charges the full global cardinality map even for a smaller local tape.
+The recovery owner passes its existing absolute compiler cutoff without taking
+another remaining-time/10 slice; callers without that explicit cutoff retain
+the historical local allowance. No request/publication deadline is extended.
+Bounded typed compiler refusals remain available in diagnostics.
 
 Completion reconciliation requires an invocation-bound worker stamp, the
 supervisor's natural owned-work closure receipt, unchanged source/query and
@@ -94,8 +122,9 @@ artifact inventory invalidate the campaign.
 
 These are nonpublishing NumPy shared/exact controls. Their direct fixtures do
 not provide a bound public `QueryProblem` and retain the incumbent recovery
-path. They neither exercise the native CEX demand mask, stream mask scan,
-conditional storage optimization or completion reconciliation nor establish the
+path. They neither exercise the native CEX demand mask or exact conversion,
+stream mask scan, conditional algebra/fallback, indexed owner preparation or
+completion reconciliation nor establish the
 adaptive recovery or spectral default's speed. Native all/subset/empty demand
 has separate real-kernel exact-oracle and operation-counter controls; public
 wiring and spectral construction have their own prospectively frozen evidence.

@@ -104,10 +104,14 @@ def test_declared_path_does_not_authorize_the_wrong_filesystem_operation(declare
 
 def test_reviewed_narrow_blobs_cannot_change_under_an_unchanged_declaration():
     assert set(h.NARROW_SOURCE_BLOBS) == {
+        'src/pgm/algorithms/block/integrated.py',
+        'src/pgm/algorithms/block/recovery_plan.py',
+        'src/pgm/algorithms/block/recovery_work.py',
         'src/pgm/algorithms/block/support_closure.py',
         'src/pgm/algorithms/response/spectral_interaction_exact.py',
         'src/pgm/algorithms/response/spectral_witness.py',
         'src/pgm/algorithms/response/spectral_heatbath_run.py',
+        'src/pgm/algorithms/structural/cex_executor.py',
         'src/pgm/algorithms/structural/conditional_bounds.py',
         'src/pgm/algorithms/structural/stream_kernel.cpp',
         'src/pgm/backends/response.py',
