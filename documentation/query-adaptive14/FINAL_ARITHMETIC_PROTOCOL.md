@@ -58,15 +58,17 @@ selected Gray-bit iteration;
 static binary-axis representation invariance and explicit-stream-only discovery;
 indexed recovery inspection with an owned compiler cutoff; two-sided recovery
 pricing, completed-hash positivity reuse and automatic-only incomparable-policy
-bypass; demanded-block recovery inventories; demand on the unsplit macro
-reverse tape; authenticated completion-observation reconciliation; and bounded
-engine-phase diagnostic transport. The contract contains exactly 32 required
-paths: 26 modifications and six additions. Twenty-four reviewed source blobs are
+bypass; demanded-block recovery inventories; original-query ancestral decoder
+and normalized auxiliary construction; demand on the unsplit macro reverse
+tape; authenticated completion-observation reconciliation; and bounded
+engine-phase diagnostic transport. The contract contains exactly 36 required
+paths: 30 modifications and six additions. Twenty-eight reviewed source blobs are
 pinned before freeze: support closure and its scout certificate transport, the four spectral paths, conditional
 bounds, the stream kernel and wrapper, forced-stream core discovery, CEX
 conversion and native kernel, the two stream-forecast metadata helpers, the three recovery
 integration/planning/inspection paths, the new macro-adjoint module and the six
-completion-observation paths (including the updated attempt diagnostics).
+completion-observation paths (including the updated attempt diagnostics), plus
+ancestral response construction and its three quotient demand-transport paths.
 The spectral metadata retention/copy/release
 changes carry their explicit 4096-byte charge when a construction record is
 retained; direct legacy calls preserve the original record and retained charge. Existing logarithm,
@@ -75,12 +77,16 @@ because a construction selector is being connected. All other theorem,
 certificate, support, rank, sampling and rate definitions stay protected by
 the exact source closure.
 
-The J source amendment is reviewed at production commit
-`1bbd0f1cccfc0e8ecb163e983faaab2f84ba5771`; freezing still requires the actual
-explicit clean candidate commit and exact source pins. Frozen I outcomes and
-their earlier declaration remain separate. This amendment changes source
-disclosure only: none of the 24 workload definitions, rational truth checks,
-numerical comparisons or actual-counter equality rules is changed.
+The J source amendment was reviewed at production commit
+`1bbd0f1cccfc0e8ecb163e983faaab2f84ba5771`. The K amendment is reviewed at
+`69deda659c25115ad630292c13bcda43c98d4fd4`: it adds four modified paths to the
+declaration (ancestral_response, pac_actions, unified_pac_planner and the quotient
+adapter) and repins the already-declared integrated caller. Freezing still
+requires the actual explicit clean candidate commit and exact source pins.
+Frozen I/J outcomes and their earlier declarations remain separate. This
+amendment changes source disclosure only: none of the 24 workload definitions,
+rational truth checks, numerical comparisons or actual-counter equality rules
+is changed.
 
 Exact identity substitution requires unchanged canonical factor axes and
 representatives, builtin integer identity state maps and canonical source row
@@ -247,6 +253,42 @@ decreases from all live blocks times all factors to demanded blocks times all
 factors, with an added bounded interior-demand scan. This is no new source
 support claim, lower admission estimate or elapsed-time guarantee.
 
+The ancestral constructor now uses a proper original-variable query subset to
+select transported decoders and their required Boolean auxiliary keys. Each
+omitted auxiliary is a fresh, unobserved variable appearing in exactly one
+deterministic factor, with sum one for every assignment of its retained-core
+arguments. Other auxiliaries do not depend on it. This identity preserves the
+complete core weight and global normalizer, including zero-mass assignments;
+normalized marginal claims still require the existing positive normalizer.
+All source/evidence/role validation, retained core factors and priors, path
+proxies, erasure scalars, full coefficient recursion and the LC executor remain.
+The executor lowers and certifies the actual selected augmented graph. Its
+order, floating arithmetic, operation counts and interval endpoints may change
+relative to an all-auxiliary solve; exact truth/enclosure validity is required,
+not bit or counter identity between those two ancestral computations.
+
+Historical None/default construction keeps the original Plan and call shape,
+without a new demand descriptor, inventory scan, charge or poll. An explicit
+all-variable mask pays validation before returning to that construction; a
+proper subset owns separately admitted original-target metadata. Its forecast
+reprices the actual augmented graph and retained decoder terms with unchanged
+methods/rates. The original 1200-byte-per-coordinate output-row reservation
+remains: selected decode rows and omitted unknown placeholders are reported
+separately at that same rate. No greedy-order, memory-dominance or elapsed-time
+guarantee follows from omitting auxiliary sources.
+
+Both ancestral callers bind original IDs to the checked source/query context,
+never closure-renumbered IDs, and require every state of every selected
+variable before publication. Original raw coordinate indices, K and unknown
+placeholders remain; a completed subset does not receive a full-inventory
+guarantee. The unchanged public validator determines requested completeness
+after full raw validation. Empty output demand still executes the complete
+retained core and requires genuine positive global mass. Quotient transport
+uses separate structural metadata: its statistical inventories, stream keys,
+confidence shares, sampler, RNG and fallback scheduling remain unchanged.
+Full public-query identity is caller-verified certificate metadata; selected
+plans additionally retain their source-bound query fingerprint.
+
 The unsplit exact macro route can bind effective query demand to physical input
 occurrences and their consumer closure. Selected separator blocks preserve the
 existing minimum-table-size choice and first-index tie. Every original forward
@@ -307,11 +349,15 @@ arithmetic-forecast metadata,
 conditional algebra/fallback, two-sided owner pricing,
 positivity-scan reuse, automatic incomparable-policy preparation, demanded-block
 inventory construction or guarded support identity substitution and scout proof
-transport, query-selected macro adjoints, completion reconciliation
+transport, target-selected ancestral decoder/auxiliary construction and its
+caller transport/publication, query-selected macro adjoints, completion reconciliation
 or phase-diagnostic transport, nor establish adaptive recovery or spectral
 construction speed. Native all/subset/empty demand
 has separate real-kernel exact-oracle and operation-counter controls; public
 wiring and spectral construction have their own prospectively frozen evidence.
+Ancestral query construction has separate exact-rational, actual-native,
+original-ID adapter and unchanged-fallback-stream controls; the 24 cells do not
+run that route or establish arithmetic identity after auxiliary omission.
 Do not describe the 24-cell identity result as native savings, public-query
 coverage preservation or whole-runtime equivalence. Those claims require the
 unchanged 1210-cell external and 288-cell dense final comparisons, with every
