@@ -53,16 +53,17 @@ retirement; structural compute/return allocation; bound shared recovery
 planning and its explicit work heuristic; the post-GAC fixed-point redundant-pass
 repair; the separately reviewed spectral constructor selector; discarded initial
 conditional-extrema storage; exact reciprocal initial odds and bounded bit-refusal
-fallback; redundant exact-conversion elimination; selected Gray-bit iteration;
+fallback; redundant exact-conversion elimination and checked native identity seeds;
+selected Gray-bit iteration;
 static binary-axis representation invariance and explicit-stream-only discovery;
 indexed recovery inspection with an owned compiler cutoff; two-sided recovery
 pricing and completed-hash positivity reuse; demand on the unsplit macro
 reverse tape; authenticated completion-observation reconciliation; and bounded
-engine-phase diagnostic transport. The contract contains exactly 29 required
-paths: 23 modifications and six additions. Twenty reviewed source blobs are
+engine-phase diagnostic transport. The contract contains exactly 31 required
+paths: 25 modifications and six additions. Twenty-three reviewed source blobs are
 pinned before freeze: support closure, the four spectral paths, conditional
 bounds, the stream kernel and wrapper, forced-stream core discovery, CEX
-conversion, the three recovery
+conversion and native kernel, the two stream-forecast metadata helpers, the three recovery
 integration/planning/inspection paths, the new macro-adjoint module and the six
 completion-observation paths (including the updated attempt diagnostics).
 The spectral metadata retention/copy/release
@@ -87,7 +88,18 @@ test with exact integer comparisons, reuses the input rational when its shift
 is zero, and constructs the converted float's exact rational value once.
 It preserves binary64 values, rounding labels and all exact range/envelope
 checks. It adds no source-value cache and does not remove duplicate source
-occurrences. The earlier stream change compiles the already validated
+occurrences.
+
+The native CEX kernel separately removes the first identity multiplication in
+forward row products and reverse prefix/suffix products. Checked copies retain
+the same source occurrence order and exact-zero short-circuit behavior, canonical
+positive zero, normal-range/finiteness refusal, and original conservative
+k-based rounding labels. Later products, sums, global root and required reverse
+contexts remain. Counted floating multiply calls intentionally decrease; the
+schedule identity records this arithmetic change. This is not an equality claim
+for native operation counters or a relaxed error envelope.
+
+The earlier stream change compiles the already validated
 conditioned-side mask and visits selected Gray bits in the original ascending
 order, removing index/mask scans without changing that path's floating operation
 counters. The entire resulting legacy four/seven-counter native source prefix
@@ -123,6 +135,17 @@ geometry searches are omitted. General automatic/DAG/support discovery and all
 source validation, fallback, mass, decoding and output verification remain
 unchanged. This is an explicit-route planning change, not a lower forecast or
 an unpriced minimum-among-methods claim.
+
+The stream scheduling helper keeps every original number, formula, work rate
+and admission decision. Its totals are exact legacy add/mul counts; static leaf
+invariance can make actual adaptive arithmetic smaller. Scope metadata states
+that these are arithmetic-only upper bounds, excluding input preparation,
+invariance recognition, bookkeeping, allocation, branches and polls. Recognition
+still runs within the execution deadline. Optional schedule storage is separately
+admitted with legacy fallback. Neither the counts nor their unchanged scheduling
+ratio bound whole work or elapsed seconds. Controls retain exact equality against
+explicit legacy execution and independently reconcile adaptive operations plus
+omitted tree multiplications on the same component/query masks.
 
 Recovery inspection preserves occurrence multiplicity, operand order, all
 primary/auxiliary physical counts and the pre-removal replay peak formula.
@@ -195,7 +218,11 @@ and pre-admitted metadata headroom. The bounded diagnostic has its own 16-KiB
 reservation, separate from the owner map, source/query binding copy and compiler
 scratch. Local allowance/memory refusal falls back before releasing forward
 values; malformed binding and global expiry remain failures. Full-query direct
-calls retain the old reverse path. A missing derivative is never a zero answer.
+calls retain the old reverse path. Private calls without a checked shared
+QueryProblem also take the old reverse path before optional binding or metadata
+allocation, even if they supply a subset and diagnostic binding text. Bound
+public calls retain the selected macro path. A missing derivative is never a
+zero answer.
 These repairs make no whole-cost, memory-dominance or elapsed-time claim.
 
 Completion reconciliation requires an invocation-bound worker stamp, the
@@ -226,8 +253,10 @@ artifact inventory invalidate the campaign.
 
 These are nonpublishing NumPy shared/exact controls. Their direct fixtures do
 not provide a bound public `QueryProblem` and retain the incumbent recovery
-path. They neither exercise the native CEX demand mask or exact conversion,
-stream mask scan or invariant-update ABI, explicit-stream discovery,
+path. They neither exercise the native CEX demand mask, exact conversion or
+checked identity-seed arithmetic,
+stream mask scan or invariant-update ABI, explicit-stream discovery or its
+arithmetic-forecast metadata,
 conditional algebra/fallback, two-sided owner pricing,
 positivity-scan reuse, query-selected macro adjoints, completion reconciliation
 or phase-diagnostic transport, nor establish adaptive recovery or spectral
