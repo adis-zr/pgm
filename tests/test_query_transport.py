@@ -69,11 +69,12 @@ def test_single_coordinate_keeps_other_states_unknown_in_worker_simplex(tmp_path
 
     result, bound = _run_worker(tmp_path, monkeypatch, '[[1,0]]', backend)
     assert seen == [((1, 0),)]
-    assert result['outcome'] == 'PARTIAL' and result['published'] == 1
-    assert result['K'] == len(bound.inventory) == 5
-    assert [(r['variable'], r['state']) for r in result['answers']] == bound.inventory
+    assert result['outcome'] == 'COMPLETE' and result['published'] == 1
+    assert result['K'] == 1
+    assert result['publication_projection']['validated_inventory_count'] == len(bound.inventory) == 5
+    assert [(r['variable'], r['state']) for r in result['answers']] == [(1, 0)]
     assert result['answers'][0]['point'] == '1/3'
-    assert all(r['guarantee'] == 'NOT_PUBLISHED' for r in result['answers'][1:])
+    assert result['publication_projection']['omitted_states'] == 'unknown, not zero'
 
 
 @pytest.mark.parametrize(('raw', 'expected'), [(None, None), ('[]', ()), ('[[0,0],[0,1]]', ((0, 0), (0, 1)))])
@@ -89,7 +90,7 @@ def test_default_empty_and_observed_queries_reach_backend_without_shortcut(tmp_p
     assert seen == [expected]
     assert result['outcome'] == 'ZERO_EVIDENCE'
     assert result['positive_mass_witness'] is False and result['published'] == 0
-    assert len(result['answers']) == len(bound.inventory)
+    assert len(result['answers']) == (len(bound.inventory) if raw is None else 0)
 
 
 @pytest.mark.parametrize('raw', [
@@ -116,11 +117,12 @@ def test_query_transport_does_not_make_a_missing_mass_witness_publishable(tmp_pa
     assert 'positive-mass witness' in result['mechanism']['adapter_refusal']['reason']
 
 
-def test_query_worker_expiry_keeps_full_inventory_without_published_rows(tmp_path, monkeypatch):
+def test_query_worker_expiry_keeps_requested_inventory_without_published_rows(tmp_path, monkeypatch):
     def backend(bound, context):
         raise worker.AdapterRefused('DEADLINE', 'query-aware work deadline reached')
 
     result, bound = _run_worker(tmp_path, monkeypatch, '[[1,0]]', backend)
     assert result['outcome'] == 'DEADLINE' and result['published'] == 0
-    assert result['K'] == len(bound.inventory)
+    assert result['K'] == 1
+    assert [(r['variable'], r['state']) for r in result['answers']] == [(1, 0)]
     assert all(r['guarantee'] == 'NOT_PUBLISHED' for r in result['answers'])

@@ -302,6 +302,7 @@ def run_attempt(choice, request, deadline, directory, number):
                           guarantee=staged.get("guarantee"), mechanism=staged.get("mechanism"),
                           worker_problem=(staged.get("query_problem") or {}).get("fingerprint"),
                           worker_delta=staged.get("delta"),
+                          worker_publication_projection=staged.get("publication_projection"),
                           worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"))
             candidate = staged
     except (OSError, ValueError, subprocess.SubprocessError) as e:

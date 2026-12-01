@@ -1,8 +1,9 @@
 """Raw-ABI differential controls: addressing may change; certified arithmetic may not.
 
 This development test builds strict-FP libraries only when executed. A prebuilt
-pinned reference may be supplied as PGM_CURSOR_BASELINE_LIBRARY. Production
-counters and ABI are unchanged; the third library enables test-only path hooks.
+pinned reference may be supplied as PGM_CURSOR_BASELINE_LIBRARY. The original
+counter ABI remains a prefix; later demand counters are checked separately.
+The third library enables test-only path hooks.
 """
 import ctypes as C
 from fractions import Fraction as F
@@ -20,6 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'src/pgm/algorithms/structural/cex_kernel.cpp'
 BASELINE = 'a862f8e25ce214f5dbbe66b457e15a349c9004c1'
 BASELINE_SHA = '612239cd982332d60f35ab7ed677d63ce0aca4fcf2aeb3152105dcde960bc104'
+LEGACY_COUNTERS = ('forward_rows', 'reverse_rows', 'multiplications', 'additions',
+    'join_index_rows', 'join_probes', 'join_rows_generated', 'dense_rows', 'sparse_rows',
+    'rescale_entries', 'polls', 'messages_entries', 'contexts_entries', 'max_label',
+    'buckets_dense', 'buckets_sparse', 'source_values_converted', 'peak_logical_bytes',
+    'logical_bytes_at_exit', 'peak_join_rows', 'max_live_message_entries', 'allocations')
 
 
 def configure(path):
@@ -90,6 +96,7 @@ extern "C" int cursor_expire_during_setup() {
 
 def raw(lib, words, values, cards, cap=1 << 26, deadline=float('inf'), output_size=None):
     from pgm.algorithms.structural.cex_executor import COUNTERS
+    assert COUNTERS[:len(LEGACY_COUNTERS)] == LEGACY_COUNTERS
     w = (C.c_int64 * len(words))(*words)
     v = (C.c_double * max(1, len(values)))(*values)
     n = (C.c_double * (sum(cards) if output_size is None else output_size))()
@@ -111,8 +118,12 @@ def assert_same(reference, candidate):
     # Polls and capacity/allocation counts may change; all arithmetic, labels,
     # row counts, source conversions and support-join work must stay identical.
     excluded = {'polls', 'peak_logical_bytes', 'allocations'}
-    assert {k:v for k,v in candidate['counters'].items() if k not in excluded} == {
-        k:v for k,v in reference['counters'].items() if k not in excluded}
+    # v1.4 exports exactly these 22 counters. Keep every original comparison;
+    # zero-filled trailing slots are absent data, not baseline demand counts.
+    # All appended counters have independent real-kernel controls in
+    # test_query_adaptive14_native_demand.py.
+    assert {k:candidate['counters'][k] for k in LEGACY_COUNTERS if k not in excluded} == {
+        k:reference['counters'][k] for k in LEGACY_COUNTERS if k not in excluded}
     assert candidate['counters']['logical_bytes_at_exit'] == 0
 
 

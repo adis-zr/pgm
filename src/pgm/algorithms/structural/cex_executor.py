@@ -43,7 +43,11 @@ FLAGS = ['-std=c++17', '-O2', '-ffp-model=strict', '-ffp-contract=off', '-fno-fa
 U = F(1, 2 ** 53); A = 1 - U; PLAN_FORMAT = 2
 QUERY_PLAN_FORMAT = 3
 STOPS = {0: 'OK', 1: 'DEADLINE', 2: 'MEMORY', 3: 'RANGE', 4: 'BADPLAN', 5: 'FPENV', 6: 'FAULT', 7: 'ZERO_EVIDENCE', 8: 'REPRESENTATION'}
-COUNTERS = ('forward_rows', 'reverse_rows', 'multiplications', 'additions', 'join_index_rows', 'join_probes', 'join_rows_generated', 'dense_rows', 'sparse_rows', 'rescale_entries', 'polls', 'messages_entries', 'contexts_entries', 'max_label', 'buckets_dense', 'buckets_sparse', 'source_values_converted', 'peak_logical_bytes', 'logical_bytes_at_exit', 'peak_join_rows', 'max_live_message_entries', 'allocations')
+# Append-only ABI: numerator rows are demanded bag visits, while numerator
+# multiplications/additions count actual floating operations. The omitted-mul
+# count records nonzero-operand products the old path would have attempted;
+# it is not a wall-time estimate or a claim about omitted additions.
+COUNTERS = ('forward_rows', 'reverse_rows', 'multiplications', 'additions', 'join_index_rows', 'join_probes', 'join_rows_generated', 'dense_rows', 'sparse_rows', 'rescale_entries', 'polls', 'messages_entries', 'contexts_entries', 'max_label', 'buckets_dense', 'buckets_sparse', 'source_values_converted', 'peak_logical_bytes', 'logical_bytes_at_exit', 'peak_join_rows', 'max_live_message_entries', 'allocations', 'numerator_buckets', 'context_only_buckets', 'numerator_rows', 'context_only_rows', 'numerator_multiplications', 'numerator_additions', 'omitted_numerator_multiplications')
 NUMERICAL_STOPS = ('RANGE', 'WIDTH', 'FPENV')            # the caller may run the exact reference on the same plan after these
 RESOURCE_STOPS = ('DEADLINE', 'MEMORY', 'REPRESENTATION')  # final for this attempt
 

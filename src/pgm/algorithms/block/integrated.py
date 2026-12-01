@@ -758,29 +758,110 @@ class Certificate:
     def __init__(self, K, alpha, eps_num, eps, schedule):
         self.K = K; self.alpha = alpha; self.log_term = 2.0 * math.log(2.0 / alpha); self.eps_num = eps_num; self.eps = eps; self.schedule = schedule; self.t = 0; self.lam_max = 0.9
         z = lambda: np.zeros(K); self.SA = z(); self.SB = 0.0; self.SXX = 0.0; self.SXXf = z(); self.SXXff = z(); self.A = z(); self.B = z(); self.Lam = z(); self.Psi = z(); self.P = z(); self.Q = z(); self.Qabs = z(); self.R = z()
-    def variance(self):
+        self._live = None; self.retired_at = None; self.retired_count = 0
+        self.retirement_metadata_bytes = 0; self.first_retirement_draws = None; self.last_retirement_draws = None
+        self.coordinate_updates = 0; self.coordinate_updates_skipped = 0; self.full_width_reduction_entries = 0
+    @staticmethod
+    def retirement_bytes(K):
+        # Mask + int64 stop prefixes, object headers and current-vector/mask
+        # scratch. This is an owned-object estimate, not a process RSS bound.
+        return 2048 + 64 * K
+    def enable_retirement(self, byte_cap):
+        """Admit optional bookkeeping before sampling; no cap/batch/cache change."""
+        if self.t or self._live is not None: raise ValueError('retirement admission must precede sampling')
+        charge = self.retirement_bytes(self.K)
+        if type(byte_cap) is not int or byte_cap < charge: return False
+        try:
+            live = np.ones(self.K, dtype=bool); stopped = np.full(self.K, -1, dtype=np.int64)
+        except MemoryError:
+            return False
+        self._live = live; self.retired_at = stopped; self.retirement_metadata_bytes = charge
+        return True
+    def retire(self, j):
+        """Freeze a caller-validated first publication at this complete prefix."""
+        if type(j) is not int or not 0 <= j < self.K: raise ValueError('invalid retirement coordinate')
+        if self._live is None: return False
+        if self.t <= 0: raise ValueError('retirement requires a complete sampled prefix')
+        if not self._live[j]: return False
+        self._live[j] = False; self.retired_at[j] = self.t; self.retired_count += 1
+        if self.first_retirement_draws is None: self.first_retirement_draws = self.t
+        self.last_retirement_draws = self.t
+        return True
+    def has_live(self, start, count):
+        return not self.retired_count or bool(self._live[start:start + count].any())
+    def _variance(self):
         t = max(1, self.t); mhat = np.where(self.SB > 0, np.clip(self.SA / max(self.SB, 1e-300), 0.0, 1.0), 0.5)
         mean = (self.SA - mhat * self.SB) / t; var = (self.SXXff - 2 * mhat * self.SXXf + mhat * mhat * self.SXX) / t - mean * mean
         return np.maximum(var, 1e-14), mhat
-    def lam(self):
+    def variance(self):
+        var, mean = self._variance()
+        if getattr(self, 'retired_count', 0):
+            return np.where(self._live, var, np.nan), np.where(self._live, mean, np.nan)
+        return var, mean
+    def _lam(self):
         if self.t < 2: return np.full(self.K, 0.25)
-        var, _ = self.variance()
+        var, _ = self._variance()
         if self.schedule == 'targeted':
             EX = max(self.SB / self.t, 1e-300); g = 2 * EX * self.eps; return np.clip(g / (var + g), 1e-4, self.lam_max)
         return np.clip(np.sqrt(self.log_term / (var * self.t * math.log(self.t + 1.0))), 1e-4, self.lam_max)
+    def lam(self):
+        result = self._lam()
+        return np.where(self._live, result, np.nan) if getattr(self, 'retired_count', 0) else result
     def update_batch(self, X, f):
-        B = X.shape[0]; lam = self.lam(); psi = (-np.log1p(-lam) - lam) / 4.0; t1 = self.t + 1
-        Xf = X[:, None] * f; a = Xf - (self.SA / t1)[None, :]; b = (X - self.SB / t1)[:, None]
-        self.A += lam * Xf.sum(axis=0); self.B += lam * X.sum(); self.Lam += B * lam; self.Psi += B * psi
-        self.P += psi * (a * a).sum(axis=0); ab = a * b; self.Q += psi * ab.sum(axis=0); self.Qabs += psi * np.abs(ab).sum(axis=0); self.R += psi * (b * b).sum(axis=0)
-        self.SA += Xf.sum(axis=0); self.SB += X.sum(); self.SXX += (X * X).sum(); self.SXXf += (X[:, None] * Xf).sum(axis=0); self.SXXff += (Xf * Xf).sum(axis=0); self.t += B
+        B = X.shape[0]; live_count = self.K - self.retired_count
+        if not live_count:
+            self.SB += X.sum(); self.SXX += (X * X).sum(); self.t += B
+            self.coordinate_updates_skipped += B * self.K
+            return
+        lam = self._lam(); psi = (-np.log1p(-lam) - lam) / 4.0; t1 = self.t + 1
+        sum_X = X.sum()
+        if not self.retired_count:
+            Xf = X[:, None] * f; a = Xf - (self.SA / t1)[None, :]; b = (X - self.SB / t1)[:, None]
+            sum_Xf = Xf.sum(axis=0)
+            self.A += lam * sum_Xf; self.B += lam * sum_X; self.Lam += B * lam; self.Psi += B * psi
+            self.P += psi * (a * a).sum(axis=0); ab = a * b; self.Q += psi * ab.sum(axis=0); self.Qabs += psi * np.abs(ab).sum(axis=0); self.R += psi * (b * b).sum(axis=0)
+            self.SA += sum_Xf; self.SB += sum_X; self.SXX += (X * X).sum(); self.SXXf += (X[:, None] * Xf).sum(axis=0); self.SXXff += (Xf * Xf).sum(axis=0); self.t += B
+        else:
+            # Production responses have this exact layout. Keeping every
+            # reduction operand at (B, original K), with the original strides,
+            # avoids the summation-path change caused by column compaction.
+            if (X.ndim != 1 or X.dtype != np.dtype('float64') or
+                    f.shape != (B, self.K) or f.dtype != np.dtype('float64') or not f.flags.c_contiguous):
+                raise ValueError('retired updates require the original float64 C-contiguous response layout')
+            live = self._live; where = live[None, :]
+            Xf = np.zeros((B, self.K)); a = np.zeros((B, self.K)); scratch = np.zeros((B, self.K))
+            np.multiply(X[:, None], f, out=Xf, where=where)
+            np.subtract(Xf, (self.SA / t1)[None, :], out=a, where=where)
+            b = (X - self.SB / t1)[:, None]; sum_Xf = Xf.sum(axis=0)
+            np.add(self.A, lam * sum_Xf, out=self.A, where=live)
+            np.add(self.B, lam * sum_X, out=self.B, where=live)
+            np.add(self.Lam, B * lam, out=self.Lam, where=live)
+            np.add(self.Psi, B * psi, out=self.Psi, where=live)
+            np.multiply(a, a, out=scratch, where=where)
+            np.add(self.P, psi * scratch.sum(axis=0), out=self.P, where=live)
+            np.multiply(a, b, out=scratch, where=where)
+            np.add(self.Q, psi * scratch.sum(axis=0), out=self.Q, where=live)
+            np.absolute(scratch, out=scratch, where=where)
+            np.add(self.Qabs, psi * scratch.sum(axis=0), out=self.Qabs, where=live)
+            np.add(self.R, psi * (b * b).sum(axis=0), out=self.R, where=live)
+            np.add(self.SA, sum_Xf, out=self.SA, where=live)
+            self.SB += sum_X; self.SXX += (X * X).sum()
+            np.multiply(X[:, None], Xf, out=scratch, where=where)
+            np.add(self.SXXf, scratch.sum(axis=0), out=self.SXXf, where=live)
+            np.multiply(Xf, Xf, out=scratch, where=where)
+            np.add(self.SXXff, scratch.sum(axis=0), out=self.SXXff, where=live)
+            self.t += B
+        self.coordinate_updates += B * live_count; self.coordinate_updates_skipped += B * self.retired_count
+        self.full_width_reduction_entries += 6 * B * self.K
     def sets(self, *, omit=None):
         """Conservative current-prefix enclosures, indexed by original coordinate.
 
-        The default inverts every coordinate. ``omit`` may contain coordinates
+        The default inverts every current coordinate. ``omit`` may contain coordinates
         whose earlier accepted rows are already retained by the caller; their
         slots are NaN, not historical intervals represented as current ones.
-        An evaluated empty set also yields NaN. No certificate state is changed.
+        Stopped histories always yield NaN, including on a default call; they
+        cannot be inverted against the newer global prefix. An evaluated empty
+        set also yields NaN. No certificate state is changed.
         """
         if omit is not None and (not isinstance(omit, (set, frozenset, dict)) or
                 any(type(j) is not int or not 0 <= j < self.K for j in omit)):
@@ -790,7 +871,7 @@ class Certificate:
         c_up = np.nextafter(np.nextafter(self.log_term * (1 + 2 ** -45) + np.nextafter(Lam_up * eps, inf) + np.nextafter(8 * eps * Psi_up, inf), inf), inf)
         lo = np.zeros(K); hi = np.ones(K)
         for j in range(K):
-            if omit is not None and j in omit:
+            if (getattr(self, 'retired_count', 0) and not self._live[j]) or (omit is not None and j in omit):
                 lo[j] = hi[j] = np.nan
                 continue
             A, B = self.A[j], self.B[j]; Aerr = up(A_up[j] - A); Berr = up(B_up[j] - B); aq = up(2 * R_up[j]); kept = []
@@ -1633,6 +1714,11 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         inversion_counts = dict(evaluated=0, skipped_already_published=0)
         pac_peak_planned = base_bytes + plan['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET; cache_allow = (max(0, min(RESPONSE_CACHE_BUDGET, USABLE - pac_peak_planned)) if shared_blocks else 0)   # optional: from the capacity the mandatory plan leaves
         rcache = dict(entries={}, bytes=0, budget=cache_allow); out['mechanism']['response_cache_budget_bytes'] = cache_allow
+        # Optional demand bookkeeping uses only headroom remaining AFTER the
+        # unchanged response-cache admission. It never changes batch/chunk sizes.
+        retirement_allow = max(0, USABLE - pac_peak_planned - cache_allow)
+        retirement_enabled = cert.enable_retirement(retirement_allow)
+        skipped_block_responses = dict(dense=0, shared=0)
         class BatchCut(Exception): pass
         def flat_index(Sb, i):
             idx = np.zeros(Sb.shape[0], dtype=np.int64)
@@ -1649,7 +1735,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             for j in range(Kq):
                 if j in pub or not np.isfinite(width[j]): continue
                 L_, H_ = F(float(lo[j])), F(float(hi[j]))
-                if valid_publication(L_, H_, eps): pub[j] = (L_, H_, 'PAC_EB')
+                if valid_publication(L_, H_, eps):
+                    pub[j] = (L_, H_, 'PAC_EB')
+                    if cert.t: cert.retire(j)
             unpub = np.array([j for j in range(Kq) if j not in pub], dtype=int); w = width[unpub] if unpub.size else np.zeros(0); wf = w[np.isfinite(w)]
             trace_rows.append(dict(t=round(tnow() - t_start, 2), draws=draws, zero_draws=zero_draws, X_mean=(sumX / max(1, draws)), published=len(pub), remaining=int(unpub.size), max_remaining_width=(float(wf.max()) if wf.size else 0.0), median_remaining_width=(float(np.median(wf)) if wf.size else 0.0), empty_sets=int((~np.isfinite(w)).sum())))
             cost = tnow() - t0; t_cert += cost; check_cost_max = max(check_cost_max, cost); checked_draws = draws
@@ -1674,8 +1762,16 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             col = len(sep_q)
             for i, Q, rhos, sb in blockQ:
                 if Q is None and sb is None: continue
+                Kb = Q.shape[1] if Q is not None else len(sb.cols)
+                if not cert.has_live(col, Kb):
+                    # Only response numerators become dead. Every block already
+                    # contributed to logz, gv, X and the global mass witness.
+                    # Keep partial blocks and full cache payloads unchanged.
+                    skipped_block_responses['dense' if Q is not None else 'shared'] += 1
+                    col += Kb
+                    continue
                 if Q is not None:
-                    idx = flat_index(Sb, i); g = gv[i]; Kb = Q.shape[1]
+                    idx = flat_index(Sb, i); g = gv[i]
                     with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
                     f[:, col:col + Kb] = np.clip(ratio, 0.0, 1.0); col += Kb
                 else:
@@ -1683,7 +1779,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     # zero-weight rows; among the active rows each DISTINCT boundary assignment is evaluated once and scattered back (the Rao-Blackwellized response is unchanged);
                     # every original draw, including the zero-weight ones, still enters the certificate with the batch's predictable parameters
                     if tnow() >= deadline: raise BatchCut()
-                    Kb = len(sb.cols); act = np.nonzero(X > 0)[0]; ts = tnow()
+                    act = np.nonzero(X > 0)[0]; ts = tnow()
                     fb, stt = evaluate_shared(sb, Sb, act, chunk, deadline, rcache); f[act, col:col + Kb] = fb[act]
                     shared_rows['unique'] += stt['unique']; shared_rows['chunks'] += stt['chunks']; shared_rows['cache_hits'] += stt['hits']; shared_rows['cache_misses'] += stt['misses']
                     shared_rows['draws'] += B; shared_rows['active'] += int(act.size); t_shared += tnow() - ts; col += Kb
@@ -1710,14 +1806,30 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         assert all(valid_publication(l_, h_, eps) for l_, h_, _ in pub.values()), 'a PAC publication failed the exact acceptance test (certificate defect)'; wf = width[unpub]; wf = wf[np.isfinite(wf)]
         zi = zcert.interval(); per_draw = t_loop / max(1, draws); total = t_loop + t_cert
         ess = (sumX * sumX / sumX2) if sumX2 > 0 else 0.0
-        var_resid, _ = cert.variance()
+        var_resid, _ = cert.variance(); lam_last = cert.lam()
+        active_var = var_resid[np.isfinite(var_resid)]; active_lam = lam_last[np.isfinite(lam_last)]
+        moments_current = not cert.retired_count
         out['mechanism'].update(sum_X=sumX, sum_X2=sumX2, max_X=maxX, zero_weight_fraction=zero_draws / max(1, draws), ESS=ess, ESS_per_s=ess / max(1e-9, t_loop), largest_share=(maxX / sumX if sumX > 0 else None), draws_per_s=draws / max(1e-9, t_loop),
-                                response_residual_variance_median=float(np.median(var_resid)), response_residual_variance_p90=float(np.percentile(var_resid, 90)), proposal_used=proposal)
+                                response_residual_variance_median=(float(np.median(var_resid)) if moments_current else None), response_residual_variance_p90=(float(np.percentile(var_resid, 90)) if moments_current else None), proposal_used=proposal,
+                                current_coordinate_moments=dict(coordinates=Kq - cert.retired_count, total_coordinates=Kq,
+                                    residual_variance_median=(float(np.median(active_var)) if active_var.size else None),
+                                    residual_variance_p90=(float(np.percentile(active_var, 90)) if active_var.size else None),
+                                    lam_median=(float(np.median(active_lam)) if active_lam.size else None),
+                                    all_coordinate_unavailable_reason=(None if moments_current else 'published coordinate histories stopped at their first accepted complete prefix; only live coordinates have current moments')))
         shared_rows['cache_entries'] = sum(len(e) for e in rcache['entries'].values()); shared_rows['cache_bytes'] = rcache['bytes']
         out['mechanism'].update(abandoned_batches=abandoned, shared_rows=shared_rows, shared_active_fraction=(shared_rows['active'] / shared_rows['draws'] if shared_rows['draws'] else None), shared_unique_per_active=(shared_rows['unique'] / shared_rows['active'] if shared_rows['active'] else None), shared_responses_s=t_shared, draws=draws, zero_draws=zero_draws, X_mean=sumX / max(1, draws), log2_Zhat_over_Ucap_DIAGNOSTIC=(log2(sumX / draws) if sumX > 0 else None), max_log2_X_observed=maxlogX, ms_per_draw=1000 * per_draw, cert_evals=len(trace_rows), cert_s=t_cert,
                                 certificate_coordinate_inversions=inversion_counts,
+                                pac_retirement=dict(enabled=retirement_enabled, metadata_allowance_bytes=retirement_allow,
+                                    metadata_bytes=cert.retirement_metadata_bytes, retired_coordinates=cert.retired_count,
+                                    live_coordinates=Kq-cert.retired_count, first_retirement_draws=cert.first_retirement_draws,
+                                    last_retirement_draws=cert.last_retirement_draws, coordinate_updates=cert.coordinate_updates,
+                                    coordinate_updates_skipped=cert.coordinate_updates_skipped,
+                                    full_width_reduction_entries=cert.full_width_reduction_entries,
+                                    skipped_block_responses=skipped_block_responses,
+                                    coordinate_work_scope='completed batches only',
+                                    skipped_block_responses_scope='attempted response work, including an eventual abandoned batch'),
                                 published=len(pub), remaining=len(unpub), max_remaining_width=(float(wf.max()) if wf.size else (None if unpub else 0.0)), median_remaining_width=(float(np.median(wf)) if wf.size else (None if unpub else 0.0)),
-                                Z_over_Ucap_EB_interval=zi, Z_EB_relative_width=((zi[1] - zi[0]) / zi[0] if zi[0] > 0 else None), lam_last_median=float(np.median(cert.lam())), schedule=schedule,
+                                Z_over_Ucap_EB_interval=zi, Z_EB_relative_width=((zi[1] - zi[0]) / zi[0] if zi[0] > 0 else None), lam_last_median=(float(np.median(lam_last)) if moments_current else None), schedule=schedule,
                                 extrapolated_s_max_width=((total * (float(wf.max()) / (2 * float(eps))) ** 2) if wf.size else 0.0), extrapolated_s_median_width=((total * (float(np.median(wf)) / (2 * float(eps))) ** 2) if wf.size else 0.0))
         ph.update(stream=t_loop, certificate=t_cert); out['trace'] = trace_rows
         if witness:

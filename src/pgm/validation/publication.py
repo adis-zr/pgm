@@ -36,11 +36,24 @@ def empty_rows(inventory):
     return [{"var": v, "variable": v, "state": a, "guarantee": "NOT_PUBLISHED"} for v, a in inventory]
 
 
-def normalize_result(result: dict, inventory, binding, epsilon: F) -> dict:
-    """Validate and normalize a backend result without strengthening its claim."""
+def normalize_result(result: dict, inventory, binding, epsilon: F, *, publication_inventory=None) -> dict:
+    """Validate every backend row, then optionally emit a smaller query inventory.
+
+    Projection is a transport operation after full-source validation. In
+    particular it cannot conceal a bad unrequested row, an infeasible interval
+    simplex, or a missing global mass witness. Unemitted states remain unknown;
+    they are not assigned zero probability.
+    """
     if result.get("binding") and result["binding"] != binding:
         raise AdapterRefused("CERTIFICATE_DEFECT", "backend binding differs from original input")
+    if result.get("outcome") in {"CERTIFICATE_DEFECT", "INVALID_TASK", "BINDING"}:
+        raise AdapterRefused(result["outcome"], "backend reported a fatal validation refusal")
     expected = set(inventory)
+    if publication_inventory is not None:
+        publication_inventory = tuple(publication_inventory)
+        if (len(set(publication_inventory)) != len(publication_inventory)
+                or any(key not in expected for key in publication_inventory)):
+            raise AdapterRefused("CERTIFICATE_DEFECT", "publication demand is outside the original inventory or duplicated")
     got = {}
     valid = []
     for raw in result.get("answers") or []:
@@ -57,7 +70,7 @@ def normalize_result(result: dict, inventory, binding, epsilon: F) -> dict:
                 raise AdapterRefused("CERTIFICATE_DEFECT", f"unrecognized guarantee {label}")
             try:
                 lo, hi, point = F(raw["lo"]), F(raw["hi"]), F(raw["point"])
-            except (KeyError, ValueError, ZeroDivisionError) as e:
+            except (KeyError, TypeError, ValueError, ZeroDivisionError, OverflowError) as e:
                 raise AdapterRefused("CERTIFICATE_DEFECT", "malformed probability enclosure") from e
             if not (0 <= lo <= point <= hi <= 1):
                 raise AdapterRefused("CERTIFICATE_DEFECT", "invalid probability enclosure")
@@ -86,9 +99,26 @@ def normalize_result(result: dict, inventory, binding, epsilon: F) -> dict:
             raise AdapterRefused("CERTIFICATE_DEFECT", "probability interval box misses the simplex")
     mechanism = result.get("mechanism") or {}
     witness = result.get("positive_mass_witness", mechanism.get("positive_mass_witness"))
+    if result.get("outcome") == "ZERO_EVIDENCE" and witness is True:
+        raise AdapterRefused("CERTIFICATE_DEFECT", "zero evidence contradicts the positive-mass witness")
     published = sum(r["guarantee"] != "NOT_PUBLISHED" for r in valid)
     if published and witness is not True:
         raise AdapterRefused("CERTIFICATE_DEFECT", "published rows lack a positive-mass witness")
+    projection = None
+    if publication_inventory is not None:
+        # All checks above concern the full original inventory, including raw
+        # rows which will not be transported. Only now discard unused output.
+        projection = dict(schema="query-publication-1", validated_inventory_count=len(inventory),
+                          validated_published=published, emitted_inventory_count=len(publication_inventory),
+                          omitted_states="unknown, not zero", validation_scope="full original nonobserved inventory")
+        if publication_inventory != tuple(inventory):
+            demanded = set(publication_inventory)
+            by_coordinate = {(r["var"], r["state"]): r for r in valid
+                             if (r["var"], r["state"]) in demanded}
+            valid = [by_coordinate[key] for key in publication_inventory]
+        inventory = publication_inventory
+        published = sum(r["guarantee"] != "NOT_PUBLISHED" for r in valid)
+        projection["emitted_published"] = published
     labels = {r["guarantee"] for r in valid if r["guarantee"] != "NOT_PUBLISHED"}
     if published < len(inventory):
         guarantee = "PARTIAL" if published else "NONE"
@@ -106,6 +136,8 @@ def normalize_result(result: dict, inventory, binding, epsilon: F) -> dict:
     out = dict(result)
     out.update(answers=valid, K=len(inventory), published=published, outcome=outcome,
                guarantee=guarantee, binding=binding, positive_mass_witness=witness)
+    if projection is not None:
+        out["publication_projection"] = projection
     return out
 
 
@@ -113,9 +145,16 @@ def suppressed(result: dict, inventory, kind="DEADLINE", reason="absolute attemp
     out = dict(result)
     out.update(answers=empty_rows(inventory), enclosures=[], published=0,
                K=len(inventory), guarantee="NONE", outcome=kind,
+               positive_mass_witness=False if kind == "ZERO_EVIDENCE" else None,
                hard_deadline_respected=False if kind == "DEADLINE" else True)
     out["mechanism"] = dict(result.get("mechanism") or {}, adapter_refusal={"kind": kind, "reason": reason},
-                            suppressed_rows=result.get("published", 0))
+                            suppressed_rows=result.get("published", 0),
+                            positive_mass_witness=out["positive_mass_witness"])
+    if result.get("publication_projection") is not None:
+        projection = dict(result["publication_projection"])
+        projection.setdefault("staged_emitted_published", projection.get("emitted_published"))
+        projection["emitted_published"] = 0
+        out["publication_projection"] = projection
     for name in ("max_width", "max_radius", "max_published_width", "max_published_radius"):
         if name in out:
             out[name] = None

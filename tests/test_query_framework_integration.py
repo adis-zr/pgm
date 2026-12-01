@@ -181,10 +181,10 @@ def test_worker_delivers_shared_problem_but_normalizes_full_original_inventory(
     result = worker.run(args)
     assert seen == [(problem.fingerprint, ((1, 0),), (1,))]
     assert result["query_problem"]["fingerprint"] == problem.fingerprint
-    assert result["outcome"] == "PARTIAL" and result["published"] == 1
-    assert result["K"] == 3
-    assert [(row["variable"], row["state"]) for row in result["answers"]] == bound.inventory
-    assert all(row["guarantee"] == "NOT_PUBLISHED" for row in result["answers"][1:])
+    assert result["outcome"] == "COMPLETE" and result["published"] == 1
+    assert result["K"] == 1
+    assert result["publication_projection"]["validated_inventory_count"] == len(bound.inventory) == 3
+    assert [(row["variable"], row["state"]) for row in result["answers"]] == [(1, 0)]
 
 
 @pytest.mark.parametrize("queries", [None, (), ((0, 0), (0, 1))])
@@ -204,7 +204,7 @@ def test_worker_does_not_shortcut_global_mass_for_any_query_shape(
     assert seen == [queries]
     assert result["query_problem"]["fingerprint"] == problem.fingerprint
     assert result["outcome"] == "ZERO_EVIDENCE"
-    assert result["published"] == 0 and result["K"] == len(bound.inventory)
+    assert result["published"] == 0 and result["K"] == (len(bound.inventory) if queries is None else 0)
 
 
 def test_adapter_context_rejects_a_second_query_interpretation(tmp_path):

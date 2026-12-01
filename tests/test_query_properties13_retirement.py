@@ -1,4 +1,4 @@
-"""Retire only inversions of frozen rows, never their response/statistic updates."""
+"""Historical inversion-only controls with dynamic moment retirement disabled."""
 from copy import deepcopy
 from fractions import Fraction as F
 from itertools import product
@@ -161,6 +161,9 @@ def _run_stream(monkeypatch, representation, *, full_reference=False, epsilon=F(
         return original_shared(*args, **kwargs)
 
     with monkeypatch.context() as patch:
+        # Keep the original round13 full-response/full-statistics reference
+        # contract explicit. Round14 has separate stopped-prefix/live controls.
+        patch.setattr(I.Certificate, 'enable_retirement', lambda self, byte_cap: False)
         patch.setattr(I, 'tnow', lambda: clock['now'])
         patch.setattr(I.BR, 'tnow', lambda: clock['now'])
         patch.setattr(I.MBFloat, 'sample_batch', sample)

@@ -56,9 +56,10 @@ def read_inventory(path: Path, memory_bytes: int):
 def _validated_queries(raw, cards):
     """Validate the transported request independently against the original model.
 
-    The worker still normalizes over its FULL nonobserved inventory: omitted
-    coordinates remain unknown, including the other states of a queried
-    variable.  The controller alone crops the public requested inventory.
+    The worker validates its FULL nonobserved inventory before emitting the
+    requested nonobserved coordinates. Omitted states remain unknown. The
+    controller separately supplies requested observed states after global mass
+    is established, and checks the final requested interval box.
     """
     if raw is None:
         return None
@@ -86,13 +87,14 @@ def _validated_queries(raw, cards):
 
 def run(args) -> dict:
     started = time.monotonic()
-    inventory, binding, problem = [], {}, None
+    inventory, emission_inventory, binding, problem = [], [], {}, None
     timings = {}
     result = {"backend": args.backend, "outcome": "REFUSED", "answers": [], "mechanism": {}}
     try:
         with _record_stage(timings, "source_parse_s"):
             bound = load_bound(args.input, expected_binding=args.expected_binding, memory_bytes=args.memory_bytes)
         inventory, binding = bound.inventory, bound.binding
+        emission_inventory = inventory
         result["binding"] = binding
         queries = _validated_queries(getattr(args, "queries", None), bound.cards)
         # The public controller transports the total request allowance separately
@@ -115,6 +117,12 @@ def run(args) -> dict:
                                              memory_bytes=args.memory_bytes, deadline=args.deadline)
         if expected_problem is not None and expected_problem != problem.fingerprint:
             raise AdapterRefused("BINDING", "controller and worker query problems disagree")
+        if problem.queries is not None:
+            # Evidence answers are owned by the controller. This is a projection
+            # of a validated original query, never a smaller inference target or
+            # a replacement for the model-wide mass obligation.
+            emission_inventory = tuple((v, a) for v, a in problem.requested_coordinates
+                                       if v not in bound.evidence)
         context = AdapterContext(deadline=args.deadline, epsilon=args.epsilon, delta=args.delta, seed=args.seed,
                                  memory_bytes=args.memory_bytes, mode=args.mode, structural_route=args.structural_route,
                                  configuration=args.configuration, policy=args.policy, queries=problem.queries,
@@ -125,13 +133,15 @@ def run(args) -> dict:
         with _record_stage(timings, "adapter_s"), redirect_stdout(sys.stderr):
             result = BACKENDS[args.backend](bound, context)
         with _record_stage(timings, "normalization_s"):
-            result = normalize_result(result, inventory, binding, args.epsilon)
+            result = normalize_result(result, inventory, binding, args.epsilon,
+                                      publication_inventory=emission_inventory if problem.queries is not None else None)
     except SourceRefused as e:
         if e.bound is not None:
             inventory, binding = e.bound.inventory, e.bound.binding; result["binding"] = binding
-        result = suppressed(result, inventory, e.kind, e.reason)
+            emission_inventory = inventory
+        result = suppressed(result, emission_inventory, e.kind, e.reason)
     except (AdapterRefused, PlanningRefused) as e:
-        result = suppressed(result, inventory, e.kind, getattr(e, "reason", str(e)))
+        result = suppressed(result, emission_inventory, e.kind, getattr(e, "reason", str(e)))
     except Exception as e:
         kind = getattr(e, "kind", None)
         if isinstance(e, TimeoutError):
@@ -143,7 +153,7 @@ def run(args) -> dict:
         elif isinstance(e, (ValueError, AssertionError, StopIteration, OSError)) and not kind:
             kind = "INVALID_TASK" if not binding else "BACKEND_REFUSED"
         kind = kind or "BACKEND_REFUSED"
-        result = suppressed(result, inventory, str(kind), str(e)[:500])
+        result = suppressed(result, emission_inventory, str(kind), str(e)[:500])
         if kind == "ZERO_EVIDENCE":
             result["positive_mass_witness"] = False
         result["mechanism"]["exception_type"] = type(e).__name__
@@ -153,7 +163,7 @@ def run(args) -> dict:
                   memory_mib=args.memory_mib, deadline_monotonic=args.deadline, policy=getattr(args, "policy", None),
                   configuration=getattr(args, "configuration", None), runtime_timings=timings)
     result["query_problem"] = problem.compact_record() if problem is not None else None
-    return write_result(args.output, result, inventory, args.deadline, started)
+    return write_result(args.output, result, emission_inventory, args.deadline, started)
 
 
 def main(argv=None):

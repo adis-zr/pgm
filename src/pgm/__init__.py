@@ -4,7 +4,7 @@ Public objects are loaded on first access.  In particular, starting the owned
 process supervisor must not import the inference request, planner or engines.
 """
 __all__ = ["infer", "InferenceRequest", "InferenceResult", "capabilities", "method"]
-__version__ = "0.3.7"
+__version__ = "0.3.8"
 
 
 def __getattr__(name):
