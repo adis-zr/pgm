@@ -200,11 +200,16 @@ def prepare(args):
             if preflight_manifest(source)!=reference['evidence']:raise ValueError('Preflight changed before copy')
             for relative,digest in reference['evidence'].items():base._copy_bytes(source/relative,proof/relative,digest)
         write(root/'PREFLIGHT_VERIFICATION.json',check_preflight(root,config,replay=True))
-    if (root/'INPUTS.json').exists() or (root/'inputs').exists():raise RuntimeError('No repeated source generation')
-    (root/'inputs').mkdir()
+    # The authenticated smoke copier already owns inputs/setup. Source
+    # generation has its own exclusive directory and cannot replace either.
+    source_dir=root/'inputs/recovery'
+    if (root/'INPUTS.json').exists() or source_dir.exists() or source_dir.is_symlink():
+        raise RuntimeError('No repeated source generation')
+    if (root/'inputs').is_symlink():raise RuntimeError('Input directory must not be a symlink')
+    source_dir.mkdir(parents=True)
     models=[]
     for length in (16,128):
-        name='core28_chain'+str(length);path=root/'inputs'/(name+'.uai')
+        name='core28_chain'+str(length);path=source_dir/(name+'.uai')
         oracle.write_model(path,length)
         truth=oracle.oracle(path)
         if truth['chain_length']!=length or not truth['positive_mass']:raise ValueError('Invalid generated source oracle')

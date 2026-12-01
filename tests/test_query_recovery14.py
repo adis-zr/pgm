@@ -244,3 +244,61 @@ def test_own_recovery_job_identity_rejects_unplanned_phase_arm_and_repeat():
     for arm,repeat,cohort in ((h.ARMS[0],1,'query'),('HELD_AUTOMATIC',1,'recovery_wiring'),
                             (h.ARMS[0],2,'recovery_preflight'),(h.ARMS[0],True,'recovery_wiring')):
         with pytest.raises(ValueError):h.recovery_job_name({'name':'safe'},arm,repeat,cohort)
+
+
+
+def test_mocked_setup_then_real_prepare_and_freeze_preserve_smoke_inputs(tmp_path,monkeypatch):
+    """Mock process execution, not smoke copying, prepare, input binding or jobs."""
+    import argparse
+    import json
+    from pathlib import Path
+    root=tmp_path/'run';root.mkdir()
+    baseline=tmp_path/'baseline';candidate=tmp_path/'candidate'
+    manifests=source_config()['roots']
+    monkeypatch.setattr(h.common,'clean_tree',lambda root:None)
+    def fake_git(path,*args):
+        if args==('rev-parse','HEAD'):
+            return 'a'*40 if Path(path)==baseline else 'b'*40 if Path(path)==candidate else 'c'*40
+        if args[:2]==('merge-base','--is-ancestor'):return ''
+        raise AssertionError(('Unexpected Git call',path,args))
+    monkeypatch.setattr(h,'git',fake_git)
+    monkeypatch.setattr(h,'source_manifest',lambda path:deepcopy(manifests['candidate' if Path(path)==candidate else 'baseline']['sources']))
+    monkeypatch.setattr(h.checks,'resolve_compilers',lambda:dict(CC='/unused/cc',CXX='/unused/cxx'))
+    monkeypatch.setattr(h,'live_identity',lambda config:None)
+    monkeypatch.setattr(h,'archived_identity',lambda root,config,issues:{})
+    def receipt(ledger,job):
+        record=dict(kind='RECEIPT',job=job,jid=job,wall_s=0.01,outcome='COMPLETED',returncode=0,
+                    cleanup_unresolved=False,group_empty_at_receipt=True,nested_groups_live_at_receipt=0)
+        with ledger.open('a') as stream:stream.write(json.dumps(record)+'\n')
+    def fake_step(run,config,name):
+        folder=run/'setup'/name;folder.mkdir()
+        if name.endswith('_build'):
+            artifact=folder/'native-fixture.bin';artifact.write_bytes(b'nonexecuted test fixture')
+            h.write(folder/'NATIVE.json',{str(artifact):h.sha(artifact)})
+        elif name=='prepare':
+            # This is the real generator/oracle path after the real smoke copier.
+            assert (run/'inputs/setup').is_dir()
+            assert h.prepare(argparse.Namespace(run_dir=run))==0
+        else:raise AssertionError(name)
+        receipt(run/'setup/RECEIPTS.jsonl','query-recovery14-'+name)
+    monkeypatch.setattr(h,'supervised_step',fake_step)
+    def fake_public(config,task,arm,replicate,folder,ledger,scope,job):receipt(ledger,job['job'])
+    monkeypatch.setattr(h.base,'supervised',fake_public)
+    monkeypatch.setattr(h.base,'read_cell',lambda config,task,job,folder,receipt,identity_ok:dict(job,complete_within_contract=True))
+    args=argparse.Namespace(run_dir=root,stage='preflight',baseline_root=baseline,baseline_commit='a'*40,
+        candidate_root=candidate,candidate_commit='b'*40,prior_charge_ledger=[],preflight_run=None)
+    assert h.setup(args)==0
+    smoke={str(path.relative_to(root)):path.read_bytes() for path in (root/'inputs/setup').iterdir()}
+    assert len(smoke)==2 and not (root/'inputs/recovery').exists()
+    assert h.freeze(argparse.Namespace(run_dir=root))==0
+    frozen=json.loads((root/'FREEZE.json').read_text())
+    payload=json.loads((root/'INPUTS.json').read_text())
+    assert len(payload['models'])==2
+    assert all(model['model_relative'].startswith('inputs/recovery/') for model in payload['models'])
+    assert all((root/name).read_bytes()==before for name,before in smoke.items())
+    assert h.sha(root/'INPUTS.json')==frozen['inputs_sha256']
+    assert len(json.loads((root/'JOBS.json').read_text())['jobs'])==4
+    before={str(path.relative_to(root)):path.read_bytes() for path in (root/'inputs/recovery').iterdir()}
+    with pytest.raises(RuntimeError,match='No repeated source generation'):
+        h.prepare(argparse.Namespace(run_dir=root))
+    assert all((root/name).read_bytes()==data for name,data in before.items())
