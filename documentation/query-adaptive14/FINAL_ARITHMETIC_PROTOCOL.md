@@ -58,7 +58,8 @@ selected Gray-bit iteration;
 static binary-axis representation invariance and explicit-stream-only discovery;
 indexed recovery inspection with an owned compiler cutoff; two-sided recovery
 pricing, completed-hash positivity reuse and automatic-only incomparable-policy
-bypass; demanded-block recovery inventories; original-query ancestral coefficient,
+bypass; demanded-block recovery inventories and snapshot/order/allocation preparation;
+original-query ancestral coefficient,
 decoder and normalized auxiliary construction; packed native demand flags and
 restored counter/diagnostic host payloads; demand on the unsplit macro reverse
 tape; authenticated completion-observation reconciliation; and bounded
@@ -101,6 +102,18 @@ source, mathematical and test-design reviews precede execution; the current
 clean candidate and harness must still be committed and frozen. This amendment
 changes source disclosure only and preserves every job, comparator, oracle,
 counter equality rule, deadline and original benchmark protocol.
+
+The recovery-preparation proposal is separately reviewed against
+`95fae1a759cdc1429b827fdc23d74bdd822a893b`. Four expressions in the already
+declared integrated caller change: inner snapshot construction, two stable
+ordering keys, and the dense allocation cutoff check. Only that caller's reason
+and source pin change; the inventory remains 39 paths (33 modifications and six
+additions) and 31 exact pins. [RECOVERY_PREPARATION.md](RECOVERY_PREPARATION.md)
+states the ownership proof, new clock/map costs and intended allocation-refusal
+difference. At this proposal freeze, execution is pending. Earlier outcomes
+remain bound to their original sources; no qualification or preservation result
+is transferred to the proposal. Every arithmetic job, comparator, oracle,
+counter equality gate and original resource/benchmark protocol remains unchanged.
 
 Exact identity substitution requires unchanged canonical factor axes and
 representatives, builtin integer identity state maps and canonical source row
@@ -287,6 +300,25 @@ decreases from all live blocks times all factors to demanded blocks times all
 factors, with an added bounded interior-demand scan. This is no new source
 support claim, lower admission estimate or elapsed-time guarantee.
 
+The integrated caller now constructs each private inner FT snapshot as an exact
+builtin tuple, so unchanged plan preparation can reuse that immutable reference
+container. Conversion order, borrowed mutable FT values, fresh hash checks,
+outer-plan ownership and conservative metadata charges remain. A temporary map
+iterator replaces the old list construction without adding a solve closure cell.
+Both dense response orders now use stable descending integer ranks instead of
+repeated greater-rank counts, preserving all ties, columns and replay order.
+
+After optional preparation and retained-byte admission, a new check of the same
+construction cutoff omits dense Q allocation only when that window is already
+expired. Every requested interior remains in the existing shared fallback;
+global source/forward/mass and hard deadline/publication obligations remain.
+An open fitting dense path pays one additional monotonic-clock read. An expired
+path replaces the former first-target check and can avoid the allocation's
+MemoryError; expiry after the new read still faces the old per-target check.
+These are narrow work omissions, with no process-RSS, elapsed-time, coverage or
+wall-clock-prefix equivalence claim. Their focused frozen-source controls are
+separate from the arithmetic cells, and execution is pending at proposal freeze.
+
 The ancestral constructor now uses a proper original-variable query subset to
 select transported decoders and their required Boolean auxiliary keys. Each
 omitted auxiliary is a fresh, unobserved variable appearing in exactly one
@@ -404,7 +436,8 @@ stream mask scan or invariant-update ABI, explicit-stream discovery or its
 arithmetic-forecast metadata,
 conditional algebra/fallback, two-sided owner pricing,
 positivity-scan reuse, automatic incomparable-policy preparation, demanded-block
-inventory construction or guarded support identity substitution and scout proof
+inventory construction, integrated snapshot/order/dense-cutoff preparation or
+guarded support identity substitution and scout proof
 transport, target-selected ancestral coefficient/decoder/auxiliary construction and its
 caller transport/publication, query-selected macro adjoints, completion reconciliation
 or phase-diagnostic transport, nor establish adaptive recovery or spectral
@@ -415,7 +448,10 @@ Ancestral query construction has separate exact-rational, actual-native,
 coefficient visitation/charge, original-ID adapter and unchanged-fallback-stream
 controls. Native storage has separate R13/K byte-boundary, output/counter,
 refusal-cleanup and three-wrapper FFI controls. The 24 cells do not
-run that route or establish arithmetic identity after auxiliary omission.
+run those routes or establish arithmetic identity after auxiliary omission.
+Integrated preparation has separate snapshot-identity/mutation, rank-read,
+fixed-prefix response/certificate and cutoff/allocation controls; the 24 cells
+do not exercise the solve preparation boundary or establish its time savings.
 Do not describe the 24-cell identity result as native savings, public-query
 coverage preservation or whole-runtime equivalence. Those claims require the
 unchanged 1210-cell external and 288-cell dense final comparisons, with every

@@ -1809,7 +1809,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 if id(f) not in cache: cache[id(f)] = ft_from_int(f, cards)
                 return cache[id(f)]
             blocks = [conv(f) for f in live]; trace_var = {}; trace_ft = []
-            for st, (v, snap) in enumerate(trace): trace_var[st] = v; trace_ft.append([conv(f) for f in snap])
+            # Plans borrow immutable reference containers; FT values still undergo
+            # their complete binding/revalidation checks on every use.
+            for st, (v, snap) in enumerate(trace): trace_var[st] = v; trace_ft.append(tuple(map(conv, snap)))
         except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
         ph['float_convert'] = tnow() - t0; pos = {v: i for i, v in enumerate(S)}; sep_q = [(x, v) for (x, v) in queries if x in pos and wanted(x)]
         base_bytes = sum(f.M.nbytes for f in cache.values()) + sum(f.arr.size * 48 for f in fns) + PROCESS_HEADROOM_BYTES          # live FTs + integer factors + process overhead / numpy headroom
@@ -2016,7 +2018,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         margin = eps - recovery_widening['eps_num']
                         if margin <= 0:
                             raise RP.RecoveryRefused('ARITHMETIC', 'global numerical envelope exhausts requested epsilon')
-                        dense_order = sorted(interior, key=lambda x: len([u for u in interior if step_of[u] > step_of[x]]))
+                        dense_order = sorted(interior, key=step_of.__getitem__, reverse=True)
                         attempt = RP.attempt_conditional(block=b, factors=blockfac[i], order=iorder[i], cards=cards,
                             targets=interior, output_target_order=dense_order,
                             trace_ft=trace_ft, trace_var=trace_var, step_of=step_of, source_binding=binding,
@@ -2054,11 +2056,13 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     # allowance. Preserve the ordinary shared fallback then.
                     if bytes_used + need > RECOVERY_BYTE_BUDGET and recovery_decisions['blocks']:
                         recovery_decisions['blocks'][-1]['fallback'] = 'retained output allowance exhausted'
-                if bytes_used + need > RECOVERY_BYTE_BUDGET:
+                # An expired construction window cannot use a dense table.
+                # Keep the existing shared fallback and per-target cutoff.
+                if bytes_used + need > RECOVERY_BYTE_BUDGET or tnow() >= cdead:
                     Q = None
                 else:
                     Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
-                for x in sorted(interior, key=lambda x: len([u for u in interior if step_of[u] > step_of[x]])) if Q is not None else ():
+                for x in sorted(interior, key=step_of.__getitem__, reverse=True) if Q is not None else ():
                     if tnow() >= cdead: okb = False; break
                     try: r = recover_query_table_float(b, x, cards, trace_ft, trace_var, step_of, cdead, stats)
                     except Deadline: okb = False; break
