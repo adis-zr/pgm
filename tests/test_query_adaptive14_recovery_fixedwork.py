@@ -170,7 +170,18 @@ def _arm(data, blocks, targets, columns, *, adaptive):
         if artifact is None:
             assert decision['proposed'] == RP.ALIGNED
             artifact, repeated_decision = _legacy_artifact(parameters)
-            assert repeated_decision == decision
+            # Direct preparation prices the exact incumbent. The common-core
+            # attempt additionally records an inconclusive source-bound minimum;
+            # that evidence differs while all remaining decision fields agree.
+            comparison = attempt.record['comparison']
+            lower = comparison['legacy_lower_bound']
+            assert lower['kind'] == 'LOWER_BOUND'
+            assert lower['input_fingerprint'] == artifact.demand.input_fingerprint
+            assert comparison['exact_legacy_inspection'] == 'COMPLETED'
+            assert decision['legacy_score_lower_bound'] == lower['declared_primary_lower_bound']
+            assert 0 <= decision['legacy_score_lower_bound'] <= decision['legacy_score'] <= decision['shared_score']
+            assert repeated_decision['legacy_score_lower_bound'] is None
+            assert repeated_decision == dict(decision, legacy_score_lower_bound=None)
         executed = artifact.representation
     else:
         artifact, decision = _legacy_artifact(parameters)
@@ -312,8 +323,12 @@ def test_selected_recovery_preserves_fixed_full_model_work_and_checked_prefixes(
             assert old['executed'] == RP.ALIGNED and new['executed'] == RP.CONDITIONAL
             decision = new['decision']
             assert decision['legacy_score'] == 2264 and decision['shared_score'] == 1174
+            assert decision['legacy_score_lower_bound'] == 520
+            assert decision['legacy_score_lower_bound'] < decision['shared_score'] < decision['legacy_score']
             assert decision['complete_model'] is False
             comparison = new['attempt'].record['comparison']
+            assert comparison['exact_legacy_inspection'] == 'COMPLETED'
+            assert comparison['legacy_lower_bound']['input_fingerprint'] == new['artifact'].demand.input_fingerprint
             assert comparison['legacy']['primary_counts'] == dict(mul=1632, reduction_add=480, div=0, ldexp=152)
             assert comparison['shared']['primary_counts'] == dict(mul=868, reduction_add=178, div=64, ldexp=64)
             assert sorted(counters['legacy']['replays']) == list(range(3, 19))
@@ -326,6 +341,8 @@ def test_selected_recovery_preserves_fixed_full_model_work_and_checked_prefixes(
         elif demand == 'last_interior':
             assert old['executed'] == new['executed'] == RP.ALIGNED
             assert new['decision']['legacy_score'] == 14 and new['decision']['shared_score'] == 402
+            assert old['decision']['legacy_score_lower_bound'] is None
+            assert new['decision']['legacy_score_lower_bound'] == 10
             assert counters['legacy']['replays'] == counters['adaptive']['replays'] == [18]
             assert not counters['legacy']['shared'] and not counters['adaptive']['shared']
         else:
