@@ -1,0 +1,94 @@
+# Final round14 fixed-work arithmetic contract
+
+This is a new prospective campaign, separate from the initial round14 controls.
+Its baseline is the frozen round13 candidate
+`f734fed6c83eb62895994a0793c544cf8d7c70c8`, package 0.3.7. Its candidate is an
+explicit full 40-hex commit supplied at freeze, package 0.3.9. Both checkouts
+and the executing harness checkout must be clean. Module and project package
+versions must agree. No measurement may precede this protocol's commit/freeze.
+
+## Inventory and immutable arithmetic gates
+
+The original 24 cells, their order, inputs and worker are retained:
+
+- `shared` and `exact`, each with `branch_single`, `branch_all`, `branch_empty`,
+  `branch_zero`, and `chain_single`, both source arms, seed 17 (20 cells).
+- `shared` and `exact` branching singleton, candidate then baseline, seed 23
+  (4 cells).
+
+Each cell is a new process with an 8-second outer limit, a 3-GiB owned-tree
+memory bound and numerical threads fixed to one. Execution is strictly serial.
+Two cleanup seconds per cell are reserved before launch. The entire campaign
+has a 300-supervised-second ceiling inside the separately declared 600-second
+round14 fixed-work phase. All first outcomes and failures count; there is no
+continuation, replacement or retry in the same directory. Any further phase
+admission or allowance reassignment must be declared before new jobs.
+
+`computation_plan11_mechanism.py` is unchanged. Its exact fixture potentials,
+seeds, independent rational enumeration and independent tape remain the oracle.
+Shared work retains its three batches of 7, 13 and 29 rows. Exact work retains
+its one fixed boundary contraction. Arrays and float bits, exponents, response
+columns, conservative workspace inputs, complete root/normalizer, all
+certificate accumulators, random state and numerical envelopes must match.
+Both arms independently pass the existing plan validation. Actual instrumented
+forward/reverse/root/rescale counts must remain identical, including empty and
+zero responses. A valid source declaration never exempts numerical, truth or
+counter comparisons.
+
+## Exact source disclosure
+
+`return_arithmetic14_final.py` declares each required modified or added
+production path with its reason. Every declared path must actually differ with
+its declared operation. Every other `src/pgm/` path and `pyproject.toml` is
+protected unchanged. No deletion or unspecified addition is allowed. The
+frozen record contains the full source manifests and both SHA256 values for
+every difference. Replay authenticates these bytes from the immutable Git
+objects and independently checks the complete protected tree inventory, so
+omitting a manifest entry cannot hide an edit. The baseline must be an ancestor
+of the explicit candidate.
+
+The final declared scope includes requested native numerator omission;
+validated worker publication projection; live-coordinate and stopped-response
+retirement; structural compute/return allocation; bound shared recovery
+planning and its explicit work heuristic; the post-GAC fixed-point redundant-pass
+repair; and the separately reviewed spectral
+constructor selector. The latter's narrow source edits are pinned to the exact
+reviewed source blobs in the harness before freeze, alongside the narrowly
+reviewed support-closure edit. The spectral metadata retention/copy/release
+changes carry their explicit 4096-byte charge when a construction record is
+retained; direct legacy calls preserve the original record and retained charge. Existing logarithm,
+proposal, proof and sampling arithmetic are not authorized to change merely
+because a construction selector is being connected. All other theorem,
+certificate, support, rank, sampling and rate definitions stay protected by
+the exact source closure.
+
+The protocol, worker, reused validators and supervisor are also bound to a
+clean committed harness. Source and package checks replay from Git without
+reading old checkout paths. Recorded launch paths remain provenance used to
+reconstruct command/environment bindings; raw artifact reads are relative to
+the replay directory. Changed manifests, declarations, hashes, jobs, package
+versions, source roles, interpreter, execution order, receipt ownership or
+artifact inventory invalidate the campaign.
+
+## What these cells do and do not establish
+
+These are nonpublishing NumPy shared/exact controls. Their direct fixtures do
+not provide a bound public `QueryProblem` and retain the incumbent recovery
+path. They neither exercise the native CEX demand mask nor establish the
+adaptive recovery or spectral default's speed. Native all/subset/empty demand
+has separate real-kernel exact-oracle and operation-counter controls; public
+wiring and spectral construction have their own prospectively frozen evidence.
+Do not describe the 24-cell identity result as native savings, public-query
+coverage preservation or whole-runtime equivalence. Those claims require the
+unchanged 1210-cell external and 288-cell dense final comparisons, with every
+coverage loss and censored outcome retained.
+
+## Invocation
+
+Run the committed harness with the qualified interpreter. `freeze` requires
+`--run-dir`, `--baseline-root`, `--candidate-root`, and the explicit
+`--candidate-commit`. Then call `run --run-dir DIR` under the admitted parent
+supervisor, followed by `analyze --run-dir DIR`. Freeze into a fresh directory;
+never use an earlier arithmetic directory. The analyzer writes `ANALYSIS.json`
+and distinguishes its raw-evidence validity from the strict twelve-pair
+`fixed_work=IDENTICAL` gate. It makes no speed claim.
