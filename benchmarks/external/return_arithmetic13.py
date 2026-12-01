@@ -73,9 +73,9 @@ SOURCE_CHANGE_CONTRACT = {
     'src/pgm/algorithms/block/integrated.py':
         'Bound optional shared-plan construction and correctly own retained/temporary plan memory.',
     'src/pgm/backends/block.py':
-        'Reserve time for an eligible conditional-bound fallback after numerical-range refusal.',
+        'Admit checked conditional fallback after range refusal or a typed local construction cutoff.',
     'src/pgm/backends/conditional.py':
-        'Keep conditional-bound local work and return obligations inside the outer contract.',
+        'Validate local-cutoff provenance and keep existing conditional work within the outer contract.',
     'src/pgm/policies/automatic.py':
         'Audit metadata describes typed local construction fallback; candidate order, rates, risk shares unchanged.',
 }
