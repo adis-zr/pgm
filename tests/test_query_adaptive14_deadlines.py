@@ -337,7 +337,7 @@ def test_early_empty_native_refusal_leaves_downstream_fraction_risk_and_absolute
             return None, dict(backend='structural', outcome='FORECAST', accepted=False, delta='0')
         return dict(outcome='COMPLETE', binding=bound.binding, positive_mass_witness=True,
             query_problem={'fingerprint': planned['expected_problem']},
-            answers=[dict(var=0, state=a, lo='1/2', hi='1/2', point='1/2', guarantee='EXACT') for a in range(2)]), dict(
+            answers=[dict(variable=0, var=0, state=a, lo='1/2', hi='1/2', point='1/2', guarantee='EXACT') for a in range(2)]), dict(
             backend='block', outcome='COMPLETE', accepted=True, delta=str(request.delta/2))
     monkeypatch.setattr(switchboard, 'run_attempt', run)
     result = switchboard.solve(InferenceRequest(bound.path, budget=2., memory_mib=256)).to_dict()
