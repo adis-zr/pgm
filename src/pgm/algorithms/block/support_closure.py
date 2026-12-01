@@ -106,28 +106,53 @@ def quotient(domains, fs, detect_bijections=True, deadline=inf):
         cycle_removed += len(domains[r]) - len(valid); newdomains[r] = valid; comp_sizes.append(len(rm))
         for v, m in rm.items(): maps[v] = (r, {x: m[x] for x in valid})
     newfs = []; constants = []; collapsed_rows = 0; local_checked = 0
+    identity_factors = identity_rows = identity_entries = 0
     for sc, rs in fs:
         if tnow() >= deadline: raise ClosureRefused('deadline during substitution')
-        ns = tuple(sorted({maps[v][0] for v in sc if maps[v][0] is not None})); rev = {v: {a: b for b, a in maps[v][1].items()} for v in sc}; nrs = {}
-        for a, w in rs.items():
-            assignment = {}; ok = True
-            for v, x in zip(sc, a):
-                r, _ = maps[v]
-                if x not in rev[v]: ok = False; break
-                y = rev[v][x]
-                if r is None: continue
-                if r in assignment and assignment[r] != y: ok = False; break
-                assignment[r] = y
-            if ok:
-                na = tuple(assignment[r] for r in ns); assert na not in nrs; nrs[na] = w
+        ns = tuple(sorted({maps[v][0] for v in sc if maps[v][0] is not None}))
+        identity = (ns == sc
+            and all(maps[v][0] == v and all(type(a) is int and type(b) is int and a == b
+                for a, b in maps[v][1].items()) for v in sc)
+            and all(type(a) is tuple and len(a) == len(sc) and all(type(x) is int for x in a) for a in rs))
+        if identity:
+            # Identity maps may still have restricted domains. A fresh filtered
+            # dictionary is exactly the source lookup on every surviving tuple,
+            # including absent zeros; no Cartesian replay is needed to prove it.
+            nrs = {a: w for a, w in rs.items() if all(x in maps[v][1] for v, x in zip(sc, a))}
+        else:
+            rev = {v: {a: b for b, a in maps[v][1].items()} for v in sc}; nrs = {}
+            for a, w in rs.items():
+                assignment = {}; ok = True
+                for v, x in zip(sc, a):
+                    r, _ = maps[v]
+                    if x not in rev[v]: ok = False; break
+                    y = rev[v][x]
+                    if r is None: continue
+                    if r in assignment and assignment[r] != y: ok = False; break
+                    assignment[r] = y
+                if ok:
+                    na = tuple(assignment[r] for r in ns); assert na not in nrs; nrs[na] = w
         if not nrs: raise ZeroEvidence('a factor occurrence has no positive row after substitution (scope %r)' % (sc,))
         collapsed_rows += len(rs) - len(nrs)
-        for na in product(*(sorted(newdomains[v]) for v in ns)):                                 # exact entrywise check of the substituted table against the source table through the maps (incl. zeros)
-            ra = dict(zip(ns, na)); olda = tuple(maps[v][1][ra[maps[v][0]]] if maps[v][0] is not None else maps[v][1][None] for v in sc)
-            assert nrs.get(na, F(0)) == rs.get(olda, F(0)), (sc, ns, na); local_checked += 1
-        if len(nrs) == prod(len(newdomains[v]) for v in ns) and len(set(nrs.values())) == 1: constants.append(next(iter(nrs.values())))
+        if identity:
+            # A sparse direct caller can have a huge Cartesian domain. Above
+            # every possible dictionary length, its precise size is irrelevant
+            # to constant extraction; do not construct an unbounded diagnostic.
+            volume = 1; volume_cap = max(sys.maxsize, (1 << 63) - 1) + 1
+            for v in ns:
+                volume *= len(newdomains[v])
+                if volume >= volume_cap: volume = volume_cap; break
+            identity_factors += 1; identity_rows += len(nrs)
+            identity_entries = (identity_entries + volume if identity_entries is not None
+                and volume <= (1 << 63) - 1 - identity_entries else None)
+        else:
+            for na in product(*(sorted(newdomains[v]) for v in ns)):                             # exact entrywise check for a nonidentity substitution (incl. zeros)
+                ra = dict(zip(ns, na)); olda = tuple(maps[v][1][ra[maps[v][0]]] if maps[v][0] is not None else maps[v][1][None] for v in sc)
+                assert nrs.get(na, F(0)) == rs.get(olda, F(0)), (sc, ns, na); local_checked += 1
+            volume = prod(len(newdomains[v]) for v in ns)
+        if len(nrs) == volume and len(set(nrs.values())) == 1: constants.append(next(iter(nrs.values())))
         else: newfs.append((ns, nrs))
-    return newdomains, newfs, maps, dict(bijection_relations=edge_count, nontrivial_components=sorted([n for n in comp_sizes if n > 1], reverse=True), constant_factors=len(constants), constant_multiplier=str(prod(constants)), cycle_removed_root_states=cycle_removed, removed_inconsistent_rows=collapsed_rows, exact_local_entry_checks=local_checked)
+    return newdomains, newfs, maps, dict(bijection_relations=edge_count, nontrivial_components=sorted([n for n in comp_sizes if n > 1], reverse=True), constant_factors=len(constants), constant_multiplier=str(prod(constants)), cycle_removed_root_states=cycle_removed, removed_inconsistent_rows=collapsed_rows, exact_local_entry_checks=local_checked, identity_substitution_factors=identity_factors, identity_substitution_rows=identity_rows, identity_substitution_domain_entries=identity_entries)
 
 
 def compile_closure(model, deadline, byte_ceiling, max_rounds=50):
@@ -139,6 +164,7 @@ def compile_closure(model, deadline, byte_ceiling, max_rounds=50):
     start_key = (len(domains), sum(map(len, domains.values())), len(fs)); est = _bytes_estimate(domains, fs)
     if est > byte_ceiling: raise ClosureRefused('support rows alone estimate %d B > ceiling %d B' % (est, byte_ceiling))
     decoders = {v: (v, {a: a for a in domains[v]}) for v in domains}; scalar = F(1); trace = []; deleted = 0; relations = 0; cycle_removed = 0; checks = 0
+    identity_factors = identity_rows = identity_entries = 0
     for it in range(max_rounds):
         fs, gs = gac(domains, fs, deadline); deleted += gs['deleted_states']
         # GAC is already at a fixed point. A quotient with these same counts
@@ -151,6 +177,10 @@ def compile_closure(model, deadline, byte_ceiling, max_rounds=50):
             if curr is not None:
                 r, rm = maps[curr]; decoders[orig] = (r, {a: m[b] for a, b in rm.items()})
         c = F(qs['constant_multiplier']); assert c > 0; scalar *= c; relations += qs['bijection_relations']; cycle_removed += qs['cycle_removed_root_states']; checks += qs['exact_local_entry_checks']
+        identity_factors += qs['identity_substitution_factors']; identity_rows += qs['identity_substitution_rows']
+        count = qs['identity_substitution_domain_entries']
+        identity_entries = (identity_entries + count if identity_entries is not None and count is not None
+            and count <= (1 << 63) - 1 - identity_entries else None)
         trace.append(dict(iteration=it, gac=gs, quotient={k: v for k, v in qs.items() if k != 'nontrivial_components'}, largest_component=(qs['nontrivial_components'][0] if qs['nontrivial_components'] else 1)))
         domains, fs = dom2, fs2; est = max(est, _bytes_estimate(domains, fs, decoders))
         if est > byte_ceiling: raise ClosureRefused('live workspace estimate %d B > ceiling %d B after round %d' % (est, byte_ceiling, it))
@@ -167,6 +197,11 @@ def compile_closure(model, deadline, byte_ceiling, max_rounds=50):
     if est > byte_ceiling: raise ClosureRefused('reduced tables push the estimate to %d B > ceiling %d B' % (est, byte_ceiling))
     fixed_nonobs = sum(1 for v, (r, m) in decoders.items() if r is None and v not in ev)
     stats = dict(status='APPLIED' if not identity else 'IDENTITY', seconds=tnow() - t0, rounds=len(trace), deleted_states=deleted, fixed_nonobserved_variables=fixed_nonobs, bijection_relations=relations, cycle_removed_states=cycle_removed, exact_local_entry_checks=checks, representatives=len(reps), reduced_factors=len(red_factors), reduced_query_coordinates=sum(red_cards), scalar=str(scalar), live_bytes_estimate=est, byte_ceiling=byte_ceiling, trace=trace[:8])
+    stats['substitution_proof'] = dict(schema='exact-substitution-identity-1',
+        exact_entry_comparisons=checks, identity_factors=identity_factors,
+        identity_rows_copied=identity_rows, identity_domain_entries=identity_entries,
+        rule='entrywise replay or fresh domain-filtered copy under unchanged axes and exact identity state maps',
+        count_scope='completed factor occurrences; identity domain entries are proved, not enumerated comparisons (null above 63 bits); guard/filter work is not a total operation count')
     return dict(reduced_model=reduced, decoders=decoders, rep_states=rep_states, rid=rid, scalar=scalar, identity=identity, stats=stats)
 
 

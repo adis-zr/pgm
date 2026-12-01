@@ -129,7 +129,8 @@ def test_gac_deletions_with_identity_quotient_finish_in_one_outer_round(monkeypa
     assert closure['stats']['deleted_states'] == 3
     assert closure['stats']['trace'][0]['gac']['rounds'] > 1
     assert closure['reduced_model']['cards'] == [2, 2, 2]
-    assert closure['stats']['exact_local_entry_checks'] == 10
+    assert closure['stats']['exact_local_entry_checks'] == 8  # two reversed binary scopes
+    assert closure['stats']['substitution_proof']['identity_domain_entries'] == 2  # canonical unary scope
     assert closure['scalar'] == 1 and not closure['identity']
     for key in ('bijection_relations', 'constant_factors', 'cycle_removed_root_states', 'removed_inconsistent_rows'):
         assert calls[0][key] == 0

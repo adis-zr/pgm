@@ -159,7 +159,8 @@ def reduce(model, deadline=None, *, byte_ceiling):
     certificate = dict(version=VERSION, scalar=str(scalar),
                        rule="w(D(y)) = scalar * w_reduced(y); the positive scalar cancels in marginals",
                        positive_mass="not established by a nonempty support closure",
-                       exact_local_entry_checks=closure["stats"]["exact_local_entry_checks"])
+                       exact_local_entry_checks=closure["stats"]["exact_local_entry_checks"],
+                       substitution_proof=dict(closure["stats"]["substitution_proof"]))
     stats = dict(closure["stats"], version=VERSION, preflight_bytes=estimate,
                  remaining_variables=len(reduced["cards"]), elapsed_s=time.monotonic()-started)
     _poll(deadline, "support closure scout return")
