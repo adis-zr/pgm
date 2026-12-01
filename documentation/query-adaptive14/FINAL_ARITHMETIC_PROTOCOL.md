@@ -51,17 +51,18 @@ The final declared scope includes requested native numerator omission;
 validated worker publication projection; live-coordinate and stopped-response
 retirement; structural compute/return allocation; bound shared recovery
 planning and its explicit work heuristic; the post-GAC fixed-point redundant-pass
-repair; the separately reviewed spectral constructor selector; discarded initial
+repair and guarded exact identity substitution; the separately reviewed spectral constructor selector; discarded initial
 conditional-extrema storage; exact reciprocal initial odds and bounded bit-refusal
 fallback; redundant exact-conversion elimination and checked native identity seeds;
 selected Gray-bit iteration;
 static binary-axis representation invariance and explicit-stream-only discovery;
 indexed recovery inspection with an owned compiler cutoff; two-sided recovery
-pricing and completed-hash positivity reuse; demand on the unsplit macro
+pricing, completed-hash positivity reuse and automatic-only incomparable-policy
+bypass; demanded-block recovery inventories; demand on the unsplit macro
 reverse tape; authenticated completion-observation reconciliation; and bounded
-engine-phase diagnostic transport. The contract contains exactly 31 required
-paths: 25 modifications and six additions. Twenty-three reviewed source blobs are
-pinned before freeze: support closure, the four spectral paths, conditional
+engine-phase diagnostic transport. The contract contains exactly 32 required
+paths: 26 modifications and six additions. Twenty-four reviewed source blobs are
+pinned before freeze: support closure and its scout certificate transport, the four spectral paths, conditional
 bounds, the stream kernel and wrapper, forced-stream core discovery, CEX
 conversion and native kernel, the two stream-forecast metadata helpers, the three recovery
 integration/planning/inspection paths, the new macro-adjoint module and the six
@@ -73,6 +74,26 @@ proposal, proof and sampling arithmetic are not authorized to change merely
 because a construction selector is being connected. All other theorem,
 certificate, support, rank, sampling and rate definitions stay protected by
 the exact source closure.
+
+The J source amendment is reviewed at production commit
+`1bbd0f1cccfc0e8ecb163e983faaab2f84ba5771`; freezing still requires the actual
+explicit clean candidate commit and exact source pins. Frozen I outcomes and
+their earlier declaration remain separate. This amendment changes source
+disclosure only: none of the 24 workload definitions, rational truth checks,
+numerical comparisons or actual-counter equality rules is changed.
+
+Exact identity substitution requires unchanged canonical factor axes and
+representatives, builtin integer identity state maps and canonical source row
+keys. A fresh row dictionary filters surviving domains while retaining exact
+weights and absent zeros. Reconstructed source assignments are then identical,
+so this branch proves the original pointwise weight equality without Cartesian
+entry comparisons. Nonidentity maps, fixed variables, state permutations and
+reversed axes keep the original substitution and comparison path. Full-domain
+constant extraction, scalar mass, decoder composition, zero evidence and
+conservative workspace/deadline admission remain. The scout copies the completed
+bounded proof record without claiming positive mass from nonempty closure.
+Executed comparisons and identity-proved entries are distinct diagnostics;
+identity-domain counts become null above 63 bits and do not price execution.
 
 The initial conditional path omits discarded per-neighbor extrema, reuses exact
 reciprocal odds, and directly normalizes isolated unary rows only after the
@@ -200,6 +221,32 @@ and materialization performs a fresh full digest-only revalidation. This is an
 exact property of the bound tables, not sampled support, observed rank or a
 population assumption. There is no cross-call cache or changed proof obligation.
 
+Only the automatic common-core caller enables the separate strict Boolean
+policy-only preparation mode. After complete input hashing, table validation
+and source/query/reduction/provenance binding, a zero mantissa makes the fixed
+positive-path pricing heuristic incomparable. The selector already retains the
+incumbent in that case; this mode omits optional shared construction and both
+exact inspections. Both statuses explicitly report
+`SKIPPED_POLICY_INCOMPARABLE`, with absent exact scores and records, rather than
+inventing zero work or replay memory. It returns no alternative artifact. The
+unchanged incumbent path still performs its own construction, numerical and
+global-mass work. Positive preparation and default/private explicit
+materialization keep their prior capabilities; materializing a policy-only plan
+without the required exact workspace evidence refuses. Complete validation,
+exponent preflight, commit deadline and owner cleanup remain mandatory.
+
+Recovery input inventories now omit blocks with no demanded interior, using
+the same predicate as every existing consumer. All block/trace conversion has
+already visited every original source occurrence, so omitted conversion calls
+would have been cache hits. Every retained block still carries its complete
+ordered source factors and complete interior elimination order, including
+unrequested variables that affect the requested response. Global forward and
+scalar work, the existing empty-effective-query fallback, conversion/cache
+ownership, base memory estimate and later numerical paths remain. The scan
+decreases from all live blocks times all factors to demanded blocks times all
+factors, with an added bounded interior-demand scan. This is no new source
+support claim, lower admission estimate or elapsed-time guarantee.
+
 The unsplit exact macro route can bind effective query demand to physical input
 occurrences and their consumer closure. Selected separator blocks preserve the
 existing minimum-table-size choice and first-index tie. Every original forward
@@ -258,7 +305,9 @@ checked identity-seed arithmetic,
 stream mask scan or invariant-update ABI, explicit-stream discovery or its
 arithmetic-forecast metadata,
 conditional algebra/fallback, two-sided owner pricing,
-positivity-scan reuse, query-selected macro adjoints, completion reconciliation
+positivity-scan reuse, automatic incomparable-policy preparation, demanded-block
+inventory construction or guarded support identity substitution and scout proof
+transport, query-selected macro adjoints, completion reconciliation
 or phase-diagnostic transport, nor establish adaptive recovery or spectral
 construction speed. Native all/subset/empty demand
 has separate real-kernel exact-oracle and operation-counter controls; public

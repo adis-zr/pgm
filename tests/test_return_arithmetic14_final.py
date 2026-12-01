@@ -35,8 +35,8 @@ def test_all_declared_modifications_and_additions_are_bound_with_exact_operation
     config = frozen_config()
     review = h.inference_source_review(config)
     assert review['status'] == 'DECLARED_CHANGES'
-    assert len(review['differences']) == len(h.SOURCE_CHANGE_CONTRACT) == 31
-    assert Counter(rule['operation'] for rule in h.SOURCE_CHANGE_CONTRACT.values()) == {'M': 25, 'A': 6}
+    assert len(review['differences']) == len(h.SOURCE_CHANGE_CONTRACT) == 32
+    assert Counter(rule['operation'] for rule in h.SOURCE_CHANGE_CONTRACT.values()) == {'M': 26, 'A': 6}
     assert h.SOURCE_CHANGE_CONTRACT['src/pgm/algorithms/block/macro_adjoint.py']['operation'] == 'A'
     assert h.SOURCE_CHANGE_CONTRACT['src/pgm/algorithms/structural/stream_float.py']['operation'] == 'M'
     assert review['unchanged_files'] == 2
@@ -106,7 +106,7 @@ def test_declared_path_does_not_authorize_the_wrong_filesystem_operation(declare
 
 
 def test_reviewed_narrow_blobs_cannot_change_under_an_unchanged_declaration():
-    assert len(h.NARROW_SOURCE_BLOBS) == 23
+    assert len(h.NARROW_SOURCE_BLOBS) == 24
     assert set(h.NARROW_SOURCE_BLOBS) == {
         'src/pgm/algorithms/block/integrated.py',
         'src/pgm/algorithms/block/macro_adjoint.py',
@@ -118,6 +118,7 @@ def test_reviewed_narrow_blobs_cannot_change_under_an_unchanged_declaration():
         'src/pgm/algorithms/response/spectral_heatbath_run.py',
         'src/pgm/algorithms/structural/cex_executor.py',
         'src/pgm/algorithms/structural/cex_kernel.cpp',
+        'src/pgm/algorithms/structural/closure_scout.py',
         'src/pgm/algorithms/structural/conditional_bounds.py',
         'src/pgm/algorithms/structural/core.py',
         'src/pgm/algorithms/structural/stream_kernel.cpp',
