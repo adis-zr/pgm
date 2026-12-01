@@ -96,7 +96,8 @@ def risk_allocation(request):
 def record():
     result = experimental.record()
     result.update(policy=NAME, policy_version=VERSION,
-                  conditional_range_fallback=dict(trigger="block NUMERIC_RANGE_REFUSED with zero published coordinates; automatic and non-exact requests only",
+                  conditional_range_fallback=dict(trigger="block NUMERIC_RANGE_REFUSED or typed LOCAL_CONSTRUCTION_LIMIT with zero published coordinates and remaining compute time; automatic and non-exact requests only",
+                    adapter_revision="query-properties13",
                     method="exact conditional odds envelopes and one-neighbor box-simplex expectation bounds",
                     max_seconds=2.0, remaining_share=0.25, max_memory_bytes=64 << 20, max_passes=1,
                     risk="deterministic; existing prospective PAC allocations unchanged"),

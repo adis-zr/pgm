@@ -443,6 +443,13 @@ def ft_product_log(fts, cards):
     return union, np.broadcast_to(L, [cards[v] for v in union]).copy(), e, comb(*[f.rho for f in fts], pow1pu(len(fts) - 1))
 
 
+def _recovery_construction_allowance(remaining):
+    # The same established scheduling allowance as publication_reserve. Keep
+    # this pure formula here: algorithm modules do not depend on the runtime.
+    # It is a cooperative optional-work limit, not a bound on elapsed latency.
+    return min(0.15, max(0.0, remaining) / 10)
+
+
 def _recovery_program(source_factors, cards, order, target_variables, retained_scope,
                       deadline, byte_cap, *, scope_key=None):
     """Optional, admitted symbolic work; a refusal preserves legacy recovery.
@@ -450,9 +457,21 @@ def _recovery_program(source_factors, cards, order, target_variables, retained_s
     The caller owns the returned metadata charge. Numerical factors, operation
     order, root mass and the existing arithmetic envelopes are not changed.
     """
+    started = tnow()
+    if started >= deadline: raise Deadline('shared_computation_plan')
+    construction_deadline = started + _recovery_construction_allowance(deadline - started)
     from pgm.planning.computation import compile_bucket_program, PlanRefused
+
+    def construction_guard():
+        now = tnow()
+        # Hard expiry always wins, including when both cutoffs are crossed by
+        # one operation. Only the explicitly local allowance permits fallback.
+        if now >= deadline: raise Deadline('shared_computation_plan')
+        if now >= construction_deadline:
+            raise PlanRefused('CONSTRUCTION_ALLOWANCE', 'optional bucket-program construction allowance exhausted')
+
     try:
-        if tnow() >= deadline: raise Deadline('shared_computation_plan')
+        construction_guard()
         cap = (1 << 20) if byte_cap is None else byte_cap
         if type(cap) is not int or cap < 0:
             raise PlanRefused('INVALID_PLAN', 'invalid recovery-program cap')
@@ -464,7 +483,7 @@ def _recovery_program(source_factors, cards, order, target_variables, retained_s
         local_targets = None if target_variables is None else tuple(v for v in order if v in target_variables)
         program = compile_bucket_program(source_scopes, cards, order,
                     local_targets, retained_scope=retained_scope, deadline=deadline,
-                    byte_cap=cap, clock=tnow)
+                    byte_cap=cap, guard=construction_guard)
     except PlanRefused as exc:
         if exc.kind == 'DEADLINE' or tnow() >= deadline:
             raise Deadline('shared_computation_plan')
@@ -480,12 +499,34 @@ def _execution_counts(program, rows=1):
                 symbolic_rebuilds=int(program is None), completed=False)
 
 
-def _record_computation_plan(mechanism, record):
+def _computation_record_bytes(record):
+    """Owned Python-object estimate for one bounded compact diagnostic record.
+
+    Count shared objects once within the record; aliases between records are
+    conservatively charged again. The list-slot/container allowance is fixed.
+    This is not an RSS measurement or a charge for the discarded bucket tape.
+    """
+    pending = [record]; seen = set(); size = 128
+    while pending:
+        value = pending.pop()
+        if id(value) in seen: continue
+        seen.add(id(value)); size += sys.getsizeof(value)
+        if isinstance(value, dict): pending.extend(value.keys()); pending.extend(value.values())
+        elif isinstance(value, (list, tuple, set, frozenset)): pending.extend(value)
+    return size
+
+
+def _record_computation_plan(mechanism, record, *, byte_cap=None):
     # Bound publication work independently of the number of recovery blocks.
     mechanism['computation_plan_count'] = mechanism.get('computation_plan_count', 0) + 1
     records = mechanism.setdefault('computation_plans', [])
-    if len(records) < 16: records.append(record)
-    else: mechanism['computation_plans_omitted'] = mechanism.get('computation_plans_omitted', 0) + 1
+    if len(records) < 16:
+        charge = _computation_record_bytes(record) if byte_cap is not None else 0
+        if byte_cap is None or charge <= byte_cap:
+            records.append(record)
+            return charge
+    mechanism['computation_plans_omitted'] = mechanism.get('computation_plans_omitted', 0) + 1
+    return 0
 
 
 # ---------------------------------------------------------------- SHARED all-query recovery (round 11): per block, one batched forward / backward pass with the sampled boundary clamped
@@ -1308,7 +1349,23 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         for x in factorless:
             for v in range(cards[x]): pending[qix[(x, v)]] = dict(lo=F(1, cards[x]), hi=F(1, cards[x]), point=F(1, cards[x]), guarantee='EXACT')
         cdead = min(deadline, t_start + construct_share * budget); t0 = tnow(); trace = []; order = []
-        live = BR.contract(fns, cards, table_cap, cdead, stats, trace, order); ph['contract'] = tnow() - t0; step_of = {v: i for i, (v, _) in enumerate(trace)}
+        def local_construction_limit(exc, phase, source_phase):
+            now = tnow()
+            # Only these two calls use this local construction cutoff. An
+            # unknown phase, an early exception, or hard expiry is terminal.
+            # Pending exact rows have no global mass witness and stay withheld.
+            if str(exc) != source_phase or not (cdead <= now < deadline) or ans:
+                raise exc
+            out['mechanism']['local_construction_limit'] = dict(
+                phase=phase, source_phase=source_phase,
+                construction_deadline_offset_s=cdead - t_start,
+                remaining_outer_s=max(0.0, deadline - now),
+                scope='block construction; no numerical answer committed')
+            return finish_('LOCAL_CONSTRUCTION_LIMIT')
+        try: live = BR.contract(fns, cards, table_cap, cdead, stats, trace, order)
+        except Deadline as e: return local_construction_limit(e, 'contract', 'contract')
+        finally: ph['contract'] = tnow() - t0
+        step_of = {v: i for i, (v, _) in enumerate(trace)}
         const_fns = [f for f in live if not f.scope]; live = [f for f in live if f.scope]
         for f in const_fns: const *= int(f.arr)
         if const == 0: return finish_('ZERO_EVIDENCE')
@@ -1319,7 +1376,8 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             bl = BR.Block(0, b, cards)
             for x in b.interior:
                 if not wanted(x): continue
-                r = BR.recover_query_table(bl, x, cards, table_cap * cards[x], trace, step_of, cdead, stats)
+                try: r = BR.recover_query_table(bl, x, cards, table_cap * cards[x], trace, step_of, cdead, stats)
+                except Deadline as e: return local_construction_limit(e, 'constant_block_recovery', 'recover')
                 if r is None: failed.append(x); continue
                 for v in range(cards[x]): val = F(int(r[v]), gb); pending[qix[(x, v)]] = dict(lo=val, hi=val, point=val, guarantee='EXACT')
         if not live: out['Z'] = str(F(const * mult, scale)); return finish_('EXACT' if len(pending) == K else 'PARTIAL_EXACT', witness=True)     # fully contracted: Z = the product of the constant blocks x the factorless multiplicity / the integerization scale
@@ -1397,20 +1455,33 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         if r_ is not None and valid_publication(r_[0], r_[1], eps): pub_exact[qix[(x, v)]] = r_
                         else: unresolved += 1
                 # interior variables: ONE shared forward / backward pass per block seeded by D_b (replaces the per-variable retained elimination)
-                unrec = []; exact_program_bytes = 0
+                unrec = []; exact_program_peak = 0; exact_program_total = 0; exact_record_bytes = 0; exact_metadata_peak = 0
                 for i, b in enumerate(blocks):
                     interior = [x for x in live[i].interior if wanted(x)]
                     if not interior: continue
                     program_record = dict(executor='block_exact', block_index=i)
                     try:
                         Ns = block_numerators_exact(blockfac[i], iorder[i], Dblk[i], cards, deadline, target_variables=target_variables,
-                            plan_byte_cap=min(1 << 20, max(0, USABLE - exact_peak - exact_program_bytes)), plan_record=program_record)
+                            plan_byte_cap=min(1 << 20, max(0, USABLE - exact_peak - exact_record_bytes)), plan_record=program_record)
                     except RangeRefused as e: unrec += interior; out['mechanism'].setdefault('exact_block_refusals', []).append(str(e)[:120]); continue
                     finally:
+                        # Exact recovery owns one tape only for this call. The
+                        # returned numerators do not retain it. Charge the next
+                        # call for compact records that actually remain live,
+                        # rather than accumulating discarded tapes. PAC tapes
+                        # stay attached to SharedBlock and remain cumulative.
+                        program_bytes = program_record.get('metadata_bytes', 0)
+                        exact_program_peak = max(exact_program_peak, program_bytes)
+                        exact_program_total += program_bytes
+                        exact_metadata_peak = max(exact_metadata_peak, exact_record_bytes + program_bytes)
                         if program_record.get('status') in ('READY', 'FALLBACK'):
-                            _record_computation_plan(out['mechanism'], program_record)
-                        exact_program_bytes += program_record.get('metadata_bytes', 0)
-                        out['mechanism']['exact_recovery_program_bytes_reserved'] = exact_program_bytes
+                            exact_record_bytes += _record_computation_plan(out['mechanism'], program_record,
+                                byte_cap=max(0, USABLE - exact_peak - exact_record_bytes))
+                        exact_metadata_peak = max(exact_metadata_peak, exact_record_bytes)
+                        out['mechanism'].update(exact_recovery_program_bytes_reserved=exact_program_peak,
+                            exact_recovery_program_bytes_constructed=exact_program_total,
+                            exact_recovery_retained_record_bytes=exact_record_bytes,
+                            exact_recovery_metadata_peak_bytes=exact_metadata_peak)
                     for x in live[i].interior:
                         if not wanted(x): continue
                         Nft = Ns.get(x)
