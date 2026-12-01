@@ -451,15 +451,24 @@ def _recovery_construction_allowance(remaining):
 
 
 def _recovery_program(source_factors, cards, order, target_variables, retained_scope,
-                      deadline, byte_cap, *, scope_key=None):
+                      deadline, byte_cap, *, scope_key=None, construction_deadline=None):
     """Optional, admitted symbolic work; a refusal preserves legacy recovery.
 
     The caller owns the returned metadata charge. Numerical factors, operation
     order, root mass and the existing arithmetic envelopes are not changed.
+    A caller already owning a bounded construction phase may supply its
+    absolute construction_deadline. Omission retains the historical local
+    remaining/10 allowance; an explicit cutoff never extends deadline.
     """
     started = tnow()
     if started >= deadline: raise Deadline('shared_computation_plan')
-    construction_deadline = started + _recovery_construction_allowance(deadline - started)
+    if construction_deadline is None:
+        construction_deadline = started + _recovery_construction_allowance(deadline - started)
+    elif (isinstance(construction_deadline, bool)
+          or not isinstance(construction_deadline, (int, float))
+          or not math.isfinite(construction_deadline)
+          or construction_deadline > deadline):
+        raise ValueError('explicit recovery construction cutoff must fit the owned deadline')
     from pgm.planning.computation import compile_bucket_program, PlanRefused
 
     def construction_guard():
@@ -540,7 +549,7 @@ class SharedBlock:
     MEMORY: the forward product P is NOT stored (it is rebuilt from the prefix products in the backward pass); derivatives are computed only for messages (never for original
     factors) and dropped once consumed; `bytes_per_sample` is a trace-simulated bound on the simultaneously live arrays + per-step workspace, used by the chunking policy."""
     def __init__(self, blk, fac_fts, interior_order, cards, pos, target_variables=None, *,
-                 deadline=inf, plan_byte_cap=None):
+                 deadline=inf, plan_byte_cap=None, program_deadline=None):
         if tnow() >= deadline: raise Deadline('shared_plan_entry')
         self.cards = cards; self.pos = pos; self.bvars = tuple(blk.scope); self.order = [v for v in interior_order]; self.facs = []
         bset = set(self.bvars)
@@ -584,7 +593,7 @@ class SharedBlock:
         # to RECOVERY_BYTE_BUDGET, separately from unchanged array workspace.
         self.program, self.computation_plan = _recovery_program(
             self.facs, cards, self.order, target_variables, (),
-            deadline, plan_byte_cap, scope_key='iv')
+            deadline, plan_byte_cap, scope_key='iv', construction_deadline=program_deadline)
         self.program_metadata_bytes = 0 if self.program is None else self.program.metadata_bytes
         self.execution_counts = {key: 0 for key in _execution_counts(self.program) if key != 'completed'}
         self.last_execution_counts = None

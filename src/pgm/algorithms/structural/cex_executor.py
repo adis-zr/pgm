@@ -132,9 +132,14 @@ def frac_str_bytes_bound(q):
 HASH_BLOCK = 1 << 16
 def floor_log2(q):
     """exact floor(log2 q) for a positive rational"""
-    e = q.numerator.bit_length() - q.denominator.bit_length()
-    if F(2) ** e > q: e -= 1
-    assert F(2) ** e <= q < F(2) ** (e + 1)
+    numerator, denominator = q.numerator, q.denominator
+    assert numerator > 0 and denominator > 0, 'floor_log2 requires a positive rational'
+    e = numerator.bit_length() - denominator.bit_length()
+    # The bit lengths bracket q between 2**(e-1) and 2**(e+1).
+    # Compare with 2**e exactly without constructing rational powers.
+    below = (numerator < (denominator << e) if e >= 0
+             else (numerator << -e) < denominator)
+    if below: e -= 1
     return e
 
 
@@ -142,12 +147,13 @@ def convert(q, shift):
     """nearest binary64 of the EXACTLY scaled positive rational q * 2^shift with its label (0 exact, 1 one rounding); the relative bound is CHECKED exactly.
     Raises the typed RANGE stop for a positive value whose scaled double would not be a normal double (never a zero witness) and for a float() OverflowError."""
     if q == 0: return 0.0, 0
-    qs = q * F(2) ** shift
+    qs = q if shift == 0 else q * F(2) ** shift
     try: x = float(qs)
     except OverflowError: raise Stop('RANGE', 'source conversion overflow after exact scaling (value %s * 2^%d)' % (float(q) if q.denominator.bit_length() < 1000 and q.numerator.bit_length() < 1000 else 'huge', shift), {})
     if not math.isfinite(x) or x < 2 * sys.float_info.min or x > sys.float_info.max / 2: raise Stop('RANGE', 'source conversion out of the supported binary64 range after exact scaling (the dynamic range inside one factor exceeds binary64)', {})
-    if F(x) == qs: return x, 0
-    if not (A * qs <= F(x) <= qs / A): raise AssertionError('source conversion violates the one-rounding envelope')
+    exact_x = F(x)
+    if exact_x == qs: return x, 0
+    if not (A * qs <= exact_x <= qs / A): raise AssertionError('source conversion violates the one-rounding envelope')
     return x, 1
 
 

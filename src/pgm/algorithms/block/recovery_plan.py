@@ -748,9 +748,14 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                                   + sum(cards[v].bit_length() for v in order))
                 if 4 * exponent_bound >= 1 << 50:
                     raise RecoveryRefused("ARITHMETIC", "shared exponent sums leave the exact-integer float domain")
+                work_token = None
                 try:
                     # The legacy record also bounds replay memory; its value
                     # counts are not advertised as actual on a zero branch.
+                    work_bytes = W.inspection_workspace_bytes(cards, trace_ft,
+                        poll=lambda: clock.poll("recovery inspection scratch admission"))
+                    comparison["work_inspection_workspace_bytes"] = work_bytes
+                    work_token = txn.reserve(work_bytes, "temporary indexed recovery inspection")
                     legacy = W.legacy_work(block, chosen, cards, trace_ft, trace_var, step_of,
                                            poll=lambda: clock.poll("legacy recovery work inspection"))
                     comparison["legacy"] = legacy
@@ -762,30 +767,59 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                 except W.WorkRefused as error:
                     comparison["reason"] = error.reason
                     comparison["operation_counts_admissible"] = False
+                # A handled comparison refusal has left its exception scope;
+                # its traceback no longer owns the temporary index. Absolute
+                # expiry and unexpected errors instead unwind the whole Txn.
+                if work_token is not None:
+                    txn.release(work_token)
+                    work_token = None
                 # Optional new construction may refuse without erasing the
                 # complete incumbent description. Global expiry still escapes.
                 shared_reservation = (2 * sum(f.M.nbytes for f in factors) + plan_byte_cap
                                       + 32768 + 2048 * (len(factors) + len(order) + len(columns)))
                 shared_token = None
+                shared_failed = False
                 try:
                     shared_token = txn.reserve(shared_reservation, "recovery shared source copies and program construction")
                     shared = I.SharedBlock(block, factors, order, cards,
                                            {v: i for i, v in enumerate(boundary)},
                                            target_variables=frozenset(chosen), deadline=deadline,
-                                           plan_byte_cap=plan_byte_cap)
+                                           plan_byte_cap=plan_byte_cap, program_deadline=deadline)
                     if shared.program is None:
+                        detail = shared.computation_plan
+                        comparison["shared_compiler_refusal"] = {
+                            key: detail.get(key) for key in ("status", "kind", "reason", "metadata_bytes",
+                                "construction_count", "global_forward_retained")}
                         raise W.WorkRefused("shared compiler did not return a bound tape")
-                    comparison["shared"] = W.shared_work(shared.program, cards, rows,
-                                                         poll=lambda: clock.poll("shared recovery work inspection"))
+                    shared_work_bytes = W.shared_inspection_workspace_bytes(shared.program, cards,
+                        poll=lambda: clock.poll("shared recovery inspection scratch admission"))
+                    comparison["shared_work_inspection_workspace_bytes"] = shared_work_bytes
+                    work_token = txn.reserve(shared_work_bytes, "temporary shared recovery inspection")
+                    shared_work_refusal = None
+                    try:
+                        comparison["shared"] = W.shared_work(shared.program, cards, rows,
+                                                             poll=lambda: clock.poll("shared recovery work inspection"))
+                    except W.WorkRefused as error:
+                        shared_work_refusal = error.reason
+                    # Leave the caught exception scope first: its traceback
+                    # can own canonical cache/index locals until it is cleared.
+                    # Unexpected/absolute expiry unwinds the enclosing Txn.
+                    txn.release(work_token)
+                    work_token = None
+                    if shared_work_refusal is not None:
+                        raise W.WorkRefused(shared_work_refusal)
                 except (W.WorkRefused, I.RangeRefused, CE.Refused) as error:
                     if isinstance(error, CE.Refused) and error.kind != "MEMORY":
                         raise
                     clock.poll("optional shared construction refusal")
                     comparison["shared_refusal"] = str(error)
                     shared = None
-                    if shared_token is not None:
-                        txn.release(shared_token)
-                        shared_token = None
+                    shared_failed = True
+                # A failed constructor can keep arrays in its traceback. Do
+                # not release their reservation until that caught scope ends.
+                if shared_failed and shared_token is not None:
+                    txn.release(shared_token)
+                    shared_token = None
                 comparison.update(shared_reserved_bytes=shared_reservation if shared is not None else 0,
                                   shared_program_bytes=shared.program_metadata_bytes if shared is not None else 0,
                                   shared_program_fingerprint=shared.program.fingerprint if shared is not None else None,

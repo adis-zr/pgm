@@ -21,12 +21,20 @@ Legacy counts include aligned numerator storage, not later sampled division.
 Shared counts include normalized responses for every supplied boundary row.
 Both exclude the already completed block contraction. Empty demand is a
 no-work recovery decision: the enclosing solver still owns global mass work.
+
+Schema 2 bounds two dimensions separately at MAX_INSPECTION_ITEMS: raw retained
+snapshot references, and canonical scope/volume inspection. Their sum can reach
+twice that limit; this intentionally changes the former single-cap admission.
+Canonical volume memo hits and incidence bookkeeping still poll, but are not
+counted as new scope payloads. These diagnostics are not Python instruction or
+latency counts. The owner must reserve inspection_workspace_bytes before legacy
+inspection; standalone callers likewise own that temporary metadata allowance.
 """
 
 from collections.abc import Mapping
 
 
-SCHEMA = "recovery-scope-work-1"
+SCHEMA = "recovery-scope-work-2"
 PRIMARY_CATEGORIES = ("mul", "reduction_add", "div", "ldexp")
 MAX_INSPECTION_ITEMS = 1 << 16
 MAX_COUNT_BITS = 63
@@ -47,13 +55,14 @@ class WorkRefused(ValueError):
 
 class _Inspection:
     def __init__(self, cards, *, poll=None):
-        self.visits = 0
+        self.visits = self.reference_visits = 0
+        self.volumes = {}
         if poll is not None and not callable(poll):
             raise WorkRefused("inspection poll must be callable")
         self.poll = poll
         self.touch(0)
+        self.touch(len(cards))
         self.cards = dict(cards) if isinstance(cards, Mapping) else dict(enumerate(cards))
-        self.touch(len(self.cards))
         if any(type(v) is not int or v < 0 or type(c) is not int or c <= 0
                for v, c in self.cards.items()):
             raise WorkRefused("invalid cardinality map")
@@ -64,6 +73,12 @@ class _Inspection:
         self.visits += count
         if self.visits > MAX_INSPECTION_ITEMS:
             raise WorkRefused("scope inspection limit exceeded")
+
+    def touch_reference(self, count=1):
+        self.touch(0)
+        self.reference_visits += count
+        if self.reference_visits > MAX_INSPECTION_ITEMS:
+            raise WorkRefused("raw snapshot reference limit exceeded")
 
     def scope(self, raw):
         if not isinstance(raw, (tuple, list)):
@@ -76,13 +91,89 @@ class _Inspection:
         return scope
 
     def volume(self, scope):
+        scope = tuple(sorted(scope))
+        if scope in self.volumes:
+            self.touch(0)
+            return self.volumes[scope]
         self.touch(len(scope) + 1)
         value = 1
         for v in scope:
             value *= self.cards[v]
             if value.bit_length() > MAX_COUNT_BITS:
                 raise WorkRefused("dense volume exceeds count domain")
+        self.volumes[scope] = value
         return value
+
+    def reduced_volume(self, scope, value):
+        # The parent union was already inspected. Deleting its eliminated
+        # variable derives this volume exactly, without another card product.
+        if scope not in self.volumes:
+            self.touch(len(scope) + 1)
+            self.volumes[scope] = value
+        elif self.volumes[scope] != value:
+            raise WorkRefused("inconsistent derived scope volume")
+        return value
+
+
+def inspection_workspace_bytes(cards, trace_ft, *, poll=None):
+    """Prospective temporary metadata bound; no factor arrays are copied.
+
+    Count every raw reference before allocating the identity memo or incidence
+    maps. Source scope payloads are overcharged even when references repeat.
+    Canonical computed-scope storage is bounded by the separate scope cap.
+    The enclosing owner reserves this amount and releases it after inspection.
+    """
+    if poll is not None:
+        poll()
+    if len(cards) > MAX_INSPECTION_ITEMS or len(trace_ft) > MAX_INSPECTION_ITEMS:
+        raise WorkRefused("workspace input inspection limit exceeded")
+    references = scope_items = maximum = 0
+    for snapshot in trace_ft:
+        if poll is not None:
+            poll()
+        maximum = max(maximum, len(snapshot))
+        if references + len(snapshot) > MAX_INSPECTION_ITEMS:
+            raise WorkRefused("raw snapshot reference limit exceeded")
+        for factor in snapshot:
+            if poll is not None:
+                poll()
+            references += 1
+            if references > MAX_INSPECTION_ITEMS:
+                raise WorkRefused("raw snapshot reference limit exceeded")
+            if len(factor.scope) > MAX_INSPECTION_ITEMS:
+                raise WorkRefused("scope inspection limit exceeded")
+            scope_items += len(factor.scope)
+    # Across all demanded replays, each initial occurrence can enter at most
+    # one bucket product, and at most n^2 generated messages can do so. Every
+    # canonical intermediate scope has at most n variables. Cap storage by
+    # the work admission that must succeed before a new cache entry exists.
+    n = len(cards)
+    units = min(MAX_INSPECTION_ITEMS,
+                scope_items + (n + 1) * (references + n * n) + 4 * n + len(trace_ft))
+    return (65536 + 512 * units + 256 * (references + scope_items)
+            + 1024 * (len(cards) + len(trace_ft) + maximum))
+
+
+def shared_inspection_workspace_bytes(program, cards=None, *, poll=None):
+    """Bound the shared counter's temporary canonical scopes and indexes."""
+    if poll is not None:
+        poll()
+    if program is None:
+        raise WorkRefused("shared kernel has no completed bound program")
+    n, sources, steps = len(program.cards), len(program.source_scopes), len(program.steps)
+    global_n = n if cards is None else len(cards)
+    order, targets = len(program.order), len(program.targets)
+    if any(count > MAX_INSPECTION_ITEMS for count in (n, global_n, sources, steps, order, targets)):
+        raise WorkRefused("shared workspace input inspection limit exceeded")
+    # Sources and their validation, forward prefixes, outputs, reverse suffix
+    # prefixes, at most two new child-adjoint unions per message, and scalar.
+    # All other per-program pointers/containers are covered by its metadata.
+    units = min(MAX_INSPECTION_ITEMS,
+                (n + 1) * (4 * sources + 5 * steps + 1)
+                + 2 * (sources + steps + order + targets) + n)
+    # _Inspection accepts a global cardinality superset and copies it even
+    # though the tape itself references only its local variables.
+    return 65536 + 512 * units + 2 * program.metadata_bytes + 1024 * global_n
 
 
 def _record(method, primary, auxiliary, inspection, *, no_work=False):
@@ -98,7 +189,12 @@ def _record(method, primary, auxiliary, inspection, *, no_work=False):
                 unit_cost=0 if no_work else None, complete_model=no_work,
                 comparison_limits=[] if no_work else list(LIMITS),
                 assumptions=[] if no_work else ["completed execution", "strictly positive mantissas verified by caller"],
-                inspection_visits=inspection.visits,
+                inspection_visits=inspection.visits + inspection.reference_visits,
+                inspection_scope_visits=inspection.visits,
+                inspection_reference_visits=inspection.reference_visits,
+                inspection_limits=dict(scopes=MAX_INSPECTION_ITEMS,
+                                       references=MAX_INSPECTION_ITEMS,
+                                       combined=2 * MAX_INSPECTION_ITEMS),
                 meaning="derived scalar array-operation volumes, not measured instructions or seconds")
 
 
@@ -112,7 +208,7 @@ def _product(scopes, inspection):
     union = set(scopes[0])
     count = 0
     for scope in scopes[1:]:
-        inspection.touch(len(scope) + 1)
+        inspection.touch(0)
         union.update(scope)
         count += inspection.volume(union)
     return tuple(sorted(union)), count
@@ -126,10 +222,14 @@ def legacy_work(block, targets, cards, trace_ft, trace_var, step_of, *, poll=Non
     are not inspected here. Unsupported layouts refuse rather than guessing.
     """
     inspect = _Inspection(cards, poll=poll)
+    inspect.touch(len(block.interior))
     interior = tuple(block.interior)
-    inspect.touch(len(interior))
     if len(set(interior)) != len(interior):
         raise WorkRefused("aliased or repeated interior variables")
+    if targets is not None:
+        if not isinstance(targets, (tuple, list, set, frozenset)):
+            raise WorkRefused("targets must be a bounded collection")
+        inspect.touch(len(targets))
     chosen = interior if targets is None else tuple(targets)
     if (any(type(v) is not int or v not in interior for v in chosen)
             or len(set(chosen)) != len(chosen)):
@@ -168,36 +268,84 @@ def legacy_work(block, targets, cards, trace_ft, trace_var, step_of, *, poll=Non
         a["frexp"] += 1
         a["exponent_integer_add"] += 1
 
+    # Retained FT identity is immutable during this synchronous inspection.
+    # This memo reuses only its payload/provenance check. Each appearance in a
+    # snapshot still receives a distinct monotonically ordered occurrence ID.
+    sources = {}
+    later_steps = sorted(indices.values())
     for x in chosen:
-        inspect.touch(len(trace_ft[indices[x]]))
-        live = [inspect.scope(f.scope) for f in trace_ft[indices[x]] if f.facs <= block.facs]
-        for index in sorted(indices[u] for u in interior if indices[u] > indices[x]):
-            v = trace_var[index]
-            inspect.touch(sum(len(scope) + 1 for scope in live))
-            bucket = [scope for scope in live if v in scope]
-            if not bucket:
+        live = {}
+        incident = {}
+        next_id = 0
+        live_entries = 0
+
+        def append(scope, volume):
+            nonlocal next_id, live_entries
+            inspect.touch(0)
+            tid = next_id
+            next_id += 1
+            live[tid] = (scope, volume)
+            live_entries += volume
+            if live_entries.bit_length() > MAX_COUNT_BITS:
+                raise WorkRefused("live payload exceeds count domain")
+            for v in scope:
+                inspect.touch(0)
+                incident.setdefault(v, {})[tid] = None
+
+        snapshot = trace_ft[indices[x]]
+        if inspect.reference_visits + len(snapshot) > MAX_INSPECTION_ITEMS:
+            raise WorkRefused("raw snapshot reference limit exceeded")
+        for f in snapshot:
+            inspect.touch_reference()
+            key = id(f)
+            if key not in sources:
+                included = f.facs <= block.facs
+                scope = inspect.scope(f.scope) if included else None
+                sources[key] = (f, scope, inspect.volume(scope) if included else None)
+            original, scope, volume = sources[key]
+            if original is not f:
+                raise WorkRefused("retained factor identity changed during inspection")
+            if scope is not None:
+                append(scope, volume)
+        for index in later_steps:
+            inspect.touch(0)
+            if index <= indices[x]:
                 continue
-            live_entries = sum(inspect.volume(scope) for scope in live)
-            live = [scope for scope in live if v not in scope]
+            v = trace_var[index]
+            # Dict insertion order equals the numerical live-list order:
+            # initial occurrences, minus consumed IDs, plus appended messages.
+            bucket_ids = tuple(incident.get(v, ()))
+            if not bucket_ids:
+                continue
+            bucket = [live[tid][0] for tid in bucket_ids]
             union, products = _product(bucket, inspect)
             output = tuple(u for u in union if u != v)
+            union_volume = inspect.volume(union)
+            output_volume = inspect.reduced_volume(output, union_volume // inspect.cards[v])
             # Conservative ndarray payload reserve: retain all current inputs,
             # four full product buffers and four reduced/rescaled buffers.
             # Boolean masks are overcharged as floats. This does not price
             # retained traces, the Q output, Python objects or NumPy internals.
             a["replay_peak_array_entries"] = max(a["replay_peak_array_entries"],
-                live_entries + 4 * inspect.volume(union) + 4 * inspect.volume(output))
+                live_entries + 4 * union_volume + 4 * output_volume)
             p["mul"] += products
-            p["reduction_add"] += inspect.volume(union) - inspect.volume(output)
+            p["reduction_add"] += union_volume - output_volume
             a["exponent_integer_add"] += len(bucket)
             a["replay_eliminations"] += 1
             rescale(output)
-            live.append(output)
-        union, products = _product(live, inspect)
+            for tid in bucket_ids:
+                scope, volume = live.pop(tid)
+                live_entries -= volume
+                for u in scope:
+                    inspect.touch(0)
+                    del incident[u][tid]
+            append(output, output_volume)
+        final_scopes = [scope for scope, _ in live.values()]
+        union, products = _product(final_scopes, inspect)
         if set(union) != set(boundary) | {x}:
             raise WorkRefused("replay output does not match boundary plus target")
         a["replay_peak_array_entries"] = max(a["replay_peak_array_entries"],
-            sum(inspect.volume(scope) for scope in live) + 8 * inspect.volume(union))
+            live_entries + 8 * inspect.volume(union))
         p["mul"] += products
         a["exponent_integer_add"] += len(live)
         rescale(union)
@@ -216,6 +364,9 @@ def legacy_work(block, targets, cards, trace_ft, trace_var, step_of, *, poll=Non
 def _checked_tape(program, inspect):
     if program is None:
         raise WorkRefused("shared kernel has no completed bound program")
+    inspect.touch(sum(len(getattr(program, key)) for key in (
+        "cards", "source_scopes", "order", "targets", "steps", "roots", "consumer_ids",
+        "requested_steps", "needed_steps", "needed_message_ids", "required_roots")))
     program_cards = dict(program.cards)
     if (len(program_cards) != len(program.cards) or program.retained_scope
             or any(type(v) is not int or type(c) is not int
@@ -230,7 +381,6 @@ def _checked_tape(program, inspect):
     nsource = len(scopes)
     live = list(range(nsource))
     steps = list(program.steps)
-    inspect.touch(len(steps) + nsource)
     consumers = [None] * nsource
     next_step = 0
     if len(set(program.order)) != len(program.order):
