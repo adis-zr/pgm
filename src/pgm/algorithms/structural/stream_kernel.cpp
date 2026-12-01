@@ -153,3 +153,162 @@ extern "C" int stream_run_query(int m,int n,const double* phi,const double* rho,
  uint64_t* ezout,uint64_t* counts,const uint8_t* selected) {
  return stream_run_impl<true>(m,n,phi,rho,psi,deadline_abs,nums,exps,zout,ezout,counts,selected);
 }
+
+// Additive ABI: static equality of converted source bits, never exact-factor
+// independence or dynamic ancestor reuse. The legacy symbols above are intact.
+#include <cstring>
+static bool same_leaf_bits(double a,double b){
+ uint64_t aa,bb;std::memcpy(&aa,&a,sizeof aa);std::memcpy(&bb,&b,sizeof bb);return aa==bb;
+}
+static bool checked_add_u64(uint64_t a,uint64_t b,uint64_t& out){
+ if(a>UINT64_MAX-b)return false;out=a+b;return true;
+}
+static bool checked_mul_u64(uint64_t a,uint64_t b,uint64_t& out){
+ if(b && a>UINT64_MAX/b)return false;out=a*b;return true;
+}
+static int invariant_admission(int m,int n,bool projected,uint64_t cap,
+ uint64_t& slots,uint64_t& required){
+ if(m<0 || n<0 || m>=63 || n>(1<<28))return 3;
+ uint64_t mn,term,base_bound,rows=uint64_t(1)<<m,treebase=1;
+ if(!checked_mul_u64(uint64_t(m),uint64_t(n),mn) || mn>uint64_t(std::numeric_limits<int>::max())/4)return 3;
+ while(treebase<uint64_t(m)+1)treebase*=2;
+ if(!checked_mul_u64(2,mn,slots) || slots>uint64_t(std::numeric_limits<size_t>::max())/sizeof(uint32_t))return 8;
+ if(!checked_mul_u64(8,mn,required) || !checked_mul_u64(16,uint64_t(m)+1,term)
+    || !checked_add_u64(required,term,required) || !checked_add_u64(required,4096,required))return 8;
+ if(!checked_mul_u64(2*uint64_t(n),2*treebase*16+128,base_bound)
+    || !checked_mul_u64(32,mn,term) || !checked_add_u64(base_bound,term,base_bound)
+    || !checked_mul_u64(256,uint64_t(m)+uint64_t(n)+1,term)
+    || !checked_add_u64(base_bound,term,base_bound))return 8;
+ if(projected && !checked_add_u64(base_bound,uint64_t(m)+uint64_t(n)+24,base_bound))return 8;
+ const uint64_t limit=uint64_t(512)*1024*1024;
+ if(base_bound>limit || required>limit-base_bound || required>cap)return 8;
+ // Same conservative event bound as Python, now checked for the raw new ABI.
+ uint64_t bits=0;for(uint64_t v=treebase;v;v>>=1)++bits;
+ uint64_t events,per;
+ if(!checked_mul_u64(2*uint64_t(n)+1,2*treebase,events)
+    || !checked_mul_u64(2*uint64_t(n)+1,bits+1,per)
+    || !checked_add_u64(per,8*uint64_t(n)+2*uint64_t(m)+8,per)
+    || !checked_mul_u64(rows,per,term) || !checked_add_u64(events,term,events))return 3;
+ return 0;
+}
+
+template<bool Projected>
+static int stream_run_invariant_impl(int m,int n,const double* phi,const double* rho,
+ const double* psi,double deadline_abs,double* nums,uint64_t* exps,double* zout,
+ uint64_t* ezout,uint64_t* counts,const uint8_t* selected,uint64_t schedule_byte_cap){
+ Kernel k;k.deadline=deadline_abs;
+ uint64_t recovery_adds=0,numerator_muls=0,suffix_muls=0,extra[8]={};
+ auto report=[&](){
+  counts[0]=k.configs;counts[1]=k.adds;counts[2]=k.muls;counts[3]=k.updates;
+  if constexpr(Projected){counts[4]=recovery_adds;counts[5]=numerator_muls;counts[6]=suffix_muls;}
+  for(size_t i=0;i<8;++i)counts[(Projected?7:4)+i]=extra[i];
+ };
+ try{
+  k.poll();if(k.status){report();return k.status;}
+  uint64_t slots=0,required=0;
+  int admission=invariant_admission(m,n,Projected,schedule_byte_cap,slots,required);
+  if(admission){report();return admission;}
+  uint64_t selected_a=0;int first_b=0;
+  if constexpr(Projected){
+   if(!selected){report();return 7;}first_b=n;
+   for(int i=0;i<m+n;++i){
+    if((i&1023)==0){k.poll();if(k.status){report();return k.status;}}
+    if(selected[i]>1){report();return 7;}
+    if(i<m && selected[i])selected_a|=uint64_t(1)<<i;
+    if(i>=m && selected[i] && first_b==n)first_b=i-m;
+   }
+  }
+  std::vector<size_t> offsets(size_t(m)+1,0);
+  std::vector<uint8_t> unary(size_t(m),0);
+  std::vector<uint32_t> pair_ids;pair_ids.reserve(size_t(slots));
+  for(int i=0;i<m;++i){
+   k.poll();if(k.status){report();return k.status;}
+   unary[i]=!same_leaf_bits(phi[2*i],phi[2*i+1]);
+   ++extra[0];++extra[unary[i]?2:1];offsets[i]=pair_ids.size();
+   for(int j=0;j<n;++j){
+    if((j&1023)==0){k.poll();if(k.status){report();return k.status;}}
+    for(int b=0;b<2;++b){
+     const size_t at=4*(size_t(i)*size_t(n)+size_t(j))+size_t(b);
+     bool varies=!same_leaf_bits(psi[at],psi[at+2]);
+     ++extra[0];++extra[varies?2:1];if(varies)pair_ids.push_back(uint32_t(2*j+b));
+    }
+   }
+  }
+  offsets[m]=pair_ids.size();k.poll();if(k.status){report();return k.status;}extra[7]=1;
+  std::vector<double> leaves(std::max(1,m),1.0);
+  for(int i=0;i<m;++i)leaves[i]=phi[2*i];
+  Tree ut(leaves,&k);std::vector<Tree> qt;qt.reserve(2*n);
+  for(int j=0;j<n && !k.status;++j)for(int b=0;b<2 && !k.status;++b){
+   std::vector<double> x(m+1,1.0);x[0]=rho[2*j+b];
+   for(int i=0;i<m;++i)x[i+1]=psi[4*(i*n+j)+b];
+   qt.emplace_back(x,&k);k.poll();
+  }
+  uint64_t unary_depth=0,pair_depth=0;
+  for(size_t v=ut.base;v>1;v>>=1)++unary_depth;
+  if(n && !k.status)for(size_t v=qt[0].base;v>1;v>>=1)++pair_depth;
+  V Z={0,0};std::vector<V> N(m+n,{0,0}),ss(n),pre(n+1);
+  const uint64_t total=uint64_t(1)<<m;
+  for(uint64_t step=0;step<total;++step){
+   if((step&1023)==0){k.poll();if(k.status)break;}
+   if(k.status)break;
+   uint64_t gray=step^(step>>1);
+   if(step){
+    int i=__builtin_ctzll(step);int a=(gray>>i)&1;
+    if(unary[i])ut.set(i,phi[2*i+a]);
+    const size_t begin=offsets[i],end=offsets[i+1];
+    if(end-begin==2*size_t(n)){
+     // All varying pairs use the unchanged dense j/b loop, even when only
+     // the unary leaf is invariant. No per-pair scheduler lookup is added.
+     for(int j=0;j<n;++j){for(int b=0;b<2;++b)
+      qt[2*j+b].set(i+1,psi[4*(i*n+j)+2*a+b]);
+      if((j&1023)==0)k.poll();
+     }
+     ++extra[5];
+    }else{
+     // Every entered sparse transition polls, including an empty list.
+     // As in the legacy loop, a marked refusal finishes this one transition.
+     k.poll();
+     for(size_t at=begin;at<end;++at){
+      uint32_t id=pair_ids[at];size_t j=id/2,b=id%2;
+      qt[id].set(i+1,psi[4*(size_t(i)*size_t(n)+j)+2*size_t(a)+b]);
+      if(((at-begin)&511)==511)k.poll();
+     }
+     ++extra[6];
+    }
+    const uint64_t omitted_pairs=2*uint64_t(n)-uint64_t(end-begin);
+    extra[3]+=uint64_t(!unary[i])+omitted_pairs;
+    extra[4]+=uint64_t(!unary[i])*unary_depth+omitted_pairs*pair_depth;
+   }
+   for(int j=0;j<n;++j)ss[j]=k.add(qt[2*j].root(),qt[2*j+1].root());
+   pre[0]=ut.root();for(int j=0;j<n;++j)pre[j+1]=k.mul(pre[j],ss[j]);
+   V W=pre[n];Z=k.add(Z,W);
+   if constexpr(Projected){
+    uint64_t pending=gray&selected_a;
+    while(pending){int i=__builtin_ctzll(pending);pending&=pending-1;++recovery_adds;N[i]=k.add(N[i],W);}
+   }else{for(int i=0;i<m;++i)if((gray>>i)&1)N[i]=k.add(N[i],W);}
+   V suffix={1,0};
+   for(int j=n-1;j>=first_b;--j){
+    if(!Projected || selected[m+j]){
+     V term=k.mul(k.mul(pre[j],qt[2*j+1].root()),suffix);
+     N[m+j]=k.add(N[m+j],term);
+     if constexpr(Projected){++recovery_adds;numerator_muls+=2;}
+    }
+    if(!Projected || j>first_b){suffix=k.mul(suffix,ss[j]);if constexpr(Projected)++suffix_muls;}
+   }
+   ++k.configs;
+  }
+  k.poll();report();*zout=Z.x;*ezout=Z.e;
+  for(int i=0;i<m+n;++i){nums[i]=N[i].x;exps[i]=N[i].e;}
+  return k.status;
+ }catch(const std::bad_alloc&){report();return 5;}catch(...){report();return 6;}
+}
+extern "C" int stream_run_invariant(int m,int n,const double* phi,const double* rho,
+ const double* psi,double deadline_abs,double* nums,uint64_t* exps,double* zout,
+ uint64_t* ezout,uint64_t* counts,uint64_t schedule_byte_cap){
+ return stream_run_invariant_impl<false>(m,n,phi,rho,psi,deadline_abs,nums,exps,zout,ezout,counts,nullptr,schedule_byte_cap);
+}
+extern "C" int stream_run_query_invariant(int m,int n,const double* phi,const double* rho,
+ const double* psi,double deadline_abs,double* nums,uint64_t* exps,double* zout,
+ uint64_t* ezout,uint64_t* counts,const uint8_t* selected,uint64_t schedule_byte_cap){
+ return stream_run_invariant_impl<true>(m,n,phi,rho,psi,deadline_abs,nums,exps,zout,ezout,counts,selected,schedule_byte_cap);
+}

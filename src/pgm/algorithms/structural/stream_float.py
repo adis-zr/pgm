@@ -17,6 +17,19 @@ import time,subprocess,hashlib,math,sys,json,os
 from pgm.algorithms.structural import stream
 
 U=F(1,2**53)
+NATIVE_MEMORY_LIMIT=512*1024*1024
+LEAF_DIAGNOSTIC_RECORD_BYTES=4096
+LEAF_DIAGNOSTIC_BYTE_LIMIT=64*1024
+LEAF_DIAGNOSTIC_RECORD_LIMIT=LEAF_DIAGNOSTIC_BYTE_LIMIT//LEAF_DIAGNOSTIC_RECORD_BYTES
+INVARIANCE_COUNTERS=('leaf_schedule_comparisons','leaf_schedule_invariant','leaf_schedule_varying',
+                     'omitted_tree_updates','omitted_tree_mults','dense_axis_flips','sparse_axis_flips','leaf_schedule_complete')
+
+def _invariance_metadata_bound(m,n):
+ if type(m) is not int or type(n) is not int or m<0 or n<0 or m>=63 or n>2**28 or m*n>(2**31-1)//4:
+  raise stream.UnsupportedError('native invariance schedule dimension limit')
+ bound=4096+16*(m+1)+8*m*n
+ if bound>=1<<64:raise stream.UnsupportedError('native invariance metadata count domain')
+ return bound
 from pgm.runtime.resources import native_cache_dir, writable_home
 BASE=Path(__file__).resolve().parent
 LIB=Path(writable_home(BASE))/'libstream_kernel.so'
@@ -90,13 +103,16 @@ def _convert(q):
  if not (1-U)*q<=F(x)<=(1+U)*q:raise AssertionError('source relative conversion bound')
  return x
 
-def solve(model,deadline=None,query_variables=None):
+def solve(model,deadline=None,query_variables=None,*,invariant_updates=True):
  """Certify selected complete variable rows without projecting normalization.
 
  A proper query subset omits unused native numerator recovery.  None and the
  complete free-variable set use the unchanged all-marginal arithmetic path.
  Every connected component still establishes strictly positive total mass.
+ Static binary-axis bit invariance may omit repeated tree updates; explicit
+ invariant_updates=False keeps the original native arithmetic reference.
  """
+ if type(invariant_updates) is not bool:raise ValueError('invariant_updates must be Boolean')
  selected=None
  if query_variables is not None:
   from pgm.algorithms.structural.cex_executor import normalize_query_variables
@@ -108,17 +124,27 @@ def solve(model,deadline=None,query_variables=None):
  start=time.monotonic();build_start=time.monotonic(); provenance=build(deadline);lib=_load_verified(provenance,deadline);build_s=time.monotonic()-build_start
  stats={'solver':'certified_binary64_product_tree_stream','build_s':build_s,
         'configurations':0,'adds':0,'mults':0,'tree_updates':0,'source_conversions_checked':0,
-        'recognition_s':0.0,'conversion_s':0.0,'execution_s':0.0,'publication_s':0.0}
+        'recognition_s':0.0,'conversion_s':0.0,'execution_s':0.0,'publication_s':0.0,
+        'invariant_updates_requested':invariant_updates,
+        'leaf_invariance':{'schema':'binary64-leaf-axis-invariance-1','components':[],
+          'total_components':None,'processed_components':0,'retained_components':0,'dropped_components':0,
+          'retained_record_bound_bytes':0,'record_limit':LEAF_DIAGNOSTIC_RECORD_LIMIT,
+          'record_byte_limit':LEAF_DIAGNOSTIC_BYTE_LIMIT,'record_bytes':LEAF_DIAGNOSTIC_RECORD_BYTES,
+          'detail_scope':'Bounded first-component prefix only; totals and native counters cover every processed component.',
+          'status_counts':{'ACTIVE':0,'LOCAL_MEMORY':0,'DISABLED':0},
+          'counter_scope':'Actual recognition visits and handled-transition omissions; a refused prefix is not a completed certificate.',
+          'meaning':'Converted source bits with equal E1 labels, not exact factor independence or support reduction.'}}
+ for name in INVARIANCE_COUNTERS:stats[name]=0
  cards,ev,unary,edges,graph,comps=stream._prepare(model,deadline,stats)
+ stats['leaf_invariance']['total_components']=len(comps)
  stats['recognition_s']=time.monotonic()-start-build_s
  if selected is not None:
   stats.update(query_projection=True,query_variables=list(selected),recovered_variables=[],
                recovery_counter_scope='completed components',recovery_adds=0,numerator_mults=0,suffix_mults=0,
                full_recovery_adds=0,full_recovery_mults=0,omitted_recovery_adds=0,omitted_recovery_mults=0)
- fn=lib.stream_run if selected is None else lib.stream_run_query
  dp=C.POINTER(C.c_double);ip=C.POINTER(C.c_uint64)
- fn.argtypes=[C.c_int,C.c_int,dp,dp,dp,C.c_double,dp,ip,dp,ip,ip];fn.restype=C.c_int
- if selected is not None:fn.argtypes=fn.argtypes+[C.POINTER(C.c_uint8)]
+ native_signature=[C.c_int,C.c_int,dp,dp,dp,C.c_double,dp,ip,dp,ip,ip]
+ if selected is not None:native_signature=native_signature+[C.POINTER(C.c_uint8)]
  ans=[None]*len(cards);intervals=[None]*len(cards);certs=[]
  for v,a in ev.items():
   if selected_set is not None and v not in selected_set:continue
@@ -138,9 +164,26 @@ def solve(model,deadline=None,query_variables=None):
    raise stream.UnsupportedError('native event counter bound exceeds uint64; exact route remains available')
   native_bound=2*n*(2*treebase*16+128)+4*m*n*8+256*(m+n+1)
   if selected is not None:native_bound+=m+n+3*8  # ctypes mask and three extra counters; no extra kernel heap buffers
-  stats['native_allocation_bound_bytes']=max(stats.get('native_allocation_bound_bytes',0),native_bound)
-  if native_bound>512*1024*1024:
+  if native_bound>NATIVE_MEMORY_LIMIT:
    raise stream.UnsupportedError('native working-buffer reservation exceeds 512 MiB; exact route remains available')
+  schedule_bound=_invariance_metadata_bound(m,n) if invariant_updates else 0
+  schedule_cap=NATIVE_MEMORY_LIMIT-native_bound
+  scheduled=invariant_updates and schedule_bound<=schedule_cap
+  schedule_status='ACTIVE' if scheduled else 'LOCAL_MEMORY' if invariant_updates else 'DISABLED'
+  diagnostic=stats['leaf_invariance'];diagnostic['processed_components']+=1
+  diagnostic['status_counts'][schedule_status]+=1
+  schedule_record=None
+  if diagnostic['retained_components']<LEAF_DIAGNOSTIC_RECORD_LIMIT:
+   schedule_record=dict(conditioned=m,independent=n,status=schedule_status,
+       metadata_bound_bytes=schedule_bound,available_metadata_bytes=schedule_cap,
+       base_native_allocation_bound_bytes=native_bound,recognition_complete=False,counters=None)
+   diagnostic['components'].append(schedule_record);diagnostic['retained_components']+=1
+   diagnostic['retained_record_bound_bytes']+=LEAF_DIAGNOSTIC_RECORD_BYTES
+  else:diagnostic['dropped_components']+=1
+  if scheduled:native_bound+=schedule_bound
+  stats['native_allocation_bound_bytes']=max(stats.get('native_allocation_bound_bytes',0),native_bound)
+  name=('stream_run_invariant' if selected is None else 'stream_run_query_invariant') if scheduled else ('stream_run' if selected is None else 'stream_run_query')
+  fn=getattr(lib,name);fn.argtypes=native_signature+([C.c_uint64] if scheduled else []);fn.restype=C.c_int
   convstart=time.monotonic();aidx={v:i for i,v in enumerate(aa)};bidx={v:i for i,v in enumerate(bb)}
   def cvtable(xs):
    scale=max(xs)
@@ -159,23 +202,32 @@ def solve(model,deadline=None,query_variables=None):
     i,j=aidx[a],bidx[b];psi[4*(i*len(bb)+j):4*(i*len(bb)+j)+4]=cvtable(tab)
   stats['conversion_s']+=time.monotonic()-convstart
   def doubles(xs):return (C.c_double*max(1,len(xs)))(*xs)
-  n=len(aa)+len(bb);nums=(C.c_double*n)();exps=(C.c_uint64*n)();z=C.c_double();ez=C.c_uint64();counts=(C.c_uint64*(4 if selected is None else 7))()
+  n=len(aa)+len(bb);nums=(C.c_double*n)();exps=(C.c_uint64*n)();z=C.c_double();ez=C.c_uint64();counts=(C.c_uint64*((4 if selected is None else 7)+(8 if scheduled else 0)))()
   p,r,s=doubles(phi),doubles(rho),doubles(psi)
   mask=None if selected is None else (C.c_uint8*n)(*(int(v in selected_set) for v in aa+bb))
   native_deadline=1e30 if deadline is None else deadline;t=time.monotonic()
   args=(len(aa),len(bb),p,r,s,native_deadline,nums,exps,C.byref(z),C.byref(ez),counts)
-  status=fn(*args) if mask is None else fn(*args,mask)
+  if mask is not None:args=args+(mask,)
+  if scheduled:args=args+(C.c_uint64(schedule_cap),)
+  status=fn(*args)
   stats['execution_s']+=time.monotonic()-t
   for k,value in zip(['configurations','adds','mults','tree_updates'],counts):stats[k]+=int(value)
+  if scheduled:
+   offset=4 if selected is None else 7
+   for i,name in enumerate(INVARIANCE_COUNTERS):stats[name]+=int(counts[offset+i])
+   if schedule_record is not None:
+    schedule_record['counters']={name:int(counts[offset+i]) for i,name in enumerate(INVARIANCE_COUNTERS)}
+    schedule_record['recognition_complete']=counts[offset+7]==1
+  schedule_record=None
   stats['elapsed_s']=time.monotonic()-start
   if status==2:raise stream.DeadlineExceeded(stats)
-  if status:raise RangeError('native route refused: '+{1:'arithmetic range',3:'floating environment',4:'error exponent cap',5:'allocation failure',6:'native exception',7:'invalid query mask'}.get(status,str(status)),stats)
+  if status:raise RangeError('native route refused: '+{1:'arithmetic range',3:'floating environment',4:'error exponent cap',5:'allocation failure',6:'native exception',7:'invalid query mask',8:'invariance schedule metadata admission'}.get(status,str(status)),stats)
   if counts[0] != 1<<len(aa):raise AssertionError('incomplete native stream')
   if z.value<=0:raise ValueError('zero mass in a connected component')
   if selected is not None:
    total=int(counts[0]);m,n=len(aa),len(bb)
    full_adds=(m*(total//2) if m else 0)+n*total;full_mults=3*n*total
-   recovery_adds,numerator_mults,suffix_mults=map(int,counts[4:])
+   recovery_adds,numerator_mults,suffix_mults=map(int,counts[4:7])
    stats['recovery_adds']+=recovery_adds;stats['numerator_mults']+=numerator_mults;stats['suffix_mults']+=suffix_mults
    stats['full_recovery_adds']+=full_adds;stats['full_recovery_mults']+=full_mults
    stats['omitted_recovery_adds']+=full_adds-recovery_adds
