@@ -140,8 +140,12 @@ def compile_closure(model, deadline, byte_ceiling, max_rounds=50):
     if est > byte_ceiling: raise ClosureRefused('support rows alone estimate %d B > ceiling %d B' % (est, byte_ceiling))
     decoders = {v: (v, {a: a for a in domains[v]}) for v in domains}; scalar = F(1); trace = []; deleted = 0; relations = 0; cycle_removed = 0; checks = 0
     for it in range(max_rounds):
-        key = (len(domains), sum(map(len, domains.values())), len(fs))
         fs, gs = gac(domains, fs, deadline); deleted += gs['deleted_states']
+        # GAC is already at a fixed point. A quotient with these same counts
+        # cannot remove fixed variables, merge aliases, delete cycle states or
+        # extract constants: its maps are identity and only factor-axis order
+        # may change. Comparing before GAC would repeat its completed work.
+        key = (len(domains), sum(map(len, domains.values())), len(fs))
         dom2, fs2, maps, qs = quotient(domains, fs, True, deadline)
         for orig, (curr, m) in list(decoders.items()):
             if curr is not None:
