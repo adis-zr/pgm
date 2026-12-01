@@ -51,16 +51,36 @@ The final declared scope includes requested native numerator omission;
 validated worker publication projection; live-coordinate and stopped-response
 retirement; structural compute/return allocation; bound shared recovery
 planning and its explicit work heuristic; the post-GAC fixed-point redundant-pass
-repair; and the separately reviewed spectral
-constructor selector. The latter's narrow source edits are pinned to the exact
-reviewed source blobs in the harness before freeze, alongside the narrowly
-reviewed support-closure edit. The spectral metadata retention/copy/release
+repair; the separately reviewed spectral constructor selector; discarded initial
+conditional-extrema storage; selected Gray-bit iteration; and authenticated
+completion-observation reconciliation. The contract contains exactly 27 required
+paths: 22 modifications and five additions. Thirteen narrowly reviewed source
+blobs are pinned before freeze: support closure, the four spectral paths,
+conditional bounds, the stream kernel and the six completion-observation paths.
+The spectral metadata retention/copy/release
 changes carry their explicit 4096-byte charge when a construction record is
 retained; direct legacy calls preserve the original record and retained charge. Existing logarithm,
 proposal, proof and sampling arithmetic are not authorized to change merely
 because a construction selector is being connected. All other theorem,
 certificate, support, rank, sampling and rate definitions stay protected by
 the exact source closure.
+
+The conditional change omits initial extrema matrices and their storage charges,
+while retaining every exact rational operation; ordinary propagation still
+collects the extrema. The stream change compiles the already validated
+conditioned-side mask and visits selected Gray bits in the original ascending
+order. Existing requested numerator values, floating operation counters, global
+mass work, independent-side suffix work and the native ABI are unchanged. It
+removes index/mask scans; it is not a new claim of numerator arithmetic savings.
+
+Completion reconciliation requires an invocation-bound worker stamp, the
+supervisor's natural owned-work closure receipt, unchanged source/query and
+resource contracts, and fresh parent certificate validation. Both publication
+and owned-work closure must precede the original worker deadline; parent
+validation and final cleanup must precede the original attempt deadline.
+Nonblocking, no-follow, bounded regular-file reads admit the completed packet.
+Missing, ambiguous, late, signalled or incompletely cleaned evidence cannot
+authorize reconciliation. No deadline, sampling rate or theorem is extended.
 
 The protocol, worker, reused validators and supervisor are also bound to a
 clean committed harness. Source and package checks replay from Git without
@@ -74,7 +94,8 @@ artifact inventory invalidate the campaign.
 
 These are nonpublishing NumPy shared/exact controls. Their direct fixtures do
 not provide a bound public `QueryProblem` and retain the incumbent recovery
-path. They neither exercise the native CEX demand mask nor establish the
+path. They neither exercise the native CEX demand mask, stream mask scan,
+conditional storage optimization or completion reconciliation nor establish the
 adaptive recovery or spectral default's speed. Native all/subset/empty demand
 has separate real-kernel exact-oracle and operation-counter controls; public
 wiring and spectral construction have their own prospectively frozen evidence.

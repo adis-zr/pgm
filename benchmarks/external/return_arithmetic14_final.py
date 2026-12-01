@@ -99,18 +99,22 @@ SOURCE_CHANGE_CONTRACT = {
     'src/pgm/algorithms/response/spectral_witness.py': dict(operation='M', reason='Reviewed construction selector and metadata only; logarithms, proposal and spectral proof arithmetic stay unchanged.'),
     'src/pgm/algorithms/structural/cex_executor.py': dict(operation='M', reason='Requested numerator demand separate from required reverse contexts; actual operation counters.'),
     'src/pgm/algorithms/structural/cex_kernel.cpp': dict(operation='M', reason='Omit unrequested numerator arithmetic while retaining all forward, global root and required reverse-context operations.'),
+    'src/pgm/algorithms/structural/conditional_bounds.py': dict(operation='M', reason='Skip only discarded initial per-neighbor extrema storage; preserve all exact rational operations and default propagation collection.'),
     'src/pgm/algorithms/structural/core.py': dict(operation='M', reason='Separate frozen compute and completed-result publication deadlines without skipping verification.'),
     'src/pgm/algorithms/structural/native_exact.py': dict(operation='M', reason='Apply the same compute/publication envelope to admitted native and source DAG paths; unchanged forecasts/rates.'),
+    'src/pgm/algorithms/structural/stream_kernel.cpp': dict(operation='M', reason='Precompile the validated conditioned-side demand mask and enumerate selected Gray bits in the original ascending order; preserve numerator values, floating operation counts, global work, ABI and deadlines.'),
     'src/pgm/backends/base.py': dict(operation='M', reason='Transport the structural compute deadline through the bound query context.'),
     'src/pgm/backends/block.py': dict(operation='M', reason='Forward the existing validated QueryProblem to bound recovery preparation.'),
     'src/pgm/backends/response.py': dict(operation='M', reason='Automatic response requests use the reviewed adaptive spectral constructor selector.'),
     'src/pgm/backends/structural.py': dict(operation='M', reason='Enforce compute/return envelope and preserve completed verified incumbents through publication.'),
-    'src/pgm/backends/worker.py': dict(operation='M', reason='Bind compute envelope; project requested rows only after complete raw validation and clear refused mass witnesses.'),
+    'src/pgm/backends/worker.py': dict(operation='M', reason='Bind compute envelope; project requested rows only after complete raw validation, clear refused mass witnesses and bind the authoritative publication stamp to this worker invocation.'),
     'src/pgm/policies/automatic.py': dict(operation='M', reason='Policy 9 structural compute-share admission using existing reserves; no changed work rate or risk shares.'),
-    'src/pgm/runtime/attempts.py': dict(operation='M', reason='Preserve frozen execution-window and explicit worker validation/emission metadata.'),
+    'src/pgm/runtime/attempts.py': dict(operation='M', reason='Preserve frozen execution-window and worker validation/emission metadata; reconcile late parent observations only from authenticated timely publication and naturally closed owned work, with bounded regular-file admission and unchanged deadlines.'),
+    'src/pgm/runtime/completion.py': dict(operation='A', reason='Independently validate launch/worker/receipt identities, original query certificates and timely owned-work closure before the unchanged attempt boundary; missing or ambiguous evidence refuses reconciliation.'),
     'src/pgm/runtime/envelope.py': dict(operation='A', reason='Pure frozen structural allocation and compute/worker/attempt boundary validation.'),
-    'src/pgm/switchboard.py': dict(operation='M', reason='Create and pass one structural compute-share allocation; preserve other attempt schedules.'),
-    'src/pgm/validation/publication.py': dict(operation='M', reason='Validate full raw geometry/simplex before requested projection; retain refusal and positive-mass semantics.'),
+    'src/pgm/runtime/supervise.py': dict(operation='M', reason='Record invocation identities and a post-cleanup natural owned-work closure observation; preserve enforcement deadlines, resource bounds and kill/reap requirements.'),
+    'src/pgm/switchboard.py': dict(operation='M', reason='Create and pass one structural compute-share allocation and retain the existing parent-owned QueryProblem for completion validation; preserve other attempt schedules.'),
+    'src/pgm/validation/publication.py': dict(operation='M', reason='Validate full raw geometry/simplex before requested projection; retain refusal/mass semantics and add a worker-owned stamp at the existing authoritative precommit deadline sample.'),
 }
 # Exact reviewed wiring/closure bytes; later edits require prospective review
 # and a new committed declaration, not a mutable caller-supplied waiver.
@@ -119,7 +123,15 @@ NARROW_SOURCE_BLOBS = {
     'src/pgm/algorithms/response/spectral_witness.py': '44a2e3ad565e2a7ef9c12fb82c1ec22cd7bd0ea96aabaa1f68b9893f2aa5e296',
     'src/pgm/algorithms/response/spectral_interaction_exact.py': 'ba46ad5c55d591a962bc9c6588366ee523e591f22667d914987dcc75a1d807ca',
     'src/pgm/algorithms/response/spectral_heatbath_run.py': '97e1b7946e258cce9f11237524b6feeba0f216f8e382698246cc749265db880e',
+    'src/pgm/algorithms/structural/conditional_bounds.py': '87e11a96c9ef0ae25a6e3cf76814058c542cf98a3660033bf2448e35b1e58f6e',
+    'src/pgm/algorithms/structural/stream_kernel.cpp': 'e2f10447b939c52c36aeb715a0d4239f6598a1307646d9d21df2ab83821ea551',
     'src/pgm/backends/response.py': 'e2de0fe20f210fb91023f1ad841f812b4f1c1b0569fc4bb71eb5551758e2ce41',
+    'src/pgm/backends/worker.py': 'c3613231d3a4a0ade0aea32c94473c40cd57700ae20073bf13a1ba94eba101b9',
+    'src/pgm/runtime/attempts.py': '375054bf7746a7088becd7f6e3b5007a52916bc0e1e930ba94e68b659f476056',
+    'src/pgm/runtime/completion.py': '1b2300270cae9975c2f8e586f028734203107cc45c4dc0a3900fa02b258033c8',
+    'src/pgm/runtime/supervise.py': '4bcf4efc5fff07bea57879f40e1ccb34cdcc2c792fb2750741c376e4c05233a4',
+    'src/pgm/switchboard.py': '02b3d7efe16bb56106b45f213c15ffbcbea4df288abc7ac1df73dbde79140ea7',
+    'src/pgm/validation/publication.py': 'ac8246f5f873858c9daf737426afe3a88d6d108a800952b2172e96fac9220dc0',
 }
 PROTECTED_PREFIXES = ('src/pgm/',)
 PROTECTED_FILES = ('pyproject.toml',)

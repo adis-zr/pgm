@@ -108,7 +108,15 @@ def test_reviewed_narrow_blobs_cannot_change_under_an_unchanged_declaration():
         'src/pgm/algorithms/response/spectral_interaction_exact.py',
         'src/pgm/algorithms/response/spectral_witness.py',
         'src/pgm/algorithms/response/spectral_heatbath_run.py',
+        'src/pgm/algorithms/structural/conditional_bounds.py',
+        'src/pgm/algorithms/structural/stream_kernel.cpp',
         'src/pgm/backends/response.py',
+        'src/pgm/backends/worker.py',
+        'src/pgm/runtime/attempts.py',
+        'src/pgm/runtime/completion.py',
+        'src/pgm/runtime/supervise.py',
+        'src/pgm/switchboard.py',
+        'src/pgm/validation/publication.py',
     }
     for path in h.NARROW_SOURCE_BLOBS:
         config = frozen_config()
