@@ -31,11 +31,16 @@ class StreamRefused(Exception):
 
 class RequestState:
     """the immutable original binding + the mutable accepted-route state shared by the deterministic planner and every stream"""
-    def __init__(self, model, binding, eps, delta):
+    def __init__(self, model, binding, eps, delta, *, structural_query_variables=None, structural_query_fingerprint=None):
         self.model_orig = model; self.binding = binding; self.cards_orig = model['cards']; self.ev_orig = model.get('evidence', {}); n = len(self.cards_orig)
         self.queries_orig = [(x, v) for x in range(n) if x not in self.ev_orig for v in range(self.cards_orig[x])]; self.K_orig = len(self.queries_orig); self.qix_orig = {q: j for j, q in enumerate(self.queries_orig)}
         self.eps = eps; self.delta = delta; self.model = model; self.cards = self.cards_orig; self.ev = self.ev_orig; self.closure = None
         self.queries = list(self.queries_orig); self.qix = dict(self.qix_orig); self.K = self.K_orig
+        # Exact ancestral output demand is not the statistical response family.
+        # Closure, fallback streams, stream identities and risk keep the full
+        # original/effective inventories above.
+        self.structural_query_variables = structural_query_variables
+        self.structural_query_fingerprint = structural_query_fingerprint
         self.mech = dict(evidence_expansion=dict(status='NOT_RUN'), layered_contraction=dict(status='NOT_RUN'), ancestral_response=dict(status='NOT_RUN'), support_closure=dict(status='NOT_RUN')); self.phases = {}
     def set_reduced(self, cl):
         self.closure = cl; self.model = cl['reduced_model']; self.cards = self.model['cards']; self.ev = {}; n = len(self.cards)
@@ -110,7 +115,14 @@ def structural_routes(st, deadline, usable_bytes=IG.USABLE_BYTES, flags=None):
         if tnow() >= deadline: mech['ancestral_response'].update(status='DEADLINE_REFUSED: before ancestral recognition'); return 'DEADLINE', None, dict(phase='ancestral_recognition')
         t0 = tnow()
         try:
-            ar_plan = AR.recognize(st.model_orig, deadline, binding, construction_s=IG.ANCESTRAL_CONSTRUCTION_S); rss_now = SE.rss_bytes_now(); budget_b = max(0, min(IG.ANCESTRAL_BYTE_CAP, usable_bytes - rss_now)); fc = AR.forecast(ar_plan, deadline - tnow(), K_orig)
+            if st.structural_query_variables is None:
+                ar_plan = AR.recognize(st.model_orig, deadline, binding, construction_s=IG.ANCESTRAL_CONSTRUCTION_S)
+            else:
+                ar_plan = AR.recognize(st.model_orig, deadline, binding, construction_s=IG.ANCESTRAL_CONSTRUCTION_S,
+                    query_variables=st.structural_query_variables, query_fingerprint=st.structural_query_fingerprint)
+            rss_now = SE.rss_bytes_now(); budget_b = max(0, min(IG.ANCESTRAL_BYTE_CAP, usable_bytes - rss_now))
+            fc = (AR.forecast(ar_plan, deadline - tnow(), K_orig)
+                  if getattr(ar_plan, 'requested_variables', None) is None else AR.forecast(ar_plan, deadline - tnow()))
             mech['ancestral_response'] = dict(status='RECOGNIZED', recognition_s=ar_plan.recognition_s, structure=ar_plan.structure, forecast=fc, byte_budget=budget_b)
             if fc['forecast_bytes'] > budget_b: raise AR.ResourceRefused('forecast live state %d B > budget %d B' % (fc['forecast_bytes'], budget_b))
             if fc['forecast_kernel_s'] > fc['remaining_s']: raise AR.ResourceRefused('forecast kernel time %.1f s > remaining %.1f s' % (fc['forecast_kernel_s'], fc['remaining_s']))
@@ -123,13 +135,31 @@ def structural_routes(st, deadline, usable_bytes=IG.USABLE_BYTES, flags=None):
     if ar_plan is not None:
         t0 = tnow(); rss_now = SE.rss_bytes_now()
         try:
+            expected_targets = st.structural_query_variables
+            if expected_targets is not None:
+                expected_targets = tuple(sorted(v for v in expected_targets if v not in st.ev_orig))
+                if len(expected_targets) == len(st.cards_orig) - len(st.ev_orig): expected_targets = None
+            if (ar_plan.binding != binding or getattr(ar_plan, 'requested_variables', None) != expected_targets
+                    or (expected_targets is not None and ar_plan.query_fingerprint != st.structural_query_fingerprint)):
+                raise AssertionError('ancestral source/query context mismatch')
             R = LC.execute(ar_plan, ar_plan.aug, deadline, usable_bytes, rss_now); ph['ancestral_execution'] = tnow() - t0; dec, policies = AR.decode(ar_plan, R, eps, deadline); rows = {}
+            wanted = getattr(ar_plan, 'requested_variables', None)
+            selected = None if wanted is None else frozenset(wanted)
+            expected_count = len(st.cards_orig) - len(st.ev_orig) if wanted is None else len(wanted)
+            if len(dec) != expected_count:
+                raise AssertionError('ancestral requested original coverage mismatch')
             for j, (x, v) in enumerate(qo):
                 if (j & 255) == 255 and tnow() >= deadline: raise AR.DeadlineRefused('deadline while publishing the original rows (nothing published)')
+                if selected is not None and x not in selected: continue
+                if x not in dec or len(dec[x]) != st.cards_orig[x]:
+                    raise AssertionError('ancestral requested original coverage mismatch')
                 L, H, pt = dec[x][v]; g = 'EXACT' if L == H else 'DETERMINISTIC'
                 if not (IG.valid_publication(L, H, eps) and L <= pt <= H and max(pt - L, H - pt) <= eps): raise AssertionError('ancestral row %d fails the exact acceptance test' % j)
                 rows[j] = _row(L, H, pt, g)
-            mech['ancestral_response'].update(status='APPLIED', certificate=R.certificate, point_policies=policies); info.update(route='ancestral_response', witness=True, Z_enclosure=dict(lo=str(R.Z_lo), hi=str(R.Z_hi), note='kernel normalizer enclosure x cancelled scalars incl. the erasure scalar; NOT an exact rational Z'))
+            certificate = dict(R.certificate)
+            if wanted is not None: certificate['query_demand'] = ar_plan.structure['query_demand']
+            elif st.structural_query_fingerprint is not None: certificate['query_problem_sha256'] = st.structural_query_fingerprint
+            mech['ancestral_response'].update(status='APPLIED', certificate=certificate, point_policies=policies); info.update(route='ancestral_response', witness=True, Z_enclosure=dict(lo=str(R.Z_lo), hi=str(R.Z_hi), note='kernel normalizer enclosure x cancelled scalars incl. the erasure scalar; NOT an exact rational Z'))
             if tnow() >= deadline: return 'DEADLINE', None, dict(info, phase='ancestral_output')
             return 'COMPLETE', rows, info
         except LC.ZeroEvidence as e: mech['ancestral_response'].update(status='ZERO_EVIDENCE: ' + str(e)[:160]); return 'ZERO_EVIDENCE', None, dict(route='ancestral_response', witness=False)

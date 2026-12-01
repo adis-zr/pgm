@@ -40,11 +40,13 @@ PAC_OPTS = dict(table_cap=1 << 18, enum_cap=1 << 16, mb_cap=1 << 24, batch=1024,
 
 
 class UPlanner(UP.Planner):
-    def __init__(self, model, binding, budget_s, eps=UP.EPS_DEFAULT, delta=F(1, 10 ** 6), admission_stop_s=19.0, t_start=None, seed=1, pac=True, lifted=False, sched='P1', rates='R1', force_stream=None, envelope='G1', joint=None, glob=None, old_policy=False, residual=None, policy8=False):
+    def __init__(self, model, binding, budget_s, eps=UP.EPS_DEFAULT, delta=F(1, 10 ** 6), admission_stop_s=19.0, t_start=None, seed=1, pac=True, lifted=False, sched='P1', rates='R1', force_stream=None, envelope='G1', joint=None, glob=None, old_policy=False, residual=None, policy8=False, *, structural_query_variables=None, structural_query_fingerprint=None):
         super().__init__(model, budget_s, eps=eps, admission_stop_s=admission_stop_s, t_start=t_start, policy='unified', sched=sched, rates=rates); self.force_stream = force_stream; self.envelope = envelope; self.joint = joint; self.joint_refused = None; self.glob = glob; self.old_policy = old_policy; self.primary_probe = None; self.policy_deferrals = 0; self.residual = residual; self.policy8 = policy8
         assert sum(1 for x in (joint, glob, residual) if x) <= 1, 'one optional direct proposal per request (--joint, --global or --residual)'
         self.delta = delta; self.seed = seed; self.pac = pac; self.lifted = lifted; self.budget_s = budget_s; self.binding = binding
-        self.req = PA.RequestState(model, binding, eps, delta); self.streams = []; self.primary = None; self.E = None; self.E_used = 0.0; self.first_decided = False; self.conflicts = []; self.checkpoints = []; self.pac_rows_orig = {}; self.lift_cands = []; self.lift_discovery_tried = False; self.fast_bits_refused = False
+        self.req = PA.RequestState(model, binding, eps, delta,
+            structural_query_variables=structural_query_variables,
+            structural_query_fingerprint=structural_query_fingerprint); self.streams = []; self.primary = None; self.E = None; self.E_used = 0.0; self.first_decided = False; self.conflicts = []; self.checkpoints = []; self.pac_rows_orig = {}; self.lift_cands = []; self.lift_discovery_tried = False; self.fast_bits_refused = False
         self.out.update(version=VERSION, delta=str(delta), seed=seed, pac=pac, lifted=lifted, joint=joint, glob=glob, old_policy=old_policy, residual=residual, policy8=policy8, streams=[], risk_ledger=[], checkpoints=self.checkpoints, conflicts=self.conflicts); self.out['mechanism']['structural'] = self.req.mech
         self.cdead = self.t_start + min(budget_s, CONSTRUCT_SHARE * budget_s)
     # ---- risk

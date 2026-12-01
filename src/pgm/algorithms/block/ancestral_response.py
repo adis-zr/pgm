@@ -57,6 +57,10 @@ class Plan:
     __slots__ = ('aug', 'order', 'cancelled_scalar', 'cancelled_count', 'mapping', 'cards_orig', 'ev_orig', 'decoder', 'selector_transport', 'qvar', 'retained', 'removed_alleles', 'removed_selectors', 'scalar', 'volume', 'forecast', 'structure', 'recognition_s', 'binding', 'bytes_charged')
 
 
+class _QueryPlan(Plan):
+    __slots__ = ('requested_variables', 'requested_coordinates_count', 'original_coordinates_count', 'query_fingerprint')
+
+
 class Budget:
     def __init__(self, limit): self.limit = limit; self.charged = 0
     def charge(self, n, what):
@@ -86,10 +90,39 @@ def _mux_roles(f, cards, counter, poll):
     return roles
 
 
-def recognize(model, deadline=math.inf, binding=None, construction_s=1.0, byte_limit=CONSTRUCTION_BYTES, max_query_entries=MAX_QUERY_ENTRIES, max_live_terms=MAX_LIVE_TERMS):
+def recognize(model, deadline=math.inf, binding=None, construction_s=1.0, byte_limit=CONSTRUCTION_BYTES, max_query_entries=MAX_QUERY_ENTRIES, max_live_terms=MAX_LIVE_TERMS, *, query_variables=None, query_fingerprint=None):
     t0 = tnow(); dl = min(deadline, t0 + construction_s); cards = model['cards']; n = len(cards); ev = model.get('evidence', {}); facs = model['factors']; B = Budget(byte_limit)
     def poll(where):
         if tnow() >= dl: raise RecognitionRefused('construction allowance exhausted %s' % where)
+    # None retains the historical all-query path: no new descriptor, inventory
+    # scan, allocation charge or poll. Explicit masks pay their own validation.
+    requested = None; selected = None
+    if query_variables is not None:
+        if type(query_variables) not in (tuple, list, set, frozenset) or len(query_variables) > n:
+            raise ValueError('original query variables must be a bounded collection')
+        B.charge(1536 + 192 * len(query_variables), 'original query descriptor, normalization scratch and retained mask')
+        if query_fingerprint is not None and (type(query_fingerprint) is not str
+                or len(query_fingerprint) != 64 or any(c not in '0123456789abcdef' for c in query_fingerprint)):
+            raise ValueError('invalid original query fingerprint')
+        # One set serves duplicate checking and the later nonobserved mask;
+        # evidence is removed only after all duplicate checks have completed.
+        selected = set(); requested_coordinates = 0
+        for i, v in enumerate(query_variables):
+            if (i & 255) == 0: poll('inside the original query normalization')
+            if type(v) is not int or not 0 <= v < n or v in selected:
+                raise ValueError('invalid or duplicate original query variable')
+            selected.add(v)
+            if v not in ev: requested_coordinates += cards[v]
+        for i, v in enumerate(ev):
+            if (i & 255) == 0: poll('inside the original query evidence removal')
+            selected.discard(v)
+        if len(selected) == n - len(ev): selected = None
+        else:
+            requested = tuple(sorted(selected)); original_coordinates = 0
+            for v, card in enumerate(cards):
+                if (v & 255) == 0: poll('inside the original query inventory')
+                if v not in ev: original_coordinates += card
+        poll('after the original query normalization')
     # ---- 1. roles by exact table identities (the per-variable / per-factor role tables are charged BEFORE the scan: unary, defs, opaque, mux_fid, kids, indeg, graph, chan)
     B.charge(n * 200 + len(facs) * 160, 'role tables (per variable and per factor)')
     counter = [0]; unary = {}; defs = defaultdict(list); opaque = []; mux_fid = {}
@@ -236,7 +269,9 @@ def recognize(model, deadline=math.inf, binding=None, construction_s=1.0, byte_l
             coeff[v] = q
     decoder = {}; needed = set(); maxnorm = F(0); moved = 0
     for v in sorted(removedA):
-        poll('inside the transport'); pp = []; nterms = sum(len(poly) for poly in coeff[v]); kmax = max((len(k_[2]) for poly in coeff[v] for k_ in poly), default=0)
+        poll('inside the transport')
+        if selected is not None and v not in selected: continue
+        pp = []; nterms = sum(len(poly) for poly in coeff[v]); kmax = max((len(k_[2]) for poly in coeff[v] for k_ in poly), default=0)
         B.charge(nterms * _term_cost(kmax) + nterms * 160, 'decoder terms (transported polynomials, keys incl.) + the transport temporaries (boundary / parity maps per term)')                 # the transported polynomial has at most as many terms as its source: admitted before it is built
         for poly in coeff[v]:
             out = defaultdict(F)
@@ -331,18 +366,41 @@ def recognize(model, deadline=math.inf, binding=None, construction_s=1.0, byte_l
     sp += len(aug['evidence']); so += len(aug['evidence'])
     vol = dict(max_product_entries=mp, max_output_entries=mo, sum_product_entries=sp, sum_output_entries=so, source_entries=sum(len(d) for _, d in pf), retained_sources=len(pf), observed_variables=len(aug['evidence']), native_variables=len(acards), native_coordinates=sum(acards), bucket_factors_max=fpb_max, bucket_factors_mean=(fpb_sum / max(1, len(porder))), weighted_bucket_work=work, graph='physical: every retained evidence-restricted source scope incl. the query auxiliaries, full native bucket order')
     poll('before the plan is returned')
-    P = Plan(); P.aug = aug; P.order = porder; P.cancelled_scalar = pscalar; P.cancelled_count = pcancel; P.mapping = mapping; P.cards_orig = list(cards); P.ev_orig = dict(ev); P.decoder = decoder; P.selector_transport = transport; P.qvar = qvar
+    P = Plan() if requested is None else _QueryPlan(); P.aug = aug; P.order = porder; P.cancelled_scalar = pscalar; P.cancelled_count = pcancel; P.mapping = mapping; P.cards_orig = list(cards); P.ev_orig = dict(ev); P.decoder = decoder; P.selector_transport = transport; P.qvar = qvar
     P.retained = retained_vars; P.removed_alleles = sorted(removedA); P.removed_selectors = sorted(removedS); P.scalar = scalar; P.volume = vol; P.bytes_charged = B.charged
     P.structure = dict(multiplexers=len(defs), founders=len(founders), selectors=len(selectors), channels=len(chan), residual_factors=len(resid), uniform_selector_priors=sum(map(len, uniform.values())), paths=dict(Counter(p['status'] for p in paths)), cut_paths=sum(1 for p in paths if p['status'] == 'uniform_rooted' and p['cut'] > 0), retained_original_variables=len(retained_vars), retained_alleles=len(retainedA), removed_alleles=len(removedA), removed_selectors=len(removedS), removed_founders=sum(1 for v in removedA if v in mass), erased_factors=dict(erased), query_auxiliaries=len(qvar), parity_queries=sum(1 for k in qvar if k[0] < 0), mixed_queries=sum(1 for k in qvar if k[0] >= 0), max_query_degree=max((len(k[2]) for k in qvar), default=0), max_response_l1=str(maxnorm), scalar_bits=(scalar.numerator.bit_length(), scalar.denominator.bit_length()), predicate_checks=counter[0], construction_bytes_charged=B.charged)
     P.recognition_s = tnow() - t0; P.binding = binding; P.forecast = None
+    if requested is not None:
+        P.requested_variables = requested; P.requested_coordinates_count = requested_coordinates
+        P.original_coordinates_count = original_coordinates; P.query_fingerprint = query_fingerprint
+        P.structure['query_demand'] = dict(schema='ancestral-original-query-1',
+            requested_variables=requested, requested_full_state_coordinates=requested_coordinates,
+            original_inventory_coordinates=original_coordinates, query_fingerprint=query_fingerprint,
+            decoded_removed_alleles=len(decoder), compiled_auxiliary_entries=entries,
+            coefficient_recursion='all recognized alleles; unchanged',
+            native_outputs='all coordinates of the actual augmented model; unchanged executor',
+            normalization='each fresh unobserved auxiliary sums to one for every retained assignment; full core and scalar retained')
     return P
 
 
-def forecast(plan, remaining_s, n_original_coordinates):
+def forecast(plan, remaining_s, n_original_coordinates=None):
     """the layered route's physical live-state formula on the augmented graph + the decode state (response terms, rows)"""
     from types import SimpleNamespace
     fc = LC.forecast(SimpleNamespace(volume=plan.volume, cards=plan.aug['cards']), remaining_s)
-    terms = sum(len(p) for pp in plan.decoder.values() for p in pp); fc['forecast_bytes'] += terms * TERM_BYTES + ROW_BYTES * n_original_coordinates; fc['decode_terms'] = terms
+    if not isinstance(plan, _QueryPlan):
+        terms = sum(len(p) for pp in plan.decoder.values() for p in pp); fc['forecast_bytes'] += terms * TERM_BYTES + ROW_BYTES * n_original_coordinates; fc['decode_terms'] = terms
+        return fc
+    if n_original_coordinates is not None and (type(n_original_coordinates) is not int
+            or n_original_coordinates != plan.requested_coordinates_count):
+        raise ValueError('forecast coordinate count differs from the bound original query')
+    terms = sum(len(p) for pp in plan.decoder.values() for p in pp)
+    decode_bytes = ROW_BYTES * plan.requested_coordinates_count
+    placeholder_bytes = ROW_BYTES * (plan.original_coordinates_count - plan.requested_coordinates_count)
+    fc['forecast_bytes'] += terms * TERM_BYTES + decode_bytes + placeholder_bytes
+    fc.update(decode_terms=terms, decode_coordinates=plan.requested_coordinates_count,
+              original_inventory_coordinates=plan.original_coordinates_count,
+              decode_rows_bytes=decode_bytes, unknown_placeholder_rows_bytes=placeholder_bytes,
+              row_reservation_scope='original full inventory retained; selected decode and unknown placeholders use the same conservative per-row allowance')
     return fc
 
 
@@ -350,30 +408,46 @@ def _scale(lo, hi, c): return (c * lo, c * hi) if c >= 0 else (c * hi, c * lo)
 
 
 def decode(plan, R, eps, deadline=math.inf):
-    """every ORIGINAL unobserved coordinate from the executor's enclosures: retained -> its row; removed selector -> (1 - rho E chi_b) / 2; removed allele -> the sparse affine response;
+    """The bound ORIGINAL full-state demand from the executor's enclosures: retained -> its row; removed selector -> (1 - rho E chi_b) / 2; removed allele -> the sparse affine response;
     exact signed interval arithmetic, [0, 1] intersection; returns {orig var: [(lo, hi, point)]} with points chosen in the epsilon-safe J intervals when feasible (else midpoints)"""
     def poll(where):
         if tnow() >= deadline: raise DeadlineRefused('deadline %s (nothing published)' % where)
     mp = plan.mapping; qv = plan.qvar; cards = plan.cards_orig
-    def row(v, a): lo, hi = R.intervals[v][a]; return lo, hi, R.points[v][a]
+    requested = getattr(plan, 'requested_variables', None)
+    selected = None if requested is None else frozenset(requested)
+    if selected is not None: poll('before the selected original decode')
+    def row(v, a):
+        try: lo, hi = R.intervals[v][a]; point = R.points[v][a]
+        except (IndexError, KeyError, TypeError) as exc: raise AssertionError('missing required native query row') from exc
+        return lo, hi, point
+    def auxiliary(key):
+        if key not in qv: raise AssertionError('missing required query auxiliary')
+        return qv[key]
+    def mapped(v):
+        if v not in mp: raise AssertionError('missing required retained query variable')
+        return mp[v]
     cache = {}
     def atom(key):
         if key in cache: return cache[key]
         r, a, Uset = key
         if r < 0 and not Uset: val = (F(1), F(1), F(1))
         elif r < 0:
-            var = mp[Uset[0]] if len(Uset) == 1 else qv[key]; lo, hi, p = row(var, 1); val = (1 - 2 * hi, 1 - 2 * lo, 1 - 2 * p)
+            var = mapped(Uset[0]) if len(Uset) == 1 else auxiliary(key); lo, hi, p = row(var, 1); val = (1 - 2 * hi, 1 - 2 * lo, 1 - 2 * p)
         else:
-            lo, hi, p = row(mp[r], a)
+            lo, hi, p = row(mapped(r), a)
             if not Uset: val = (lo, hi, p)
-            else: ql, qh, qp = row(qv[key], 1); val = (lo - 2 * qh, hi - 2 * ql, p - 2 * qp)
+            else: ql, qh, qp = row(auxiliary(key), 1); val = (lo - 2 * qh, hi - 2 * ql, p - 2 * qp)
         cache[key] = val; return val
     answers = {}
-    for v, w in mp.items():
+    for k, (v, w) in enumerate(mp.items()):
+        if selected is not None:
+            if (k & 255) == 0: poll('inside the selected retained decode')
+            if v not in selected: continue
         if v in plan.ev_orig: continue
         answers[v] = [row(w, a) for a in range(cards[v])]
     for k, (s, (b, rho)) in enumerate(plan.selector_transport.items()):
         if (k & 255) == 255: poll('inside the selector decode')
+        if selected is not None and s not in selected: continue
         lo, hi, p = atom((-1, -1, (b,))); sl, sh = _scale(lo, hi, rho); one = ((1 - sh) / 2, (1 - sl) / 2, (1 - rho * p) / 2); answers[s] = [(1 - one[1], 1 - one[0], 1 - one[2]), one]
     for k, (v, pp) in enumerate(plan.decoder.items()):
         if (k & 63) == 63: poll('inside the allele decode')
@@ -385,7 +459,8 @@ def decode(plan, R, eps, deadline=math.inf):
                 l, h, pt = atom(key); a_, b_ = _scale(l, h, c); lo += a_; hi += b_; p += c * pt
             lo = max(F(0), lo); hi = min(F(1), hi); rs.append((lo, hi, min(hi, max(lo, p))))
         answers[v] = rs
-    expected = [v for v in range(len(cards)) if v not in plan.ev_orig]
+    expected = ([v for v in range(len(cards)) if v not in plan.ev_orig]
+                if requested is None else list(requested))
     if sorted(answers) != expected or any(len(answers[v]) != cards[v] for v in answers): raise AssertionError('original query coverage mismatch')
     policies = Counter(); Q = 1 << 52
     def compact(lo, hi):

@@ -1673,7 +1673,14 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             return BR.finish(out, t_start, queries_orig, {}, [])
         t0 = tnow()
         try:
-            ar_plan = AR.recognize(model_orig, deadline, binding, construction_s=ANCESTRAL_CONSTRUCTION_S); rss_now = SE.rss_bytes_now(); budget_b = max(0, min(ANCESTRAL_BYTE_CAP, USABLE_BYTES - rss_now)); fc = AR.forecast(ar_plan, deadline - tnow(), K_orig)
+            if target_orig is None:
+                ar_plan = AR.recognize(model_orig, deadline, binding, construction_s=ANCESTRAL_CONSTRUCTION_S)
+            else:
+                ar_plan = AR.recognize(model_orig, deadline, binding, construction_s=ANCESTRAL_CONSTRUCTION_S,
+                    query_variables=target_orig, query_fingerprint=query_problem.fingerprint if query_problem is not None else None)
+            rss_now = SE.rss_bytes_now(); budget_b = max(0, min(ANCESTRAL_BYTE_CAP, USABLE_BYTES - rss_now))
+            fc = (AR.forecast(ar_plan, deadline - tnow(), K_orig) if target_orig is None else
+                  AR.forecast(ar_plan, deadline - tnow()))
             ar_rec = dict(status='RECOGNIZED', recognition_s=ar_plan.recognition_s, structure=ar_plan.structure, volume=ar_plan.volume, forecast=fc, byte_budget=budget_b, rss_at_admission_bytes=rss_now)
             if fc['forecast_bytes'] > budget_b: raise AR.ResourceRefused('forecast live state %d B > budget %d B' % (fc['forecast_bytes'], budget_b))
             if fc['forecast_kernel_s'] > fc['remaining_s']: raise AR.ResourceRefused('forecast kernel time %.1f s > remaining %.1f s' % (fc['forecast_kernel_s'], fc['remaining_s']))
@@ -1692,18 +1699,35 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     if ar_plan is not None:
         t0 = tnow(); rss_now = SE.rss_bytes_now()
         try:
+            expected_targets = None if target_orig is None else tuple(sorted(target_orig))
+            expected_query_fingerprint = query_problem.fingerprint if query_problem is not None else None
+            if (ar_plan.binding != binding or getattr(ar_plan, 'requested_variables', None) != expected_targets
+                    or (expected_targets is not None and ar_plan.query_fingerprint != expected_query_fingerprint)):
+                raise AssertionError('ancestral source/query context mismatch')
             R = LC.execute(ar_plan, ar_plan.aug, deadline, USABLE_BYTES, rss_now); ph['ancestral_execution'] = tnow() - t0; t1 = tnow()
             dec, policies = AR.decode(ar_plan, R, eps, return_deadline); rows = {}; n_exact = 0
+            wanted_orig = getattr(ar_plan, 'requested_variables', None)
+            selected = None if wanted_orig is None else frozenset(wanted_orig)
+            expected_count = len(cards_orig) - len(ev_orig) if wanted_orig is None else len(wanted_orig)
+            if len(dec) != expected_count: raise AssertionError('ancestral requested original coverage mismatch')
             for j, (x, v) in enumerate(queries_orig):
                 if (j & 255) == 255 and tnow() >= return_deadline: raise AR.DeadlineRefused('deadline while publishing the original rows (nothing published)')
+                if selected is not None and x not in selected: continue
+                if x not in dec or len(dec[x]) != cards_orig[x]: raise AssertionError('ancestral requested original coverage mismatch')
                 L, H, pt = dec[x][v]; g = 'EXACT' if L == H else 'DETERMINISTIC'
                 if not (valid_publication(L, H, eps) and L <= pt <= H and max(pt - L, H - pt) <= eps): raise AssertionError('ancestral row %d fails the exact acceptance test' % j)
                 rows[j] = dict(lo=L, hi=H, point=pt, guarantee=g); n_exact += g == 'EXACT'
             st = R.stats
             ar_rec.update(status='APPLIED', executor=dict(build_s=st.get('build_s'), lowering_s=st.get('lowering_s'), kernel_s=st.get('kernel_s'), enclosure_s=st.get('enclosure_s'), max_label_K=st.get('max_label_K'), Z_label=R.Z_label, max_core_width=st.get('max_width_float'), kernel_peak_logical_bytes=(st.get('counters') or {}).get('peak_logical_bytes'), forward_rows=(st.get('counters') or {}).get('forward_rows'), reverse_rows=(st.get('counters') or {}).get('reverse_rows'), multiplications=(st.get('counters') or {}).get('multiplications'), additions=(st.get('counters') or {}).get('additions'), max_live_message_entries=(st.get('counters') or {}).get('max_live_message_entries'), scalar_factors_cancelled=st.get('scalar_factors_cancelled'), host_budget_peak_bytes=st.get('host_budget_peak_bytes')), certificate=dict(R.certificate, derived_plan=dict(retained_original_variables=len(ar_plan.retained), removed_alleles=len(ar_plan.removed_alleles), removed_selectors=len(ar_plan.removed_selectors), query_auxiliaries=len(ar_plan.qvar), erasure_scalar_bits=ar_plan.structure['scalar_bits'], decode='exact signed affine interval arithmetic over the executor enclosures; [0,1] intersection; outward 2^-52 compaction; points in the epsilon-safe J intervals when feasible')), point_policies=policies, exact_rows=n_exact, deterministic_rows=len(rows) - n_exact, max_original_width=float(max(r_['hi'] - r_['lo'] for r_ in rows.values())) if rows else None)
             out['Z_enclosure'] = dict(lo=str(R.Z_lo), hi=str(R.Z_hi), point_binary64_derived=str(R.Z_point), label_K=R.Z_label, note='[Zhat (1 - K u), Zhat / (1 - K u)] from the kernel normalizer triple x the cancelled scalars (the exact erasure scalar included once); NOT an exact rational Z')
-            out['Z_log2'] = lg(R.Z_point); out['outcome'] = 'COMPLETE'; out['positive_mass_witness'] = True; out['mechanism']['route'] = 'ancestral_response'
-            res = BR.finish(out, t_start, queries_orig, rows, []); res['K'] = K_orig; res['guarantee'] = 'EXACT' if n_exact == len(rows) else 'DETERMINISTIC'; ph['ancestral_output'] = tnow() - t1
+            if wanted_orig is not None:
+                ar_rec['certificate']['derived_plan']['query_demand'] = ar_plan.structure['query_demand']
+            elif expected_query_fingerprint is not None:
+                ar_rec['certificate']['derived_plan']['query_problem_sha256'] = expected_query_fingerprint
+            out['Z_log2'] = lg(R.Z_point); out['outcome'] = 'COMPLETE' if len(rows) == K_orig else 'PARTIAL'; out['positive_mass_witness'] = True; out['mechanism']['route'] = 'ancestral_response'
+            res = BR.finish(out, t_start, queries_orig, rows, []); res['K'] = K_orig
+            if len(rows) == K_orig: res['guarantee'] = 'EXACT' if n_exact == len(rows) else 'DETERMINISTIC'
+            ph['ancestral_output'] = tnow() - t1
             if tnow() >= return_deadline: raise AR.DeadlineRefused('deadline after finalizing the original rows (nothing published)')
             return res
         except LC.ZeroEvidence as e:
