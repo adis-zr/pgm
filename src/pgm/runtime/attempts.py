@@ -11,6 +11,7 @@ from fractions import Fraction as F
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import time
@@ -20,6 +21,7 @@ import psutil
 
 from .. import policies
 from .envelope import AttemptEnvelope, finite_time, native_forecast_fits
+from .completion import CompletionRefused, clean_observation_cleanup, validate_completion
 
 
 def ledger_records(path, *, tolerate_partial=False):
@@ -31,7 +33,10 @@ def ledger_records(path, *, tolerate_partial=False):
         if not line.strip():
             continue
         try:
-            records.append(json.loads(line))
+            record = json.loads(line)
+            if not isinstance(record, dict):
+                raise ValueError('ownership ledger record must be an object')
+            records.append(record)
         except ValueError:
             if not tolerate_partial:
                 raise
@@ -200,6 +205,41 @@ def accepted_candidate(record):
             and not (record.get("cleanup_final") or {}).get("unresolved") and (record.get("cleanup_final") or {}).get("unresolved") is not None)
 
 
+def _read_staged_output(path, limit):
+    """Read a bounded stable regular file after the owned worker has closed."""
+    # Open must not wait for a FIFO peer or follow a substituted final symlink.
+    # Refuse on platforms without the flags needed for that admission contract.
+    if not hasattr(os, 'O_NONBLOCK') or not hasattr(os, 'O_NOFOLLOW'):
+        raise ValueError('safe worker output admission is unavailable')
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0))
+    try:
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError('worker output must be a regular file')
+        if before.st_size > limit:
+            raise ValueError('worker output exceeds its admission bound')
+        with os.fdopen(fd, 'rb', closefd=False) as stream:
+            payload = stream.read(limit+1)
+        after = os.fstat(fd)
+    finally:
+        os.close(fd)
+    identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns)
+    if len(payload) > limit or len(payload) != before.st_size or identity(before) != identity(after):
+        raise ValueError('worker output changed after owned completion')
+    return json.loads(payload)
+
+
+def _diagnostic_copy(value):
+    """Keep raw evidence for validation; never publish nonfinite diagnostics."""
+    if type(value) is float and not finite_time(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _diagnostic_copy(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_diagnostic_copy(item) for item in value]
+    return value
+
+
 def run_attempt(choice, request, deadline, directory, number):
     # The caller owns the return deadline. Stop the child earlier so process
     # reconciliation, output validation and terminal acceptance are charged too.
@@ -222,14 +262,17 @@ def run_attempt(choice, request, deadline, directory, number):
     # A surrounding supervisor must still find this nested receipt after the
     # request's TemporaryDirectory is deleted.
     ledger_root = Path(os.environ.get("GBIDI_OWNER_DIR", str(directory)))
-    ledger = ledger_root / ("api-" + uuid.uuid4().hex + ".jsonl")
+    nonce = uuid.uuid4().hex
+    ledger = ledger_root / ("api-" + nonce + ".jsonl")
+    job = str(number) + '-' + backend
     policy = policies.get(getattr(request, "policy", policies.DEFAULT_POLICY))
     delta = request.delta * policy.RISK_SHARES.get(backend, F(0))
     worker = [sys.executable, "-m", "pgm.backends.worker", "--backend", backend,
               "--input", str(request.model), "--output", str(output), "--deadline", repr(work_deadline),
               "--epsilon", str(request.epsilon), "--delta", str(delta), "--seed", str(request.seed),
               "--memory-mib", str(request.memory_mib), "--mode", request.mode,
-              "--structural-route", choice["structural_route"], "--policy", policy.NAME]
+              "--structural-route", choice["structural_route"], "--policy", policy.NAME,
+              '--attempt-nonce', nonce]
     if compute_deadline is not None:
         worker += ['--compute-deadline', repr(compute_deadline)]
     if choice.get("configuration"):
@@ -245,11 +288,16 @@ def run_attempt(choice, request, deadline, directory, number):
     env["PYTHONPATH"] = src + os.pathsep + env.get("PYTHONPATH", "")
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         env[key] = "1"
-    record = dict({k: v for k, v in choice.items() if k != "expected_binding"}, delta=str(delta), started_s=start, allowance_s=max(0, deadline-start),
+    record = dict({k: v for k, v in choice.items() if k not in ("expected_binding", "_query_problem")}, delta=str(delta), started_s=start, allowance_s=max(0, deadline-start),
                   outcome="NOT_STARTED", peak_tree_rss_bytes=0, wall_s=0.0,
                   work_deadline_s=work_deadline, return_deadline_s=deadline,
                   compute_deadline_s=compute_deadline, execution_window=envelope.packet(),
-                  return_reserve_s=return_reserve)
+                  return_reserve_s=return_reserve, attempt_nonce=nonce)
+    expected_completion = dict(attempt_nonce=nonce, job=job, worker_command=worker,
+        binding=binding, query_problem=choice.get('expected_problem'), backend=backend,
+        policy=policy.NAME, mode=request.mode, epsilon=str(request.epsilon), delta=str(delta),
+        request_delta=str(request.delta), seed=request.seed, memory_mib=request.memory_mib,
+        structural_route=choice['structural_route'], compute_deadline_monotonic=compute_deadline)
     # Preparing a large query/configuration is charged too. Do not launch a
     # supervisor after that preparation has exhausted the child's work window.
     def launch_admitted(now):
@@ -277,17 +325,24 @@ def run_attempt(choice, request, deadline, directory, number):
         return True
     if not launch_admitted(time.monotonic()):
         return None, record
-    process = None; candidate = None
+    process = None; candidate = None; supervisor_create_time = None
     try:
         cmd = [sys.executable, "-m", "pgm.supervision", "--ledger", str(ledger),
-               "--scope", "public-api", "--job", str(number) + "-" + backend,
+               "--scope", "public-api", "--job", job,
                "--timeout", repr(max(0.0, work_deadline-start)), "--interval", "0.01",
-               "--deadline-monotonic", repr(work_deadline),
+               "--deadline-monotonic", repr(work_deadline), '--attempt-nonce', nonce,
                "--mem-gib", repr(request.memory_mib / 1024), "--", *worker]
         with stderr.open("wb") as log:
             if not launch_admitted(time.monotonic()):
                 return None, record
             process = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=log, env=env)
+            try:
+                supervisor_create_time = psutil.Process(process.pid).create_time()
+            except psutil.Error:
+                pass  # Ordinary compatibility path remains; unknown identity cannot reconcile a race.
+            if not finite_time(supervisor_create_time):
+                supervisor_create_time = None
+            record['supervisor_create_time'] = supervisor_create_time
             while process.poll() is None:
                 rss = psutil.Process().memory_info().rss
                 try:
@@ -301,11 +356,20 @@ def run_attempt(choice, request, deadline, directory, number):
                     pass
                 record["peak_tree_rss_bytes"] = max(record["peak_tree_rss_bytes"], rss)
                 now = time.monotonic()
-                if rss > request.memory_mib * (1 << 20) or now >= work_deadline:
+                if rss > request.memory_mib * (1 << 20) or now >= deadline:
                     record["outcome"] = "MEMORY" if rss > request.memory_mib * (1 << 20) else "DEADLINE"
                     record["cleanup_interrupt"] = kill_owned(process, ledger)
                     break
-                time.sleep(min(0.01, max(0, work_deadline-now)))
+                if now >= work_deadline:
+                    # W is still enforced by the independent supervisor. Only
+                    # receipt transport/reconciliation may use the existing A
+                    # reserve; no late worker or owned-work closure can qualify.
+                    record['outcome'] = 'DEADLINE'
+                    record.setdefault('parent_work_deadline_observation',
+                                      dict(observed_monotonic=now, provisional=True,
+                                           worker_return_monotonic=work_deadline))
+                stop = deadline if 'parent_work_deadline_observation' in record else work_deadline
+                time.sleep(min(0.01, max(0, stop-now)))
         # Cleanup is part of the charged attempt and precedes every acceptance (durable ownership reconciled even when the
         # supervisor already exited).  Nothing is returned from inside this block: the candidate is STAGED only.
         record["cleanup"] = kill_owned(process, ledger)
@@ -314,10 +378,13 @@ def run_attempt(choice, request, deadline, directory, number):
         records = ledger_records(ledger)
         receipts = [r for r in records if r.get("kind") == "RECEIPT"]
         receipt = receipts[-1] if receipts else None
-        record["supervisor_receipt"] = receipt
+        record["supervisor_receipt"] = _diagnostic_copy(receipt)
+        reconsider = (record['outcome'] == 'DEADLINE'
+                      and 'parent_work_deadline_observation' in record
+                      and 'cleanup_interrupt' not in record)
         if record["cleanup"]["unresolved"]:
             record.update(outcome="CLEANUP_UNRESOLVED", reason="owned process groups could not be reconciled")
-        elif record["outcome"] != "NOT_STARTED":
+        elif record["outcome"] != "NOT_STARTED" and not reconsider:
             pass
         elif ended > deadline:
             record["outcome"] = "DEADLINE"
@@ -331,14 +398,31 @@ def run_attempt(choice, request, deadline, directory, number):
         elif not output.exists() or output.stat().st_size > request.memory_mib * (1 << 18):
             record["outcome"] = "OUTPUT_REFUSED"
         else:
-            staged = json.loads(output.read_text())
-            record.update(outcome=staged.get("outcome", "REFUSED"), published=staged.get("published", 0),
-                          guarantee=staged.get("guarantee"), mechanism=staged.get("mechanism"),
-                          worker_problem=(staged.get("query_problem") or {}).get("fingerprint"),
-                          worker_delta=staged.get("delta"),
-                          worker_publication_projection=staged.get("publication_projection"),
-                          worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"))
-            candidate = staged
+            staged = _read_staged_output(output, request.memory_mib * (1 << 18))
+            if not isinstance(staged, dict):
+                raise ValueError('worker payload must be an object')
+            if reconsider:
+                try:
+                    validate_completion(staged, expected=expected_completion, records=records,
+                        process_pid=process.pid, process_create_time=supervisor_create_time,
+                        attempt_start=start, work_deadline=work_deadline, cleanup=record['cleanup'],
+                        problem=choice.get('_query_problem'))
+                except CompletionRefused as error:
+                    record['completion_reconciliation'] = dict(validated=False, reason=str(error))
+                else:
+                    record['completion_reconciliation'] = dict(validated=True,
+                        validated_monotonic=time.monotonic(),
+                        meaning='publication and owned work closed by W; parent observed completion later')
+                    candidate = staged
+            else:
+                candidate = staged
+            if candidate is not None:
+                record.update(outcome=staged.get("outcome", "REFUSED"), published=staged.get("published", 0),
+                              guarantee=staged.get("guarantee"), mechanism=staged.get("mechanism"),
+                              worker_problem=(staged.get("query_problem") or {}).get("fingerprint"),
+                              worker_delta=staged.get("delta"), worker_commit=_diagnostic_copy(staged.get('worker_commit')),
+                              worker_publication_projection=staged.get("publication_projection"),
+                              worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"))
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         record.update(outcome="BACKEND_EXIT", reason=str(e)[:250]); candidate = None
     # ---- TERMINAL ACCEPTANCE: final cleanup and final accounting are known before the ONE acceptance decision.
@@ -347,6 +431,10 @@ def run_attempt(choice, request, deadline, directory, number):
         record["cleanup_final"] = final
         if final["unresolved"]:
             record.update(outcome="CLEANUP_UNRESOLVED", reason="owned process groups could not be reconciled at exit")
+        if ((record.get('completion_reconciliation') or {}).get('validated') is True
+                and not clean_observation_cleanup(final)):
+            record.update(outcome='CLEANUP_UNRESOLVED',
+                          reason='final cleanup did not establish a natural completed observation')
     else:
         record["cleanup_final"] = dict(unresolved=[], note="no supervisor process was started")
     if stderr.exists():

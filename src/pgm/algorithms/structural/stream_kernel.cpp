@@ -64,6 +64,7 @@ static int stream_run_impl(int m,int n,const double* phi,const double* rho,
  Kernel k; k.deadline=deadline_abs; k.poll(); if(k.status)return k.status;
  if(std::fegetround()!=FE_TONEAREST || m<0 || n<0 || m>=63) return 3;
  uint64_t recovery_adds=0,numerator_muls=0,suffix_muls=0;
+ uint64_t selected_a=0;
  int first_b=0;
  if constexpr(Projected){
   if(!selected)return 7;
@@ -71,6 +72,7 @@ static int stream_run_impl(int m,int n,const double* phi,const double* rho,
   for(int i=0;i<m+n;++i){
    if((i&1023)==0){k.poll();if(k.status)return k.status;}
    if(selected[i]>1)return 7;
+   if(i<m && selected[i])selected_a|=uint64_t(1)<<i;
    if(i>=m && selected[i] && first_b==n)first_b=i-m;
   }
  }
@@ -103,9 +105,17 @@ static int stream_run_impl(int m,int n,const double* phi,const double* rho,
   for(int j=0;j<n;++j)ss[j]=k.add(qt[2*j].root(),qt[2*j+1].root());
   pre[0]=ut.root();for(int j=0;j<n;++j)pre[j+1]=k.mul(pre[j],ss[j]);
   V W=pre[n];Z=k.add(Z,W);
-  for(int i=0;i<m;++i)if((gray>>i)&1){
-   if constexpr(Projected){if(!selected[i])continue; ++recovery_adds;}
-   N[i]=k.add(N[i],W);
+  if constexpr(Projected){
+   // Compile demand once, then visit only requested state-one numerators.
+   // Set-bit order is the same ascending index order as the legacy loop;
+   // every retained addition and all global mass work stay unchanged.
+   uint64_t pending=gray&selected_a;
+   while(pending){
+    int i=__builtin_ctzll(pending);pending&=pending-1;
+    ++recovery_adds;N[i]=k.add(N[i],W);
+   }
+  }else{
+   for(int i=0;i<m;++i)if((gray>>i)&1)N[i]=k.add(N[i],W);
   }
   V suffix={1,0};
   for(int j=n-1;j>=first_b;--j){

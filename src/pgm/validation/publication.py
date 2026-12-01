@@ -17,10 +17,12 @@ from __future__ import annotations
 
 from fractions import Fraction as F
 import json
+import math
 from pathlib import Path
 import time
 
 WALL_TOKEN = '"__PGM_WORKER_WALL__"'
+COMMIT_TOKEN = '"__PGM_WORKER_PUBLICATION_MONOTONIC__"'
 DETERMINISTIC_LABELS = {"EXACT", "DETERMINISTIC", "DETERMINISTIC_RESIDUAL"}
 PAC_LABELS = {"PAC", "PAC_EB", "PAC_MARKOV", "PAC_MARKOV_RESPONSE"}
 RANK = {"EXACT": 0, "DETERMINISTIC": 1, "PAC": 2}
@@ -161,22 +163,37 @@ def suppressed(result: dict, inventory, kind="DEADLINE", reason="absolute attemp
     return out
 
 
-def write_result(path: Path, result: dict, inventory, deadline: float, started: float) -> dict:
+def write_result(path: Path, result: dict, inventory, deadline: float, started: float, *, commit=None) -> dict:
     """Stage both payloads before the authoritative pre-commit deadline sample."""
     result = dict(result, wall_s="__PGM_WORKER_WALL__", hard_deadline_respected=True)
+    # Only the worker supplies launch/identity context. A backend's claimed
+    # completion stamp is never trusted, including for direct legacy calls.
+    result.pop('worker_commit', None)
+    if commit is not None:
+        result['worker_commit'] = dict(commit, publication_monotonic='__PGM_WORKER_PUBLICATION_MONOTONIC__')
     late_result = suppressed(result, inventory)
     normal = json.dumps(result, default=str, separators=(",", ":"))
     late = json.dumps(late_result, default=str, separators=(",", ":"))
     if normal.count(WALL_TOKEN) != 1 or late.count(WALL_TOKEN) != 1:
         raise ValueError("ambiguous worker timestamp placeholder")
+    if commit is not None and (normal.count(COMMIT_TOKEN) != 1 or late.count(COMMIT_TOKEN) != 1):
+        raise ValueError('ambiguous worker publication placeholder')
     path.parent.mkdir(parents=True, exist_ok=True)
     now = time.monotonic()
+    if commit is not None and (type(now) not in (int, float) or not math.isfinite(now)):
+        raise ValueError('worker publication timestamp must be finite and nonboolean')
     selected = result if now <= deadline else late_result
     payload = (normal if now <= deadline else late).replace(WALL_TOKEN, "%.9e" % (now - started), 1)
+    if commit is not None:
+        # repr round-trips the absolute timestamp; rounded diagnostic wall_s
+        # cannot establish an ordering against the frozen worker deadline.
+        payload = payload.replace(COMMIT_TOKEN, repr(now), 1)
     # The parent additionally requires worker termination before the hard
     # request deadline; a write finishing late cannot become a public success.
     with path.open("w") as stream:
         stream.write(payload)
+    if commit is not None:
+        selected['worker_commit'] = dict(selected['worker_commit'], publication_monotonic=now)
     return selected
 
 

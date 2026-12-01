@@ -14,16 +14,19 @@ from contextlib import contextmanager, redirect_stdout
 from fractions import Fraction
 import json
 import math
+import os
 from pathlib import Path
 import sys
 import time
 import traceback
+import psutil
 
 from ..model.uai import SourceRefused, load_bound, read_uai
 from ..validation.publication import (AdapterRefused, DETERMINISTIC_LABELS, PAC_LABELS, WALL_TOKEN, normalize_result,
                                       suppressed, write_result, empty_rows as _empty_rows)
 from .base import AdapterContext, remaining
 from ..runtime.envelope import finite_time, structural_compute_deadline
+from ..runtime.completion import SCHEMA as COMMIT_SCHEMA
 from ..registry import backend, selectable_backends
 from ..planning.problem import QueryProblem
 from ..planning import PlanningRefused
@@ -91,8 +94,19 @@ def run(args) -> dict:
     inventory, emission_inventory, binding, problem = [], [], {}, None
     timings = {}
     compute_deadline = None
+    nonce = getattr(args, 'attempt_nonce', None)
+    worker_pid, worker_create_time, request_delta = os.getpid(), None, None
     result = {"backend": args.backend, "outcome": "REFUSED", "answers": [], "mechanism": {}}
     try:
+        if nonce is not None:
+            if type(nonce) is not str or len(nonce) != 32 or any(c not in '0123456789abcdef' for c in nonce):
+                raise AdapterRefused('INVALID_TASK', 'invalid attempt nonce')
+            try:
+                worker_create_time = psutil.Process(worker_pid).create_time()
+            except psutil.Error:
+                pass  # Unknown incarnation cannot authorize late-observation reconciliation.
+            if not finite_time(worker_create_time):
+                worker_create_time = None
         compute_deadline = getattr(args, 'compute_deadline', None)
         if not finite_time(args.deadline):
             raise AdapterRefused('INVALID_TASK', 'worker return deadline must be finite')
@@ -174,14 +188,24 @@ def run(args) -> dict:
         result["mechanism"]["traceback"] = traceback.format_exc()[-3000:]
     result.update(backend=args.backend, input=str(args.input.resolve()), binding=binding,
                   epsilon=str(args.epsilon), delta=str(args.delta), seed=args.seed,
-                  memory_mib=args.memory_mib, deadline_monotonic=args.deadline if finite_time(args.deadline) else None, policy=getattr(args, "policy", None),
+                  memory_mib=args.memory_mib, deadline_monotonic=args.deadline if finite_time(args.deadline) else None, policy=getattr(args, "policy", None), mode=args.mode,
                   compute_deadline_monotonic=compute_deadline if finite_time(compute_deadline) else None,
                   configuration=getattr(args, "configuration", None), runtime_timings=timings)
     result["query_problem"] = problem.compact_record() if problem is not None else None
+    commit = None
+    if type(nonce) is str and len(nonce) == 32 and all(c in '0123456789abcdef' for c in nonce):
+        commit = dict(schema=COMMIT_SCHEMA, attempt_nonce=nonce,
+                      worker_started_monotonic=started, worker_return_monotonic=args.deadline if finite_time(args.deadline) else None,
+                      worker_pid=worker_pid, worker_create_time=worker_create_time,
+                      binding=binding, query_problem=problem.fingerprint if problem is not None else None,
+                      backend=args.backend, policy=args.policy, mode=args.mode, epsilon=str(args.epsilon),
+                      delta=str(args.delta), request_delta=str(request_delta) if request_delta is not None else None,
+                      seed=args.seed, memory_mib=args.memory_mib, structural_route=args.structural_route,
+                      compute_deadline_monotonic=compute_deadline if finite_time(compute_deadline) else None)
     # Malformed direct callers have no usable future return bound. They can
     # stage only a refusal under the entry timestamp, never a NaN/Infinity field.
     return write_result(args.output, result, emission_inventory,
-                        args.deadline if finite_time(args.deadline) else started, started)
+                        args.deadline if finite_time(args.deadline) else started, started, commit=commit)
 
 
 def main(argv=None):
@@ -204,6 +228,7 @@ def main(argv=None):
     ap.add_argument("--expected-binding", default=None, help="JSON: the controller's source binding (model_sha256 / evidence_sha256); a mismatch is a typed BINDING refusal")
     ap.add_argument("--expected-problem", default=None, help="controller's source-and-contract-bound query problem digest")
     ap.add_argument("--request-delta", type=F, default=None, help="total request risk; --delta is this attempt's policy share")
+    ap.add_argument('--attempt-nonce', default=None, help='fresh controller token for owned completion reconciliation')
     args = ap.parse_args(argv)
     args.configuration = json.loads(args.configuration) if args.configuration else None
     args.expected_binding = json.loads(args.expected_binding) if args.expected_binding else None

@@ -211,7 +211,7 @@ def _pair(m, v, u, a, s):
     return edges[v, u][a][s] if v < u else edges[u, v][s][a]
 
 
-def _products(m, v, b):
+def _products(m, v, b, *, collect_extremes=True):
     unary, domains, adj = m[2], m[3], m[5]
     dom = domains[v]; k = len(dom)
     lower, upper = b.matrix(k, k), b.matrix(k, k)
@@ -221,7 +221,8 @@ def _products(m, v, b):
             ratio = b.hold(b.div(unary[v][c], unary[v][a]))
             lower[ai][ci] = upper[ai][ci] = ratio
     for u in adj[v]:
-        mn, mx = b.matrix(k, k), b.matrix(k, k)
+        if collect_extremes:
+            mn, mx = b.matrix(k, k), b.matrix(k, k)
         for ai, a in enumerate(dom):
             for ci, c in enumerate(dom):
                 lo = hi = None
@@ -229,15 +230,19 @@ def _products(m, v, b):
                     ratio = b.div(_pair(m, v, u, c, s), _pair(m, v, u, a, s))
                     lo = ratio if lo is None else b.min(lo, ratio)
                     hi = ratio if hi is None else b.max(hi, ratio)
-                mn[ai][ci], mx[ai][ci] = b.hold(lo), b.hold(hi)
+                if collect_extremes:
+                    mn[ai][ci], mx[ai][ci] = b.hold(lo), b.hold(hi)
                 lower[ai][ci] = b.hold(b.mul(lower[ai][ci], lo))
                 upper[ai][ci] = b.hold(b.mul(upper[ai][ci], hi))
-        extremes[u] = mn, mx
+        if collect_extremes:
+            extremes[u] = mn, mx
     return lower, upper, extremes
 
 
 def _initial(m, v, b):
-    lower, upper, _ = _products(m, v, b)
+    # Initial odds use only the accumulated products. Neighbor propagation
+    # keeps the default per-neighbor extrema needed for its later divisions.
+    lower, upper, _ = _products(m, v, b, collect_extremes=False)
     b.allocate(128 + 16 * len(lower))
     return ([b.hold(b.div(ONE, b.sum(row))) for row in upper],
             [b.hold(b.div(ONE, b.sum(row))) for row in lower])

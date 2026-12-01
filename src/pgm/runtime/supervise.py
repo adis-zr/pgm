@@ -100,15 +100,22 @@ def main():
     ap.add_argument("--timeout", type=float, default=None); ap.add_argument("--mem-gib", type=float, default=None); ap.add_argument("--interval", type=float, default=0.05)
     ap.add_argument("--deadline-monotonic", type=float, default=None,
                     help="optional absolute work-stop timestamp; never extended by startup or grace")
+    ap.add_argument('--attempt-nonce', default=None, help='optional caller token binding owned completion evidence')
     ap.add_argument("--cwd", default=None); ap.add_argument("--stdout", default=None); ap.add_argument("--stderr", default=None); ap.add_argument("--env", action="append", default=[])
     ap.add_argument("cmd", nargs=argparse.REMAINDER); a = ap.parse_args(); cmd = a.cmd[1:] if a.cmd and a.cmd[0] == "--" else a.cmd
     if a.deadline_monotonic is not None and not math.isfinite(a.deadline_monotonic):
         ap.error("--deadline-monotonic must be finite")
+    if a.attempt_nonce is not None and (len(a.attempt_nonce) != 32 or any(c not in '0123456789abcdef' for c in a.attempt_nonce)):
+        ap.error('--attempt-nonce must be 32 lowercase hexadecimal characters')
     env = dict(os.environ)
     for kv in a.env:
         k, v = kv.split("=", 1); env[k] = v
     so = open(a.stdout, "ab") if a.stdout else None; se = open(a.stderr, "ab") if a.stderr else None
     jid = "%s|%s|%d" % (a.job, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), os.getpid()); t0 = time.time(); m0 = time.monotonic()
+    try: supervisor_create_time = psutil.Process(os.getpid()).create_time()
+    except psutil.Error: supervisor_create_time = None
+    completion_identity = dict(attempt_nonce=a.attempt_nonce, start_monotonic=m0,
+                               supervisor_pid=os.getpid(), supervisor_create_time=supervisor_create_time)
     parent_jid = os.environ.get("GBIDI_PARENT_JID"); root_owner_dir = os.environ.get("GBIDI_OWNER_DIR")
     own_dir = root_owner_dir or (a.ledger + ".owned/" + jid.replace("|", "_").replace(":", "_").replace("/", "_")); os.makedirs(own_dir, exist_ok=True)
     groups_file = os.path.join(own_dir, "groups.jsonl"); env["GBIDI_OWNER_DIR"] = own_dir; env["GBIDI_PARENT_JID"] = jid
@@ -117,12 +124,14 @@ def main():
         absolute_remaining = max(0.0, a.deadline_monotonic - m0)
         maxcharge = absolute_remaining if maxcharge is None else min(maxcharge, absolute_remaining)
     proc = None; pgid = None; launching = False; pending_signal = None; error = None
+    leader_create_time = None; signals_sent = 0
     peak = 0; overshoot = 0; outcome = "COMPLETED"; samples = 0; rc = None; survivors = 0; survivor_details = None; survivor_detect_utc = None; survivor_leader_rc = None; survivor_leader_exit_to_detect_s = None; group_empty = None; nested = {"registered": 0, "killed": 0, "live_at_receipt": 0, "receipts_written_by_parent": 0}
     def killgroup():
-        nonlocal pgid
+        nonlocal pgid, signals_sent
         if pgid is None and proc is not None:
             pgid = proc.pid
         if pgid is not None:
+            signals_sent += 1
             try:
                 os.killpg(pgid, signal.SIGKILL)
             except ProcessLookupError:
@@ -138,7 +147,7 @@ def main():
         stop("SUPERVISOR_SIGNAL_%d" % signum); raise KeyboardInterrupt()
     launching = True
     signal.signal(signal.SIGTERM, on_term); signal.signal(signal.SIGINT, on_term)
-    append(a.ledger, {"kind": "START", "jid": jid, "scope": a.scope, "job": a.job, "cmd": cmd, "cwd": a.cwd or os.getcwd(), "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "supervisor_pid": os.getpid(), "timeout_s": a.timeout, "deadline_monotonic": a.deadline_monotonic, "mem_cap_gib": a.mem_gib, "max_permitted_charge_s": maxcharge, "parent_jid": parent_jid, "owner_dir": own_dir, "supervisor": "gbidi.supervise v3 (owned-tree completion)"})
+    append(a.ledger, {"kind": "START", "jid": jid, "scope": a.scope, "job": a.job, "cmd": cmd, "cwd": a.cwd or os.getcwd(), "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "supervisor_pid": os.getpid(), "timeout_s": a.timeout, "deadline_monotonic": a.deadline_monotonic, "mem_cap_gib": a.mem_gib, "max_permitted_charge_s": maxcharge, "parent_jid": parent_jid, "owner_dir": own_dir, "supervisor": "gbidi.supervise v3 (owned-tree completion)", **completion_identity})
     try:
         if pending_signal is not None:
             launching = False; on_term(pending_signal, None)
@@ -154,7 +163,7 @@ def main():
             pgid = proc.pid
             try: leader_create_time = psutil.Process(proc.pid).create_time()                 # the process INCARNATION identity (pid + creation time) of the owned leader
             except psutil.Error: leader_create_time = None
-            append(a.ledger, {"kind": "SPAWNED", "jid": jid, "job": a.job, "pid": proc.pid, "pgid": pgid, "leader_create_time": leader_create_time, "spawn_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "parent_jid": parent_jid})
+            append(a.ledger, {"kind": "SPAWNED", "jid": jid, "job": a.job, "pid": proc.pid, "pgid": pgid, "leader_create_time": leader_create_time, "spawn_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "parent_jid": parent_jid, **completion_identity})
             append(groups_file, {"jid": jid, "parent_jid": parent_jid, "ledger": os.path.abspath(a.ledger), "job": a.job, "pid": proc.pid, "pgid": pgid, "leader_create_time": leader_create_time, "supervisor_pid": os.getpid(), "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})      # register in the tree's ownership file
         finally:
             launching = False
@@ -199,6 +208,7 @@ def main():
                 survivor_leader_rc = rc; survivor_leader_exit_to_detect_s = round(time.monotonic() - m0, 3)
                 if outcome == "COMPLETED":
                     outcome = "COMPLETED_LEADER_EXIT_SURVIVORS_KILLED"
+                signals_sent += 1
                 kill_group_and_wait(pgid)
             group_empty = not group_members(pgid)
         # ---- nested ownership: EVERY supervisor reconciles its own subtree (registrations whose parent chain leads to this jid)
@@ -216,7 +226,7 @@ def main():
             for g in regs:
                 members = group_members(g["pgid"])
                 if members:
-                    nested["killed"] += 1; kill_group_and_wait(g["pgid"])
+                    nested["killed"] += 1; signals_sent += 1; kill_group_and_wait(g["pgid"])
                     if outcome == "COMPLETED":
                         outcome = "COMPLETED_NESTED_SURVIVORS_KILLED"
                     still = group_members(g["pgid"])
@@ -234,10 +244,21 @@ def main():
         outcome_before_cleanup = outcome
         if cleanup_unresolved:
             outcome = "CLEANUP_UNRESOLVED"
+        natural_completion = (outcome == 'COMPLETED' and proc is not None and rc == 0
+                              and group_empty is True and not cleanup_unresolved
+                              and survivors == 0 and nested['killed'] == 0
+                              and nested['receipts_written_by_parent'] == 0
+                              and signals_sent == 0 and pending_signal is None and error is None)
+        # This is an observation after exit and every owned-empty check, never
+        # an inferred exit time. A late observation conservatively stays late.
+        owned_work_closed = time.monotonic() if natural_completion else None
         wall = time.monotonic() - m0
         append(a.ledger, {"kind": "RECEIPT", "jid": jid, "scope": a.scope, "job": a.job, "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "end_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "parent_jid": parent_jid,
                            "wall_s": wall, "returncode": rc, "outcome": outcome, "outcome_before_cleanup": outcome_before_cleanup, "cleanup_unresolved": cleanup_unresolved, "descendants_after_leader_exit": survivors, "survivor_details": survivor_details, "survivor_detect_utc": survivor_detect_utc, "survivor_leader_returncode": survivor_leader_rc, "survivor_detect_wall_s": survivor_leader_exit_to_detect_s, "group_empty_at_receipt": group_empty, "nested_groups_registered": nested["registered"], "nested_groups_killed": nested["killed"], "nested_groups_live_at_receipt": nested["live_at_receipt"], "nested_receipts_written_by_parent": nested["receipts_written_by_parent"], "nested_live": nested_live, "owner_dir": own_dir, "launch_error": (error if outcome_before_cleanup == "LAUNCH_FAILED" else None), "error": error, "pending_signal": pending_signal,
                            "peak_tree_rss_bytes": peak, "rss_samples": samples, "sampling_interval_s": a.interval, "mem_cap_gib": a.mem_gib, "mem_overshoot_bytes": overshoot, "timeout_s": a.timeout, "deadline_monotonic": a.deadline_monotonic, "pid": (proc.pid if proc is not None else None), "pgid": pgid,
+                           "leader_create_time": leader_create_time, "signals_sent": signals_sent,
+                           "natural_completion": natural_completion, "owned_work_closed_monotonic": owned_work_closed,
+                           **completion_identity,
                            "enforcement": "sampled process-tree RSS (best effort, not an allocator cap); SIGKILL of RECORDED groups only (membership re-checked at signal time) on threshold, the earlier of relative timeout + grace and an explicit absolute work-stop deadline, supervisor signal, survivors after the leader's exit or registered nested groups still alive; cancellation deferred across the launch boundary; completion = every owned group empty; wall measured after cleanup"})
         print(json.dumps({"job": a.job, "wall_s": round(wall, 3), "rc": rc, "outcome": outcome, "peak_MB": round(peak / 1e6, 1), "survivors": survivors, "survivor_details": survivor_details, "nested": nested}), file=sys.stderr)
     sys.exit(0 if outcome == "COMPLETED" else 1)
