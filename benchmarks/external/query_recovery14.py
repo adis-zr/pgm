@@ -27,6 +27,7 @@ REPO=HERE.parents[1]
 SELF='benchmarks/external/query_recovery14.py'
 ORACLE='benchmarks/external/query_recovery14_oracle.py'
 NOTE='documentation/query-adaptive14/RECOVERY_WIRING_PROTOCOL.md'
+CORRECTION_NOTE='documentation/query-adaptive14/RECOVERY_GATE_CORRECTION.md'
 ARMS=('MAIN_AUTOMATIC','PGM_AUTOMATIC')
 COHORT='recovery_wiring'
 DEMANDS=('all_interior','last_interior','separator_only')
@@ -388,7 +389,7 @@ def run(args):
     return 0
 
 
-def archived_identity(root,config,issues):
+def archived_identity(root,config,issues,*,correction_review=False):
     records=validation.source_objects(config,issues,repo=REPO)
     for key,source in config['roots'].items():
         names=git(REPO,'ls-tree','-r','--name-only',source['commit'],'--','src/pgm','pyproject.toml').splitlines()
@@ -397,6 +398,10 @@ def archived_identity(root,config,issues):
     for key in ('baseline','candidate'):
         git(REPO,'merge-base','--is-ancestor',base.ROUND13,config['roots'][key]['commit'])
     for relative in (SELF,ORACLE,NOTE,*('benchmarks/external/'+name for name in base.HARNESS_NAMES)):
+        # The supplemental checker authenticates the original SELF Git blob
+        # above and records its new checker separately. No other dependency
+        # may change, and ordinary analysis keeps the original strict rule.
+        if correction_review and relative==SELF:continue
         if config['roots']['harness']['sources'].get(relative)!=sha(REPO/relative):issues.append('Analyzer dependency changed:'+relative)
     required={name:digest for record in config['roots'].values() for name,digest in record['natives'].items()}
     archives=config['archived_artifacts']
@@ -538,7 +543,65 @@ def budget_accounting(root, config, receipts, issues):
         scope='Closed prior phase receipts plus native builds, smoke, copied-input verification and every scored first attempt. Analysis, qualification and delivery costs retain their separate supervised admission ledgers.')
 
 
-def wiring_diagnostic(raw,task,arm):
+def last_interior_zero_replay(raw,task,arm,mechanism,records,*,verified_source=False):
+    """Zero later eliminations can still produce the last variable's dense table.
+
+    This narrow exception needs an independently source-verified fixture and
+    actual completed recovery evidence. A lower bound/proposal is insufficient.
+    """
+    integer=lambda value,expected:type(value) is int and value==expected
+    digest=lambda value:isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value) is not None
+    length=task.get('chain_length')
+    if (verified_source is not True or task.get('demand')!='last_interior'
+            or type(length) is not int or length not in (16,128) or arm not in ARMS):return False
+    coordinates=[[27+length,0],[27+length,1]]
+    if (task.get('name')!='core28_chain'+str(length)+'_last_interior'
+            or task.get('cards')!=[2]*(28+length) or any(type(c) is not int for c in task.get('cards',[]))
+            or task.get('evidence_assignments')!=[] or task.get('queries')!=coordinates
+            or task.get('requested_coordinates')!=coordinates or task.get('requested_variables')!=[27+length]
+            or task.get('query_sha256')!=inherited.coordinate_hash(coordinates)
+            or any(type(v) is not int for key in ('queries','requested_coordinates') for row in task.get(key,[]) for v in row)):
+        return False
+    binding=raw.get('binding') or {};query=raw.get('query_problem') or {}
+    if (any(not digest(task.get(key)) or binding.get(key)!=task.get(key) for key in ('model_sha256','evidence_sha256'))
+            or query.get('schema')!='query-problem-1' or query.get('query_kind')!='explicit'
+            or not integer(query.get('requested_coordinate_count'),2)
+            or not integer(query.get('requested_variable_count'),1)):
+        return False
+    expected=dict(query_work=0,interior_queries_recovered=1,interior_query_cols=2,dense_blocks=1,
+                  shared_blocks=0,recovery_program_bytes_retained=0)
+    if (any(not integer(mechanism.get(key),value) for key,value in expected.items())
+            or not integer(mechanism.get('conditional_dense_blocks') if arm=='PGM_AUTOMATIC' else mechanism.get('conditional_dense_blocks',0),0)
+            or mechanism.get('response_representation')!='dense'):
+        return False
+    diagnostic_bytes=0
+    if arm=='PGM_AUTOMATIC':
+        if not isinstance(records,list) or len(records)!=1 or not isinstance(records[0],dict):return False
+        record=records[0];decision=record.get('decision') or {};comparison=record.get('comparison') or {}
+        legacy=comparison.get('legacy') or {};primary=legacy.get('primary_counts') or {};auxiliary=legacy.get('auxiliary_counts') or {}
+        if (record.get('status')!='INCUMBENT' or record.get('executed')!='aligned_numerator_table'
+                or record.get('incumbent_completed') is not True
+                or not integer(record.get('incumbent_completed_targets'),1)
+                or not integer(record.get('incumbent_query_work'),0)
+                or decision.get('proposed')!='aligned_numerator_table' or not integer(decision.get('legacy_score'),14)
+                or comparison.get('exact_legacy_inspection')!='COMPLETED'
+                or comparison.get('operation_counts_admissible') is not True
+                or comparison.get('strictly_positive_inputs') is not True
+                or legacy.get('schema')!='recovery-scope-work-2' or legacy.get('method')!='legacy_aligned_numerators'
+                or not integer(legacy.get('declared_primary_cost'),14)
+                or set(primary)!={'mul','reduction_add','div','ldexp'}
+                or any(not integer(primary.get(key),value) for key,value in dict(mul=12,reduction_add=0,div=0,ldexp=2).items())
+                or any(not integer(auxiliary.get(key),value) for key,value in dict(replay_eliminations=0,requested_variables=1,output_writes=4).items())
+                or not integer(record.get('diagnostic_retained_bytes'),65536)
+                or not integer(record.get('retained_bytes'),65536)):
+            return False
+        diagnostic_bytes=record['diagnostic_retained_bytes']
+    # Two boundary rows * two original target states * eight-byte float table.
+    # Candidate diagnostic ownership is separately witnessed; it is not output.
+    return integer(mechanism.get('recovery_bytes_retained'),diagnostic_bytes+32)
+
+
+def wiring_diagnostic(raw,task,arm,*,verified_source=False,allow_last_zero=True):
     """A proposed selection is never evidence of executed recovery work."""
     observed=[]
     fingerprint=(raw.get('query_problem') or {}).get('fingerprint')
@@ -579,6 +642,10 @@ def wiring_diagnostic(raw,task,arm):
                     and record.get('incumbent_completed') is True and record.get('incumbent_completed_targets')==1
                     and (record.get('incumbent_query_work') or 0)>0
                     and (record.get('decision') or {}).get('proposed')=='aligned_numerator_table' for record in records)
+            # Preserve the historical positive-work branch exactly. The only
+            # additional route is the verified last-variable zero-replay case.
+            if allow_last_zero and not selected:
+                selected=last_interior_zero_replay(raw,task,arm,mechanism,records,verified_source=verified_source)
         bound=(fingerprint_valid and isinstance(lowering,dict) and lowering.get('policy')=='recovery-common-core-1'
             and lowering.get('bound_query_fingerprint')==fingerprint
             and lowering.get('planning_window_restarts')==0) if arm=='PGM_AUTOMATIC' else fingerprint_valid
@@ -655,7 +722,7 @@ def analyze(args,write_outputs=True):
                 truth=F(task['truth']['rows'][coordinate])
                 if not F(value['lo'])<=truth<=F(value['hi']):oracle_violations.append(dict(job=name,coordinate=coordinate,truth=str(truth),interval=value))
             raw=json.loads((folder/'result.json').read_text()) if (folder/'result.json').exists() else {}
-            diagnostics[name]=wiring_diagnostic(raw,task,job['arm'])
+            diagnostics[name]=wiring_diagnostic(raw,task,job['arm'],verified_source=True)
         except (OSError,ValueError,KeyError,TypeError,IndexError,AttributeError) as error:
             issues.append('Raw replay failed:'+str(name)+':'+type(error).__name__+':'+str(error))
     if oracle_violations:issues.append('Independent exact rational oracle conflict')
@@ -694,18 +761,151 @@ def analyze(args,write_outputs=True):
     return 0 if not issues and complete else 2
 
 
+
+def correction_review(root,original_analysis_sha256):
+    """Read-only, solver-free review of the already validated frozen full panel.
+
+    The original oracle verdict is inherited and hash-bound, not recomputed.
+    Serialized source identities, public raw cells, receipts and both diagnostic
+    rules are independently checked. Original source roles are never relabeled.
+    """
+    root=Path(root).resolve()
+    if (not isinstance(original_analysis_sha256,str)
+            or re.fullmatch('[0-9a-f]{64}',original_analysis_sha256) is None
+            or sha(root/'ANALYSIS.json')!=original_analysis_sha256):
+        raise ValueError('Explicit original analysis SHA256 differs')
+    before=preflight_manifest(root)
+    if before.get('ANALYSIS.json')!=original_analysis_sha256:raise ValueError('Original analysis changed before review')
+    reviewer=dict(git_head=git(REPO,'rev-parse','HEAD'),source_sha256=source_manifest(REPO),correction_note_sha256=sha(REPO/CORRECTION_NOTE))
+    config,payload,tasks,inventory=load(root)
+    original=json.loads((root/'ANALYSIS.json').read_text())
+    if (config['stage']!='full' or config['protocol']['expected_cells']!=36
+            or original.get('schema')!='PGM_QUERY_RECOVERY_WIRING_ANALYSIS_14'
+            or original.get('validity')!='PASS' or original.get('completeness')!='COMPLETE'
+            or original.get('recorded_cells')!=36 or original.get('expected_cells')!=36
+            or original.get('reachability')!='NOT_ESTABLISHED'
+            or any(original.get(key)!=[] for key in ('issues','missing','pending','oracle_violations','deterministic_conflicts','pac_conflicts'))):
+        raise ValueError('Correction requires the preserved valid, complete full-panel nonpass')
+    issues=[]
+    archive=archived_identity(root,config,issues,correction_review=True)
+    if original.get('archive_identity')!=archive or original.get('source_delta')!=config['source_delta']:
+        issues.append('Original source identity differs')
+    if original.get('preflight')!=check_preflight(root,config):issues.append('Original preflight identity differs')
+    # This checks the exact serialized factor/domain/evidence identities only;
+    # it does not evaluate the chain DP, core symmetry oracle, or any solver.
+    for model in payload['models']:
+        task=base._relocated(model,root)
+        parsed=oracle._read_model(Path(task['model']));verified=oracle._verify(parsed)
+        if (verified['chain_length']!=model['chain_length'] or parsed['cards']!=model['cards']
+                or model['evidence_assignments']!=[]):issues.append('Serialized fixture contract differs:'+model['name'])
+    events=base._events(root/'RECEIPTS.jsonl');receipts=checks.receipts(root/'RECEIPTS.jsonl')
+    issues.extend(validation.validate_execution_order(inventory,events))
+    starts=defaultdict(list);ends=defaultdict(list)
+    for event in events:
+        if event.get('kind')=='START':starts[event.get('job')].append(event)
+    for receipt in receipts:ends[receipt.get('job')].append(receipt)
+    names={job['job'] for job in inventory}
+    if len(receipts)!=36 or set(ends)!=names or any(len(value)!=1 for value in ends.values()):
+        issues.append('Terminal inventory differs')
+    folders={path.name for path in (root/'runs').iterdir() if path.is_dir()}
+    if folders!=names:issues.append('Cell directory inventory differs')
+    originals={task['name']:task for task in tasks}
+    old_cells=original.get('cells') or []
+    issues.extend(inherited.check_job_inventory(config,inventory,old_cells))
+    old_by_job={row['job']:row for row in old_cells}
+    if set(original.get('diagnostics',{}))!=names:issues.append('Original diagnostic inventory differs')
+    budget=budget_accounting(root,config,receipts,issues)
+    if budget!=original.get('budget'):issues.append('Original charge accounting differs')
+    reviewed=[]
+    for job in inventory:
+        name=job['job'];folder=root/'runs'/name
+        try:
+            original_task=originals[job['task']];task=base._relocated(original_task,root)
+            row=json.loads((folder/'cell.json').read_text())
+            if row!=old_by_job[name] or any(row.get(key)!=value for key,value in job.items()):
+                raise ValueError('Original/stored cell differs')
+            if len(starts[name])!=1 or len(ends[name])!=1:raise ValueError('Missing or duplicate START/terminal')
+            receipt=ends[name][0];launch=json.loads((folder/'launch.json').read_text())
+            issues.extend(name+':'+fault for fault in base.receipt_binding_faults(config,original_task,job,receipt,starts[name][0],launch))
+            issues.extend(name+':'+fault for fault in execution_faults(row,receipt,job['arm']))
+            validation.old.check_cell_artifacts(folder,row,issues)
+            checked=base.read_cell(config,task,job,folder,receipt,row.get('identity_ok') is True)
+            if checked!=row or not checked.get('output_valid') or not checked.get('contract_valid'):
+                raise ValueError('Raw public cell reconstruction differs')
+            raw=json.loads((folder/'result.json').read_text())
+            prior=wiring_diagnostic(raw,task,job['arm'],allow_last_zero=False)
+            if prior!=original['diagnostics'][name]:raise ValueError('Original diagnostic rule does not reproduce its saved result')
+            revised=wiring_diagnostic(raw,task,job['arm'],verified_source=True)
+            changed=prior!=revised
+            if changed and (task['demand']!='last_interior' or prior['reachability_pass'] or not revised['reachability_pass']):
+                raise ValueError('Change extends beyond the approved last-variable correction')
+            reviewed.append(dict(job=name,arm=job['arm'],replicate=job['replicate'],chain_length=task['chain_length'],demand=task['demand'],
+                original_reachability_pass=prior['reachability_pass'],corrected_reachability_pass=revised['reachability_pass'],
+                correction_applied=changed,cell_sha256=sha(folder/'cell.json'),raw_sha256=sha(folder/'result.json'),
+                original_diagnostic=prior,corrected_diagnostic=revised))
+        except (OSError,ValueError,KeyError,TypeError,IndexError,AttributeError) as error:
+            issues.append('Correction review failed:'+name+':'+type(error).__name__+':'+str(error))
+    changed=[row for row in reviewed if row['correction_applied']]
+    expected=Counter((length,arm,repeat) for length in (16,128) for arm in ARMS for repeat in (1,2,3))
+    if Counter((row['chain_length'],row['arm'],row['replicate']) for row in changed)!=expected:
+        issues.append('Expected exactly twelve prescribed last-variable corrections')
+    if preflight_manifest(root)!=before:raise ValueError('Original evidence changed during review')
+    if reviewer!=dict(git_head=git(REPO,'rev-parse','HEAD'),source_sha256=source_manifest(REPO),correction_note_sha256=sha(REPO/CORRECTION_NOTE)):
+        raise ValueError('Correction reviewer source changed during review')
+    if issues:raise ValueError('Correction review refused:'+json.dumps(issues,sort_keys=True))
+    return dict(schema='PGM_QUERY_RECOVERY_GATE_CORRECTION_14',review_validity='PASS',
+        original_verdict={key:original[key] for key in ('validity','completeness','reachability','recorded_cells','expected_cells')},
+        corrected_reachability='PASS' if len(reviewed)==36 and all(row['corrected_reachability_pass'] for row in reviewed) else 'NOT_ESTABLISHED',
+        corrected_cells=len(changed),reviewed_cells=len(reviewed),original_analysis_sha256=original_analysis_sha256,
+        original_source_roots=config['roots'],original_archive_identity=archive,original_evidence_sha256=before,
+        evidence_manifest_scope='All regular run files except .runner.lock and regenerable setup/native caches; archived executed native bytes are separately authenticated.',
+        original_oracle_verdict=dict(oracle_violations=original['oracle_violations'],scope='Inherited from the hash-bound original full analysis; no oracle recomputation.'),
+        reviewer=reviewer,
+        cells=reviewed,issues=[],
+        scope='Supplemental checker correction only. Original NOT_ESTABLISHED verdict and all frozen evidence remain unchanged. No new solver, oracle, timing, or performance result.')
+
+
+def review_correction(args):
+    root=args.run_dir.resolve();destination=args.review_dir.resolve()
+    if destination==root or destination.is_relative_to(root) or root.is_relative_to(destination):
+        raise ValueError('Correction output must be separate from the frozen evidence tree')
+    if destination.exists() or args.review_dir.is_symlink():raise ValueError('Correction output must be a new directory')
+    common.clean_tree(REPO)
+    output=correction_review(root,args.original_analysis_sha256)
+    destination.mkdir(parents=True,exist_ok=False)
+    write(destination/'CORRECTION.json',output)
+    lines=['# Supplemental recovery gate correction','',
+        'Original intended-execution verdict: **'+output['original_verdict']['reachability']+'** (unchanged).',
+        'Corrected checker verdict: **'+output['corrected_reachability']+'**.',
+        '',str(output['corrected_cells'])+' of '+str(output['reviewed_cells'])+' cells use the verified last-variable zero-replay rule.',
+        'The last variable has no later elimination, while its completed dense table still has two boundary rows and two target states.',
+        '',output['scope'],
+        '', 'The original source roots, Git-blob verification, complete evidence hash inventory, raw/cell digests, and original/corrected diagnostics are retained in CORRECTION.json.',
+        'The original exact-oracle result is inherited from its explicitly pinned analysis. This review rechecks serialized fixture identities, public raw records, receipts and diagnostic semantics; it does not recompute the oracle.']
+    (destination/'CORRECTION.md').write_text('\n'.join(lines)+'\n')
+    print(json.dumps(dict(review_validity=output['review_validity'],original_reachability=output['original_verdict']['reachability'],
+                         corrected_reachability=output['corrected_reachability'],corrected_cells=output['corrected_cells'])),flush=True)
+    return 0
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('setup','prepare','build-native','freeze','verify','run','analyze'))
+    parser.add_argument('action',choices=('setup','prepare','build-native','freeze','verify','run','analyze','review-correction'))
     parser.add_argument('--run-dir',type=Path,required=True)
     parser.add_argument('--baseline-root',type=Path);parser.add_argument('--baseline-commit')
     parser.add_argument('--candidate-root',type=Path);parser.add_argument('--candidate-commit')
     parser.add_argument('--stage',choices=('preflight','full'),default='full')
     parser.add_argument('--preflight-run',type=Path)
+    parser.add_argument('--review-dir',type=Path);parser.add_argument('--original-analysis-sha256')
     parser.add_argument('--root-key');parser.add_argument('--prior-charge-ledger',action='append',default=[])
     args=parser.parse_args(argv);args.run_dir=args.run_dir.resolve()
     if args.action=='setup' and any(getattr(args,key) is None for key in ('baseline_root','baseline_commit','candidate_root','candidate_commit')):
         parser.error('setup requires both explicit source roots and full commits')
+    if args.action=='review-correction':
+        if args.review_dir is None or args.original_analysis_sha256 is None:
+            parser.error('review-correction requires a new --review-dir and --original-analysis-sha256')
+        # No lock creation or write in the immutable original run directory.
+        return review_correction(args)
     # Child steps run inside the parent's existing directory lock and supervisor.
     if args.action=='prepare':return prepare(args)
     if args.action=='build-native':return base.build_native(args)

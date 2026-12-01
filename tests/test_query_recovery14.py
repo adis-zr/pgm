@@ -302,3 +302,200 @@ def test_mocked_setup_then_real_prepare_and_freeze_preserve_smoke_inputs(tmp_pat
     with pytest.raises(RuntimeError,match='No repeated source generation'):
         h.prepare(argparse.Namespace(run_dir=root))
     assert all((root/name).read_bytes()==data for name,data in before.items())
+
+
+def observed_last_zero(length,arm):
+    """Authentic-shaped completed last-target tables, distinct from proposals."""
+    task=next(t for t in h.tasks_from_models(models()) if t['chain_length']==length and t['demand']=='last_interior')
+    raw,_,_=observed('last_interior',arm)
+    raw['binding']={key:task[key] for key in ('model_sha256','evidence_sha256')}
+    raw['query_problem'].update(schema='query-problem-1',query_kind='explicit',requested_coordinate_count=2,requested_variable_count=1)
+    mechanism=raw['attempts'][0]['mechanism']
+    mechanism.update(query_work=0,interior_queries_recovered=1,response_representation='dense',
+                     recovery_program_bytes_retained=0,recovery_bytes_retained=32)
+    if arm=='PGM_AUTOMATIC':
+        mechanism['recovery_bytes_retained']=65568
+        record=mechanism['recovery_lowering']['blocks'][0]
+        record.update(incumbent_query_work=0,diagnostic_retained_bytes=65536,retained_bytes=65536)
+        record['decision'].update(legacy_score=14,legacy_score_lower_bound=10,shared_score=24*length+18)
+        record['comparison']=dict(exact_legacy_inspection='COMPLETED',operation_counts_admissible=True,strictly_positive_inputs=True,
+            legacy=dict(schema='recovery-scope-work-2',method='legacy_aligned_numerators',declared_primary_cost=14,
+                primary_counts=dict(mul=12,reduction_add=0,div=0,ldexp=2),
+                auxiliary_counts=dict(replay_eliminations=0,requested_variables=1,output_writes=4)))
+    else:
+        # This field is absent in the genuine incumbent-only baseline.
+        mechanism.pop('conditional_dense_blocks')
+    return raw,task,arm
+
+
+@pytest.mark.parametrize('length',[16,128])
+@pytest.mark.parametrize('arm',h.ARMS)
+def test_verified_last_target_dense_completion_has_no_later_elimination(length,arm):
+    raw,task,arm=observed_last_zero(length,arm)
+    assert h.wiring_diagnostic(raw,task,arm,verified_source=True)['reachability_pass']
+    assert not h.wiring_diagnostic(raw,task,arm)['reachability_pass']
+    assert not h.wiring_diagnostic(raw,task,arm,verified_source=True,allow_last_zero=False)['reachability_pass']
+
+
+@pytest.mark.parametrize('arm',h.ARMS)
+@pytest.mark.parametrize('defect',['all_interior','coordinate','query_hash','model_hash','evidence_hash','cards','evidence','query_count','query_kind','unverified'])
+def test_zero_replay_requires_the_verified_original_last_variable_contract(arm,defect):
+    raw,task,arm=observed_last_zero(16,arm);verified=True
+    if defect=='all_interior':task['demand']='all_interior'
+    elif defect=='coordinate':task['requested_coordinates']=[[42,0],[42,1]]
+    elif defect=='query_hash':task['query_sha256']='0'*64
+    elif defect=='model_hash':raw['binding']['model_sha256']='0'*64
+    elif defect=='evidence_hash':raw['binding']['evidence_sha256']='0'*64
+    elif defect=='cards':task['cards'][-1]=3
+    elif defect=='evidence':task['evidence_assignments']=[[0,1]]
+    elif defect=='query_count':raw['query_problem']['requested_coordinate_count']=1
+    elif defect=='query_kind':raw['query_problem']['query_kind']='all_marginal'
+    else:verified=False
+    assert not h.wiring_diagnostic(raw,task,arm,verified_source=verified)['reachability_pass']
+
+
+@pytest.mark.parametrize('arm',h.ARMS)
+@pytest.mark.parametrize('key',['query_work','interior_queries_recovered','interior_query_cols','dense_blocks',
+    'shared_blocks','recovery_program_bytes_retained','recovery_bytes_retained'])
+@pytest.mark.parametrize('defect',['missing','none','bool','float'])
+def test_zero_replay_requires_typed_actual_counters(arm,key,defect):
+    raw,task,arm=observed_last_zero(16,arm);mechanism=raw['attempts'][0]['mechanism']
+    original=mechanism[key]
+    if defect=='missing':mechanism.pop(key)
+    elif defect=='none':mechanism[key]=None
+    elif defect=='bool':mechanism[key]=bool(original)
+    else:mechanism[key]=float(original)
+    assert not h.wiring_diagnostic(raw,task,arm,verified_source=True)['reachability_pass']
+
+
+@pytest.mark.parametrize('arm',h.ARMS)
+@pytest.mark.parametrize('key,value',[('interior_queries_recovered',0),('interior_query_cols',1),('shared_blocks',1),
+    ('recovery_program_bytes_retained',8),('response_representation','on_demand_shared'),('conditional_dense_blocks',1),
+    ('conditional_dense_blocks',False),('conditional_dense_blocks',0.0),('dense_blocks',0),('draws',0)])
+def test_zero_replay_cannot_hide_partial_or_fallback_execution(arm,key,value):
+    raw,task,arm=observed_last_zero(16,arm);raw['attempts'][0]['mechanism'][key]=value
+    assert not h.wiring_diagnostic(raw,task,arm,verified_source=True)['reachability_pass']
+
+
+@pytest.mark.parametrize('defect',['proposal_only','not_completed','wrong_target_count','work_missing','work_nonzero','work_bool','work_float',
+    'no_exact','no_legacy','lower_only','bad_primary','bad_auxiliary','bad_score','no_diagnostic_retention',
+    'diagnostic_only','duplicate_record','unbound_query','retention_float','missing_conditional_counter'])
+def test_candidate_zero_replay_requires_completed_incumbent_and_exact_retention(defect):
+    raw,task,arm=observed_last_zero(128,'PGM_AUTOMATIC');mechanism=raw['attempts'][0]['mechanism']
+    record=mechanism['recovery_lowering']['blocks'][0]
+    if defect=='proposal_only':record['executed']=None
+    elif defect=='not_completed':record.pop('incumbent_completed')
+    elif defect=='wrong_target_count':record['incumbent_completed_targets']=0
+    elif defect=='work_missing':record.pop('incumbent_query_work')
+    elif defect=='work_nonzero':record['incumbent_query_work']=1
+    elif defect=='work_bool':record['incumbent_query_work']=False
+    elif defect=='work_float':record['incumbent_query_work']=0.0
+    elif defect=='no_exact':record['comparison']['exact_legacy_inspection']='SKIPPED_STRICT_BOUND'
+    elif defect=='no_legacy':record['comparison']['legacy']=None
+    elif defect=='lower_only':record['comparison']=dict(legacy_lower_bound=dict(declared_primary_lower_bound=10))
+    elif defect=='bad_primary':record['comparison']['legacy']['primary_counts']['mul']=0
+    elif defect=='bad_auxiliary':record['comparison']['legacy']['auxiliary_counts']['output_writes']=0
+    elif defect=='bad_score':record['decision']['legacy_score']=10
+    elif defect=='no_diagnostic_retention':record.pop('diagnostic_retained_bytes')
+    elif defect=='diagnostic_only':mechanism['recovery_bytes_retained']=65536
+    elif defect=='duplicate_record':mechanism['recovery_lowering']['blocks'].append(deepcopy(record))
+    elif defect=='unbound_query':mechanism['recovery_lowering']['bound_query_fingerprint']='b'*64
+    elif defect=='missing_conditional_counter':mechanism.pop('conditional_dense_blocks')
+    else:record['retained_bytes']=65536.0
+    assert not h.wiring_diagnostic(raw,task,arm,verified_source=True)['reachability_pass']
+
+
+def correction_fixture(tmp_path,monkeypatch):
+    """Exercise real review inventory/artifact/diagnostic logic without solvers."""
+    import json
+    root=tmp_path/'frozen';(root/'runs').mkdir(parents=True)
+    tasks=h.tasks_from_models(models());jobs=h.jobs_for(tasks);bytask={t['name']:t for t in tasks}
+    config=dict(stage='full',protocol=h.protocol(),source_delta={'valid':True},roots={'original_source_identity':'preserved'})
+    old_cells=[];diagnostics={};events=[];receipts=[]
+    for job in jobs:
+        task=bytask[job['task']];folder=root/'runs'/job['job'];folder.mkdir()
+        if task['demand']=='last_interior':raw,_,_=observed_last_zero(task['chain_length'],job['arm'])
+        else:
+            raw,_,_=observed(task['demand'],job['arm'])
+            m=raw['attempts'][0]['mechanism']
+            m['interior_query_cols']=2*task['chain_length'] if task['demand']=='all_interior' else 0
+            if task['demand']=='all_interior' and job['arm']=='PGM_AUTOMATIC':
+                build=m['recovery_lowering']['blocks'][0]['construction']
+                build['table_entries_written']=4*task['chain_length']
+                for key in ('forward_steps','reverse_steps','numerators'):build['execution_counts'][key]=task['chain_length']
+        h.write(folder/'result.json',raw);h.write(folder/'launch.json',{})
+        for name in ('stdout.log','stderr.log','supervisor.log'):(folder/name).write_text('retained\n')
+        row=dict(job,output_valid=True,contract_valid=True,identity_before_ok=True,identity_after_ok=True,identity_ok=True,
+                 artifact_sha256={path.name:h.sha(path) for path in folder.iterdir()})
+        h.write(folder/'cell.json',row);old_cells.append(row)
+        diagnostics[job['job']]=h.wiring_diagnostic(raw,task,job['arm'],allow_last_zero=False)
+        events.append(dict(kind='START',job=job['job']))
+        receipts.append(dict(job=job['job'],outcome='COMPLETED',returncode=0,wall_s=1.0,peak_tree_rss_bytes=1024))
+    archive={'status':'CHECKED','roots':{'baseline':'original','candidate':'original','harness':'original'}}
+    original=dict(schema='PGM_QUERY_RECOVERY_WIRING_ANALYSIS_14',validity='PASS',completeness='COMPLETE',reachability='NOT_ESTABLISHED',
+        recorded_cells=36,expected_cells=36,issues=[],missing=[],pending=[],oracle_violations=[],deterministic_conflicts=[],pac_conflicts=[],
+        cells=old_cells,diagnostics=diagnostics,source_delta=config['source_delta'],archive_identity=archive,preflight={},budget={})
+    h.write(root/'ANALYSIS.json',original);(root/'REPORT.md').write_text('Original NOT_ESTABLISHED\n')
+    for name in ('FREEZE.json','INPUTS.json','JOBS.json'):h.write(root/name,{'immutable_fixture':name})
+    (root/'RECEIPTS.jsonl').write_text('original fixture ledger\n')
+    monkeypatch.setattr(h,'load',lambda root:(config,{'models':models()},tasks,jobs))
+    def identity(root,config,issues,*,correction_review=False):
+        assert correction_review is True
+        return archive
+    monkeypatch.setattr(h,'archived_identity',identity)
+    monkeypatch.setattr(h,'check_preflight',lambda root,config:{})
+    monkeypatch.setattr(h.base,'_relocated',lambda task,root:task)
+    monkeypatch.setattr(h.oracle,'_read_model',lambda path:dict(cards=[2]*(44 if '16' in str(path) else 156)))
+    monkeypatch.setattr(h.oracle,'_verify',lambda parsed:dict(chain_length=len(parsed['cards'])-28))
+    def forbidden(*args,**kwargs):raise AssertionError('A correction must never execute original analysis, inference, or the exact oracle')
+    monkeypatch.setattr(h.oracle,'oracle',forbidden);monkeypatch.setattr(h,'analyze',forbidden)
+    monkeypatch.setattr(h.base,'_events',lambda path:events)
+    monkeypatch.setattr(h.checks,'receipts',lambda path:receipts)
+    monkeypatch.setattr(h.validation,'validate_execution_order',lambda jobs,events:[])
+    monkeypatch.setattr(h,'budget_accounting',lambda root,config,receipts,issues:{})
+    monkeypatch.setattr(h.base,'receipt_binding_faults',lambda *args:[])
+    monkeypatch.setattr(h.base,'read_cell',lambda config,task,job,folder,receipt,identity:json.loads((folder/'cell.json').read_text()))
+    monkeypatch.setattr(h,'source_manifest',lambda repo:{h.SELF:h.sha(h.REPO/h.SELF)})
+    monkeypatch.setattr(h,'git',lambda *args:'f'*40)
+    monkeypatch.setattr(h.common,'clean_tree',lambda repo:None)
+    return root,original
+
+
+def test_supplemental_review_reproduces_old_gate_and_preserves_original_evidence(tmp_path,monkeypatch):
+    import argparse
+    import json
+    root,original=correction_fixture(tmp_path,monkeypatch);before=h.preflight_manifest(root)
+    destination=tmp_path/'supplemental-correction'
+    assert h.review_correction(argparse.Namespace(run_dir=root,review_dir=destination,
+        original_analysis_sha256=h.sha(root/'ANALYSIS.json')))==0
+    output=json.loads((destination/'CORRECTION.json').read_text())
+    assert output['original_verdict']['reachability']=='NOT_ESTABLISHED'
+    assert output['corrected_reachability']=='PASS' and output['corrected_cells']==12 and output['reviewed_cells']==36
+    assert output['original_archive_identity']==original['archive_identity']
+    assert output['original_source_roots']=={'original_source_identity':'preserved'}
+    assert h.preflight_manifest(root)==before==output['original_evidence_sha256']
+    assert sum(c['correction_applied'] for c in output['cells'])==12
+    assert all(c['demand']=='last_interior' for c in output['cells'] if c['correction_applied'])
+    with pytest.raises(ValueError,match='new directory'):
+        h.review_correction(argparse.Namespace(run_dir=root,review_dir=destination,original_analysis_sha256=h.sha(root/'ANALYSIS.json')))
+    with pytest.raises(ValueError,match='separate'):
+        h.review_correction(argparse.Namespace(run_dir=root,review_dir=root/'correction',original_analysis_sha256=h.sha(root/'ANALYSIS.json')))
+
+
+@pytest.mark.parametrize('defect',['wrong_anchor','original_failed','old_diagnostic','raw_changed','identity','source_identity','receipt'])
+def test_correction_refuses_unbound_or_changed_original_evidence(tmp_path,monkeypatch,defect):
+    import json
+    root,original=correction_fixture(tmp_path,monkeypatch)
+    name=original['cells'][0]['job'];folder=root/'runs'/name
+    if defect=='original_failed':original['validity']='FAIL'
+    elif defect=='old_diagnostic':original['diagnostics'][name]['reachability_pass']=not original['diagnostics'][name]['reachability_pass']
+    elif defect=='raw_changed':(folder/'result.json').write_text('{}')
+    elif defect=='identity':
+        original['cells'][0]['identity_ok']=False;h.write(folder/'cell.json',original['cells'][0])
+    elif defect=='source_identity':original['archive_identity']={'status':'unbound'}
+    elif defect=='receipt':monkeypatch.setattr(h.base,'receipt_binding_faults',lambda *args:['Receipt binding differs'])
+    h.write(root/'ANALYSIS.json',original)
+    anchor='0'*64 if defect=='wrong_anchor' else h.sha(root/'ANALYSIS.json')
+    before=h.preflight_manifest(root)
+    with pytest.raises(ValueError):h.correction_review(root,anchor)
+    assert h.preflight_manifest(root)==before
