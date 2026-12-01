@@ -277,8 +277,14 @@ def test_mixed_stream_retires_only_dead_work_preserving_live_bits_rng_mass_and_r
     first = candidate['checks'][0]
     sealed_intervals = {(F(float(first['lo'][j])), F(float(first['hi'][j]))) for j in retired}
     truth = _truth(_model(partial_block))
-    rows = {(r['var'], r['state']): r for r in actual['answers']}
+    all_rows = {(r['var'], r['state']): r for r in actual['answers']}
+    inventory = {(v, a) for v in range(6) for a in range(2)}
+    assert len(actual['answers']) == len(all_rows) == 12
+    assert set(all_rows) == inventory
+    rows = {query: row for query, row in all_rows.items() if row['guarantee'] != 'NOT_PUBLISHED'}
     assert set(rows) == {(3, 0), (3, 1)}
+    for v, a in inventory-set(rows):
+        assert all_rows[v, a] == dict(var=v, state=a, guarantee='NOT_PUBLISHED')
     for query, row in rows.items():
         lo, hi = F(row['lo']), F(row['hi'])
         assert (lo, hi) in sealed_intervals
@@ -326,7 +332,8 @@ def test_integrated_no_retirement_keeps_all_responses_and_current_diagnostics(mo
         _bits(actual['f'], reference['f']); _bits(actual['X'], reference['X'])
         for name in MOMENTS: _bits(actual['after'][name], reference['after'][name])
         _same_globals(actual['after'], reference['after'])
-    assert new['result']['answers'] == old['result']['answers'] == []
+    assert new['result']['answers'] == old['result']['answers'] == [
+        dict(var=v, state=a, guarantee='NOT_PUBLISHED') for v in range(6) for a in range(2)]
     diagnostic = new['result']['mechanism']['current_coordinate_moments']
     assert diagnostic['coordinates'] == diagnostic['total_coordinates'] == 8
     assert diagnostic['all_coordinate_unavailable_reason'] is None
@@ -353,7 +360,8 @@ def test_unrequested_zero_component_still_prevents_any_normalized_publication(mo
     old = _run(monkeypatch, reference=True, zero_mass=True)
     new = _run(monkeypatch, zero_mass=True)
     assert new['result']['outcome'] == old['result']['outcome'] == 'ZERO_EVIDENCE'
-    assert new['result']['answers'] == old['result']['answers'] == []
+    assert new['result']['answers'] == old['result']['answers'] == [
+        dict(var=v, state=a, guarantee='NOT_PUBLISHED') for v in range(6) for a in range(2)]
     assert not new['result'].get('positive_mass_witness', False)
     assert new['final'] is old['final'] is None
     assert new['samples'] == old['samples'] == []
