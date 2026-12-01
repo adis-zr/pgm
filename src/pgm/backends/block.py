@@ -38,7 +38,9 @@ def run(bound, context: AdapterContext) -> dict:
                             compute_deadline=compute_deadline, return_deadline=context.deadline,
                             requested_queries=problem.queries)
 
-    if context.policy == "automatic" and context.mode != "exact" and result.get("outcome") == "NUMERIC_RANGE_REFUSED" and result.get("published", 0) == 0:
-        from .conditional import after_range_refusal
-        return after_range_refusal(result, bound, context, compute_deadline)
+    if (context.policy == "automatic" and context.mode != "exact"
+            and result.get("outcome") in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT"}
+            and result.get("published", 0) == 0):
+        from .conditional import after_block_refusal
+        return after_block_refusal(result, bound, context, compute_deadline)
     return result

@@ -1,4 +1,4 @@
-"""Bounded, deterministic conditional certificates after a block range refusal.
+"""Bounded deterministic certificates after a typed local block refusal.
 
 The primary result is retained. This optional computation neither replaces the
 probability model nor spends PAC risk; it works with exact rational conditionals
@@ -24,11 +24,18 @@ def _compact(lo, hi):
     return lower, upper, (lower + upper) / 2
 
 
-def after_range_refusal(primary, bound, context, compute_deadline):
+def after_block_refusal(primary, bound, context, compute_deadline):
     if (context.policy != "automatic" or context.mode == "exact"
-            or primary.get("outcome") != "NUMERIC_RANGE_REFUSED"
+            or primary.get("outcome") not in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT"}
             or primary.get("published", 0) != 0):
         return primary
+    if primary.get("outcome") == "LOCAL_CONSTRUCTION_LIMIT":
+        local = (primary.get("mechanism") or {}).get("local_construction_limit") or {}
+        if (local.get("phase") not in {"contract", "constant_block_recovery"}
+                or local.get("source_phase") not in {"contract", "recover"}
+                or not isinstance(local.get("remaining_outer_s"), (int, float))
+                or not local["remaining_outer_s"] > 0):
+            return primary
     problem = context.bound_problem(bound)
     from ..algorithms.structural import conditional_bounds
     from ..validation.publication import normalize_result, merge_row
@@ -102,3 +109,10 @@ def after_range_refusal(primary, bound, context, compute_deadline):
     phases["conditional_bounds"] = time.monotonic() - started
     result["phases_s"] = phases
     return result
+
+
+def after_range_refusal(primary, bound, context, compute_deadline):
+    """Retain the original range-only helper contract for historical callers."""
+    if primary.get("outcome") != "NUMERIC_RANGE_REFUSED":
+        return primary
+    return after_block_refusal(primary, bound, context, compute_deadline)

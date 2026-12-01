@@ -538,32 +538,46 @@ def _forecast_heap(cards, free, scopes, source_entries, context, deadline, heuri
                                   heap_rebuilds=rebuilds),
                 note="scope-only physical forecast; not a support-size or runtime certificate")
     if query_buckets is not None:
-        context.charge(448 * len(free) + 1024, "query forecast rank, consumer map and reverse closure")
-        rank = {v: i for i, v in enumerate(order)}
-        consumer = {}
-        for v, product, separator in query_buckets:
-            context.poll("query forecast consumer links", deadline)
-            consumer[v] = min(separator, key=rank.__getitem__) if separator else None
-        from .computation import ancestor_closure
-        needed = ancestor_closure(consumer, selected,
-            poll=lambda: context.poll("query forecast shared reverse closure", deadline))
-        reverse = 0
-        count = 0
-        for v, product, separator in query_buckets:
-            context.poll("query forecast reverse ancestor closure", deadline)
-            if v in needed:
-                reverse += product
-                count += 1
-        result.update(full_sum_product=sp, forward_volume=sp,
-                      selected_reverse_volume=reverse, query_reverse_buckets=count,
-                      query_variables=sorted(selected),
-                      sum_product=(sp + reverse + 1) // 2,
-                      query_dependency_plan=dict(
-                          schema="bucket-demand-closure-1", forward_buckets=len(query_buckets),
-                          reverse_buckets=count, omitted_reverse_buckets=len(query_buckets)-count,
-                          all_forward_retained=True, global_mass_required=True,
-                          lowering="free-variable forest; native observed unit buckets are outside this volume proxy"),
-                      query_work_note="forward-equivalent scheduling units: ceil((full forward + selected reverse)/2); heuristic only; full memory retained")
+        # The full order and its conservative all-output price are complete.
+        # Query discounting is optional: its local resource refusal must not
+        # discard that incumbent. The caller still re-admits returned work
+        # against the real execution deadline and memory allowance.
+        try:
+            context.charge(448 * len(free) + 1024, "query forecast rank, consumer map and reverse closure")
+            rank = {v: i for i, v in enumerate(order)}
+            consumer = {}
+            for v, product, separator in query_buckets:
+                context.poll("query forecast consumer links", deadline)
+                consumer[v] = min(separator, key=rank.__getitem__) if separator else None
+            from .computation import ancestor_closure
+            needed = ancestor_closure(consumer, selected,
+                poll=lambda: context.poll("query forecast shared reverse closure", deadline))
+            reverse = 0
+            count = 0
+            for v, product, separator in query_buckets:
+                context.poll("query forecast reverse ancestor closure", deadline)
+                if v in needed:
+                    reverse += product
+                    count += 1
+            discount = dict(full_sum_product=sp, forward_volume=sp,
+                            selected_reverse_volume=reverse, query_reverse_buckets=count,
+                            query_variables=sorted(selected),
+                            sum_product=(sp + reverse + 1) // 2,
+                            query_dependency_plan=dict(
+                                schema="bucket-demand-closure-1", forward_buckets=len(query_buckets),
+                                reverse_buckets=count, omitted_reverse_buckets=len(query_buckets)-count,
+                                all_forward_retained=True, global_mass_required=True,
+                                lowering="free-variable forest; native observed unit buckets are outside this volume proxy"),
+                            query_work_note="forward-equivalent scheduling units: ceil((full forward + selected reverse)/2); heuristic only; full memory retained")
+        except PlanningRefused as exc:
+            if exc.kind not in {"DEADLINE", "MEMORY"}:
+                raise
+            result["query_discount_refusal"] = dict(
+                kind=exc.kind, reason=exc.reason[:240], retained="full_work_forecast")
+        else:
+            # Commit the discounted price and its query identity together.
+            # Incomplete closure metadata never accompanies the full price.
+            result.update(discount)
     return result
 
 
