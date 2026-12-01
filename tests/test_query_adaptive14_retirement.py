@@ -49,13 +49,14 @@ def _same_globals(actual, reference):
 
 @pytest.mark.parametrize('schedule', ['baseline', 'targeted'])
 @pytest.mark.parametrize('K,B', [(1, 1), (2, 7), (3, 33), (7, 257), (17, 1025)])
-def test_live_bits_and_stopped_prefixes_match_original_full_width_arithmetic(schedule, K, B):
-    current = I.Certificate(K, 1e-6 / K, 1e-12, .04, schedule)
+@pytest.mark.parametrize('kernel', ['masked', 'vectorized'])
+def test_live_bits_and_stopped_prefixes_match_original_full_width_arithmetic(schedule, K, B, kernel):
+    current = I.Certificate(K, 1e-6 / K, 1e-12, .04, schedule, retirement_kernel=kernel)
     reference = I.Certificate(K, 1e-6 / K, 1e-12, .04, schedule)
     assert current.enable_retirement(current.retirement_bytes(K))
     rng = np.random.Generator(np.random.PCG64(48 + K))
     stopped = {}
-    work = skipped = reductions = 0
+    work = skipped = reductions = matrix = matrix_skipped = 0
     for prefix in range(4):
         X = rng.random(B); X[::5] = 0.; X[1::7] = 2.**-900; X[2::11] = 1.
         f = rng.random((B, K)); f[::3] = 0.; f[1::7] = 1.
@@ -63,6 +64,8 @@ def test_live_bits_and_stopped_prefixes_match_original_full_width_arithmetic(sch
         current.update_batch(X, f); _legacy_update(reference, X, f)
         work += B*before; skipped += B*(K-before)
         reductions += 6*B*K if before else 0
+        evaluated = before if kernel == 'masked' else (K if before else 0)
+        matrix += 7*B*evaluated; matrix_skipped += 7*B*(K-evaluated)
         _same_globals(_state(current), _state(reference))
         for name in MOMENTS:
             _bits(getattr(current, name)[current._live], getattr(reference, name)[current._live])
@@ -85,6 +88,8 @@ def test_live_bits_and_stopped_prefixes_match_original_full_width_arithmetic(sch
     assert current.coordinate_updates == work
     assert current.coordinate_updates_skipped == skipped
     assert current.full_width_reduction_entries == reductions
+    assert current.matrix_elementwise_entries == matrix
+    assert current.matrix_elementwise_entries_skipped == matrix_skipped
     assert current.first_retirement_draws == B
     assert current.last_retirement_draws == (3*B if K > 1 else B)
 
@@ -104,8 +109,9 @@ def test_unretired_default_contract_and_cached_common_sums_match_legacy(schedule
     assert current.retired_count == current.coordinate_updates_skipped == 0
 
 
-def test_all_stopped_skips_coordinate_math_but_continues_exact_global_updates(monkeypatch):
-    cert = I.Certificate(3, 1e-6/3, 1e-12, .04, 'targeted')
+@pytest.mark.parametrize('kernel', ['masked', 'vectorized'])
+def test_all_stopped_skips_coordinate_math_but_continues_exact_global_updates(monkeypatch, kernel):
+    cert = I.Certificate(3, 1e-6/3, 1e-12, .04, 'targeted', retirement_kernel=kernel)
     assert cert.enable_retirement(cert.retirement_bytes(3))
     X = np.array([0., .2, .8, 1.]); f = np.arange(12, dtype=float).reshape(4, 3)/12
     cert.update_batch(X, f)
@@ -119,10 +125,13 @@ def test_all_stopped_skips_coordinate_math_but_continues_exact_global_updates(mo
     assert cert.t == 8
     assert cert.full_width_reduction_entries == before['full_width_reduction_entries']
     assert cert.coordinate_updates_skipped == 12
+    assert cert.matrix_elementwise_entries == before['matrix_elementwise_entries']
+    assert cert.matrix_elementwise_entries_skipped == 7*12
 
 
-def test_retirement_admission_and_indices_fail_closed_before_state_changes():
-    cert = I.Certificate(3, 1e-6/3, 1e-12, .04, 'targeted')
+@pytest.mark.parametrize('kernel', ['masked', 'vectorized'])
+def test_retirement_admission_and_indices_fail_closed_before_state_changes(kernel):
+    cert = I.Certificate(3, 1e-6/3, 1e-12, .04, 'targeted', retirement_kernel=kernel)
     assert not cert.enable_retirement(cert.retirement_bytes(3)-1)
     assert not cert.retire(0)
     assert cert.has_live(0, 3)
@@ -183,14 +192,14 @@ def _exact_fixed_block_weights(model, partial_block):
     return weights
 
 
-def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsilon=F(1, 25), zero_mass=False):
+def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsilon=F(1, 25), zero_mass=False, kernel='masked'):
     clock = {'now': 100.}; samples = []; batches = []; checks = []; shared = []; roots = []; zstates = []; certs = []
     init, sample, update, sets = I.Certificate.__init__, I.MBFloat.sample_batch, I.Certificate.update_batch, I.Certificate.sets
     zupdate, evaluate, recover = I.ZCertificate.update_batch, I.evaluate_shared, I.recover_query_table_float
     responses = I.SharedBlock.responses
 
     def init_cert(self, *args):
-        init(self, *args); certs.append(self)
+        init(self, *args, retirement_kernel=kernel); certs.append(self)
 
     def sample_batch(self, rng, *args):
         result = sample(self, rng, *args)
@@ -257,9 +266,10 @@ def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsil
 
 @pytest.mark.parametrize('cache', [False, True])
 @pytest.mark.parametrize('partial_block', [False, True])
-def test_mixed_stream_retires_only_dead_work_preserving_live_bits_rng_mass_and_rows(monkeypatch, cache, partial_block):
+@pytest.mark.parametrize('kernel', ['masked', 'vectorized'])
+def test_mixed_stream_retires_only_dead_work_preserving_live_bits_rng_mass_and_rows(monkeypatch, cache, partial_block, kernel):
     reference = _run(monkeypatch, reference=True, cache=cache, partial_block=partial_block)
-    candidate = _run(monkeypatch, cache=cache, partial_block=partial_block)
+    candidate = _run(monkeypatch, cache=cache, partial_block=partial_block, kernel=kernel)
     actual, expected = candidate['result'], reference['result']
     assert len(candidate['samples']) == len(reference['samples']) == 3
     assert len(candidate['batches']) == len(candidate['checks']) == 2
@@ -340,6 +350,10 @@ def test_mixed_stream_retires_only_dead_work_preserving_live_bits_rng_mass_and_r
     assert audit['coordinate_updates'] == 2048*(8+6)
     assert audit['coordinate_updates_skipped'] == 2048*2
     assert audit['full_width_reduction_entries'] == 6*4096*8
+    assert audit['retirement_kernel'] == kernel
+    assert audit['matrix_elementwise_entries'] == 7*2048*(14 if kernel == 'masked' else 16)
+    assert audit['matrix_elementwise_entries_skipped'] == (7*2048*2 if kernel == 'masked' else 0)
+    assert 'logical' in audit['coordinate_update_meaning']
     assert audit['skipped_block_responses'] == dict(dense=0, shared=0 if partial_block else 1)
     assert actual['mechanism']['lam_last_median'] is None
     assert actual['mechanism']['response_residual_variance_median'] is None
@@ -395,3 +409,79 @@ def test_unrequested_zero_component_still_prevents_any_normalized_publication(mo
     assert not new['result'].get('positive_mass_witness', False)
     assert new['final'] is old['final'] is None
     assert new['samples'] == old['samples'] == []
+
+
+@pytest.mark.parametrize('schedule', ['baseline', 'targeted'])
+@pytest.mark.parametrize('retirement', ['none', 'partial', 'all'])
+def test_both_kernels_preserve_bits_rng_and_stopped_histories_as_batch_size_changes(schedule, retirement):
+    K = 16
+    certs = [I.Certificate(K, 1e-6/K, 1e-12, .04, schedule, retirement_kernel=kernel)
+             for kernel in ('masked', 'vectorized')]
+    rngs = [np.random.Generator(np.random.PCG64(183)) for _ in certs]
+    reference = I.Certificate(K, 1e-6/K, 1e-12, .04, schedule)
+    for cert in certs: assert cert.enable_retirement(cert.retirement_bytes(K))
+    frozen = {}; counts = [dict(logical=0, logical_skipped=0, matrix=0, matrix_skipped=0, reductions=0) for _ in certs]
+    for batch_no, B in enumerate((1, 33, 257, 7, 1025)):
+        generated = []
+        for rng in rngs:
+            X, f = rng.random(B), rng.random((B, K))
+            X[::5] = 0.; X[1::7] = 1.; f[::3] = 0.; f[1::5] = 1.
+            generated.append((X, f))
+        for a, b in zip(generated[0], generated[1]): _bits(a, b)
+        assert rngs[0].bit_generator.state == rngs[1].bit_generator.state
+        _legacy_update(reference, *generated[0])
+        for cert, (X, f), count in zip(certs, generated, counts):
+            live = K-cert.retired_count
+            matrix = live if cert.retirement_kernel == 'masked' else (K if live else 0)
+            count['logical'] += B*live; count['logical_skipped'] += B*(K-live)
+            count['matrix'] += 7*B*matrix; count['matrix_skipped'] += 7*B*(K-matrix)
+            count['reductions'] += 6*B*K if live else 0
+            cert.update_batch(X, f)
+            _same_globals(_state(cert), _state(reference))
+            for name in MOMENTS:
+                _bits(getattr(cert, name)[cert._live], getattr(reference, name)[cert._live])
+                for j in frozen: _bits(getattr(cert, name)[j], frozen[j][name])
+            assert cert.coordinate_updates == count['logical']
+            assert cert.coordinate_updates_skipped == count['logical_skipped']
+            assert cert.matrix_elementwise_entries == count['matrix']
+            assert cert.matrix_elementwise_entries_skipped == count['matrix_skipped']
+            assert cert.full_width_reduction_entries == count['reductions']
+        for name in MOMENTS: _bits(getattr(certs[0], name), getattr(certs[1], name))
+        if batch_no == 0:
+            selected = [] if retirement == 'none' else list(range(K)) if retirement == 'all' else list(range(0, K, 2))
+            for j in selected:
+                frozen[j] = {name: getattr(reference, name)[j].copy() for name in MOMENTS}
+                for cert in certs: assert cert.retire(j)
+        for a, b in zip(certs[0].sets(), certs[1].sets()):
+            _bits(a[certs[0]._live], b[certs[0]._live])
+            assert np.isnan(a[~certs[0]._live]).all() and np.isnan(b[~certs[0]._live]).all()
+
+
+@pytest.mark.parametrize('partial_block', [False, True])
+def test_kernel_choice_preserves_complete_mixed_stream_rng_globals_and_frozen_answers(monkeypatch, partial_block):
+    masked = _run(monkeypatch, partial_block=partial_block, kernel='masked')
+    vectorized = _run(monkeypatch, partial_block=partial_block, kernel='vectorized')
+    assert masked['result']['answers'] == vectorized['result']['answers']
+    assert masked['zstates'] == vectorized['zstates']
+    for left, right in zip(masked['samples'], vectorized['samples']):
+        assert left['rng'] == right['rng']
+        for a, b in zip(left['parts'], right['parts']): np.testing.assert_array_equal(a, b)
+    assert len(masked['batches']) == len(vectorized['batches']) == 2
+    for left, right in zip(masked['batches'], vectorized['batches']):
+        _bits(left['X'], right['X']); _bits(left['f'], right['f'])
+        _same_globals(left['after'], right['after'])
+        for name in MOMENTS: _bits(left['after'][name], right['after'][name])
+    assert masked['final']['retired_count'] == vectorized['final']['retired_count'] == 2
+    left = masked['result']['mechanism']['pac_retirement']
+    right = vectorized['result']['mechanism']['pac_retirement']
+    assert left['skipped_block_responses'] == right['skipped_block_responses']
+    assert left['coordinate_updates_skipped'] == right['coordinate_updates_skipped'] > 0
+    assert left['matrix_elementwise_entries_skipped'] > right['matrix_elementwise_entries_skipped'] == 0
+    assert left['matrix_elementwise_entries'] < right['matrix_elementwise_entries']
+    for result in (masked['result'], vectorized['result']): json.dumps(result, default=str, allow_nan=False)
+
+
+@pytest.mark.parametrize('kernel', ['unknown', None, True, []])
+def test_optional_retirement_kernel_is_explicit_and_validated(kernel):
+    with pytest.raises(ValueError, match='retirement kernel'):
+        I.Certificate(2, 1e-6/2, 1e-12, .04, 'targeted', retirement_kernel=kernel)

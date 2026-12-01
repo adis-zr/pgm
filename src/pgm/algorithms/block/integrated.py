@@ -755,12 +755,16 @@ def evaluate_shared(sb, Sb, act, chunk, deadline, cache):
 
 # ---------------------------------------------------------------- the certificate: batch updates, conservative inversion
 class Certificate:
-    def __init__(self, K, alpha, eps_num, eps, schedule):
+    def __init__(self, K, alpha, eps_num, eps, schedule, *, retirement_kernel='masked'):
+        if type(retirement_kernel) is not str or retirement_kernel not in ('masked', 'vectorized'):
+            raise ValueError('retirement kernel must be masked or vectorized')
+        self.retirement_kernel = retirement_kernel
         self.K = K; self.alpha = alpha; self.log_term = 2.0 * math.log(2.0 / alpha); self.eps_num = eps_num; self.eps = eps; self.schedule = schedule; self.t = 0; self.lam_max = 0.9
         z = lambda: np.zeros(K); self.SA = z(); self.SB = 0.0; self.SXX = 0.0; self.SXXf = z(); self.SXXff = z(); self.A = z(); self.B = z(); self.Lam = z(); self.Psi = z(); self.P = z(); self.Q = z(); self.Qabs = z(); self.R = z()
         self._live = None; self.retired_at = None; self.retired_count = 0
         self.retirement_metadata_bytes = 0; self.first_retirement_draws = None; self.last_retirement_draws = None
         self.coordinate_updates = 0; self.coordinate_updates_skipped = 0; self.full_width_reduction_entries = 0
+        self.matrix_elementwise_entries = 0; self.matrix_elementwise_entries_skipped = 0
     @staticmethod
     def retirement_bytes(K):
         # Mask + int64 stop prefixes, object headers and current-vector/mask
@@ -812,6 +816,7 @@ class Certificate:
         if not live_count:
             self.SB += X.sum(); self.SXX += (X * X).sum(); self.t += B
             self.coordinate_updates_skipped += B * self.K
+            self.matrix_elementwise_entries_skipped += 7 * B * self.K
             return
         lam = self._lam(); psi = (-np.log1p(-lam) - lam) / 4.0; t1 = self.t + 1
         sum_X = X.sum()
@@ -828,31 +833,56 @@ class Certificate:
             if (X.ndim != 1 or X.dtype != np.dtype('float64') or
                     f.shape != (B, self.K) or f.dtype != np.dtype('float64') or not f.flags.c_contiguous):
                 raise ValueError('retired updates require the original float64 C-contiguous response layout')
-            live = self._live; where = live[None, :]
-            Xf = np.zeros((B, self.K)); a = np.zeros((B, self.K)); scratch = np.zeros((B, self.K))
-            np.multiply(X[:, None], f, out=Xf, where=where)
-            np.subtract(Xf, (self.SA / t1)[None, :], out=a, where=where)
-            b = (X - self.SB / t1)[:, None]; sum_Xf = Xf.sum(axis=0)
-            np.add(self.A, lam * sum_Xf, out=self.A, where=live)
-            np.add(self.B, lam * sum_X, out=self.B, where=live)
-            np.add(self.Lam, B * lam, out=self.Lam, where=live)
-            np.add(self.Psi, B * psi, out=self.Psi, where=live)
-            np.multiply(a, a, out=scratch, where=where)
-            np.add(self.P, psi * scratch.sum(axis=0), out=self.P, where=live)
-            np.multiply(a, b, out=scratch, where=where)
-            np.add(self.Q, psi * scratch.sum(axis=0), out=self.Q, where=live)
-            np.absolute(scratch, out=scratch, where=where)
-            np.add(self.Qabs, psi * scratch.sum(axis=0), out=self.Qabs, where=live)
-            np.add(self.R, psi * (b * b).sum(axis=0), out=self.R, where=live)
-            np.add(self.SA, sum_Xf, out=self.SA, where=live)
-            self.SB += sum_X; self.SXX += (X * X).sum()
-            np.multiply(X[:, None], Xf, out=scratch, where=where)
-            np.add(self.SXXf, scratch.sum(axis=0), out=self.SXXf, where=live)
-            np.multiply(Xf, Xf, out=scratch, where=where)
-            np.add(self.SXXff, scratch.sum(axis=0), out=self.SXXff, where=live)
-            self.t += B
+            if self.retirement_kernel == 'vectorized':
+                # Same unmasked full-width matrix arithmetic as the original update;
+                # only K-sized history commits are masked. Retired scratch is real
+                # arithmetic, not a claimed saving, and never becomes current state.
+                live = self._live
+                Xf = X[:, None] * f; a = Xf - (self.SA / t1)[None, :]; b = (X - self.SB / t1)[:, None]
+                sum_Xf = Xf.sum(axis=0)
+                np.add(self.A, lam * sum_Xf, out=self.A, where=live)
+                np.add(self.B, lam * sum_X, out=self.B, where=live)
+                np.add(self.Lam, B * lam, out=self.Lam, where=live)
+                np.add(self.Psi, B * psi, out=self.Psi, where=live)
+                np.add(self.P, psi * (a * a).sum(axis=0), out=self.P, where=live)
+                ab = a * b
+                np.add(self.Q, psi * ab.sum(axis=0), out=self.Q, where=live)
+                np.add(self.Qabs, psi * np.abs(ab).sum(axis=0), out=self.Qabs, where=live)
+                np.add(self.R, psi * (b * b).sum(axis=0), out=self.R, where=live)
+                np.add(self.SA, sum_Xf, out=self.SA, where=live)
+                self.SB += sum_X; self.SXX += (X * X).sum()
+                np.add(self.SXXf, (X[:, None] * Xf).sum(axis=0), out=self.SXXf, where=live)
+                np.add(self.SXXff, (Xf * Xf).sum(axis=0), out=self.SXXff, where=live)
+                self.t += B
+            else:
+                live = self._live; where = live[None, :]
+                Xf = np.zeros((B, self.K)); a = np.zeros((B, self.K)); scratch = np.zeros((B, self.K))
+                np.multiply(X[:, None], f, out=Xf, where=where)
+                np.subtract(Xf, (self.SA / t1)[None, :], out=a, where=where)
+                b = (X - self.SB / t1)[:, None]; sum_Xf = Xf.sum(axis=0)
+                np.add(self.A, lam * sum_Xf, out=self.A, where=live)
+                np.add(self.B, lam * sum_X, out=self.B, where=live)
+                np.add(self.Lam, B * lam, out=self.Lam, where=live)
+                np.add(self.Psi, B * psi, out=self.Psi, where=live)
+                np.multiply(a, a, out=scratch, where=where)
+                np.add(self.P, psi * scratch.sum(axis=0), out=self.P, where=live)
+                np.multiply(a, b, out=scratch, where=where)
+                np.add(self.Q, psi * scratch.sum(axis=0), out=self.Q, where=live)
+                np.absolute(scratch, out=scratch, where=where)
+                np.add(self.Qabs, psi * scratch.sum(axis=0), out=self.Qabs, where=live)
+                np.add(self.R, psi * (b * b).sum(axis=0), out=self.R, where=live)
+                np.add(self.SA, sum_Xf, out=self.SA, where=live)
+                self.SB += sum_X; self.SXX += (X * X).sum()
+                np.multiply(X[:, None], Xf, out=scratch, where=where)
+                np.add(self.SXXf, scratch.sum(axis=0), out=self.SXXf, where=live)
+                np.multiply(Xf, Xf, out=scratch, where=where)
+                np.add(self.SXXff, scratch.sum(axis=0), out=self.SXXff, where=live)
+                self.t += B
         self.coordinate_updates += B * live_count; self.coordinate_updates_skipped += B * self.retired_count
         self.full_width_reduction_entries += 6 * B * self.K
+        matrix_columns = live_count if self.retirement_kernel == 'masked' else self.K
+        self.matrix_elementwise_entries += 7 * B * matrix_columns
+        self.matrix_elementwise_entries_skipped += 7 * B * (self.K - matrix_columns)
     def sets(self, *, omit=None):
         """Conservative current-prefix enclosures, indexed by original coordinate.
 
@@ -1820,10 +1850,15 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         out['mechanism'].update(abandoned_batches=abandoned, shared_rows=shared_rows, shared_active_fraction=(shared_rows['active'] / shared_rows['draws'] if shared_rows['draws'] else None), shared_unique_per_active=(shared_rows['unique'] / shared_rows['active'] if shared_rows['active'] else None), shared_responses_s=t_shared, draws=draws, zero_draws=zero_draws, X_mean=sumX / max(1, draws), log2_Zhat_over_Ucap_DIAGNOSTIC=(log2(sumX / draws) if sumX > 0 else None), max_log2_X_observed=maxlogX, ms_per_draw=1000 * per_draw, cert_evals=len(trace_rows), cert_s=t_cert,
                                 certificate_coordinate_inversions=inversion_counts,
                                 pac_retirement=dict(enabled=retirement_enabled, metadata_allowance_bytes=retirement_allow,
+                                    retirement_kernel=cert.retirement_kernel,
                                     metadata_bytes=cert.retirement_metadata_bytes, retired_coordinates=cert.retired_count,
                                     live_coordinates=Kq-cert.retired_count, first_retirement_draws=cert.first_retirement_draws,
                                     last_retirement_draws=cert.last_retirement_draws, coordinate_updates=cert.coordinate_updates,
                                     coordinate_updates_skipped=cert.coordinate_updates_skipped,
+                                    coordinate_update_meaning='logical histories committed or frozen, not matrix arithmetic',
+                                    matrix_elementwise_entries=cert.matrix_elementwise_entries,
+                                    matrix_elementwise_entries_skipped=cert.matrix_elementwise_entries_skipped,
+                                    matrix_elementwise_scope='seven BxK array operations; excludes reductions, allocation/zeroing and scalar/vector work',
                                     full_width_reduction_entries=cert.full_width_reduction_entries,
                                     skipped_block_responses=skipped_block_responses,
                                     coordinate_work_scope='completed batches only',
