@@ -69,7 +69,9 @@ def test_existing_early_routes_keep_their_order_and_allowances(cardinality, arit
 def test_work_and_memory_boundaries_use_the_actual_attempt_allowance():
     # The compiled-native price owns structural computation, after parent and
     # worker return allowances; the forecast uses integer physical work units.
-    net = automatic.structural_compute_allowance(10 / 4)
+    # The quarter share now targets compute time; two explicit return owners
+    # enlarge its wall allowance, bounded by the original remaining deadline.
+    net = automatic._compute_share(10, .25)
     meta = metadata(work=int(automatic.NATIVE_ROWS_PER_SECOND * net), memory=256 << 20)
     first = automatic.candidates(meta, request(), 10)[0]
     assert first["backend"] == "structural" and first["allowance_fraction"] == 0.25

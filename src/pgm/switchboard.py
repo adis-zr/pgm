@@ -25,7 +25,7 @@ from . import policies
 from .policies import experimental as _experimental
 from .registry import method as resolve_method
 from .runtime.deadlines import PUBLICATION_RESERVE_SECONDS, publication_reserve
-from .runtime.envelope import AttemptEnvelope
+from .runtime.envelope import AttemptEnvelope, StructuralAllocation
 
 # Compatibility names of the frozen experimental portfolio (tests and the review reference them here).
 POLICY_VERSION = _experimental.VERSION
@@ -99,8 +99,14 @@ def solve(request: InferenceRequest) -> InferenceResult:
                 now = time.monotonic()
                 if now >= work_deadline:
                     break
-                attempt_deadline = now + (work_deadline-now) * choice["allowance_fraction"]
-                envelope = AttemptEnvelope.create(now, attempt_deadline, structural=choice["backend"] == "structural")
+                allocation = None
+                if request.policy == "automatic" and choice["backend"] == "structural":
+                    allocation = StructuralAllocation.create(now, work_deadline, choice["allowance_fraction"])
+                    envelope = allocation.envelope
+                    attempt_deadline = envelope.attempt_return
+                else:
+                    attempt_deadline = now + (work_deadline-now) * choice["allowance_fraction"]
+                    envelope = AttemptEnvelope.create(now, attempt_deadline, structural=choice["backend"] == "structural")
                 allowance = attempt_deadline - now
                 reserve = publication_reserve(allowance)
                 useful_window = allowance - reserve
@@ -111,6 +117,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                                        remaining_s=work_deadline-now, allowance_s=allowance,
                                        return_reserve_s=reserve, useful_window_s=useful_window,
                                        structural_compute_window_s=(max(0.0, envelope.compute_deadline-now) if envelope.compute_deadline is not None else None),
+                                       compute_share_allocation=allocation.record() if allocation is not None else None,
                                        incumbent_floor_s=floor, retained_incumbent=incumbent,
                                        admitted=admitted,
                                        reason="admitted" if admitted else "insufficient_optional_work_window"))

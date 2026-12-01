@@ -12,7 +12,8 @@ are unchanged. No task identity or prior result participates in dispatch.
 from __future__ import annotations
 
 from . import experimental
-from ..runtime.envelope import native_forecast_fits, structural_compute_allowance
+from ..runtime.envelope import StructuralAllocation, native_forecast_fits
+from ..runtime.deadlines import PUBLICATION_RESERVE_SECONDS
 
 NAME = "automatic"
 VERSION = "structural-portfolio-9"
@@ -40,9 +41,14 @@ def _incumbent_first(meta, request, remaining):
     return choices
 
 
-def _admitted_identity(meta, request, allowance):
+def _compute_share(remaining, fraction=1.0):
+    return StructuralAllocation.create(0.0, max(0.0, remaining), fraction).compute_allowance
+
+
+def _admitted_identity(meta, request, remaining, fraction=1.0):
     forecast = meta.get("native_forecast") or {}
-    if not native_forecast_fits(forecast, allowance=structural_compute_allowance(allowance),
+    allowance = _compute_share(remaining, fraction)
+    if not native_forecast_fits(forecast, allowance=allowance,
                                 memory_bytes=request.memory_mib * (1 << 20),
                                 rows_per_second=NATIVE_ROWS_PER_SECOND):
         return None
@@ -54,10 +60,12 @@ def candidates(meta, request, remaining, *, project_stream=True):
     if request.mode == "exact":
         return choices
     projection = meta.get("stream_query_forecast")
+    stream_allowance = _compute_share(remaining) if project_stream and projection is not None else None
     if (project_stream and projection is not None and not meta.get("pairwise_forest")
             and meta.get("binary_pairwise_bipartite") and meta.get("stream_native_admissible")
             and projection["native_admissible"]
-            and projection["projected_scheduling_units"] <= NATIVE_ROWS_PER_SECOND * max(0.0, remaining)):
+            and stream_allowance is not None
+            and projection["projected_scheduling_units"] <= NATIVE_ROWS_PER_SECOND * stream_allowance):
         stream = dict(backend="structural", allowance_fraction=1.0, structural_route="stream",
                       reason="admitted query-projected binary bipartite stream; global normalization retained",
                       configuration=dict(query_stream_projection=True, query_stream_forecast=projection))
@@ -73,7 +81,7 @@ def candidates(meta, request, remaining, *, project_stream=True):
     if first["backend"] != "structural" and not hint:
         return choices
     fraction = first["allowance_fraction"] if first["backend"] == "structural" else 0.25
-    identity = _admitted_identity(meta, request, max(0.0, remaining) * fraction)
+    identity = _admitted_identity(meta, request, max(0.0, remaining), fraction)
     scout_seconds = min(SUPPORT_SCOUT_SECONDS, max(0.0, remaining) * SUPPORT_SCOUT_FRACTION,
                         max(0.0, remaining) * fraction) if hint else 0.0
     scope = "query-aware" if (meta.get("native_forecast") or {}).get("query_variables") is not None else "all-marginal"
@@ -104,7 +112,14 @@ def record():
                   query_adaptation="global forward normalization retained; reverse ancestor closure and recovery target requested variables; confidence allocation fixed before observations; no implicit contract relaxation",
                   query_cost="native units ceil((full forward volume + selected reverse volume)/2); unchanged full memory estimate; scheduling forecast only",
                   stream_query_cost="legacy component units rescaled by retained/full native add+mul count; source preparation and global normalization retained, rate unchanged; full workspace plus mask/counters admitted; no runtime guarantee",
-                  exact_contraction_admission="preliminary native price uses net structural compute allowance; frozen compute deadline readmitted at launch and execution; unchanged work rate excludes startup and return costs",
+                  structural_allocation=dict(schema="pgm.structural-compute-share/1",
+                    scope="automatic structural choices only; other schedules and full-remaining caps unchanged",
+                    rule="desired compute f*R; attempt min(R, inverse of the two existing return reserves)",
+                    extra_wall_bound_real_arithmetic_s=2 * PUBLICATION_RESERVE_SECONDS,
+                    extra_wall_bound_scope="real arithmetic only; represented timestamps include roundoff and bounded outward corrections; actual extra wall is reported per admission",
+                    tradeoff="extra possible structural wall time reduces downstream opportunity; no instancewise coverage guarantee",
+                    rounding="bounded outward correction; price achieved C and record desired versus achieved compute; no refusal for target roundoff"),
+                  exact_contraction_admission="preliminary native and projected-stream prices use the same compute-share allocation as dispatch; frozen compute deadline readmitted at native launch and execution; unchanged work rate excludes startup and return costs",
                   native_order_refinement="bounded weighted-min-fill competition after admission; same physical native work/memory units; incumbent retained on optional refusal",
                   source_dag_fallback="original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",
                   support_scout=dict(max_seconds=SUPPORT_SCOUT_SECONDS,
