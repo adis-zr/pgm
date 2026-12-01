@@ -85,13 +85,17 @@ actual witness; a completed method is reported only after a constructor returns.
 Frozen campaign manifests bind the constructor, shared proof, runner and adapter
 sources separately from their method strings and the original comparison.
 
-The witness owner explicitly reserves another 4096 bytes for its bounded
-construction/admission record; the adaptive follow-on bound includes that same
+For integer/adaptive selection, the witness owner explicitly reserves another
+4096 bytes for its bounded construction/admission record; the adaptive follow-on bound includes that same
 charge. `witness_record` copies these bounded maps into caller-owned diagnostic
 output, and `release_retained` drops the witness's construction alias with its
 arrays. These diagnostics are not an inference certificate. Standalone builder
 calls retain their existing convention: returned arrays/metadata need caller
-admission once the temporary builder ledger has been released.
+admission once the temporary builder ledger has been released. Explicit/default
+legacy construction preserves its original record and retained charge; its
+caller-requested selector already identifies that reference path. This keeps
+the fixed-work reference's retained-memory observation unchanged. Adaptive
+preselection of legacy still carries and charges its new admission record.
 
 `test_query_adaptive14_spectral_wiring.py` adds explicit-token proof equality,
 default legacy compatibility, actual worker/adapter dispatch and memory-tight

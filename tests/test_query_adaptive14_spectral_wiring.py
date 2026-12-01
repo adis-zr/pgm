@@ -53,7 +53,7 @@ def test_explicit_and_adaptive_constructors_feed_identical_real_proof():
     integer, _ = checked(model(), 64 << 20, 'integer')
     adaptive, _ = checked(model(), 64 << 20, 'adaptive')
     assert arithmetic(legacy) == arithmetic(integer) == arithmetic(adaptive)
-    assert legacy['construction']['method'] == SW.LEGACY_INTERACTION_METHOD
+    assert 'construction' not in legacy
     assert integer['construction']['method'] == adaptive['construction']['method'] == SI.METHOD
     assert adaptive['construction']['requested_builder'] == 'adaptive'
     assert adaptive['construction']['admission']['integer_started'] is True
@@ -69,8 +69,8 @@ def test_direct_default_keeps_legacy_and_existing_test_injection_seam(monkeypatc
     monkeypatch.setattr(SI, 'build_interaction', lambda *a, **k: pytest.fail('default changed'))
     budget = CE.Budget(64 << 20)
     result = SW.certify(model(), budget, Clock(), policy=SW.POLICY_REVISED)
-    assert seen == [True] and result['construction']['method'] == SW.LEGACY_INTERACTION_METHOD
-    assert result['construction']['requested_builder'] == 'legacy'
+    assert seen == [True] and 'construction' not in result
+    assert result['retained_bytes'] == 8*4+40*(2*2+1)+1024
     SW.release_retained(result, budget)
     assert budget.live == 0
 
@@ -203,8 +203,11 @@ def test_real_worker_response_adapter_records_actual_selected_constructor(tmp_pa
     result = json.loads(output.read_text())
     mechanism = result['mechanism']
     assert mechanism['refusal']['kind'] == 'CONTROL_STOP'
-    assert mechanism['witness']['construction']['method'] == method
-    assert mechanism['witness']['construction']['completed'] is True
+    if policy == 'automatic':
+        assert mechanism['witness']['construction']['method'] == method
+        assert mechanism['witness']['construction']['completed'] is True
+    else:
+        assert 'construction' not in mechanism['witness']
     assert mechanism['interaction_builder_requested'] == ('adaptive' if policy == 'automatic' else 'legacy')
     assert mechanism['constructor_live_ledger_identity'] is True
     # Witness construction does not fabricate any PAC answer when sampling was stopped.
@@ -221,6 +224,6 @@ def test_direct_runner_explicit_legacy_preserves_global_mass_and_query_scope(mon
     result = RUN.solve_response(source, {'test': 'explicit legacy'}, 10., 9., 1, F(1, 200), F(1, 10**6),
                                 requested_queries=[(1, 1)], interaction_builder='legacy')
     assert captured == [True] and result['positive_mass_witness'] is True
-    assert result['mechanism']['witness']['construction']['method'] == SW.LEGACY_INTERACTION_METHOD
+    assert 'construction' not in result['mechanism']['witness']
     assert result['mechanism']['query_scope']['observer_sites'] == [1]
     assert result['mechanism']['query_scope']['raw_certificate_coordinates'] == 4

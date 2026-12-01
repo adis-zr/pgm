@@ -288,8 +288,9 @@ def _interaction_selection(selection):
 def _selected_interaction(M, budget, clock, cache, txn, selection):
     """Explicit constructor choice; shared logs and proof implementations stay fixed."""
     if selection == 'legacy':
+        # Preserve the reference constructor's record and retained charge.
         # Resolve at call time, retaining the existing test-only injection seam.
-        built = build_interaction(M, budget, clock, cache, txn=txn)
+        return build_interaction(M, budget, clock, cache, txn=txn)
     else:
         from pgm.algorithms.response import spectral_interaction_exact as SI
         D, n = sum(M.cards), len(M.cards)
@@ -320,7 +321,7 @@ def certify(M, budget, clock, l=None, u=None, policy=None, *, interaction_builde
     t0 = CE.tnow(); policy = policy or POLICY_FIXED
     with RV.Txn(budget, clock, 'spectral witness') as txn:
         cache = LogCache(budget, clock, txn=txn); built = _selected_interaction(M, budget, clock, cache, txn, interaction_builder); owned = built['bytes']; cache_rec = cache.record(); cache.release()
-        D = built['D']; n = built['n']; retained = 8 * D + 40 * (2 * n + 1) + 1024 + CONSTRUCTION_RECORD_BYTES; tok_ret = txn.reserve(retained, 'spectral witness: retained advisory fields / offsets / cards / construction record'); owner = RV.Owner(budget, 'spectral witness retained fields')
+        D = built['D']; n = built['n']; retained = 8 * D + 40 * (2 * n + 1) + 1024 + (CONSTRUCTION_RECORD_BYTES if built.get('construction') is not None else 0); tok_ret = txn.reserve(retained, 'spectral witness: retained advisory fields / offsets / cards / optional construction record'); owner = RV.Owner(budget, 'spectral witness retained fields')
         def done(rec):
             """the successful return: the retained token is TRANSFERRED to the owner (the matrix token is released: A_lo / A_hi are not retained), the owner travels with the record"""
             txn.release(built['token']); txn.transfer(tok_ret, owner); rec['owner'] = owner; return rec
@@ -358,11 +359,15 @@ def release_retained(W, budget):
     if owner is not None: n = owner.close(); W['owner'] = None
     elif W.get('retained_bytes'): n = W['retained_bytes']; budget.release(n)
     if W.get('retained_bytes'): W['retained_bytes'] = 0; W['retained_released'] = True
-    for k in ('h', 'offsets', 'cards', 'A_lo', 'A_hi', 'construction'): W[k] = None
+    for k in ('h', 'offsets', 'cards', 'A_lo', 'A_hi'): W[k] = None
+    if 'construction' in W: W['construction'] = None
     return n
 
 
-def _strip(built): return dict(pairs=built['pairs'], blocks=built['blocks'], log_width_max=built['log_width_max'], matrix_width_max=built['matrix_width_max'], h=built['h'], offsets=built['offsets'], cards=built['cards'], construction=built.get('construction'))
+def _strip(built):
+    result = dict(pairs=built['pairs'], blocks=built['blocks'], log_width_max=built['log_width_max'], matrix_width_max=built['matrix_width_max'], h=built['h'], offsets=built['offsets'], cards=built['cards'])
+    if built.get('construction') is not None: result['construction'] = built['construction']
+    return result
 
 
 def witness_record(w):
