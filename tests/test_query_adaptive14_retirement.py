@@ -146,7 +146,7 @@ def _model(partial_block=False, zero_mass=False):
     # In the partial case 3 and 5 share a single recovery block.
     factors = [((0, 1), [1]*4), ((1, 2), [1]*4), ((0, 2), [1]*4),
                ((0, 4), [1, 0, 0, 1]), ((0, 5), [1, 0, 0, 1])]
-    factors.append(((3, 5), [1, 1, 0, 0]) if partial_block else ((0, 3), [1, 0, 1, 0]))
+    factors.append(((3, 5), [1, 2, 0, 0]) if partial_block else ((0, 3), [1, 0, 2, 0]))
     if zero_mass: factors.append(((), [0]))
     return dict(cards=[2]*6, evidence={}, factors=[dict(scope=s, values=list(map(F, v))) for s, v in factors])
 
@@ -165,10 +165,29 @@ def _truth(model):
     return {query: value/mass for query, value in nums.items()}
 
 
+def _exact_fixed_block_weights(model, partial_block):
+    interior = (3, 5) if partial_block else (3,)
+    factors = [f for f in model['factors'] if set(interior).intersection(f['scope'])]
+    weights = []
+    for boundary in range(2):
+        total = F(0)
+        for assignment in product(range(2), repeat=len(interior)):
+            state = dict(zip(interior, assignment)); state[0] = boundary
+            weight = F(1)
+            for factor in factors:
+                index = 0
+                for v in factor['scope']: index = 2*index + state[v]
+                weight *= factor['values'][index]
+            total += weight
+        weights.append(total)
+    return weights
+
+
 def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsilon=F(1, 25), zero_mass=False):
-    clock = {'now': 100.}; samples = []; batches = []; checks = []; shared = []; zstates = []; certs = []
+    clock = {'now': 100.}; samples = []; batches = []; checks = []; shared = []; roots = []; zstates = []; certs = []
     init, sample, update, sets = I.Certificate.__init__, I.MBFloat.sample_batch, I.Certificate.update_batch, I.Certificate.sets
     zupdate, evaluate, recover = I.ZCertificate.update_batch, I.evaluate_shared, I.recover_query_table_float
+    responses = I.SharedBlock.responses
 
     def init_cert(self, *args):
         init(self, *args); certs.append(self)
@@ -203,6 +222,12 @@ def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsil
             program=sb.program))
         return result
 
+    def block_response(self, *args, **kwargs):
+        result = responses(self, *args, **kwargs)
+        if (3, 0) in self.cols:
+            roots.extend(F(float(m))*F(2)**int(e) for m, e in zip(result[1], result[2]))
+        return result
+
     def representation(block, x, *args):
         # Exercise the real shared and dense paths together. Only representation
         # admission is controlled; all responses, sampling and inversion are real.
@@ -216,6 +241,7 @@ def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsil
         patch.setattr(I.Certificate, 'sets', current_sets)
         patch.setattr(I.ZCertificate, 'update_batch', z_update)
         patch.setattr(I, 'evaluate_shared', shared_response)
+        patch.setattr(I.SharedBlock, 'responses', block_response)
         patch.setattr(I, 'recover_query_table_float', representation)
         if reference: patch.setattr(I.Certificate, 'enable_retirement', lambda self, byte_cap: False)
         if not cache: patch.setattr(I, 'RESPONSE_CACHE_BUDGET', 0)
@@ -226,7 +252,7 @@ def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsil
             ancestral_response=False, crosscheck=False, requested_queries=[(v, 0) for v in (1, 3, 4, 5)],
             compute_deadline=100.5, return_deadline=101.)
     return dict(result=result, samples=samples, batches=batches, checks=checks,
-                shared=shared, zstates=zstates, final=(_state(certs[0]) if certs else None))
+                shared=shared, roots=roots, zstates=zstates, final=(_state(certs[0]) if certs else None))
 
 
 @pytest.mark.parametrize('cache', [False, True])
@@ -241,6 +267,10 @@ def test_mixed_stream_retires_only_dead_work_preserving_live_bits_rng_mass_and_r
     assert actual['mechanism']['response_representation'] == 'mixed'
     assert actual['mechanism']['dense_blocks'] == 1
     assert actual['mechanism']['shared_blocks'] == (1 if partial_block else 2)
+    # The retired block has a nonconstant denominator. Its global weight must
+    # survive response retirement even when proposal weighting makes X constant.
+    assert _exact_fixed_block_weights(_model(partial_block), partial_block) == [F(1), F(2)]
+    assert set(candidate['roots']) == set(reference['roots']) == {F(1), F(2)}
     assert candidate['checks'][0]['omit'] == ()
     retired = candidate['checks'][1]['omit']; assert len(retired) == 2
     live = [j for j in range(8) if j not in retired]
