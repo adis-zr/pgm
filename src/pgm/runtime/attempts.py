@@ -240,6 +240,31 @@ def _diagnostic_copy(value):
     return value
 
 
+def _engine_phases_diagnostic(value):
+    """Bounded optional copy of the worker engine's own ``phases_s`` map.
+
+    Missing, non-object and oversized maps are omitted. Within an admitted
+    map, malformed entries are ignored; the retained prefix also fits a
+    conservative 16 KiB object charge. Only builtin strings/numbers survive,
+    so this diagnostic never traverses arrays, nested values or custom types.
+    It neither validates the certificate nor changes candidate acceptance.
+    """
+    if type(value) is not dict or len(value) > 64:
+        return None
+    phases = {}; retained = 256
+    for name, elapsed in value.items():
+        if (type(name) is not str or not 0 < len(name) <= 64
+                or not finite_time(elapsed) or elapsed < 0):
+            continue
+        # Include key/scalar objects and generous per-entry map capacity.
+        # This also bounds wide Unicode keys and large but finite integers.
+        charge = 128 + sys.getsizeof(name) + sys.getsizeof(elapsed)
+        if retained + charge > 16384:
+            break
+        phases[name] = elapsed; retained += charge
+    return phases or None
+
+
 def run_attempt(choice, request, deadline, directory, number):
     # The caller owns the return deadline. Stop the child earlier so process
     # reconciliation, output validation and terminal acceptance are charged too.
@@ -423,6 +448,11 @@ def run_attempt(choice, request, deadline, directory, number):
                               worker_delta=staged.get("delta"), worker_commit=_diagnostic_copy(staged.get('worker_commit')),
                               worker_publication_projection=staged.get("publication_projection"),
                               worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"))
+                phases = _engine_phases_diagnostic(staged.get('phases_s'))
+                if phases is not None:
+                    record['worker_engine_phases_s'] = phases
+                    record['worker_engine_phases_scope'] = (
+                        'Reported engine phases only; may overlap and are not an exhaustive clock decomposition.')
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         record.update(outcome="BACKEND_EXIT", reason=str(e)[:250]); candidate = None
     # ---- TERMINAL ACCEPTANCE: final cleanup and final accounting are known before the ONE acceptance decision.
