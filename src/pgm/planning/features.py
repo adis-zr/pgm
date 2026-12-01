@@ -381,8 +381,9 @@ def _structure(cards, evidence, scopes, source_entries, context, query_variables
             projected_scheduling_units=sum(p["projected_scheduling_units"] for p in projection),
             native_memory_bytes=query_memory,
             native_admissible=query_memory <= min(512 << 20, context.cap),
-            source_preparation="unchanged", memory="full workspace plus query mask and counters",
-            role="scheduling heuristic from physical arithmetic ratio; not a time or accuracy guarantee")
+            source_preparation="unchanged; invariance recognition is separately charged inside execution and excluded from this arithmetic forecast",
+            memory="legacy full workspace plus query mask and counters; optional invariance metadata is separately admitted with legacy fallback",
+            role="scheduling heuristic from exact legacy arithmetic ratio; adaptive arithmetic-only upper bound, not a whole-work, time or accuracy guarantee")
     return result
 
 

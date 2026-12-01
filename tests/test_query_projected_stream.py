@@ -167,7 +167,7 @@ def test_unrequested_source_conversion_is_not_skipped():
     (((3, 3), (0, 1)), (1, 4, 6)),
     (((0, 1), (0, 1), (0, 1)), (1,)),
 ])
-def test_switchboard_physical_forecast_matches_core_component_masks(shapes, queries):
+def test_switchboard_physical_forecast_matches_core_component_masks(shapes, queries, monkeypatch):
     from pgm.algorithms.structural import core
     from pgm.planning import features, stream_cost
 
@@ -180,24 +180,77 @@ def test_switchboard_physical_forecast_matches_core_component_masks(shapes, quer
     model = dict(cards=[2] * total, evidence={}, factors=factors)
     out = core.solve(model, route='stream', query_variables=queries,
                      deadline=time.monotonic() + 30)
+    original_solve = stream_float.solve
+    def legacy_updates(*args, **kwargs):
+        return original_solve(*args, **kwargs, invariant_updates=False)
+    with monkeypatch.context() as patch:
+        patch.setattr(stream_float, 'solve', legacy_updates)
+        legacy = core.solve(model, route='stream', query_variables=queries,
+                            deadline=time.monotonic() + 30)
+    assert out['intervals'] == legacy['intervals'] and out['points'] == legacy['points']
+    truth = enumerate_truth(model)
+    for v in range(total):
+        if v in queries:
+            assert all(lo <= p <= hi for (lo, hi), p in zip(out['intervals'][v], truth[v]))
+        else:
+            assert out['intervals'][v] is None and out['points'][v] is None
     context = features._Context(time.monotonic() + 30, 128 << 20)
     prediction = features._structure(model['cards'], {},
         [f['scope'] for f in factors], sum(len(f['values']) for f in factors),
         context, query_variables=queries)['stream_query_forecast']
     actual = []
-    for record in out['stats']['components']:
+    adaptive_records, legacy_records = out['stats']['components'], legacy['stats']['components']
+    assert len(adaptive_records) == len(legacy_records) == len(shapes)
+    for record, reference in zip(adaptive_records, legacy_records):
+        assert record['variables'] == reference['variables']
+        assert record['route'] == reference['route'] == 'stream'
+        # Complete normalizers, requested numerator labels and component masks
+        # remain identical; only execution statistics can lose tree operations.
+        assert record['certificate'] == reference['certificate']
         cert = record['certificate']['components'][0]
         aa, bb = cert['conditioned'], cert['independent']
         local_queries = {i for i, v in enumerate(record['variables']) if v in queries}
         counts = stream_cost.arithmetic_counts(len(aa), len(bb),
             [i for i, v in enumerate(aa) if v in local_queries],
             [i for i, v in enumerate(bb) if v in local_queries])
-        assert counts['retained_arithmetic'] == record['stats']['adds'] + record['stats']['mults']
+        current, previous = record['stats'], reference['stats']
+        assert previous['invariant_updates_requested'] is False
+        assert counts['retained_arithmetic'] == previous['adds'] + previous['mults']
+        assert 'exact legacy' in counts['arithmetic_scope']
+        assert 'recognition' in counts['excluded_work'] and 'not a whole-work' in counts['excluded_work']
+        # Independent fixture derivation: every unary is [1,1], every present
+        # pair has four distinct converted leaves and this component is complete
+        # bipartite. Only unary sets are invariant. Each noninitial Gray state
+        # skips one unary set and its fixed complete-tree height in multiplies.
+        m, n = len(aa), len(bb)
+        skipped_sets = (1 << m) - 1
+        skipped_mults = skipped_sets * (max(1, m) - 1).bit_length()
+        assert current['leaf_schedule_comparisons'] == m * (1 + 2*n)
+        assert current['leaf_schedule_invariant'] == m
+        assert current['leaf_schedule_varying'] == 2*m*n
+        assert current['leaf_schedule_complete'] == 1
+        assert current['omitted_tree_updates'] == skipped_sets
+        assert current['omitted_tree_mults'] == skipped_mults
+        assert current['tree_updates'] + skipped_sets == previous['tree_updates']
+        assert current['adds'] == previous['adds']
+        assert current['mults'] + skipped_mults == previous['mults']
+        assert counts['retained_arithmetic'] == current['adds'] + current['mults'] + skipped_mults
+        for key in ('configurations', 'source_entries_validated', 'source_conversions_checked', 'sliced_entries'):
+            assert current[key] == previous[key]
         if counts['full_component']:
-            # Core splits components before solve(): a wholly selected local
-            # component normalizes to the legacy ABI even in a partial request.
-            assert 'query_projection' not in record['stats']
+            # A wholly selected local component uses all-numerator arithmetic
+            # in either update implementation, even in a partial global request.
+            assert 'query_projection' not in current and 'query_projection' not in previous
+        else:
+            for key in ('recovery_adds', 'numerator_mults', 'suffix_mults', 'full_recovery_adds',
+                        'full_recovery_mults', 'omitted_recovery_adds', 'omitted_recovery_mults', 'recovered_variables'):
+                assert current[key] == previous[key]
         actual.append(counts)
     assert prediction['components'] == actual
+    assert 'arithmetic-only upper bound' in prediction['role']
+    assert 'excluded' in prediction['source_preparation']
+    assert 'legacy fallback' in prediction['memory']
     assert prediction['retained_arithmetic'] == sum(
-        r['stats']['adds'] + r['stats']['mults'] for r in out['stats']['components'])
+        r['stats']['adds'] + r['stats']['mults'] for r in legacy_records)
+    assert prediction['retained_arithmetic'] == sum(
+        r['stats']['adds'] + r['stats']['mults'] + r['stats']['omitted_tree_mults'] for r in adaptive_records)
