@@ -287,11 +287,17 @@ class UPlanner(UP.Planner):
             return self._prepare(self.primary, min(self.adm, d.get('deadline', self.adm)), charge=False)
         if k == 'prepare': return self._prepare(d['stream'], d['deadline'], charge=(d['stream'] is not self.primary))
         if k == 'create_lifted':
-            try: S = self.make_lifted(d['approx'])
-            except Refused as e: self.lifted = False; self.log_action(action='create_lifted', status='REFUSED_' + e.kind, reason=str(e.reason)[:160]); self.E_used += tnow() - t0; return None
-            if self.force_stream == 'lifted': self.primary = S; return self._prepare(S, self.adm, charge=False)                          # forced diagnostic: the lifted stream IS the request's primary (uncharged, work cutoff)
-            r = self._prepare(S, d['deadline'], charge=True)
-            if r is None and S.ready() and tnow() < d['deadline']: return self._probe(S, min(d['deadline'], tnow() + min(SLICE_S, max(0.0, self.W()) / SLICE_FRAC)))        # the one probe is ONE slice inside the account
+            forced = self.force_stream == 'lifted'; until = min(self.adm, d['deadline'])
+            try: S = self.make_lifted(d['approx']) if forced else self._construct_optional_stream(self.make_lifted, until, t0, d['approx'])
+            except Refused as e:
+                log_start = tnow()
+                try: self.lifted = False; self.log_action(action='create_lifted', status='REFUSED_' + e.kind, reason=str(e.reason)[:160])
+                finally: self.E_used += tnow() - (t0 if forced else log_start)            # ordinary creation was already debited; forced refusal retains the whole legacy debit
+                return None
+            if forced: self.primary = S; return self._prepare(S, self.adm, charge=False)   # forced diagnostic: primary preparation stays uncharged
+            if S.stage == 'CLOSED': return None                                          # constructor exhausted the optional cutoff: never reopen it as pending preparation
+            r = self._prepare(S, until, charge=True)
+            if r is None and S.ready() and tnow() < until: return self._probe(S, min(until, tnow() + min(SLICE_S, max(0.0, self.W()) / SLICE_FRAC)))        # the one probe is ONE slice inside the account
             return r
         if k == 'discover_fast_lift':
             self.lift_discovery_tried = True; aclock = Clock(d['deadline'], self.stats)
@@ -300,11 +306,26 @@ class UPlanner(UP.Planner):
             self.E_used += tnow() - t0; return None
         if k == 'primary_probe': return self._primary_probe(d['stream'])
         if k == 'create_joint':
-            try: S = self.make_joint()
-            except Refused as e: self.joint_refused = 'CREATE_' + e.kind; self.log_action(action='create_joint', kind=self.direct_kind(), status='REFUSED_' + e.kind, reason=str(e.reason)[:160]); self.E_used += tnow() - t0; return None
-            forced = self.force_stream in ('joint', 'global', 'residual'); fr_, mx_ = self.allowance_rule(); allow = (min(fr_ * (self.adm - self.t_start), mx_) if forced else self.joint_allowance()); until = tnow() + allow
-            self.log_action(action='create_joint', kind=S.kind, stream=S.label, mode=self.direct_mode(), allowance_s=allow, absolute_allowance_end_offset_s=until - self.t_start, parent=S.label)
-            if forced: self.primary = S; return self._prepare(S, min(self.adm, until), charge=False)              # forced diagnostic: the direct-proposal stream IS the request's primary; the SAME allowance bounds its preparation
+            forced = self.force_stream in ('joint', 'global', 'residual')
+            fr_, mx_ = self.allowance_rule(); allow = min(fr_ * (self.adm - self.t_start), mx_) if forced else self.joint_allowance()
+            until = min(self.adm, d['deadline'], t0 + allow)                               # forced diagnostics bypass selection, not this constructor-inclusive production window
+            try: S = self._construct_optional_stream(self.make_joint, until, t0, charge=not forced)
+            except Refused as e:
+                log_start = tnow()
+                try: self.joint_refused = 'CREATE_' + e.kind; self.log_action(action='create_joint', kind=self.direct_kind(), status='REFUSED_' + e.kind, reason=str(e.reason)[:160])
+                finally: self.E_used += tnow() - (t0 if forced else log_start)
+                return None
+            log_start = tnow(); creation_record = None
+            try: creation_record = self.log_action(action='create_joint', kind=S.kind, stream=S.label, mode=self.direct_mode(), allowance_s=allow, absolute_allowance_end_offset_s=until - self.t_start, parent=S.label)
+            finally:
+                log_s = tnow() - log_start
+                if not forced: self.E_used += log_s
+                if creation_record is not None: creation_record['actual_s'] = log_s
+            if forced:
+                self.primary = S
+                if S.stage == 'CLOSED': return None
+                return self._prepare(S, until, charge=False)                             # primary-risk role remains exempt from E; constructor cannot extend its window
+            if S.stage == 'CLOSED': return None
             return self._prepare(S, min(self.adm, until), charge=True)
         if k in ('global_optimize', 'global_activate', 'joint_pilot', 'joint_refine', 'probe', 'advance', 'residual_optimize', 'residual_activate'):
             try: return self._perform_stream_action(k, d, t0)
@@ -335,12 +356,53 @@ class UPlanner(UP.Planner):
         if k == 'probe': return self._probe(d['stream'], d['deadline'])
         if k == 'advance': return self._advance(d['stream'], d['deadline'])
         raise Defect('unknown stream action %s' % k)
+    def _construct_optional_stream(self, constructor, until, started, *args, charge=True):
+        """Charge successful and failed creation once, before separately charged preparation.
+
+        Model fingerprinting and inventory copies are still unpolled Python work:
+        the exit check cannot preempt a constructor, but its cost is never refunded
+        or used to move the fixed optional cutoff forward.
+        """
+        S = None; previous = tuple(self.streams)
+        try:
+            if tnow() >= until: raise Refused('ALLOWANCE', 'optional stream constructor: the admitted interval has expired')
+            S = constructor(*args)
+            if tnow() >= until:
+                # Normal selection creates at most one optional stream. Preserve an
+                # existing semantic alias if this action is dispatched directly.
+                if any(S is old for old in previous): raise Refused('ALLOWANCE', 'optional stream constructor expired; existing aliased stream retained')
+                S._close('ALLOWANCE in optional stream constructor: the admitted interval expired before preparation')
+            return S
+        finally:
+            record = None
+            try: record = self.log_action(action='stream_constructor', stream=(S.label if S is not None else None), actual_s=tnow() - started, constructed=S is not None)
+            finally:
+                elapsed = tnow() - started
+                if charge: self.E_used += elapsed
+                if record is not None: record['actual_s'] = elapsed
     def _prepare(self, S, deadline, charge):
         """F5: a CHARGED (optional) stream's stages run against the allowance end `deadline` as their hard cutoff (a Deadline inside a stage closes the stream typed), so an optional action can never consume the
         primary's remaining time first and debit the account afterwards; the primary (uncharged) stream keeps the work cutoff"""
-        t0 = tnow(); hard = min(self.adm, deadline) if (charge or self.is_direct(S)) else self.adm; r = S.prepare(hard, cdead=min(self.cdead, hard) if charge else self.cdead, until=deadline); dt = tnow() - t0
-        if charge: self.E_used += dt
-        self.log_action(action='prepare_stream', stream=S.label, result=r, actual_s=dt, stage=S.stage, closed=S.closed_reason, retained_bytes=S.retained_bytes)
+        t0 = tnow(); limited = charge or self.is_direct(S)
+        if not limited:                                                                 # preserve the original primary's construction/yield policy
+            r = S.prepare(self.adm, cdead=self.cdead, until=deadline); dt = tnow() - t0
+            self.log_action(action='prepare_stream', stream=S.label, result=r, actual_s=dt, stage=S.stage, closed=S.closed_reason, retained_bytes=S.retained_bytes)
+        else:
+            hard = min(self.adm, deadline, getattr(S, '_preparation_deadline', self.adm))
+            if self.is_direct(S) and getattr(S, 'allowance_end', None) is not None: hard = min(hard, S.allowance_end)
+            S._preparation_deadline = hard                                               # initialized once and only tightened; pauses/later calls never replenish it
+            record = None; r = None
+            try:
+                if S.stage not in ('READY', 'COMPLETE', 'CLOSED') and tnow() >= hard:
+                    r = S._close('ALLOWANCE in optional preparation: the stored cutoff expired before entry')
+                else: r = S.prepare(hard, cdead=min(self.cdead, hard) if charge else self.cdead, until=hard)
+                record = self.log_action(action='prepare_stream', stream=S.label, result=r, actual_s=tnow() - t0, stage=S.stage, closed=S.closed_reason, retained_bytes=S.retained_bytes)
+                if S.stage not in ('READY', 'COMPLETE', 'CLOSED') and tnow() >= hard:
+                    r = S._close('ALLOWANCE in optional preparation: the stored cutoff expired before readiness')
+            finally:
+                dt = tnow() - t0
+                if charge: self.E_used += dt
+                if record is not None: record.update(result=r, actual_s=dt, stage=S.stage, closed=S.closed_reason, retained_bytes=S.retained_bytes)
         if S.stage == 'COMPLETE': return self._stream_terminal(S)
         return None
     def _stream_terminal(self, S):
@@ -535,6 +597,7 @@ class UPlanner(UP.Planner):
     def cost_breakdown(self):
         ph = self.out['phases_s']; acts = self.out['actions']; b = dict(structural_routes=ph.get('structural_routes', 0.0), canonicalize=ph.get('canonicalize', 0.0), features=ph.get('features', 0.0), pricing=ph.get('pricing', 0.0) + ph.get('price_identity', 0.0), final_assembly=ph.get('final_assembly', 0.0), output=ph.get('output', 0.0))
         b['quotient_construction'] = sum(a.get('actual_s') or 0 for a in acts if a.get('action') in ('discover_exact', 'discover_fast', 'refine')); b['native_solves'] = sum(a.get('actual_s') or 0 for a in acts if str(a.get('action', '')).startswith('solve_'))
+        b['stream_construction'] = sum(a.get('actual_s') or 0 for a in acts if a.get('action') in ('stream_constructor', 'create_joint'))
         for S in self.streams:
             for m in S.measurements:
                 key = {'pac_stage': 'pac_preparation', 'lifted_stage': 'lifted_preparation', 'joint_stage': 'joint_preparation', 'pac_batch': 'sampling_target_evaluation', 'lifted_batch': 'sampling_target_evaluation', 'joint_batch': 'sampling_target_evaluation', 'joint_action': 'joint_actions', 'pac_check': 'confidence_checks'}[m['kind']]
