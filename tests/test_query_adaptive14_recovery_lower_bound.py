@@ -306,7 +306,7 @@ def test_bound_first_chain128_skips_exact_pricing_but_never_reuses_the_bound_as_
     assert budget.live == 4096
 
 
-def test_unsettled_last_singleton_still_gets_exact_pricing_and_incumbent_memory(monkeypatch):
+def test_last_singleton_still_gets_exact_incumbent_pricing_and_replay_memory(monkeypatch):
     data = fixture(16)
     original = W.legacy_work
     calls = []

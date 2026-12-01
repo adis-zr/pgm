@@ -376,7 +376,7 @@ def common_core_decision(plan):
                   weights={name: 1 for name in W.PRIMARY_CATEGORIES},
                   complete_model=False, elapsed_time_guarantee=False,
                   componentwise_dominance_claim=False, legacy_score=None,
-                  legacy_score_lower_bound=None,
+                  legacy_score_lower_bound=None, shared_score_lower_bound=None,
                   shared_score=None, proposed=ALIGNED,
                   missing_costs=list(W.LIMITS))
     comparison = plan.comparison
@@ -384,8 +384,6 @@ def common_core_decision(plan):
         record.update(proposed=NONE, reason="no interior response demand")
     elif not comparison.get("operation_counts_admissible"):
         record["reason"] = "exact positive-path operation counts unavailable"
-    elif plan.shared is None or comparison.get("shared") is None:
-        record["reason"] = "a bound shared physical-work record is required"
     else:
         def score(counts):
             if set(counts) != set(W.PRIMARY_CATEGORIES) or any(type(v) is not int or v < 0 for v in counts.values()):
@@ -394,8 +392,6 @@ def common_core_decision(plan):
             if value.bit_length() > W.MAX_COUNT_BITS:
                 raise RecoveryRefused("BINDING", "bound common-core score exceeds its count domain")
             return value
-        shared_score = score(comparison["shared"]["primary_counts"])
-        record["shared_score"] = shared_score
         lower = comparison.get("legacy_lower_bound")
         if lower is not None:
             lower_score = score(lower["primary_lower_counts"])
@@ -405,6 +401,39 @@ def common_core_decision(plan):
                     lower.get("declared_primary_lower_bound") != lower_score):
                 raise RecoveryRefused("BINDING", "legacy lower bound disagrees with its source demand")
             record["legacy_score_lower_bound"] = lower_score
+        shared_lower = comparison.get("shared_lower_bound")
+        if shared_lower is not None:
+            shared_lower_score = score(shared_lower["primary_lower_counts"])
+            if (shared_lower.get("schema") != "shared-recovery-lower-bound-1" or
+                    shared_lower.get("kind") != "LOWER_BOUND" or
+                    shared_lower.get("input_fingerprint") != plan.demand.input_fingerprint or
+                    shared_lower.get("demand_fingerprint") != plan.demand.fingerprint or
+                    type(shared_lower.get("boundary_rows")) is not int or
+                    shared_lower["boundary_rows"] != plan.demand.boundary_rows or
+                    shared_lower.get("declared_primary_lower_bound") != shared_lower_score):
+                raise RecoveryRefused("BINDING", "shared lower bound disagrees with its source demand")
+            record["shared_score_lower_bound"] = shared_lower_score
+        if comparison.get("exact_shared_inspection") == "SKIPPED_INCUMBENT_BOUND":
+            if (plan.shared is not None or comparison.get("shared") is not None or
+                    shared_lower is None or lower is None or
+                    type(lower.get("guaranteed_replay_eliminations")) is not int or
+                    lower["guaranteed_replay_eliminations"] != 0 or
+                    comparison.get("exact_legacy_inspection") != "COMPLETED" or
+                    comparison.get("legacy") is None):
+                raise RecoveryRefused("BINDING", "incumbent-bound skip lacks complete bound evidence")
+            legacy_score = score(comparison["legacy"]["primary_counts"])
+            if lower_score > legacy_score or legacy_score > shared_lower_score:
+                raise RecoveryRefused("BINDING", "incumbent-bound skip disagrees with the declared scores")
+            record.update(legacy_score=legacy_score,
+                          reason="incumbent declared score is no larger than the bound shared minimum")
+            return record
+        if plan.shared is None or comparison.get("shared") is None:
+            record["reason"] = "a bound shared physical-work record is required"
+            return record
+        shared_score = score(comparison["shared"]["primary_counts"])
+        record["shared_score"] = shared_score
+        if shared_lower is not None and shared_lower_score > shared_score:
+            raise RecoveryRefused("BINDING", "shared lower bound exceeds completed exact work forecast")
         if comparison.get("legacy") is None:
             if lower is not None and shared_score < lower_score:
                 record.update(proposed=CONDITIONAL,
@@ -744,7 +773,8 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
             lower_bound = lower_refusal = None
             if chosen and bound_first:
                 bound_record_token = txn.reserve(4096, "recovery lower-bound record")
-                metadata += 4096
+                shared_bound_record_token = txn.reserve(4096, "recovery shared lower-bound record")
+                metadata += 8192
                 bound_token = txn.reserve(4096 + 512 * (len(cards) + len(order) + len(chosen)),
                                           "temporary recovery lower-bound accumulator and union")
                 builder = None
@@ -794,11 +824,20 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                               "complete construction cost is not known; retain incumbent",
                               legacy=None, shared=None, strictly_positive_inputs=None)
             if bound_first:
-                comparison.update(pricing="shared-first-legacy-lower-bound",
+                comparison.update(pricing="two-sided-forward-lower-bounds",
                                   legacy_lower_bound=lower_bound,
                                   legacy_lower_bound_refusal=lower_refusal,
-                                  exact_legacy_inspection="NOT_STARTED")
+                                  shared_lower_bound=None, shared_lower_bound_refusal=None,
+                                  exact_legacy_inspection="NOT_STARTED",
+                                  exact_shared_inspection="NOT_STARTED")
             if chosen:
+                shared_bound_token = None
+                source_union = None
+                if bound_first:
+                    shared_bound_token = txn.reserve(
+                        4096 + 512 * (len(cards) + len(boundary) + len(order)),
+                        "temporary recovery shared lower-bound source union")
+                    source_union = set()
                 allowed = set(boundary) | set(order)
                 provenance = set()
                 for factor in factors:
@@ -806,6 +845,8 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                     if (not set(factor.scope).issubset(allowed) or provenance.intersection(factor.facs)):
                         raise RecoveryRefused("BINDING", "source factor scope/provenance does not partition the block")
                     provenance.update(factor.facs)
+                    if source_union is not None:
+                        source_union.update(factor.scope)
                 if provenance != set(block.facs):
                     raise RecoveryRefused("BINDING", "source factors do not cover the bound block")
                 positive = True
@@ -825,6 +866,21 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                         if index % 1024 == 0:
                             clock.poll("recovery work-count positivity precondition")
                 comparison["strictly_positive_inputs"] = positive
+                if bound_first:
+                    if positive:
+                        try:
+                            shared_lower = W.shared_forward_lower_bound(cards, boundary, order, source_union,
+                                poll=lambda: clock.poll("shared lower-bound source evidence"))
+                            shared_lower.update(input_fingerprint=digest, demand_fingerprint=demand.fingerprint)
+                            comparison["shared_lower_bound"] = shared_lower
+                        except W.WorkRefused as error:
+                            comparison["shared_lower_bound_refusal"] = error.reason
+                    else:
+                        comparison["shared_lower_bound_refusal"] = "zero/nonpositive inputs do not admit the positive-path bound"
+                    # No union or helper traceback remains live at release.
+                    source_union = None
+                    txn.release(shared_bound_token)
+                    txn.transfer(shared_bound_record_token, owner)
                 exponent_bound = (sum(abs(f.e) + f.R + 2 for f in factors)
                                   + sum(cards[v].bit_length() for v in order))
                 if 4 * exponent_bound >= 1 << 50:
@@ -858,48 +914,66 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                     inspect_legacy()
                 else:
                     comparison["operation_counts_admissible"] = positive
+                incumbent_settled = False
+                if (bound_first and positive and lower_bound is not None
+                        and type(lower_bound.get("guaranteed_replay_eliminations")) is int
+                        and lower_bound["guaranteed_replay_eliminations"] == 0
+                        and comparison.get("shared_lower_bound") is not None):
+                    # This structural condition changes only pricing order.
+                    # The complete legacy record still owns memory admission.
+                    inspect_legacy()
+                    incumbent_settled = (comparison.get("legacy") is not None and
+                        comparison["legacy"]["declared_primary_cost"] <=
+                        comparison["shared_lower_bound"]["declared_primary_lower_bound"])
+                    if incumbent_settled:
+                        comparison["exact_shared_inspection"] = "SKIPPED_INCUMBENT_BOUND"
                 # Optional new construction may refuse without erasing the
                 # complete incumbent description. Global expiry still escapes.
                 shared_reservation = (2 * sum(f.M.nbytes for f in factors) + plan_byte_cap
                                       + 32768 + 2048 * (len(factors) + len(order) + len(columns)))
                 shared_token = None
                 shared_failed = False
-                try:
-                    shared_token = txn.reserve(shared_reservation, "recovery shared source copies and program construction")
-                    shared = I.SharedBlock(block, factors, order, cards,
-                                           {v: i for i, v in enumerate(boundary)},
-                                           target_variables=frozenset(chosen), deadline=deadline,
-                                           plan_byte_cap=plan_byte_cap, program_deadline=deadline)
-                    if shared.program is None:
-                        detail = shared.computation_plan
-                        comparison["shared_compiler_refusal"] = {
-                            key: detail.get(key) for key in ("status", "kind", "reason", "metadata_bytes",
-                                "construction_count", "global_forward_retained")}
-                        raise W.WorkRefused("shared compiler did not return a bound tape")
-                    shared_work_bytes = W.shared_inspection_workspace_bytes(shared.program, cards,
-                        poll=lambda: clock.poll("shared recovery inspection scratch admission"))
-                    comparison["shared_work_inspection_workspace_bytes"] = shared_work_bytes
-                    work_token = txn.reserve(shared_work_bytes, "temporary shared recovery inspection")
-                    shared_work_refusal = None
+                if not incumbent_settled:
                     try:
-                        comparison["shared"] = W.shared_work(shared.program, cards, rows,
-                                                             poll=lambda: clock.poll("shared recovery work inspection"))
-                    except W.WorkRefused as error:
-                        shared_work_refusal = error.reason
-                    # Leave the caught exception scope first: its traceback
-                    # can own canonical cache/index locals until it is cleared.
-                    # Unexpected/absolute expiry unwinds the enclosing Txn.
-                    txn.release(work_token)
-                    work_token = None
-                    if shared_work_refusal is not None:
-                        raise W.WorkRefused(shared_work_refusal)
-                except (W.WorkRefused, I.RangeRefused, CE.Refused) as error:
-                    if isinstance(error, CE.Refused) and error.kind != "MEMORY":
-                        raise
-                    clock.poll("optional shared construction refusal")
-                    comparison["shared_refusal"] = str(error)
-                    shared = None
-                    shared_failed = True
+                        shared_token = txn.reserve(shared_reservation, "recovery shared source copies and program construction")
+                        shared = I.SharedBlock(block, factors, order, cards,
+                                               {v: i for i, v in enumerate(boundary)},
+                                               target_variables=frozenset(chosen), deadline=deadline,
+                                               plan_byte_cap=plan_byte_cap, program_deadline=deadline)
+                        if shared.program is None:
+                            detail = shared.computation_plan
+                            comparison["shared_compiler_refusal"] = {
+                                key: detail.get(key) for key in ("status", "kind", "reason", "metadata_bytes",
+                                    "construction_count", "global_forward_retained")}
+                            raise W.WorkRefused("shared compiler did not return a bound tape")
+                        shared_work_bytes = W.shared_inspection_workspace_bytes(shared.program, cards,
+                            poll=lambda: clock.poll("shared recovery inspection scratch admission"))
+                        comparison["shared_work_inspection_workspace_bytes"] = shared_work_bytes
+                        work_token = txn.reserve(shared_work_bytes, "temporary shared recovery inspection")
+                        shared_work_refusal = None
+                        try:
+                            comparison["shared"] = W.shared_work(shared.program, cards, rows,
+                                                                 poll=lambda: clock.poll("shared recovery work inspection"))
+                            if bound_first:
+                                comparison["exact_shared_inspection"] = "COMPLETED"
+                        except W.WorkRefused as error:
+                            shared_work_refusal = error.reason
+                        # Leave the caught exception scope first: its traceback
+                        # can own canonical cache/index locals until it is cleared.
+                        # Unexpected/absolute expiry unwinds the enclosing Txn.
+                        txn.release(work_token)
+                        work_token = None
+                        if shared_work_refusal is not None:
+                            raise W.WorkRefused(shared_work_refusal)
+                    except (W.WorkRefused, I.RangeRefused, CE.Refused) as error:
+                        if isinstance(error, CE.Refused) and error.kind != "MEMORY":
+                            raise
+                        clock.poll("optional shared construction refusal")
+                        comparison["shared_refusal"] = str(error)
+                        if bound_first:
+                            comparison["exact_shared_inspection"] = "REFUSED"
+                        shared = None
+                        shared_failed = True
                 # A failed constructor can keep arrays in its traceback. Do
                 # not release their reservation until that caught scope ends.
                 if shared_failed and shared_token is not None:
@@ -912,9 +986,9 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                                and comparison.get("shared") is not None
                                and comparison["shared"]["declared_primary_cost"]
                                < lower_bound["declared_primary_lower_bound"])
-                    if settled:
+                    if settled and comparison.get("exact_legacy_inspection") == "NOT_STARTED":
                         comparison["exact_legacy_inspection"] = "SKIPPED_STRICT_BOUND"
-                    else:
+                    elif comparison.get("exact_legacy_inspection") == "NOT_STARTED":
                         # A live shared source/tape remains charged while the
                         # exact legacy scratch is admitted. A failed shared
                         # constructor has already released its own token.

@@ -170,18 +170,30 @@ def _arm(data, blocks, targets, columns, *, adaptive):
         if artifact is None:
             assert decision['proposed'] == RP.ALIGNED
             artifact, repeated_decision = _legacy_artifact(parameters)
-            # Direct preparation prices the exact incumbent. The common-core
-            # attempt additionally records an inconclusive source-bound minimum;
-            # that evidence differs while all remaining decision fields agree.
+            # The private path still obtains both exact forecasts. The named
+            # attempt can retain the same incumbent before shared construction:
+            # exact legacy14 <= source-bound shared minimum64. Keep each form
+            # of evidence explicit; the missing shared forecast is not zero.
             comparison = attempt.record['comparison']
             lower = comparison['legacy_lower_bound']
-            assert lower['kind'] == 'LOWER_BOUND'
-            assert lower['input_fingerprint'] == artifact.demand.input_fingerprint
+            shared_lower = comparison['shared_lower_bound']
+            assert lower['kind'] == shared_lower['kind'] == 'LOWER_BOUND'
+            assert lower['input_fingerprint'] == shared_lower['input_fingerprint'] == artifact.demand.input_fingerprint
+            assert shared_lower['demand_fingerprint'] == artifact.demand.fingerprint
+            assert lower['guaranteed_replay_eliminations'] == 0
             assert comparison['exact_legacy_inspection'] == 'COMPLETED'
-            assert decision['legacy_score_lower_bound'] == lower['declared_primary_lower_bound']
-            assert 0 <= decision['legacy_score_lower_bound'] <= decision['legacy_score'] <= decision['shared_score']
+            assert comparison['exact_shared_inspection'] == 'SKIPPED_INCUMBENT_BOUND'
+            assert comparison['shared'] is None
+            assert decision['legacy_score_lower_bound'] == lower['declared_primary_lower_bound'] == 10
+            assert decision['shared_score_lower_bound'] == shared_lower['declared_primary_lower_bound'] == 64
+            assert decision['legacy_score'] == repeated_decision['legacy_score'] == 14
+            assert decision['shared_score'] is None and repeated_decision['shared_score'] == 402
             assert repeated_decision['legacy_score_lower_bound'] is None
-            assert repeated_decision == dict(decision, legacy_score_lower_bound=None)
+            assert repeated_decision['shared_score_lower_bound'] is None
+            assert decision['reason'] and repeated_decision['reason'] and decision['reason'] != repeated_decision['reason']
+            evidence = {'legacy_score_lower_bound', 'shared_score_lower_bound', 'shared_score', 'reason'}
+            assert {key:value for key,value in decision.items() if key not in evidence} == {
+                key:value for key,value in repeated_decision.items() if key not in evidence}
         executed = artifact.representation
     else:
         artifact, decision = _legacy_artifact(parameters)
@@ -340,9 +352,13 @@ def test_selected_recovery_preserves_fixed_full_model_work_and_checked_prefixes(
             assert new['artifact'].demand.kernel_columns != new['artifact'].demand.columns
         elif demand == 'last_interior':
             assert old['executed'] == new['executed'] == RP.ALIGNED
-            assert new['decision']['legacy_score'] == 14 and new['decision']['shared_score'] == 402
+            assert old['decision']['legacy_score'] == new['decision']['legacy_score'] == 14
+            assert old['decision']['shared_score'] == 402 and new['decision']['shared_score'] is None
+            assert old['decision']['shared_score_lower_bound'] is None
+            assert new['decision']['shared_score_lower_bound'] == 64
             assert old['decision']['legacy_score_lower_bound'] is None
             assert new['decision']['legacy_score_lower_bound'] == 10
+            assert new['attempt'].record['comparison']['exact_shared_inspection'] == 'SKIPPED_INCUMBENT_BOUND'
             assert counters['legacy']['replays'] == counters['adaptive']['replays'] == [18]
             assert not counters['legacy']['shared'] and not counters['adaptive']['shared']
         else:

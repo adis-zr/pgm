@@ -202,6 +202,88 @@ class LegacyLowerBound:
                     meaning="lower bound on the declared primary unit sum; not exact work, workspace or time")
 
 
+def shared_forward_lower_bound(cards, boundary, order, source_union, *, poll=None):
+    """Mandatory forward primary work for complete boundary materialization.
+
+    The caller supplies the union from its existing validated source-scope
+    pass and owns temporary metadata. This does not compile a tape, inspect
+    values, or establish positivity. A present interior variable survives to
+    its own nonempty elimination bucket: with output volume O>=1, reduction
+    contributes (card-1)*O and output rescaling contributes O multiplications.
+    Shared exp2 is auxiliary work, so no scalar primary operation is added.
+    """
+    if poll is not None and not callable(poll):
+        raise WorkRefused("shared lower-bound poll must be callable")
+
+    def check_clock():
+        if poll is not None:
+            poll()
+
+    def count(value):
+        if type(value) is not int or value < 0 or value.bit_length() > MAX_COUNT_BITS:
+            raise WorkRefused("shared lower-bound work exceeds count domain")
+        return value
+
+    def multiply(a, b):
+        if b and a > ((1 << MAX_COUNT_BITS) - 1) // b:
+            raise WorkRefused("shared lower-bound volume exceeds count domain")
+        return count(a * b)
+
+    check_clock()
+    for values, name in ((cards, "cards"), (boundary, "boundary"), (order, "order")):
+        if not isinstance(values, (tuple, list, Mapping)) or len(values) > MAX_INSPECTION_ITEMS:
+            raise WorkRefused("bounded shared lower-bound " + name + " required")
+    if (not isinstance(source_union, (tuple, list, set, frozenset))
+            or len(source_union) > MAX_INSPECTION_ITEMS):
+        raise WorkRefused("bounded shared lower-bound source union required")
+    cards = dict(cards) if isinstance(cards, Mapping) else dict(enumerate(cards))
+    for v, cardinality in cards.items():
+        check_clock()
+        if type(v) is not int or v < 0 or type(cardinality) is not int or cardinality <= 0:
+            raise WorkRefused("invalid shared lower-bound cardinality map")
+        count(cardinality)
+    boundary, order = tuple(boundary), tuple(order)
+    for values in (boundary, order):
+        for v in values:
+            check_clock()
+            if type(v) is not int or v not in cards:
+                raise WorkRefused("invalid shared lower-bound boundary or interior order")
+    ordered, bound = set(order), set(boundary)
+    if tuple(sorted(bound)) != boundary or len(ordered) != len(order) or bound.intersection(ordered):
+        raise WorkRefused("invalid shared lower-bound boundary or interior order")
+    present = set()
+    for v in source_union:
+        check_clock()
+        if type(v) is not int or v not in cards or (v not in bound and v not in ordered):
+            raise WorkRefused("invalid shared lower-bound source variable")
+        if v in ordered:
+            present.add(v)
+    rows = 1
+    for v in boundary:
+        check_clock()
+        rows = multiply(rows, cards[v])
+    reductions = 0
+    for v in present:
+        check_clock()
+        reductions = count(reductions + cards[v] - 1)
+    # Check the unscaled sum as well as each scaled component and its sum.
+    count(len(present) + reductions)
+    primary = dict(mul=multiply(rows, len(present)),
+                   reduction_add=multiply(rows, reductions), div=0, ldexp=0)
+    total = count(sum(primary.values()))
+    check_clock()
+    return dict(schema="shared-recovery-lower-bound-1", kind="LOWER_BOUND",
+                method="shared_conditional_responses", primary_lower_counts=primary,
+                declared_primary_lower_bound=total, boundary_rows=rows,
+                guaranteed_forward_steps=len(present), complete_model=False,
+                primary_unit_weights={key: 1 for key in PRIMARY_CATEGORIES},
+                assumptions=["completed full boundary materialization with nonempty response demand",
+                             "strictly positive mantissas verified by caller",
+                             "actual source union bound in the validated source-scope pass",
+                             "each present interior variable has a nonempty forward bucket"],
+                meaning="lower bound on the declared primary unit sum; not exact work, workspace or time")
+
+
 class _Inspection:
     def __init__(self, cards, *, poll=None):
         self.visits = self.reference_visits = 0
