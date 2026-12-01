@@ -755,7 +755,7 @@ def evaluate_shared(sb, Sb, act, chunk, deadline, cache):
 
 # ---------------------------------------------------------------- the certificate: batch updates, conservative inversion
 class Certificate:
-    def __init__(self, K, alpha, eps_num, eps, schedule, *, retirement_kernel='masked'):
+    def __init__(self, K, alpha, eps_num, eps, schedule, *, retirement_kernel='vectorized'):
         if type(retirement_kernel) is not str or retirement_kernel not in ('masked', 'vectorized'):
             raise ValueError('retirement kernel must be masked or vectorized')
         self.retirement_kernel = retirement_kernel

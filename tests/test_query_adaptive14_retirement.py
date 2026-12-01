@@ -192,14 +192,16 @@ def _exact_fixed_block_weights(model, partial_block):
     return weights
 
 
-def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsilon=F(1, 25), zero_mass=False, kernel='masked'):
+def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsilon=F(1, 25), zero_mass=False, kernel=None):
     clock = {'now': 100.}; samples = []; batches = []; checks = []; shared = []; roots = []; zstates = []; certs = []
     init, sample, update, sets = I.Certificate.__init__, I.MBFloat.sample_batch, I.Certificate.update_batch, I.Certificate.sets
     zupdate, evaluate, recover = I.ZCertificate.update_batch, I.evaluate_shared, I.recover_query_table_float
     responses = I.SharedBlock.responses
 
     def init_cert(self, *args):
-        init(self, *args, retirement_kernel=kernel); certs.append(self)
+        if kernel is None: init(self, *args)
+        else: init(self, *args, retirement_kernel=kernel)
+        certs.append(self)
 
     def sample_batch(self, rng, *args):
         result = sample(self, rng, *args)
@@ -479,6 +481,30 @@ def test_kernel_choice_preserves_complete_mixed_stream_rng_globals_and_frozen_an
     assert left['matrix_elementwise_entries_skipped'] > right['matrix_elementwise_entries_skipped'] == 0
     assert left['matrix_elementwise_entries'] < right['matrix_elementwise_entries']
     for result in (masked['result'], vectorized['result']): json.dumps(result, default=str, allow_nan=False)
+
+
+def test_default_partial_retirement_uses_vectorized_matrix_work_and_preserves_block_skip(monkeypatch):
+    default = _run(monkeypatch)
+    explicit = _run(monkeypatch, kernel='vectorized')
+    assert default['final']['retirement_kernel'] == 'vectorized'
+    assert default['result']['answers'] == explicit['result']['answers']
+    assert default['zstates'] == explicit['zstates']
+    assert len(default['batches']) == len(explicit['batches']) == 2
+    for left, right in zip(default['samples'], explicit['samples']):
+        assert left['rng'] == right['rng']
+        for a, b in zip(left['parts'], right['parts']): np.testing.assert_array_equal(a, b)
+    for left, right in zip(default['batches'], explicit['batches']):
+        _bits(left['X'], right['X']); _bits(left['f'], right['f'])
+        _same_globals(left['after'], right['after'])
+        for name in MOMENTS: _bits(left['after'][name], right['after'][name])
+    audit = default['result']['mechanism']['pac_retirement']
+    assert audit == explicit['result']['mechanism']['pac_retirement']
+    assert audit['retired_coordinates'] == 2 and audit['live_coordinates'] == 6
+    assert audit['coordinate_updates_skipped'] == 2048*2
+    assert audit['matrix_elementwise_entries'] == 7*4096*8
+    assert audit['matrix_elementwise_entries_skipped'] == 0
+    assert audit['skipped_block_responses'] == dict(dense=0, shared=1)
+    json.dumps(default['result'], default=str, allow_nan=False)
 
 
 @pytest.mark.parametrize('kernel', ['unknown', None, True, []])

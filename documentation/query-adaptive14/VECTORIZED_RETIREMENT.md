@@ -1,14 +1,17 @@
-# Optional vectorized retirement update
+# Vectorized retirement update
 
 The initial round14 BN12 diagnosis has three paired coordinate losses and lower
-completed draw counts. Masked matrix ufunc overhead is a hypothesis for testing,
-not an established explanation of those end-to-end timings. This optional path
-is prospective; it is not selected by the public/default configuration.
+completed draw counts. Masked matrix ufunc overhead was a hypothesis tested in
+the frozen 84-cell fixed-prefix diagnostic. The results support restoring
+unmasked matrix arithmetic as the general default, without establishing that
+this alone explains or repairs the end-to-end losses. See
+`PAC_DEFAULT_DECISION.md` for the full tradeoff and evidence binding.
 
-`Certificate(..., retirement_kernel='vectorized')` will retain the original
+`Certificate(..., retirement_kernel='vectorized')` retains the original
 unmasked NumPy arithmetic on full `(B, original K)` matrices during partial
 retirement, then commit the resulting K-sized increments only to live histories.
-The existing masked path remains the default. Both use unchanged full-width
+The vectorized path is now the default; explicit `retirement_kernel='masked'`
+remains available for controlled comparison. Both use unchanged full-width
 reductions, global weights/moments, betting schedule, original risk/K, sampler,
 batch size and immutable first publication. Whole-block response retirement
 remains; an entirely stopped family keeps the global-only fast path.
@@ -16,7 +19,7 @@ remains; an entirely stopped family keeps the global-only fast path.
 The vectorized option deliberately performs arithmetic on retired scratch
 columns. It may avoid mask-dispatch overhead at the cost of those extra scalar
 operations. This is a NumPy execution tradeoff, not a graph-family rule or a
-measured speedup. No coefficient/rate, tolerance, query denominator or publication
+timing-dominance claim. No coefficient/rate, tolerance, query denominator or publication
 contract changes. Retired histories stay frozen; their diagnostics stay
 explicitly unavailable at a later prefix.
 
@@ -36,5 +39,6 @@ retirement, frozen histories, live binary64 bits and global state. Real mixed
 dense/shared streams retain partially live block payloads, skip wholly retired
 responses, preserve continuing cache behavior and RNG state, and abandon a later
 incomplete batch. Strict JSON and honest counter semantics remain required.
-Numerical execution and any default selection require separate root-supervised
-qualification and a prospectively declared comparison.
+The frozen diagnostic compared both explicit kernels before this default change.
+The changed default still requires root-supervised qualification and inference
+comparisons; fixed-prefix arithmetic and timing do not establish coverage.
