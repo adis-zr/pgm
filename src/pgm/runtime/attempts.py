@@ -19,6 +19,7 @@ import uuid
 import psutil
 
 from .. import policies
+from .deadlines import publication_reserve
 
 
 def ledger_records(path, *, tolerate_partial=False):
@@ -200,6 +201,11 @@ def accepted_candidate(record):
 
 
 def run_attempt(choice, request, deadline, directory, number):
+    # The caller owns the return deadline. Stop the child earlier so process
+    # reconciliation, output validation and terminal acceptance are charged too.
+    start = time.monotonic()
+    return_reserve = publication_reserve(deadline - start)
+    work_deadline = deadline - return_reserve
     binding = choice.get("expected_binding")
     backend = choice["backend"]
     output = directory / (str(number) + "-" + backend + ".json")
@@ -211,7 +217,7 @@ def run_attempt(choice, request, deadline, directory, number):
     policy = policies.get(getattr(request, "policy", policies.DEFAULT_POLICY))
     delta = request.delta * policy.RISK_SHARES.get(backend, F(0))
     worker = [sys.executable, "-m", "pgm.backends.worker", "--backend", backend,
-              "--input", str(request.model), "--output", str(output), "--deadline", repr(deadline),
+              "--input", str(request.model), "--output", str(output), "--deadline", repr(work_deadline),
               "--epsilon", str(request.epsilon), "--delta", str(delta), "--seed", str(request.seed),
               "--memory-mib", str(request.memory_mib), "--mode", request.mode,
               "--structural-route", choice["structural_route"], "--policy", policy.NAME]
@@ -228,18 +234,23 @@ def run_attempt(choice, request, deadline, directory, number):
     env["PYTHONPATH"] = src + os.pathsep + env.get("PYTHONPATH", "")
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         env[key] = "1"
-    start = time.monotonic()
     record = dict({k: v for k, v in choice.items() if k != "expected_binding"}, delta=str(delta), started_s=start, allowance_s=max(0, deadline-start),
-                  outcome="NOT_STARTED", peak_tree_rss_bytes=0, wall_s=0.0)
-    if start >= deadline:
-        record["outcome"] = "DEADLINE"
+                  outcome="NOT_STARTED", peak_tree_rss_bytes=0, wall_s=0.0,
+                  work_deadline_s=work_deadline, return_deadline_s=deadline,
+                  return_reserve_s=return_reserve)
+    # Preparing a large query/configuration is charged too. Do not launch a
+    # supervisor after that preparation has exhausted the child's work window.
+    launch = time.monotonic()
+    if launch >= work_deadline:
+        record.update(outcome="DEADLINE", accepted=False, wall_s=launch-start,
+                      hard_deadline_respected=launch <= deadline)
         return None, record
     process = None; candidate = None
     try:
         cmd = [sys.executable, "-m", "pgm.supervision", "--ledger", str(ledger),
                "--scope", "public-api", "--job", str(number) + "-" + backend,
-               "--timeout", repr(max(0.0, deadline-start)), "--interval", "0.01",
-               "--deadline-monotonic", repr(deadline),
+               "--timeout", repr(max(0.0, work_deadline-start)), "--interval", "0.01",
+               "--deadline-monotonic", repr(work_deadline),
                "--mem-gib", repr(request.memory_mib / 1024), "--", *worker]
         with stderr.open("wb") as log:
             process = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=log, env=env)
@@ -256,11 +267,11 @@ def run_attempt(choice, request, deadline, directory, number):
                     pass
                 record["peak_tree_rss_bytes"] = max(record["peak_tree_rss_bytes"], rss)
                 now = time.monotonic()
-                if rss > request.memory_mib * (1 << 20) or now >= deadline:
+                if rss > request.memory_mib * (1 << 20) or now >= work_deadline:
                     record["outcome"] = "MEMORY" if rss > request.memory_mib * (1 << 20) else "DEADLINE"
                     record["cleanup_interrupt"] = kill_owned(process, ledger)
                     break
-                time.sleep(min(0.01, max(0, deadline-now)))
+                time.sleep(min(0.01, max(0, work_deadline-now)))
         # Cleanup is part of the charged attempt and precedes every acceptance (durable ownership reconciled even when the
         # supervisor already exited).  Nothing is returned from inside this block: the candidate is STAGED only.
         record["cleanup"] = kill_owned(process, ledger)
@@ -307,8 +318,14 @@ def run_attempt(choice, request, deadline, directory, number):
         with stderr.open("rb") as f:
             f.seek(max(0, stderr.stat().st_size-1200))
             record["stderr_tail"] = f.read().decode(errors="replace")
-    record["wall_s"] = time.monotonic()-start
-    record["accepted"] = bool(candidate is not None and accepted_candidate(record))
+    rejection = (dict(outcome=candidate.get("outcome"), published=candidate.get("published"),
+                      reason="terminal attempt state, deadline or cleanup contradicts success")
+                 if candidate is not None else None)
+    terminal = time.monotonic()
+    record.update(wall_s=terminal-start, hard_deadline_respected=terminal <= deadline)
+    if terminal > deadline and record["outcome"] != "CLEANUP_UNRESOLVED":
+        record["outcome"] = "DEADLINE"
+    record["accepted"] = bool(candidate is not None and terminal <= deadline and accepted_candidate(record))
     if candidate is not None and not record["accepted"]:
-        record["staged_candidate_rejected"] = dict(outcome=candidate.get("outcome"), published=candidate.get("published"), reason="terminal attempt state or cleanup contradicts success")
+        record["staged_candidate_rejected"] = rejection
     return (candidate if record["accepted"] else None), record

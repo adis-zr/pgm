@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import time
 from . import infer, capabilities
+from .runtime.deadlines import publication_reserve
 
 
 def main(argv=None, *, _reference=False):
@@ -38,8 +39,14 @@ def main(argv=None, *, _reference=False):
     if remaining <= 0:
         ap.error("budget expired during argument parsing")
     options = dict(policy=a.policy) if _reference else {}
-    result = infer_fn(a.input, budget=remaining, memory_mib=a.memory_mib, epsilon=a.epsilon,
-                      delta=a.delta, seed=a.seed, mode=a.mode, queries=queries, **options).to_dict()
+    reserve = publication_reserve(remaining)
+    api_result = infer_fn(a.input, budget=remaining-reserve, memory_mib=a.memory_mib, epsilon=a.epsilon,
+                      delta=a.delta, seed=a.seed, mode=a.mode, queries=queries, **options)
+    # Only top-level fields are replaced below. Keep the public to_dict deep-copy
+    # contract, but avoid copying every already-checked row a second time here.
+    result = dict(api_result.data)
+    result["cli_return_reserve_s"] = reserve
+    result["cli_requested_budget_s"] = a.budget
     # Keep the API boundary's honest timestamp when the CLI replaces wall_s
     # with its own end-to-end publication time after encoding and staging.
     result["api_wall_s"] = result["wall_s"]

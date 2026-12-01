@@ -58,6 +58,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
     outcome = "REFUSED"
     error = None
     choices = []
+    admissions, attempted_choices, skipped_choices = [], set(), {}
     problem = None
     # Observational timers only: the existing monotonic deadline remains authoritative.
     # All diagnostics are assembled before its final sample.
@@ -93,11 +94,28 @@ def solve(request: InferenceRequest) -> InferenceResult:
                                 remaining=max(0, work_deadline-time.monotonic()), deadline=work_deadline)
         phases["planning_s"] = time.perf_counter() - phase_start
         with tempfile.TemporaryDirectory(prefix="pgm-infer-") as temporary:
-            for number, choice in enumerate(choices):
+            for choice_index, choice in enumerate(choices):
                 now = time.monotonic()
                 if now >= work_deadline:
                     break
                 attempt_deadline = now + (work_deadline-now) * choice["allowance_fraction"]
+                allowance = attempt_deadline - now
+                reserve = publication_reserve(allowance)
+                useful_window = allowance - reserve
+                floor = publication_reserve(request.budget)
+                incumbent = witness and bool(chosen)
+                admitted = not incumbent or useful_window > floor
+                admissions.append(dict(choice=choice_index, backend=choice["backend"],
+                                       remaining_s=work_deadline-now, allowance_s=allowance,
+                                       return_reserve_s=reserve, useful_window_s=useful_window,
+                                       incumbent_floor_s=floor, retained_incumbent=incumbent,
+                                       admitted=admitted,
+                                       reason="admitted" if admitted else "insufficient_optional_work_window"))
+                if not admitted:
+                    skipped_choices[choice_index] = "insufficient_optional_work_window"
+                    continue
+                number = len(attempts)
+                attempted_choices.add(choice_index)
                 phase_start = time.perf_counter()
                 try:
                     result, record = run_attempt(dict(choice, expected_binding=binding, expected_problem=problem.fingerprint),
@@ -184,9 +202,13 @@ def solve(request: InferenceRequest) -> InferenceResult:
                   max_published_radius=max((float(max(F(r["point"])-F(r["lo"]),F(r["hi"])-F(r["point"]))) for r in rows if r["guarantee"] != "NOT_PUBLISHED"), default=None))
     result["dispatch"] = [dict(backend=c["backend"], reason=c.get("reason"),
                                allowance_fraction=c["allowance_fraction"],
-                               structural_route=c["structural_route"], attempted=i < len(attempts),
+                               structural_route=c["structural_route"], attempted=i in attempted_choices,
+                               skip_reason=skipped_choices.get(i),
                                planning_evidence=c.get("planning_evidence"))
                           for i, c in enumerate(choices)]
+    result["return_boundaries"] = dict(version="nested-return-1",
+                                       api_publication_reserve_s=publication_reserve(request.budget),
+                                       optional_admissions=admissions)
     result["query_problem"] = problem.compact_record() if problem is not None else None
     # Prepare the late-suppression inventory before the single publication
     # sample. A late result may select it, but must not build O(K) rows after it.
