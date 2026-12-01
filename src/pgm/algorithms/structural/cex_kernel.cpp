@@ -127,6 +127,15 @@ struct Exec {
         if (!(out >= DMIN) || !std::isfinite(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, a, b); return false; }
         return true;
     }
+    // Exactly the value/range behavior of mul(1.0, f), including canonical
+    // positive zero, without a floating multiplication. Original k-based
+    // envelope labels retain their conservative initial-product allowance.
+    inline bool checked_seed(double f, double& out) {
+        if (f == 0.0) { out = 0.0; return true; }
+        out = f;
+        if (!(out >= DMIN) || !std::isfinite(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, 1.0, f); return false; }
+        return true;
+    }
     inline bool add(double a, double b, double& out) {   // a, b >= 0 and each either exactly zero or normal: the sum is exact zero or normal unless it overflows
         out = a + b; ++C.adds;
         if (!std::isfinite(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-finite sum (%g) of %g + %g", out, a, b); return false; }
@@ -276,8 +285,12 @@ struct Exec {
                 for (int64_t sidx = 0; sidx < sepvol; ++sidx) {
                     double acc = 0.0;
                     for (int64_t x = 0; x < cx; ++x) {
-                        int64_t idx = sidx * cx + x; if (!cursor.enabled()) digits(b, idx, d.data()); double w = 1.0; bool z = false;
-                        for (size_t j = 0; j < ins.size(); ++j) { double f = ins[j]->vals[cursor.enabled() ? cursor.data[j] : rel_index(*ins[j], bp[j], d.data())]; if (f == 0.0) { z = true; break; } if (!mul(w, f, w)) return false; }
+                        int64_t idx = sidx * cx + x; if (!cursor.enabled()) digits(b, idx, d.data()); double w = 0.0;
+                        double first = ins[0]->vals[cursor.enabled() ? cursor.data[0] : rel_index(*ins[0], bp[0], d.data())]; bool z = first == 0.0;
+                        if (!z) {
+                            if (!checked_seed(first, w)) return false;
+                            for (size_t j = 1; j < ins.size(); ++j) { double f = ins[j]->vals[cursor.enabled() ? cursor.data[j] : rel_index(*ins[j], bp[j], d.data())]; if (f == 0.0) { z = true; break; } if (!mul(w, f, w)) return false; }
+                        }
                         ++C.forward_rows; ++C.dense_rows;
                         if (cursor.enabled() && idx + 1 < b.vol) cursor.advance(b, d.data());
                         if (z) continue; if (!add(acc, w, acc)) return false;
@@ -292,8 +305,13 @@ struct Exec {
                 int64_t maxterms = 1, terms = 0; uint64_t cur = ~0ull; double acc = 0.0; bool have_cur = false;
                 for (uint64_t key : rows) {
                     digits(b, (int64_t)key, d.data()); uint64_t sk = key - (uint64_t)d[xpos] * (uint64_t)b.stride[xpos]; sk /= (uint64_t)cx;   // separator key = key with x removed (x innermost, stride 1)
-                    double w = 1.0; bool z = false;
-                    for (size_t j = 0; j < ins.size(); ++j) { const Rel& r = *ins[j]; int64_t ri = rel_index(r, bp[j], d.data()); double f; if (r.dense) f = r.vals[ri]; else { int64_t p = sparse_find(r, (uint64_t)ri); f = p < 0 ? 0.0 : r.vals[p]; } if (f == 0.0) { z = true; break; } if (!mul(w, f, w)) return false; }
+                    double w = 0.0; const Rel& first = *ins[0]; int64_t first_ri = rel_index(first, bp[0], d.data()); double first_f;
+                    if (first.dense) first_f = first.vals[first_ri]; else { int64_t p = sparse_find(first, (uint64_t)first_ri); first_f = p < 0 ? 0.0 : first.vals[p]; }
+                    bool z = first_f == 0.0;
+                    if (!z) {
+                        if (!checked_seed(first_f, w)) return false;
+                        for (size_t j = 1; j < ins.size(); ++j) { const Rel& r = *ins[j]; int64_t ri = rel_index(r, bp[j], d.data()); double f; if (r.dense) f = r.vals[ri]; else { int64_t p = sparse_find(r, (uint64_t)ri); f = p < 0 ? 0.0 : r.vals[p]; } if (f == 0.0) { z = true; break; } if (!mul(w, f, w)) return false; }
+                    }
                     ++C.forward_rows;
                     if (!poll(1)) return false; if (z) continue;
                     if (have_cur && sk == cur) { if (!add(acc, w, acc)) return false; ++terms; } else { if (have_cur) { okeys.push_back(cur); ovals.push_back(acc); } cur = sk; acc = w; terms = 1; have_cur = true; }
@@ -360,7 +378,7 @@ struct Exec {
             int64_t lab_in = 0, exp_in = 0; for (auto r : ins) { if (!addl(lab_in, r->label, lab_in, "label sum") || !addl(exp_in, r->exp2, exp_in, "exponent sum")) return false; }
             // allocate child contexts (same representation as the child message), zero-filled; every allocation charged by the allocator
             for (size_t j = 0; j < ins.size(); ++j) { Rel* r = ins[j]; if (!r->is_message || !needs_reverse(r->child)) continue; Rel& gc = ctx[r->child]; if (!gc.vals.empty()) continue; gc.scope = r->scope; gc.card = r->card; gc.stride = r->stride; gc.vol = r->vol; gc.dense = r->dense; if (!r->dense) gc.keys = r->keys; gc.vals.assign(r->vals.size(), 0.0); int64_t ge; if (!addl(gexp, exp_in, ge, "context exponent") || !subl(ge, r->exp2, gc.exp2, "context exponent")) return false; gc.label = 0; C.contexts_entries += gc.vals.size(); }
-            if (!addl(gexp, exp_in, Nexp[v], "numerator exponent")) return false; int64_t termlab, t1; if (!addl(lab_in, (int64_t)k + 1, t1, "term label") || !addl(g.label, t1, termlab, "term label")) return false;   // prefix product of k factors from 1.0: k multiplications (+k); times g: +1
+            if (!addl(gexp, exp_in, Nexp[v], "numerator exponent")) return false; int64_t termlab, t1; if (!addl(lab_in, (int64_t)k + 1, t1, "term label") || !addl(g.label, t1, termlab, "term label")) return false;   // retain the reference prefix allowance +k (including the now-copied identity seed), then times g: +1
             vec<double> fv(k), pre_(k + 1), suf_(k + 1); vec<int64_t> ridx(k);
             DenseCursor cursor;
             // iterate the bag rows: dense if all dense, else the sparse support (recomputed: counted as reverse join work)
@@ -372,8 +390,10 @@ struct Exec {
                 if (gv == 0.0) return poll(1);
                 for (int j = 0; j < k; ++j) { const Rel& r = *ins[j]; int64_t ri = cursor.enabled() ? cursor.data[j] : rel_index(r, bp[j], d.data()); ridx[j] = ri; double f; if (r.dense) f = r.vals[ri]; else { int64_t p = sparse_find(r, (uint64_t)ri); f = p < 0 ? 0.0 : r.vals[p]; } fv[j] = f; }
                 // zero-safe prefix / suffix exclusion products: EVERY product is checked by operand provenance (an exact zero operand propagates; a nonzero x nonzero product must be normal)
-                pre_[0] = 1.0; for (int j = 0; j < k; ++j) if (!mul(pre_[j], fv[j], pre_[j + 1])) return false;
-                suf_[k] = 1.0; for (int j = k - 1; j >= 0; --j) if (!mul(suf_[j + 1], fv[j], suf_[j])) return false;
+                pre_[0] = 1.0; if (!checked_seed(fv[0], pre_[1])) return false;
+                for (int j = 1; j < k; ++j) if (!mul(pre_[j], fv[j], pre_[j + 1])) return false;
+                suf_[k] = 1.0; if (!checked_seed(fv[k - 1], suf_[k - 1])) return false;
+                for (int j = k - 2; j >= 0; --j) if (!mul(suf_[j + 1], fv[j], suf_[j])) return false;
                 if (requested) {
                     // Match mul's counter convention: exact-zero propagation
                     // performs no floating multiplication. Failed arithmetic is
@@ -474,5 +494,5 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
     std::strncpy(reason_out, reason, (size_t)std::max<int64_t>(0, reason_len - 1)); if (reason_len > 0) reason_out[reason_len - 1] = 0;
     return stop;
 }
-const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-query-ancestor-reverse/v1.6-dense-incremental-addressing/requested-numerators-14"; }
+const char* cex_schedule_id() { return "CEX/nonneg-bucket-contraction-query-ancestor-reverse/v1.6-dense-incremental-addressing/requested-numerators-14/checked-identity-seeds-14i"; }
 }

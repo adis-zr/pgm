@@ -3,7 +3,10 @@
 This development test builds strict-FP libraries only when executed. A prebuilt
 pinned reference may be supplied as PGM_CURSOR_BASELINE_LIBRARY. The original
 counter ABI remains a prefix; later demand counters are checked separately.
-The third library enables test-only path hooks.
+The third library enables test-only path hooks. Original v1.4-versus-frozen-H
+controls stay intact. Every H raw call also executes I on that identical plan
+and reconciles its multiplier decrement with independently observed H seed
+calls; all other counters and every output bit/label must remain identical.
 """
 import ctypes as C
 from fractions import Fraction as F
@@ -16,6 +19,8 @@ import shutil
 import subprocess
 
 import pytest
+
+import test_query_adaptive14_cex_identity_seed as seed_controls
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'src/pgm/algorithms/structural/cex_kernel.cpp'
@@ -63,12 +68,18 @@ def kernels(tmp_path_factory):
         assert hashlib.sha256(original).hexdigest() == BASELINE_SHA
         reference_source = folder / 'reference.cpp'; reference_source.write_bytes(original)
         reference = build(reference_source, 'reference')
-    candidate = build(SOURCE, 'candidate')
+    # Keep the original addressing proof against a pre-seed kernel, then check
+    # the new arithmetic schedule separately on every one of these plans.
+    frozen_h = folder / 'frozen_h.cpp'
+    frozen_h.write_text(seed_controls.frozen_source())
+    candidate = build(frozen_h, 'candidate_h')
+    current = build(SOURCE, 'candidate_i')
     wrapper = folder / 'instrumented.cpp'
-    wrapper.write_text('#define CEX_DENSE_CURSOR_TEST 1\n#include ' + json.dumps(str(SOURCE)) + r'''
+    wrapper_body = r'''
 extern "C" uint64_t cursor_enabled() { return test_dense_cursor_enabled; }
 extern "C" uint64_t cursor_fallback() { return test_dense_cursor_fallback; }
 extern "C" void cursor_fail_allocation(int active) { test_dense_cursor_bad_alloc = active != 0; }
+extern "C" int cursor_allocation_failed() { return test_dense_cursor_bad_alloc ? 1 : 0; }
 extern "C" int cursor_expire_during_setup() {
     Ledger ledger; ledger.cap = 1 << 20; g_ledger = &ledger; int outcome = 0;
     {
@@ -84,13 +95,25 @@ extern "C" int cursor_expire_during_setup() {
     if (ledger.live != 0) outcome = 98;
     g_ledger = nullptr; return outcome;
 }
-''')
+'''
+    wrapper.write_text('#define CEX_DENSE_CURSOR_TEST 1\n#include ' + json.dumps(str(frozen_h)) + wrapper_body)
     instrumented = build(wrapper, 'instrumented')
-    instrumented.cursor_enabled.restype = C.c_uint64
-    instrumented.cursor_fallback.restype = C.c_uint64
-    instrumented.cursor_fail_allocation.argtypes = [C.c_int]
+    current_wrapper = folder / 'instrumented_i.cpp'
+    current_wrapper.write_text('#define CEX_DENSE_CURSOR_TEST 1\n#include ' + json.dumps(str(SOURCE)) + wrapper_body)
+    current_instrumented = build(current_wrapper, 'instrumented_i')
+    for lib in (instrumented, current_instrumented):
+        lib.cursor_enabled.restype = C.c_uint64
+        lib.cursor_fallback.restype = C.c_uint64
+        lib.cursor_fail_allocation.argtypes = [C.c_int]
+        lib.cursor_allocation_failed.restype = C.c_int
+    observed_h = seed_controls.build_library(folder,
+        seed_controls.instrument(frozen_h.read_text(), legacy=True), 'observed_h', hooks=True)
+    for old, new in ((candidate, current), (instrumented, current_instrumented)):
+        old._seed_candidate = new
+        old._seed_observer = observed_h
     assert b'v1.4-' in reference.cex_schedule_id()
     assert b'v1.6-dense-incremental-addressing' in candidate.cex_schedule_id()
+    assert b'checked-identity-seeds-14i' in current.cex_schedule_id()
     return reference, candidate, instrumented
 
 
@@ -105,9 +128,23 @@ def raw(lib, words, values, cards, cap=1 << 26, deadline=float('inf'), output_si
     counters = (C.c_uint64 * len(COUNTERS))(); reason = C.create_string_buffer(256)
     rc = lib.cex_run(w, len(words), v, len(values), cap, deadline, 0.25,
         n, ne, nl, z, zm, counters, len(COUNTERS), reason, 256)
-    return dict(rc=rc, N=bytes(n), NE=tuple(ne), NL=tuple(nl), Z=bytes(z),
-                ZM=tuple(zm), counters=dict(zip(COUNTERS, counters)),
-                reason=reason.value.decode())
+    result = dict(rc=rc, N=bytes(n), NE=tuple(ne), NL=tuple(nl), Z=bytes(z),
+                  ZM=tuple(zm), counters=dict(zip(COUNTERS, counters)),
+                  reason=reason.value.decode())
+    if hasattr(lib, '_seed_candidate'):
+        current = lib._seed_candidate
+        failing = bool(lib.cursor_allocation_failed()) if hasattr(lib, 'cursor_allocation_failed') else False
+        if hasattr(current, 'cursor_fail_allocation'):
+            current.cursor_fail_allocation(int(failing))
+        try:
+            seeded = raw(current, words, values, cards, cap, deadline, output_size)
+        finally:
+            if hasattr(current, 'cursor_fail_allocation'):
+                current.cursor_fail_allocation(0)
+        observed = seed_controls.raw(lib._seed_observer, words, values, cards,
+            cap=cap, deadline=deadline, output_size=output_size, cursor_fail=failing)
+        seed_controls.assert_seed_delta(result, seeded, observed)
+    return result
 
 
 def assert_same(reference, candidate):
@@ -233,6 +270,7 @@ def test_expired_and_small_memory_are_typed_and_release_everything(kernels):
         assert all(o['rc'] == expected for o in outputs)
         assert all(o['counters']['logical_bytes_at_exit'] == 0 for o in outputs)
     assert kernels[2].cursor_expire_during_setup() == 1
+    assert kernels[2]._seed_candidate.cursor_expire_during_setup() == 1
 
 
 def test_raw_volume_overflow_and_zero_evidence_keep_typed_outcomes(kernels):
