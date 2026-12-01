@@ -161,11 +161,13 @@ def test_exact_mode_retains_legacy_route(monkeypatch):
         calls.append(kwargs)
         return exact_reference(actual)
     monkeypatch.setattr(core, "solve", legacy)
-    context = AdapterContext(deadline=time.monotonic()+10, epsilon=F(1, 200), delta=F(0), seed=1,
+    deadline = time.monotonic()+10
+    context = AdapterContext(deadline=deadline, compute_deadline=deadline-.15, epsilon=F(1, 200), delta=F(0), seed=1,
                              memory_bytes=256 << 20, mode="exact", policy="automatic",
                              configuration={"native_exact": {"identity": forecast(m)}})
     out = structural.run(b, context)
-    assert calls == [{"deadline": context.deadline, "route": "auto"}]
+    assert calls == [{"deadline": context.compute_deadline, "publication_deadline": context.deadline, "route": "auto"}]
+    assert context.compute_deadline < context.deadline
     assert all(r["guarantee"] == "EXACT" for r in out["answers"])
 
 

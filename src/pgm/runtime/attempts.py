@@ -19,7 +19,7 @@ import uuid
 import psutil
 
 from .. import policies
-from .deadlines import publication_reserve
+from .envelope import AttemptEnvelope, finite_time, native_forecast_fits
 
 
 def ledger_records(path, *, tolerate_partial=False):
@@ -204,10 +204,19 @@ def run_attempt(choice, request, deadline, directory, number):
     # The caller owns the return deadline. Stop the child earlier so process
     # reconciliation, output validation and terminal acceptance are charged too.
     start = time.monotonic()
-    return_reserve = publication_reserve(deadline - start)
-    work_deadline = deadline - return_reserve
     binding = choice.get("expected_binding")
     backend = choice["backend"]
+    try:
+        envelope = (AttemptEnvelope.from_packet(choice['execution_window'], deadline=deadline,
+                    now=start, structural=backend == 'structural') if 'execution_window' in choice else
+                    AttemptEnvelope.create(start, deadline, structural=backend == 'structural'))
+    except ValueError as error:
+        return None, dict(backend=backend, outcome='INVALID_PLAN', accepted=False,
+                          reason=str(error), wall_s=time.monotonic()-start,
+                          cleanup_final=dict(unresolved=[], note='invalid envelope; no process started'))
+    work_deadline = envelope.worker_return
+    return_reserve = deadline-work_deadline
+    compute_deadline = envelope.compute_deadline
     output = directory / (str(number) + "-" + backend + ".json")
     stderr = directory / (str(number) + "-" + backend + ".stderr")
     # A surrounding supervisor must still find this nested receipt after the
@@ -221,6 +230,8 @@ def run_attempt(choice, request, deadline, directory, number):
               "--epsilon", str(request.epsilon), "--delta", str(delta), "--seed", str(request.seed),
               "--memory-mib", str(request.memory_mib), "--mode", request.mode,
               "--structural-route", choice["structural_route"], "--policy", policy.NAME]
+    if compute_deadline is not None:
+        worker += ['--compute-deadline', repr(compute_deadline)]
     if choice.get("configuration"):
         worker += ["--configuration", json.dumps(choice["configuration"], sort_keys=True)]
     if request.queries is not None:
@@ -237,13 +248,34 @@ def run_attempt(choice, request, deadline, directory, number):
     record = dict({k: v for k, v in choice.items() if k != "expected_binding"}, delta=str(delta), started_s=start, allowance_s=max(0, deadline-start),
                   outcome="NOT_STARTED", peak_tree_rss_bytes=0, wall_s=0.0,
                   work_deadline_s=work_deadline, return_deadline_s=deadline,
+                  compute_deadline_s=compute_deadline, execution_window=envelope.packet(),
                   return_reserve_s=return_reserve)
     # Preparing a large query/configuration is charged too. Do not launch a
     # supervisor after that preparation has exhausted the child's work window.
-    launch = time.monotonic()
-    if launch >= work_deadline:
-        record.update(outcome="DEADLINE", accepted=False, wall_s=launch-start,
-                      hard_deadline_respected=launch <= deadline)
+    def launch_admitted(now):
+        record.update(wall_s=now-start, hard_deadline_respected=now <= deadline)
+        if now >= (compute_deadline if compute_deadline is not None else work_deadline):
+            record.update(outcome='DEADLINE', accepted=False,
+                          cleanup_final=dict(unresolved=[], note='expired before process launch'))
+            return False
+        native = (choice.get('configuration') or {}).get('native_exact')
+        if compute_deadline is not None and policy.NAME == 'automatic' and isinstance(native, dict):
+            fit = native_forecast_fits(native.get('identity'), allowance=compute_deadline-now,
+                memory_bytes=request.memory_mib << 20, rows_per_second=policy.NATIVE_ROWS_PER_SECOND)
+            scout_seconds = native.get('scout_seconds', 0)
+            scout = native.get('support_scout') is True and finite_time(scout_seconds) and scout_seconds > 0
+            dag = native.get('source_dag_fallback') is True
+            record['native_launch_admission'] = dict(identity_admitted=fit,
+                remaining_compute_s=compute_deadline-now, compute_deadline_s=compute_deadline,
+                support_scout_eligible=scout, source_dag_eligible=dag,
+                meaning='scheduling forecast; worker independently checks the model and actual remaining time')
+            if not (fit or scout or dag):
+                record.update(outcome='FORECAST', accepted=False,
+                              reason='no admitted identity or eligible pre-execution structural alternative',
+                              cleanup_final=dict(unresolved=[], note='no eligible action; no process started'))
+                return False
+        return True
+    if not launch_admitted(time.monotonic()):
         return None, record
     process = None; candidate = None
     try:
@@ -253,6 +285,8 @@ def run_attempt(choice, request, deadline, directory, number):
                "--deadline-monotonic", repr(work_deadline),
                "--mem-gib", repr(request.memory_mib / 1024), "--", *worker]
         with stderr.open("wb") as log:
+            if not launch_admitted(time.monotonic()):
+                return None, record
             process = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=log, env=env)
             while process.poll() is None:
                 rss = psutil.Process().memory_info().rss

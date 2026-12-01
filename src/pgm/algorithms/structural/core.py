@@ -195,18 +195,32 @@ def _execute_component(plan,deadline,query_variables=None):
     except stream.DeadlineExceeded as e:
         raise support.ResourceStop('DEADLINE',dict(route='stream',stats=getattr(e,'stats',None)))
 
-def solve(model, deadline=None, route='auto', query_variables=None):
+def _publication_limit(deadline, publication_deadline):
+    """Only a completed, verified top-level result may use the later limit."""
+    if publication_deadline is None:
+        return deadline
+    if (type(deadline) not in (int, float) or not math.isfinite(deadline)
+            or type(publication_deadline) not in (int, float) or not math.isfinite(publication_deadline)
+            or publication_deadline < deadline):
+        raise ValueError('publication deadline must be finite and no earlier than the compute deadline')
+    return publication_deadline
+
+
+def solve(model, deadline=None, route='auto', query_variables=None, publication_deadline=None):
+    publication_deadline = _publication_limit(deadline, publication_deadline)
     trace={'phase':'entry','completed_components':[],'component_plans':[]}
-    try:return _solve(model,deadline,route,trace,query_variables)
+    try:return _solve(model,deadline,route,trace,query_variables,publication_deadline)
     except Exception as e:
         e.stats={'core_trace':trace,'last_attempt':getattr(e,'stats',None)}
         raise
 
-def _solve(model, deadline, route, trace, query_variables=None):
+def _solve(model, deadline, route, trace, query_variables=None, publication_deadline=None):
     from pgm.algorithms.structural import dag, reduction
     t=time.monotonic()
     def check(stage):
         if deadline is not None and time.monotonic()>=deadline:raise TimeoutError(stage+' deadline')
+    def publication_check(stage):
+        if publication_deadline is not None and time.monotonic()>=publication_deadline:raise TimeoutError(stage+' deadline')
     check('entry');cards=model['cards']
     if any(type(d) is not int or d<1 for d in cards):raise ValueError('invalid cardinality')
     for f in model['factors']:
@@ -225,7 +239,7 @@ def _solve(model, deadline, route, trace, query_variables=None):
         ft=time.monotonic();trace['phase']='forest discovery and execution'
         try:
             result=forest.solve(model,deadline=deadline,independent_replay=True)
-            verify_output(result['intervals'],result['points']);check('forest publication')
+            check('forest verification');verify_output(result['intervals'],result['points']);publication_check('forest publication')
             return dict(intervals=result['intervals'],points=result['points'],stats=dict(reduction={'not_attempted':'complete forest computation'},total_s=time.monotonic()-t,root_discovery=[dict(kind='forest',wall_s=time.monotonic()-ft)],components=[dict(variables=list(range(len(cards))),route='forest',discovery=[dict(kind='forest',recognition=result['stats']['recognition'])],stats=result['stats'],certificate=result['certificate'])]),decoder=[dict(kind='identity',variable=v) for v in range(len(cards))],necessity=dict(explicit_output_fields=sum(cards),scope='Omega(K) explicit output writes; matched Theta(n) only for Theorem 4 fixed-domain/fixed-tolerance/word-input forest family',intrinsic_optimality='MATCHED_IN_THEOREM_4_SCOPE_ONLY'),status='EXACT_OR_ENCLOSED_PROTOTYPE')
         except forest.UnsupportedError as e:root_discovery.append(dict(kind='forest',declined=str(e),wall_s=time.monotonic()-ft,stats=getattr(e,'stats',None)))
         except forest.ZeroEvidence:raise ValueError('ZERO_EVIDENCE')
@@ -239,7 +253,7 @@ def _solve(model, deadline, route, trace, query_variables=None):
             root_discovery.append(dict(kind='identity_source_dag',scalar_forecast=raw_cost,wall_s=time.monotonic()-rt))
         except (ValueError,TimeoutError) as e:root_discovery.append(dict(kind='identity_source_dag',declined=str(e),wall_s=time.monotonic()-rt))
     if raw_plan is not None and route=='dag':
-        result=dag.execute_plan(raw_plan,deadline=deadline);verify_output(result['intervals'],result['points']);check('forced DAG publication')
+        result=dag.execute_plan(raw_plan,deadline=deadline);check('forced DAG verification');verify_output(result['intervals'],result['points']);publication_check('forced DAG publication')
         return dict(intervals=result['intervals'],points=result['points'],stats=dict(reduction={'not_attempted':'forced valid identity DAG'},total_s=time.monotonic()-t,root_discovery=root_discovery,components=[dict(variables=list(range(len(cards))),route='dag',discovery=root_discovery,stats=result['stats'],certificate=result['certificate'])]),decoder=[dict(kind='identity',variable=v) for v in range(len(cards))],necessity=dict(explicit_output_fields=sum(cards),intrinsic_optimality='OPEN'),status='EXACT_OR_ENCLOSED_PROTOTYPE')
     trace['phase']='reduction';reduced=reduction.reduce(model,deadline=deadline)
     trace['reduction']=reduced['stats']
@@ -289,18 +303,22 @@ def _solve(model, deadline, route, trace, query_variables=None):
             trace['completed_components'].append(dict(route=p['kind'],variables=len(old),stats=result.get('stats')))
         if reduced_queries is None:
             assert len(intervals)==len(rm['cards']) and all(len(row)==d for row,d in zip(intervals,rm['cards']))
+            check('reduced verification and lift')
             verify_output(intervals,points)
             intervals,points=reduction.lift(reduced,intervals,points)
         else:
+            check('query verification and lift')
             _verify_query_output(intervals, points, rm['cards'], reduced_queries)
             intervals,points=_lift_stream_queries(reduced, intervals, points, query_variables)
         decoder=reduced['decoder']
     if query_variables is None:
         assert len(intervals)==len(original_cards) and all(len(row)==d for row,d in zip(intervals,original_cards))
+        check('original output verification')
         verify_output(intervals,points)
     else:
+        check('original query verification')
         _verify_query_output(intervals, points, original_cards, query_variables)
-    check('publication')
+    publication_check('publication')
     stats=dict(reduction=reduced['stats'],split_s=split_s,total_s=time.monotonic()-t,components=records,root_discovery=root_discovery)
     if query_variables is not None:
         stats['query_projection'] = dict(original_variables=list(query_variables), reduced_variables=list(reduced_queries),

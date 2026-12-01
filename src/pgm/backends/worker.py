@@ -22,7 +22,8 @@ import traceback
 from ..model.uai import SourceRefused, load_bound, read_uai
 from ..validation.publication import (AdapterRefused, DETERMINISTIC_LABELS, PAC_LABELS, WALL_TOKEN, normalize_result,
                                       suppressed, write_result, empty_rows as _empty_rows)
-from .base import AdapterContext
+from .base import AdapterContext, remaining
+from ..runtime.envelope import finite_time, structural_compute_deadline
 from ..registry import backend, selectable_backends
 from ..planning.problem import QueryProblem
 from ..planning import PlanningRefused
@@ -89,8 +90,19 @@ def run(args) -> dict:
     started = time.monotonic()
     inventory, emission_inventory, binding, problem = [], [], {}, None
     timings = {}
+    compute_deadline = None
     result = {"backend": args.backend, "outcome": "REFUSED", "answers": [], "mechanism": {}}
     try:
+        compute_deadline = getattr(args, 'compute_deadline', None)
+        if not finite_time(args.deadline):
+            raise AdapterRefused('INVALID_TASK', 'worker return deadline must be finite')
+        if args.backend == 'structural':
+            if compute_deadline is None:
+                compute_deadline = structural_compute_deadline(started, args.deadline)
+            if not finite_time(compute_deadline) or compute_deadline > args.deadline:
+                raise AdapterRefused('INVALID_TASK', 'structural compute deadline must be finite and no later than worker return')
+        elif compute_deadline is not None:
+            raise AdapterRefused('INVALID_TASK', 'explicit compute deadline is supported only for structural')
         with _record_stage(timings, "source_parse_s"):
             bound = load_bound(args.input, expected_binding=args.expected_binding, memory_bytes=args.memory_bytes)
         inventory, binding = bound.inventory, bound.binding
@@ -114,7 +126,7 @@ def run(args) -> dict:
         with _record_stage(timings, "query_problem_s"):
             problem = QueryProblem.from_bound(bound, queries=queries, epsilon=args.epsilon,
                                              request_delta=request_delta, mode=args.mode, seed=args.seed,
-                                             memory_bytes=args.memory_bytes, deadline=args.deadline)
+                                             memory_bytes=args.memory_bytes, deadline=compute_deadline if compute_deadline is not None else args.deadline)
         if expected_problem is not None and expected_problem != problem.fingerprint:
             raise AdapterRefused("BINDING", "controller and worker query problems disagree")
         if problem.queries is not None:
@@ -126,8 +138,10 @@ def run(args) -> dict:
         context = AdapterContext(deadline=args.deadline, epsilon=args.epsilon, delta=args.delta, seed=args.seed,
                                  memory_bytes=args.memory_bytes, mode=args.mode, structural_route=args.structural_route,
                                  configuration=args.configuration, policy=args.policy, queries=problem.queries,
-                                 problem=problem, request_delta=request_delta)
+                                 problem=problem, request_delta=request_delta, compute_deadline=compute_deadline)
         context.remaining()
+        if compute_deadline is not None:
+            remaining(compute_deadline)
         # Existing runners print diagnostics; keep stdout available for one
         # adapter record and retain backend output in the worker's stderr log.
         with _record_stage(timings, "adapter_s"), redirect_stdout(sys.stderr):
@@ -160,10 +174,14 @@ def run(args) -> dict:
         result["mechanism"]["traceback"] = traceback.format_exc()[-3000:]
     result.update(backend=args.backend, input=str(args.input.resolve()), binding=binding,
                   epsilon=str(args.epsilon), delta=str(args.delta), seed=args.seed,
-                  memory_mib=args.memory_mib, deadline_monotonic=args.deadline, policy=getattr(args, "policy", None),
+                  memory_mib=args.memory_mib, deadline_monotonic=args.deadline if finite_time(args.deadline) else None, policy=getattr(args, "policy", None),
+                  compute_deadline_monotonic=compute_deadline if finite_time(compute_deadline) else None,
                   configuration=getattr(args, "configuration", None), runtime_timings=timings)
     result["query_problem"] = problem.compact_record() if problem is not None else None
-    return write_result(args.output, result, emission_inventory, args.deadline, started)
+    # Malformed direct callers have no usable future return bound. They can
+    # stage only a refusal under the entry timestamp, never a NaN/Infinity field.
+    return write_result(args.output, result, emission_inventory,
+                        args.deadline if finite_time(args.deadline) else started, started)
 
 
 def main(argv=None):
@@ -172,6 +190,8 @@ def main(argv=None):
     ap.add_argument("--input", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--deadline", type=float, required=True)
+    ap.add_argument('--compute-deadline', type=float, default=None,
+                    help='frozen structural compute cutoff; --deadline still owns worker publication')
     ap.add_argument("--epsilon", type=F, default=F(1, 200))
     ap.add_argument("--delta", type=F, default=F(1, 10**6))
     ap.add_argument("--seed", type=int, default=1)

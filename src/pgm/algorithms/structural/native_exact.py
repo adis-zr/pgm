@@ -16,7 +16,7 @@ from ...planning.features import PlanningRefused, forecast_model, refine_native_
 from . import cex_executor, core, reduction
 
 
-VERSION = "admitted-native-contraction-query-4"
+VERSION = "admitted-native-contraction-query-5"
 NATIVE_ROWS_PER_SECOND = 20_000_000
 NO_ADMITTED_NATIVE_PLAN = "NO_ADMITTED_NATIVE_PLAN"
 
@@ -94,8 +94,9 @@ def _verify_rows(intervals, points):
     core.verify_output([i for i, _ in present], [p for _, p in present])
 
 
-def solve(model, *, deadline, cap_bytes, configuration, query_variables=None):
+def solve(model, *, deadline, cap_bytes, configuration, query_variables=None, publication_deadline=None):
     """Return a core-style result or a typed refusal with an inspectable trace."""
+    publication_deadline = core._publication_limit(deadline, publication_deadline)
     started = time.monotonic()
     _poll(deadline, "native exact entry")
     if not isinstance(configuration, dict):
@@ -136,9 +137,10 @@ def solve(model, *, deadline, cap_bytes, configuration, query_variables=None):
                             stats={"native_exact": trace, "total_s": time.monotonic()-started})
             rm = proposed["model"]
             if not rm["cards"]:
+                _poll(deadline, 'fixed support proof entry')
                 intervals, points = _query_lift(proposed, [], [], query_variables)
                 _verify_rows(intervals, points)
-                _poll(deadline, "fixed support publication")
+                _poll(publication_deadline, "fixed support publication")
                 trace["selected"] = "support_reduction_exact"
                 info.update(status="FIXED", actual_s=time.monotonic()-scout_started)
                 return dict(status="EXACT_OR_ENCLOSED_PROTOTYPE", intervals=intervals, points=points,
@@ -219,10 +221,11 @@ def solve(model, *, deadline, cap_bytes, configuration, query_variables=None):
     if result.get("status") == "ZERO_EVIDENCE":
         return dict(result, stats={"native_exact": trace, "executor": result.get("stats"), "total_s": time.monotonic()-started})
     intervals, points = result["intervals"], result["points"]
+    _poll(deadline, 'native exact final proof entry')
     if reduced is not None:
         intervals, points = _query_lift(reduced, intervals, points, query_variables)
     _verify_rows(intervals, points)
-    _poll(deadline, "native exact publication")
+    _poll(publication_deadline, "native exact publication")
     component = dict(route="support", stats=result.get("stats"), certificate=result.get("certificate"),
                      discovery=[dict(kind="admitted_native_order", physical_forecast=selected_forecast)])
     return dict(status=result["status"], intervals=intervals, points=points, certificate=result.get("certificate"),
@@ -231,7 +234,7 @@ def solve(model, *, deadline, cap_bytes, configuration, query_variables=None):
                 stats={"native_exact": trace, "components": [component], "total_s": time.monotonic()-started})
 
 
-def source_dag_fallback(model, *, deadline, cap_bytes, epsilon, native_result):
+def source_dag_fallback(model, *, deadline, cap_bytes, epsilon, native_result, publication_deadline=None):
     """A bounded source-DAG alternative, only after native admission declined.
 
     No reduced graph, physical native rate, or comparison of unlike scalar
@@ -240,6 +243,7 @@ def source_dag_fallback(model, *, deadline, cap_bytes, epsilon, native_result):
     on the original model.  Process-tree supervision remains the memory bound.
     """
     from . import dag
+    publication_deadline = core._publication_limit(deadline, publication_deadline)
     if (native_result.get("status") != NO_ADMITTED_NATIVE_PLAN
             or native_result.get("stats", {}).get("native_exact", {}).get("executor_started") is not False):
         raise ValueError("source DAG fallback requires a pre-execution native admission refusal")
@@ -266,12 +270,13 @@ def source_dag_fallback(model, *, deadline, cap_bytes, epsilon, native_result):
         # First assert certificate geometry independently of the caller's
         # tolerance.  A valid enclosure may still be too wide for this request;
         # that is a typed accuracy refusal, not a malformed-certificate claim.
+        _poll(deadline, 'source DAG fallback proof entry')
         core.verify_output(result["intervals"], result["points"], epsilon=1)
         for bounds, points in zip(result["intervals"], result["points"]):
             _poll(deadline, "source DAG fallback accuracy admission")
             if any(max(point-lo, hi-point) > epsilon for (lo, hi), point in zip(bounds, points)):
                 raise PlanningRefused("WIDTH", "source DAG enclosure exceeds requested epsilon")
-        _poll(deadline, "source DAG fallback publication")
+        _poll(publication_deadline, "source DAG fallback publication")
     except (dag.Unsupported, PlanningRefused, TimeoutError, MemoryError) as exc:
         kind = getattr(exc, "kind", "MEMORY" if isinstance(exc, MemoryError) else "DEADLINE" if isinstance(exc, TimeoutError) else "REPRESENTATION")
         trace.update(status="REFUSED", kind=kind, reason=str(exc)[:240], actual_s=time.monotonic()-started)

@@ -32,7 +32,8 @@ def bound(model):
 
 
 def context(fallback=True):
-    return AdapterContext(deadline=time.monotonic()+10, epsilon=F(1, 200), delta=F(0), request_delta=F(1, 10**6), seed=1,
+    deadline = time.monotonic()+10
+    return AdapterContext(deadline=deadline, compute_deadline=deadline-.15, epsilon=F(1, 200), delta=F(0), request_delta=F(1, 10**6), seed=1,
         memory_bytes=256 << 20, mode="auto", policy="automatic", structural_route="support",
         configuration={"native_exact": {"identity": None, "source_dag_fallback": fallback}})
 
@@ -60,8 +61,8 @@ def test_source_dag_is_bound_to_original_model_and_reports_normalization(monkeyp
     monkeypatch.setattr(dag, "execute_plan", execute)
     out = structural.run(b, ctx)
     assert calls[0][1] is m
-    assert calls[0][2]["deadline"] <= ctx.deadline
-    assert calls[1][2]["deadline"] == ctx.deadline
+    assert calls[0][2]["deadline"] <= ctx.compute_deadline < ctx.deadline
+    assert calls[1][2]["deadline"] == ctx.compute_deadline
     assert out["mechanism"]["structural_route"] == "source_dag_fallback"
     info = out["mechanism"]["stats"]["source_dag_fallback"]
     assert info["exact_original_model"] is not normalization_error

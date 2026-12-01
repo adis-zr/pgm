@@ -26,6 +26,7 @@ class AdapterContext:
     queries: tuple[tuple[int, int], ...] | None = None  # original coordinates; None means the full nonobserved inventory
     problem: QueryProblem | None = None  # independently reconstructed by the worker
     request_delta: F | None = None  # total request allowance, distinct from this attempt's share
+    compute_deadline: float | None = None  # structural numerical boundary; deadline still owns worker return
 
     def remaining(self) -> float:
         return remaining(self.deadline)
@@ -41,7 +42,8 @@ class AdapterContext:
         if self.problem is None:
             return QueryProblem.from_bound(bound, queries=self.queries, epsilon=self.epsilon,
                                            request_delta=total_delta, mode=self.mode, seed=self.seed,
-                                           memory_bytes=self.memory_bytes, deadline=self.deadline)
+                                           memory_bytes=self.memory_bytes,
+                                           deadline=self.compute_deadline if self.compute_deadline is not None else self.deadline)
         problem = self.problem
         if (not isinstance(problem, QueryProblem) or dict(problem.binding) != bound.binding
                 or problem.queries != self.queries or problem.epsilon != self.epsilon

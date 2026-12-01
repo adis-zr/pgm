@@ -12,9 +12,10 @@ are unchanged. No task identity or prior result participates in dispatch.
 from __future__ import annotations
 
 from . import experimental
+from ..runtime.envelope import native_forecast_fits, structural_compute_allowance
 
 NAME = "automatic"
-VERSION = "structural-portfolio-8"
+VERSION = "structural-portfolio-9"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -41,10 +42,9 @@ def _incumbent_first(meta, request, remaining):
 
 def _admitted_identity(meta, request, allowance):
     forecast = meta.get("native_forecast") or {}
-    work, memory = forecast.get("sum_product"), forecast.get("native_bytes_estimate")
-    if (work is None or memory is None or forecast.get("order") is None
-            or work > NATIVE_ROWS_PER_SECOND * allowance
-            or memory > request.memory_mib * (1 << 20)):
+    if not native_forecast_fits(forecast, allowance=structural_compute_allowance(allowance),
+                                memory_bytes=request.memory_mib * (1 << 20),
+                                rows_per_second=NATIVE_ROWS_PER_SECOND):
         return None
     return dict(forecast)
 
@@ -104,7 +104,7 @@ def record():
                   query_adaptation="global forward normalization retained; reverse ancestor closure and recovery target requested variables; confidence allocation fixed before observations; no implicit contract relaxation",
                   query_cost="native units ceil((full forward volume + selected reverse volume)/2); unchanged full memory estimate; scheduling forecast only",
                   stream_query_cost="legacy component units rescaled by retained/full native add+mul count; source preparation and global normalization retained, rate unchanged; full workspace plus mask/counters admitted; no runtime guarantee",
-                  exact_contraction_admission="explicit native order admitted against its actual attempt allowance and memory forecast; deterministic rounding enclosures, not a strict exact label",
+                  exact_contraction_admission="preliminary native price uses net structural compute allowance; frozen compute deadline readmitted at launch and execution; unchanged work rate excludes startup and return costs",
                   native_order_refinement="bounded weighted-min-fill competition after admission; same physical native work/memory units; incumbent retained on optional refusal",
                   source_dag_fallback="original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",
                   support_scout=dict(max_seconds=SUPPORT_SCOUT_SECONDS,

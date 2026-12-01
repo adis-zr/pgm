@@ -67,7 +67,10 @@ def test_existing_early_routes_keep_their_order_and_allowances(cardinality, arit
 
 
 def test_work_and_memory_boundaries_use_the_actual_attempt_allowance():
-    meta = metadata(work=automatic.NATIVE_ROWS_PER_SECOND * 10 / 4, memory=256 << 20)
+    # The compiled-native price owns structural computation, after parent and
+    # worker return allowances; the forecast uses integer physical work units.
+    net = automatic.structural_compute_allowance(10 / 4)
+    meta = metadata(work=int(automatic.NATIVE_ROWS_PER_SECOND * net), memory=256 << 20)
     first = automatic.candidates(meta, request(), 10)[0]
     assert first["backend"] == "structural" and first["allowance_fraction"] == 0.25
     assert first["configuration"]["native_exact"]["identity"] == meta["native_forecast"]
