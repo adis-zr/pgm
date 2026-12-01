@@ -92,7 +92,7 @@ def read_model(path):
         for _ in range(nf):
             arity = int(next(tokens))
             if arity < 0: raise ValueError('Negative scope arity')
-            scopes.append(tuple(int(next(tokens)) for _ in range(arity)))
+            scopes.append(tuple([int(next(tokens)) for _ in range(arity)]))
         factors = []
         for scope in scopes:
             if len(set(scope)) != len(scope) or any(v < 0 or v >= n for v in scope):
