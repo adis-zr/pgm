@@ -89,7 +89,7 @@ def test_existing_evidence_is_not_replaced_and_new_source_is_rolled_back(tmp_pat
 @pytest.mark.parametrize('mutation', [
     'core_pair', 'ternary', 'chain_pair', 'boundary_pair', 'unary',
     'wrong_chain_axis', 'duplicate_scope', 'missing_factor', 'zero',
-    'domain', 'evidence', 'trailing_source', 'truncated_source',
+    'domain', 'evidence', 'trailing_source', 'truncated_source', 'truncated_scope',
 ])
 def test_source_identity_faults_are_rejected_before_any_chain_dp(tmp_path, monkeypatch, mutation):
     path = tmp_path/'bad.uai'
@@ -119,6 +119,8 @@ def test_source_identity_faults_are_rejected_before_any_chain_dp(tmp_path, monke
         path.write_text(path.read_text() + '7\n')
     elif mutation == 'truncated_source':
         path.write_text(' '.join(path.read_text().split()[:-1]))
+    elif mutation == 'truncated_scope':
+        path.write_text(' '.join(path.read_text().split()[:len(cards)+4]))
     monkeypatch.setattr(oracle, '_chain_mass_and_numerators',
                         lambda *args: pytest.fail('unverified source reached chain DP'))
     with pytest.raises(ValueError):

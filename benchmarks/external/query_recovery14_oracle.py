@@ -89,6 +89,15 @@ def _text(path: Path, byte_cap: int) -> str:
         raise ValueError('oracle input is not ASCII UAI') from error
 
 
+def _required_token(tokens):
+    # Convert exhaustion before a generator expression can wrap StopIteration
+    # in RuntimeError (PEP 479). Truncated scopes and tables are typed refusals.
+    try:
+        return next(tokens)
+    except StopIteration as error:
+        raise ValueError('truncated UAI or evidence input') from error
+
+
 def _read_model(path: Path) -> dict:
     """Independent bounded UAI parse; values retain their exact rational meaning."""
     tokens = iter(_text(path, _SOURCE_BYTE_CAP).split())
@@ -110,7 +119,7 @@ def _read_model(path: Path) -> dict:
             arity = int(next(tokens))
             if arity not in (1, 2, 3):
                 raise ValueError('the frozen factor arity differs')
-            scope = tuple(int(next(tokens)) for _ in range(arity))
+            scope = tuple(int(_required_token(tokens)) for _ in range(arity))
             if len(set(scope)) != arity or any(v < 0 or v >= n for v in scope):
                 raise ValueError('invalid factor scope')
             scopes.append(scope)
@@ -119,7 +128,7 @@ def _read_model(path: Path) -> dict:
             count = int(next(tokens))
             if count != prod(cards[v] for v in scope):
                 raise ValueError('factor table size differs from its scope')
-            values = tuple(Fraction(next(tokens)) for _ in range(count))
+            values = tuple(Fraction(_required_token(tokens)) for _ in range(count))
             if any(value <= 0 for value in values):
                 raise ValueError('the frozen source must be strictly positive')
             factors.append((scope, values))

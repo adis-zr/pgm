@@ -7,7 +7,11 @@ This experiment compares two explicitly supplied, clean committed sources.
 all `src/pgm/` files and `pyproject.toml` except the declared integrated recovery,
 recovery plan/work, and block adapter files. The integrated engine and block
 adapter must actually differ. Exact changed paths and both hashes are frozen;
-all source bytes are independently authenticated from Git during replay.
+all source bytes are independently authenticated from Git during replay. Both
+commits descend from frozen round13 f734. The legacy source may be a reviewed
+reverse-wiring patch on the final production base; it need not be an ancestor
+of the adaptive commit. Runtime, spectral, closure and retirement changes must
+remain identical between the two arms.
 These role names do not identify the historical main/round13 baseline here.
 
 ## Frozen source and query inventory
