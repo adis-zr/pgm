@@ -377,9 +377,14 @@ def test_skipped_consumers_release_messages_but_never_inputs_or_scalar_roots(mon
     model = dict(cards=[2]*7, evidence={}, factors=[dict(scope=sc, values=list(map(F, [1, 2, 3, 5]))) for sc in scopes])
     old, new = tape(model), tape(model); inputs = [ft_bits(f) for f in new.inputs]
     expected = frozen_backward(old, model['cards'], math.inf)
+    assert all(isinstance(output.M, np.ndarray) for _, _, output in new.fwd if output.scope)
+    assert all(isinstance(value.M, np.ndarray) for value in new.inputs)
     message_refs = [weakref.ref(output.M) for _, _, output in new.fwd if output.scope]
     input_refs = [weakref.ref(value.M) for value in new.inputs]
-    root_refs = [weakref.ref(value.M) for value in new.scalars]
+    # A scalar reduction may store numpy.float64, which is not weak-referenceable.
+    # Roots must remain owned by the tape; compare their identity and exact bits.
+    roots = [(value, value.M, ft_bits(value)) for value in new.scalars]
+    assert message_refs and input_refs and roots
     plans = []; compile_demand = M.compile_demand
     def capture(*args, **kwargs):
         plan = compile_demand(*args, **kwargs); plans.append(plan); return plan
@@ -397,7 +402,11 @@ def test_skipped_consumers_release_messages_but_never_inputs_or_scalar_roots(mon
     gc.collect()
     assert len(plans) == 1, 'the occurrence plan stays strongly held during the lifetime check'
     assert all(ref() is None for ref in message_refs), 'identity metadata must not retain released buffers'
-    assert all(ref() is not None for ref in input_refs+root_refs)
+    assert all(ref() is not None for ref in input_refs)
+    assert len(new.scalars) == len(roots)
+    for root, (owned, payload, bits) in zip(new.scalars, roots):
+        assert root is owned and root.M is payload
+        assert ft_bits(root) == bits
 
 
 def test_optional_compiler_memory_refusal_happens_before_any_forward_release(monkeypatch):

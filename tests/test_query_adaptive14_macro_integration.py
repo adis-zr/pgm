@@ -88,9 +88,23 @@ def run(monkeypatch, queries, *, source=None, crosscheck_failure=None, pac=False
             compute_deadline=109., return_deadline=110., crosscheck=True,
             support_closure=False, evidence_expansion=False, layered_contraction=False,
             ancestral_response=False)
-    # The unchanged direct zero-evidence path retains the legacy mb_logU=-inf
-    # sentinel. New demand diagnostics and every nonzero result stay strict JSON.
-    if result['outcome'] != 'ZERO_EVIDENCE': json.dumps(result, default=str, allow_nan=False)
+    # New demand diagnostics always remain strict, including failed exact routes.
+    json.dumps(result['mechanism'].get('macro_adjoint', {}), allow_nan=False)
+    if pac and crosscheck_failure == 'stop':
+        # The controlled sampler raises before returning its first batch. The
+        # unchanged stream loop therefore retains the legacy maxlogX=-inf
+        # sentinel (also exercised below with the frozen backward reference).
+        mechanism = result['mechanism']
+        assert mechanism['route'] == 'pac' and mechanism['draws'] == 0
+        assert mechanism['sum_X'] == mechanism['sum_X2'] == mechanism['max_X'] == 0
+        assert mechanism['abandoned_batches'] == 1 and mechanism['cert_evals'] == 0
+        assert result['published'] == 0 and result['positive_mass_witness'] is False
+        assert mechanism['max_log2_X_observed'] == -math.inf
+        json_view = dict(result, mechanism=dict(mechanism, max_log2_X_observed=None))
+        json.dumps(json_view, default=str, allow_nan=False)
+    # The unchanged direct zero-evidence path separately retains mb_logU=-inf.
+    elif result['outcome'] != 'ZERO_EVIDENCE':
+        json.dumps(result, default=str, allow_nan=False)
     return dict(result=result, native=calls, constructors=constructors, sampler=sampler_entries,
                 samples=sample_calls, reverse=reverse_calls, source=source, contract=contract)
 
@@ -184,7 +198,12 @@ def test_independent_native_crosscheck_must_cover_every_would_be_published_separ
 
 
 def test_failed_exact_crosscheck_rebuilds_real_forward_values_before_pac_sampler(monkeypatch):
+    reference = run(monkeypatch, ((0, 0),), crosscheck_failure='stop', pac=True, reference=True)
     actual = run(monkeypatch, ((0, 0),), crosscheck_failure='stop', pac=True)
+    for result in (reference['result'], actual['result']):
+        assert result['outcome'] == 'DEADLINE_PARTIAL'
+        assert result['mechanism']['max_log2_X_observed'] == -math.inf
+    assert actual['result']['answers'] == reference['result']['answers']
     assert actual['result']['mechanism']['mb_rebuilt_for_pac'] is True
     assert len(actual['constructors']) == 2
     (first, first_values), (second, second_values) = actual['constructors']

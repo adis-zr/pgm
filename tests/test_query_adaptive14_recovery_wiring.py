@@ -177,10 +177,27 @@ def test_real_default_selects_query_work_and_keeps_full_global_stream(monkeypatc
                 for j, coordinate in enumerate(columns):
                     assert abs(F(float(batch['f'][row, j])) - exact[int(boundary[row])][coordinate]) <= F(construction['response_error_bound'])
     else:
-        assert decision['legacy_score'] == 14 and decision['shared_score'] == 402
+        # The source-bound shared minimum settles this last-target choice.
+        # No exact shared forecast or kernel is needed; absence is not zero.
+        comparison = records[0]['comparison']
+        lower = comparison['shared_lower_bound']
+        assert decision['legacy_score'] == comparison['legacy']['declared_primary_cost'] == 14
+        assert decision['shared_score'] is None and comparison['shared'] is None
+        assert decision['shared_score_lower_bound'] == lower['declared_primary_lower_bound'] == 64
+        assert lower['schema'] == 'shared-recovery-lower-bound-1' and lower['kind'] == 'LOWER_BOUND'
+        assert lower['input_fingerprint'] == comparison['legacy_lower_bound']['input_fingerprint']
+        assert lower['demand_fingerprint'] == records[0]['demand_fingerprint']
+        assert lower['boundary_rows'] == 2
+        assert comparison['legacy_lower_bound']['guaranteed_replay_eliminations'] == 0
+        assert comparison['exact_legacy_inspection'] == 'COMPLETED'
+        assert comparison['exact_shared_inspection'] == 'SKIPPED_INCUMBENT_BOUND'
+        assert records[0]['status'] == 'INCUMBENT' and decision['proposed'] == R.ALIGNED
         assert new['replays'] == old['replays'] == [18]
         assert not new['responses'] and m['conditional_dense_blocks'] == 0
-        assert records[0]['incumbent_completed']
+        assert records[0]['incumbent_completed'] is True
+        assert records[0]['incumbent_completed_targets'] == m['interior_queries_recovered'] == 1
+        assert records[0]['incumbent_query_work'] == m['query_work'] == 0
+        assert m['dense_blocks'] == 1 and m['interior_query_cols'] == 2
         for a, b in zip(new['batches'], old['batches']): bits(a['f'], b['f'])
 
 
