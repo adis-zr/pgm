@@ -620,6 +620,7 @@ def attempt_conditional(*, numerical_base, previous_rho, epsilon, outer_deadline
         raise RecoveryRefused("MEMORY", "optional recovery diagnostic does not fit retained allowance")
     kwargs["retained_byte_cap"] -= record_bytes
     kwargs["bound_first"] = True
+    kwargs["automatic_policy_only"] = True
     owner = RV.Owner(budget, "adaptive recovery diagnostic")
     record = dict(policy=HEURISTIC, executed=None, status="INCUMBENT",
                   diagnostic_retained_bytes=record_bytes,
@@ -697,13 +698,15 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                      source_binding, query_fingerprint, reduction_fingerprint,
                      budget, deadline, retained_byte_cap, max_response_error,
                      plan_byte_cap=1 << 20, output_columns=None, execution_deadline=None,
-                     output_target_order=None, bound_first=False):
+                     output_target_order=None, bound_first=False, automatic_policy_only=False):
     """Prepare bound alternatives under an existing caller-owned memory budget.
 
     The caller supplies checked exact-reduction/source identities and existing
     FT/trace inputs; this function binds them, not re-proves the upstream exact
     reduction. All borrowed source arrays remain charged to their original
     owner. New source copies, metadata and the optional tape are charged here.
+    The automatic-only mode may stop after a fully bound incomparable policy
+    decision; it does not promise either explicitly materializable alternative.
     """
     clock = _Clock(deadline)
     execution_deadline = deadline if execution_deadline is None else execution_deadline
@@ -716,6 +719,8 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
         raise RecoveryRefused("INVALID_PLAN", "invalid recovery memory/error admission")
     if type(bound_first) is not bool:
         raise RecoveryRefused("INVALID_PLAN", "bound-first pricing flag must be Boolean")
+    if type(automatic_policy_only) is not bool or (automatic_policy_only and not bound_first):
+        raise RecoveryRefused("INVALID_PLAN", "automatic policy-only preparation requires Boolean bound-first mode")
     if not _hash_name(query_fingerprint) or not _hash_name(reduction_fingerprint):
         raise RecoveryRefused("BINDING", "query and exact-reduction fingerprints are required")
     if any(not isinstance(values, (tuple, list)) for values in (factors, order, cards, trace_ft)):
@@ -877,6 +882,16 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                 # above. The shape check there also fixes its complete volume.
                 # Reuse that exact input property, never sample support.
                 comparison["strictly_positive_inputs"] = positive
+                # The fixed automatic selector cannot choose conditional work
+                # when positive-path counts are unavailable. Full hash, demand
+                # and provenance checks above still precede this decision.
+                # Explicit/private preparation retains both alternatives.
+                policy_incomparable = automatic_policy_only and not positive
+                if policy_incomparable:
+                    comparison.update(operation_counts_admissible=False,
+                        exact_legacy_inspection="SKIPPED_POLICY_INCOMPARABLE",
+                        exact_shared_inspection="SKIPPED_POLICY_INCOMPARABLE",
+                        reason="automatic policy retains incumbent without positive-path counts")
                 if bound_first:
                     if positive:
                         try:
@@ -944,7 +959,7 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                                       + 32768 + 2048 * (len(factors) + len(order) + len(columns)))
                 shared_token = None
                 shared_failed = False
-                if not incumbent_settled:
+                if not incumbent_settled and not policy_incomparable:
                     try:
                         shared_token = txn.reserve(shared_reservation, "recovery shared source copies and program construction")
                         shared = I.SharedBlock(block, factors, order, cards,
@@ -990,7 +1005,7 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                 if shared_failed and shared_token is not None:
                     txn.release(shared_token)
                     shared_token = None
-                if bound_first:
+                if bound_first and not policy_incomparable:
                     # Both records describe the same four-category heuristic.
                     # The incumbent record here is only a certified minimum.
                     settled = (positive and lower_bound is not None and shared is not None
