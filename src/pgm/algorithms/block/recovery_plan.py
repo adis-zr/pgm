@@ -1,15 +1,17 @@
-"""Optional, bound recovery lowerings; not wired into integrated.solve.
+"""Bound recovery lowerings and a declared partial scheduling heuristic.
 
 The existing sampler, weights, normalizer, risk family and publication are not
 called or changed here. Artifacts have explicit normalization semantics. A
-structural comparison with missing cost categories cannot select a new default;
-an admitted experimental lowering may still be executed for qualification.
+structural comparison retains its missing cost categories. The separately
+named common-core heuristic is neither an elapsed-time estimate nor a claim
+of whole-work dominance; all resource and numerical admission stays explicit.
 """
 from dataclasses import dataclass
 from fractions import Fraction as F
 import hashlib
 import json
 import math
+import sys
 
 import numpy as np
 
@@ -22,7 +24,8 @@ from pgm.algorithms.quotient import reservation as RV
 ALIGNED = "aligned_numerator_table"
 CONDITIONAL = "conditional_response_table"
 NONE = "no_interior_recovery"
-SCHEMA = "pgm.recovery-demand/1"
+SCHEMA = "pgm.recovery-demand/2"
+HEURISTIC = "recovery-common-core-1"
 
 
 class RecoveryRefused(Exception):
@@ -60,8 +63,10 @@ def _json_hash(value):
 
 def _ft_hash(ft, clock, cards):
     clock.poll("recovery table binding")
-    if not isinstance(ft.M, np.ndarray) or ft.M.dtype != np.dtype("float64") or not ft.M.flags.c_contiguous:
-        raise RecoveryRefused("BINDING", "recovery requires contiguous binary64 input tables")
+    if not isinstance(ft.M, np.ndarray) or ft.M.dtype != np.dtype("float64"):
+        raise RecoveryRefused("BINDING", "recovery requires binary64 input tables")
+    if not ft.M.flags.c_contiguous:
+        raise RecoveryRefused("UNSUPPORTED", "optional recovery binding requires contiguous input tables")
     if (any(type(v) is not int or not 0 <= v < len(cards) for v in ft.scope)
             or tuple(sorted(set(ft.scope))) != tuple(ft.scope)
             or ft.M.shape != tuple(cards[v] for v in ft.scope)
@@ -120,6 +125,7 @@ class RecoveryDemand:
     order: tuple
     targets: tuple
     columns: tuple
+    kernel_columns: tuple
     input_fingerprint: str
     fingerprint: str
     boundary_rows: int
@@ -203,7 +209,7 @@ class RecoveryPlan:
         if selected == CONDITIONAL:
             program = self.shared.program
             if (program is None or program.fingerprint != self.comparison.get("shared_program_fingerprint")
-                    or tuple(self.shared.cols) != demand.columns or tuple(self.shared.bvars) != demand.boundary
+                    or tuple(self.shared.cols) != demand.kernel_columns or tuple(self.shared.bvars) != demand.boundary
                     or tuple(self.shared.order) != demand.order or tuple(self.shared.cards) != demand.cards):
                 raise RecoveryRefused("BINDING", "shared execution program no longer matches the bound demand")
         rows, columns = demand.boundary_rows, len(demand.columns)
@@ -226,6 +232,8 @@ class RecoveryPlan:
                     rhos = []
                 elif selected == CONDITIONAL:
                     sb = self.shared
+                    kernel_index = {coordinate: j for j, coordinate in enumerate(demand.kernel_columns)}
+                    kernel_positions = tuple(kernel_index[coordinate] for coordinate in demand.columns)
                     response_error = 2 * sb.rho_f + self.block.rho + 4 * I.UF
                     if response_error > self.max_response_error:
                         raise RecoveryRefused("ARITHMETIC", "shared response widening exceeds the declared allowance")
@@ -264,7 +272,12 @@ class RecoveryPlan:
                             raise RecoveryRefused("EXECUTION", "completed operations disagree with the bound shared tape")
                         for key in totals:
                             totals[key] += counts[key]
-                        data[start:stop] = values
+                        # The certificate keeps the incumbent target/state
+                        # order, which can differ from the reverse tape order.
+                        # Column copies do no arithmetic and make no second
+                        # complete boundary table.
+                        for destination, source in enumerate(kernel_positions):
+                            data[start:stop, destination] = values[:, source]
                         record["completed_boundary_rows"] += stop - start
                         record["completed_chunks"] += 1
                         record["table_entries_written"] += (stop - start) * columns
@@ -285,7 +298,8 @@ class RecoveryPlan:
                     scratch = txn.reserve(65536 + replay_bytes + 1024 * (len(demand.order) + columns),
                                           "recovery legacy replay workspace")
                     data = np.empty((rows, columns), dtype=np.float64)
-                    rhos = []
+                    rhos = [F(0)] * columns
+                    output_positions = {coordinate: j for j, coordinate in enumerate(demand.columns)}
                     stats = {"query_work": 0}
                     completed = 0
                     for x in demand.targets:
@@ -301,8 +315,9 @@ class RecoveryPlan:
                             if (not np.all(np.isfinite(col)) or
                                     (positive.size and float(positive.min()) < math.ldexp(1.0, -1000))):
                                 raise RecoveryRefused("ARITHMETIC", "legacy alignment leaves the admitted normal range")
-                            data[:, completed] = col
-                            rhos.append(response.rho)
+                            destination = output_positions[x, state]
+                            data[:, destination] = col
+                            rhos[destination] = response.rho
                             completed += 1
                             record["table_entries_written"] += rows
                         response = col = positive = None
@@ -336,10 +351,266 @@ class RecoveryPlan:
         self.close()
 
 
+def common_core_decision(plan):
+    """Prospective unit weights on four categories, with every omission kept.
+
+    This only proposes a representation. The complete materialization's
+    memory, error and deadline guards must still succeed before adoption.
+    ``automatic`` on materialize retains its older incumbent-only meaning;
+    integrated.solve applies this named policy explicitly.
+    """
+    record = dict(name=HEURISTIC, kind="partial logical scalar-operation heuristic",
+                  weights={name: 1 for name in W.PRIMARY_CATEGORIES},
+                  complete_model=False, elapsed_time_guarantee=False,
+                  componentwise_dominance_claim=False, legacy_score=None,
+                  shared_score=None, proposed=ALIGNED,
+                  missing_costs=list(W.LIMITS))
+    comparison = plan.comparison
+    if not plan.demand.targets:
+        record.update(proposed=NONE, reason="no interior response demand")
+    elif not comparison.get("operation_counts_admissible"):
+        record["reason"] = "exact positive-path operation counts unavailable"
+    elif plan.shared is None or comparison.get("legacy") is None or comparison.get("shared") is None:
+        record["reason"] = "both bound physical-work records are required"
+    else:
+        scores = []
+        for name in ("legacy", "shared"):
+            counts = comparison[name]["primary_counts"]
+            if set(counts) != set(W.PRIMARY_CATEGORIES) or any(type(v) is not int or v < 0 for v in counts.values()):
+                raise RecoveryRefused("BINDING", "invalid bound common-core operation counts")
+            score = sum(counts.values())
+            record[name + "_score"] = score
+            scores.append(score)
+        if scores[1] < scores[0]:
+            record.update(proposed=CONDITIONAL, reason="strictly smaller declared common-core score")
+        else:
+            record["reason"] = "incumbent score is no larger"
+    return record
+
+
+def check_query_contract(problem, model, binding, requested_queries, epsilon, seed):
+    """Consume the adapter's shared contract; never create a new query identity."""
+    from pgm.planning.problem import QueryProblem
+    queries = None if requested_queries is None else tuple(map(tuple, requested_queries))
+    if (not isinstance(problem, QueryProblem) or dict(problem.binding) != binding
+            or problem.cards != tuple(model["cards"])
+            or problem.evidence != tuple(sorted(model.get("evidence", {}).items()))
+            or problem.scopes != tuple(tuple(f["scope"]) for f in model["factors"])
+            or problem.queries != queries or problem.epsilon != epsilon or problem.seed != seed):
+        raise RecoveryRefused("BINDING", "block recovery disagrees with the shared query problem")
+
+
+def reduction_fingerprint(cards, closure, source_binding, deadline):
+    """Bind the checked decoder without copying its complete mapping inventory.
+
+    Numerical factor/trace payloads and provenance are bound independently by
+    each demand. The upstream exact closure remains the proof of reduction.
+    """
+    clock = _Clock(deadline)
+    digest = hashlib.sha256()
+    def item(value):
+        clock.poll("recovery exact-reduction binding")
+        digest.update(repr(value).encode("ascii")); digest.update(b"\n")
+    item(_binding(source_binding))
+    for card in cards:
+        item(card)
+    item("identity" if closure is None else "exact support closure")
+    if closure is not None:
+        item(str(closure["scalar"]))
+        for original, (representative, mapping) in sorted(closure["decoders"].items()):
+            item((original, representative))
+            for state, value in mapping.items():
+                item((state, value))
+        for representative, reduced in sorted(closure["rid"].items()):
+            item((representative, reduced, tuple(closure["rep_states"][representative])))
+    return digest.hexdigest()
+
+
+def construction_live_bytes(*, source_models, integer_factors, integer_trace,
+                            float_cache, forward, deadline, scalars=()):
+    """Conservative still-live payload inventory, before sampler release.
+
+    The caller adds its process/container allowance and previous recovery
+    owners, then intersects this estimate with fresh RSS headroom. Integer
+    trace messages and large rational limbs are included; a post-forward-
+    release PAC estimate is not sufficient at this construction boundary.
+    """
+    clock = _Clock(deadline)
+    source = integers = floats = messages = 0
+    for model in source_models:
+        clock.poll("recovery source memory inventory")
+        source += 4096 + 128 * len(model["cards"])
+        for factor in model["factors"]:
+            clock.poll("recovery source factor memory")
+            source += 512 + 128 * len(factor["scope"]) + 16 * len(factor["values"])
+            for index, value in enumerate(factor["values"]):
+                if index % 1024 == 0:
+                    clock.poll("recovery rational limb inventory")
+                source += sys.getsizeof(value) + sys.getsizeof(value.numerator) + sys.getsizeof(value.denominator)
+    seen = set()
+    def integer(factor):
+        nonlocal integers
+        clock.poll("recovery retained integer trace inventory")
+        if id(factor) in seen:
+            return
+        seen.add(id(factor))
+        limb_bytes = (sys.getsizeof(0) + sys.int_info.sizeof_digit *
+                      ((factor.bits + sys.int_info.bits_per_digit - 1) // sys.int_info.bits_per_digit))
+        integers += (sys.getsizeof(factor.arr) + factor.arr.nbytes + factor.arr.size * limb_bytes
+                     + 1024 + 128 * (len(factor.scope) + len(factor.interior) + len(factor.facs)))
+    for factor in integer_factors:
+        integer(factor)
+    for _, snapshot in integer_trace:
+        integers += 64 + 16 * len(snapshot)
+        for factor in snapshot:
+            integer(factor)
+    # The last contracted message need not occur in any retained snapshot.
+    # Its binary64 copy is accounted here; callers include live integer roots
+    # in integer_factors as well as the original integer factors.
+    for factor in float_cache.values():
+        clock.poll("recovery retained float inventory")
+        floats += sys.getsizeof(factor.M) + factor.M.nbytes + 1024 + 128 * (
+            len(factor.scope) + len(factor.interior) + len(factor.facs))
+    seen_messages = set()
+    def message(result):
+        nonlocal messages
+        if id(result) not in seen_messages:
+            seen_messages.add(id(result))
+            messages += 1024 + 128 * (len(result.scope) + len(result.interior) + len(result.facs))
+            if result.M is not None:
+                messages += sys.getsizeof(result.M) + result.M.nbytes
+    for _, bucket, result in forward:
+        clock.poll("recovery retained forward inventory")
+        messages += 2048 + 128 * len(bucket)
+        message(result)
+        for member in bucket:
+            clock.poll("recovery retained forward member inventory")
+            message(member)
+    for result in scalars:
+        clock.poll("recovery retained scalar inventory")
+        message(result)
+    return dict(source_bytes=source, integer_trace_bytes=integers,
+                float_input_bytes=floats, forward_bytes=messages,
+                total=source + integers + floats + messages)
+
+
+class RecoveryAttempt:
+    """Lifetime of a complete optional table and its separately charged record."""
+    def __init__(self, artifact, record, owner):
+        self.artifact, self.record, self._owner = artifact, record, owner
+
+    @property
+    def retained_bytes(self):
+        return self._owner.bytes + (self.artifact._owner.bytes if self.artifact is not None else 0)
+
+    def close(self):
+        if self.artifact is not None:
+            self.artifact.close()
+            self.artifact = None
+        return self._owner.close()
+
+
+def attempt_conditional(*, numerical_base, previous_rho, epsilon, outer_deadline, **kwargs):
+    """Transactional optional policy, returning the old path on local refusal.
+
+    Only a completed conditional artifact changes execution. Binding defects,
+    unexpected exceptions and true global expiry never become heuristic misses.
+    The caller still executes its original aligned path after a local miss.
+    """
+    budget = kwargs["budget"]
+    planning_deadline = kwargs["deadline"]
+    execution_deadline = kwargs["execution_deadline"]
+    _Clock(outer_deadline)
+    if (any(not isinstance(value, F) or value < 0 for value in (numerical_base, previous_rho, epsilon))
+            or not 0 < epsilon <= 1):
+        raise RecoveryRefused("INVALID_PLAN", "exact nonnegative global numerical admission is required")
+    if execution_deadline > outer_deadline:
+        raise RecoveryRefused("INVALID_PLAN", "recovery construction exceeds the enclosing compute deadline")
+    # Fixed-schema diagnostic: at most 16 KiB serialized plus Python containers
+    # and serialization scratch. No column inventories or factor arrays enter
+    # this record. It remains charged independently after the plan is closed.
+    record_bytes = 65536
+    if kwargs["retained_byte_cap"] < record_bytes:
+        raise RecoveryRefused("MEMORY", "optional recovery diagnostic does not fit retained allowance")
+    kwargs["retained_byte_cap"] -= record_bytes
+    owner = RV.Owner(budget, "adaptive recovery diagnostic")
+    record = dict(policy=HEURISTIC, executed=None, status="INCUMBENT",
+                  diagnostic_retained_bytes=record_bytes,
+                  planning_deadline=planning_deadline, execution_deadline=execution_deadline)
+    plan = artifact = None
+    phase_deadline = planning_deadline
+    started = I.tnow()
+    with RV.Txn(budget, _Clock(planning_deadline), "adaptive recovery diagnostic") as txn:
+        token = txn.reserve(record_bytes, "adaptive recovery diagnostic and serialization scratch")
+        try:
+            try:
+                plan = prepare_recovery(**kwargs)
+                record.update(demand_fingerprint=plan.demand.fingerprint,
+                              comparison=plan.comparison,
+                              decision=common_core_decision(plan),
+                              planning_s=I.tnow() - started)
+                if record["decision"]["proposed"] == CONDITIONAL:
+                    prospective = numerical_base + 2 * max(previous_rho, plan.shared.rho_f)
+                    record.update(prospective_eps_num=str(prospective), numerical_base=str(numerical_base))
+                    if F(I.fup(prospective)) >= epsilon:
+                        record.update(status="NUMERICAL_MARGIN_DECLINED",
+                                      reason="candidate leaves no strictly positive requested accuracy margin")
+                    else:
+                        phase_deadline = execution_deadline
+                        materialize_started = I.tnow()
+                        artifact = plan.materialize(source_binding=kwargs["source_binding"],
+                            query_fingerprint=kwargs["query_fingerprint"],
+                            demand_fingerprint=plan.demand.fingerprint,
+                            deadline=execution_deadline, lowering=CONDITIONAL)
+                        artifact.record.update(experimental_explicit=False, selection_origin=HEURISTIC)
+                        # The parent record already retains this same bound
+                        # comparison; avoid duplicating it in serialized output.
+                        artifact.record.pop("comparison", None)
+                        record.update(executed=CONDITIONAL, status="COMPLETED",
+                                      construction_s=I.tnow() - materialize_started,
+                                      construction=artifact.record)
+            except (RecoveryRefused, CE.Refused, I.RangeRefused, I.Deadline) as error:
+                now = I.tnow()
+                if now >= outer_deadline:
+                    raise I.Deadline("adaptive recovery at global compute deadline") from error
+                if isinstance(error, RecoveryRefused):
+                    if error.kind == "DEADLINE":
+                        if now < phase_deadline:
+                            raise
+                    elif error.kind not in {"MEMORY", "ARITHMETIC", "INCOMPARABLE", "UNSUPPORTED"}:
+                        raise
+                elif isinstance(error, CE.Refused):
+                    if error.kind != "MEMORY":
+                        raise
+                elif isinstance(error, I.Deadline) and now < phase_deadline:
+                    raise
+                record.update(status="LOCAL_REFUSAL", reason=str(error)[:240],
+                              refusal_kind=getattr(error, "kind", type(error).__name__))
+            finally:
+                if plan is not None:
+                    plan.close()
+            record.update(total_optional_s=I.tnow() - started,
+                          construction_ledger_peak_bytes=budget.peak,
+                          construction_ledger_cap_bytes=budget.cap)
+            if len(json.dumps(record, separators=(",", ":"), allow_nan=False)) > 16384:
+                raise RecoveryRefused("BINDING", "adaptive diagnostic exceeded its fixed schema bound")
+            if I.tnow() >= outer_deadline:
+                raise I.Deadline("adaptive recovery commit at global compute deadline")
+            result = RecoveryAttempt(artifact, record, owner)
+            txn.transfer(token, owner)
+            record["retained_bytes"] = result.retained_bytes
+            return result
+        except BaseException:
+            if artifact is not None:
+                artifact.close()
+            raise
+
+
 def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_var, step_of,
                      source_binding, query_fingerprint, reduction_fingerprint,
                      budget, deadline, retained_byte_cap, max_response_error,
-                     plan_byte_cap=1 << 20):
+                     plan_byte_cap=1 << 20, output_columns=None, execution_deadline=None,
+                     output_target_order=None):
     """Prepare bound alternatives under an existing caller-owned memory budget.
 
     The caller supplies checked exact-reduction/source identities and existing
@@ -348,6 +619,10 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
     owner. New source copies, metadata and the optional tape are charged here.
     """
     clock = _Clock(deadline)
+    execution_deadline = deadline if execution_deadline is None else execution_deadline
+    _Clock(execution_deadline)
+    if execution_deadline < deadline:
+        raise RecoveryRefused("INVALID_PLAN", "execution deadline precedes optional planning cutoff")
     if (type(retained_byte_cap) is not int or retained_byte_cap < 0 or
             type(plan_byte_cap) is not int or plan_byte_cap < 0 or
             not isinstance(max_response_error, F) or not 0 <= max_response_error <= 1):
@@ -403,10 +678,26 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
             rows = math.prod(cards[v] for v in boundary) if chosen else 0
             if rows.bit_length() > 63 or (rows * ncolumns).bit_length() > 63:
                 raise RecoveryRefused("MEMORY", "boundary table exceeds the count domain")
-            column_bytes = 512 * ncolumns
+            column_bytes = 1024 * ncolumns
             column_token = txn.reserve(column_bytes, "recovery full-state column descriptors")
             metadata += column_bytes
-            columns = tuple((v, state) for v in chosen for state in range(cards[v]))
+            kernel_columns = tuple((v, state) for v in chosen for state in range(cards[v]))
+            if output_target_order is not None:
+                if (output_columns is not None or not isinstance(output_target_order, (tuple, list))
+                        or len(output_target_order) != len(chosen)
+                        or any(type(v) is not int for v in output_target_order)
+                        or set(output_target_order) != set(chosen)):
+                    raise RecoveryRefused("BINDING", "output target order differs from the demanded family")
+                output_columns = tuple((v, state) for v in output_target_order for state in range(cards[v]))
+            if output_columns is not None and not isinstance(output_columns, (tuple, list)):
+                raise RecoveryRefused("BINDING", "output columns must be a bounded full-state inventory")
+            if output_columns is not None and (len(output_columns) != ncolumns or
+                    any(not isinstance(pair, (tuple, list)) or len(pair) != 2 or
+                        any(type(value) is not int for value in pair) for pair in output_columns)):
+                raise RecoveryRefused("BINDING", "invalid output column inventory")
+            columns = kernel_columns if output_columns is None else tuple(map(tuple, output_columns))
+            if len(set(columns)) != ncolumns or set(columns) != set(kernel_columns):
+                raise RecoveryRefused("BINDING", "output columns differ from the demanded full-state family")
             for v in order if chosen else ():
                 at = step_of.get(v)
                 if (type(at) is not int or not 0 <= at < len(trace_ft)
@@ -417,9 +708,9 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
             identity = dict(schema=SCHEMA, source=source, query=query_fingerprint,
                             reduction=reduction_fingerprint, cards=cards, boundary=boundary,
                             order=order, requested="all" if requested is None else sorted(requested),
-                            targets=chosen, columns=columns, inputs=digest)
+                            targets=chosen, columns=columns, kernel_columns=kernel_columns, inputs=digest)
             demand = RecoveryDemand(source, query_fingerprint, reduction_fingerprint,
-                                    cards, boundary, order, chosen, columns, digest,
+                                    cards, boundary, order, chosen, columns, kernel_columns, digest,
                                     _json_hash(identity), rows, metadata)
             comparison = dict(status="NO_WORK" if not chosen else "INCOMPARABLE",
                               automatic_choice=NONE if not chosen else ALIGNED,
@@ -507,7 +798,7 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                     txn.transfer(shared_token, owner)
             clock.poll("recovery plan commit")
             plan = RecoveryPlan(demand, block, factors, trace_ft, trace_var, step_of,
-                                shared, comparison, budget, retained_byte_cap, max_response_error, deadline, owner)
+                                shared, comparison, budget, retained_byte_cap, max_response_error, execution_deadline, owner)
             txn.transfer(meta_token, owner)
             txn.transfer(column_token, owner)
             return plan

@@ -36,7 +36,7 @@ def run(bound, context: AdapterContext) -> dict:
                             mb_cap=int(cfg.get("mb_cap", 1 << 24)), batch=int(cfg.get("batch", 1024)),
                             crosscheck=bool(cfg.get("crosscheck", True)), model=bound.model, binding=bound.binding,
                             compute_deadline=compute_deadline, return_deadline=context.deadline,
-                            requested_queries=problem.queries)
+                            requested_queries=problem.queries, query_problem=problem)
 
     if (context.policy == "automatic" and context.mode != "exact"
             and result.get("outcome") in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT"}

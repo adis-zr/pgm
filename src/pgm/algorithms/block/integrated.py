@@ -1248,7 +1248,7 @@ def numerical_widening_wmb(blocks, mbp, qrhos, n_sep, maxcard, E_tot):
 
 
 # ---------------------------------------------------------------- the integrated solve
-def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None):
+def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None, query_problem=None, recovery_policy='common-core-1'):
     global BLOCK_CARDS
     t_start = tnow(); legacy_deadline = t_start + budget
     anytime_return = compute_deadline is not None or return_deadline is not None
@@ -1266,6 +1266,11 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     t0 = tnow()
     if model is None or binding is None: model, binding = BR.core.read_uai(model_path)          # the parse / infer seam (consolidation step 1): a caller holding the validated model passes it with its binding; the path stays the record
     cards = model['cards']; n = len(cards); ev = model.get('evidence', {}); out['binding'] = binding; ph['read'] = tnow() - t0
+    if recovery_policy not in ('common-core-1', 'legacy'):
+        raise ValueError('unknown internal recovery policy')
+    if query_problem is not None:
+        from pgm.algorithms.block import recovery_plan as RP
+        RP.check_query_contract(query_problem, model, binding, requested_queries, eps, seed)
     queries_orig = [(x, v) for x in range(n) if x not in ev for v in range(cards[x])]; K_orig = len(queries_orig); out['K'] = K_orig
     # A predeclared query chooses response work, never a smaller probability
     # model. Recover all states of each selected variable so simplex geometry
@@ -1466,6 +1471,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             ph['ancestral_execution'] = tnow() - t0; ar_rec.update(status='CERTIFICATE_DEFECT: ' + str(e)[:160]); out['error'] = 'ancestral response: ' + str(e); out['outcome'] = 'CERTIFICATE_DEFECT'; out['positive_mass_witness'] = None
             return BR.finish(out, t_start, queries_orig, {}, [])
         ar_plan = None
+    recovery_attempts = []; blockQ = []; Q = None
     try:
         t0 = tnow(); fns, const, scale, mult, factorless = BR.integerize(model); ph['integerize'] = tnow() - t0
         if const == 0: return finish_('ZERO_EVIDENCE')
@@ -1662,14 +1668,98 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         if abs(E_tot) >= 1 << 50: out['refusal'] = 'exponent sum %d too large for an exact float' % E_tot; return finish_('NUMERIC_RANGE_REFUSED')
         # ---- PAC preparation (only now): recovery representation per block by the memory policy, then the sampler tables (forward messages released)
         t0 = tnow(); recovered = 0; skipped = []; bytes_used = 0; program_bytes = 0; blockQ = []; qcols = []; qrhos = []; shared_blocks = 0; dense_blocks = 0; range_refused = []; window_to_shared = 0
+        conditional_dense = set(); adaptive = query_problem is not None and recovery_policy == 'common-core-1'
+        recovery_plan_deadline = min(cdead, t0 + _recovery_construction_allowance(cdead - t0))
+        recovery_reduction = None; recovery_widening = None; recovery_live = None
+        recovery_decisions = dict(policy='recovery-common-core-1' if adaptive else 'legacy',
+            bound_query_fingerprint=query_problem.fingerprint if query_problem is not None else None,
+            optional_planning_deadline=recovery_plan_deadline, planning_window_restarts=0,
+            unrecorded_local_refusals=0, last_local_refusal=None,
+            no_interior_blocks=0, dense_ineligible_blocks=0, planning_window_bypassed_blocks=0, blocks=[])
+        if adaptive: out['mechanism']['recovery_lowering'] = recovery_decisions
         order_blocks = sorted(range(len(blocks)), key=lambda i: blocks[i].M.size * sum(cards[x] for x in live[i].interior if wanted(x)))         # cheapest required dense tables first
         for i in order_blocks:
             b = blocks[i]; interior = [x for x in live[i].interior if wanted(x)]
-            if not interior: blockQ.append((i, None, [], None)); continue
+            recovery_record = None; legacy_work_before = stats['query_work']
+            if not interior:
+                recovery_decisions['no_interior_blocks'] += 1
+                blockQ.append((i, None, [], None)); continue
             need = b.M.size * sum(cards[x] for x in interior) * 8
+            if adaptive and bytes_used + need > RECOVERY_BYTE_BUDGET:
+                recovery_decisions['dense_ineligible_blocks'] += 1
+            elif adaptive and tnow() >= recovery_plan_deadline:
+                recovery_decisions['planning_window_bypassed_blocks'] += 1
             if bytes_used + need <= RECOVERY_BYTE_BUDGET:                                      # DENSE precomputed responses (fast lookups) when they fit the budget
-                Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
-                for x in sorted(interior, key=lambda x: len([u for u in interior if step_of[u] > step_of[x]])):
+                if adaptive and tnow() < recovery_plan_deadline:
+                    from pgm.algorithms.quotient import coarse_envelope as CE
+                    # Forward messages and original/reduced source objects are
+                    # still live here. Admission uses both this conservative
+                    # construction inventory and fresh process RSS.
+                    try:
+                        if recovery_live is None:
+                            recovery_live = RP.construction_live_bytes(
+                                source_models=[model_orig] if model is model_orig else [model_orig, model],
+                                integer_factors=fns + live, integer_trace=trace,
+                                float_cache=cache, forward=mbp.fwd, scalars=mbp.scalars, deadline=recovery_plan_deadline)
+                        live_base = PROCESS_HEADROOM_BYTES + recovery_live['total']
+                        rss_now = SE.rss_bytes_now()
+                        if rss_now >= USABLE:
+                            out['refusal'] = 'current process RSS exhausts recovery construction memory ceiling'
+                            return finish_('MEMORY_POLICY_REFUSED')
+                        headroom = max(0, min(USABLE - live_base - bytes_used, USABLE - rss_now))
+                        optional_budget = CE.Budget(headroom)
+                        if recovery_reduction is None:
+                            recovery_reduction = RP.reduction_fingerprint(cards, closure, binding, recovery_plan_deadline)
+                        if recovery_widening is None:
+                            recovery_widening = numerical_widening(blocks, mbp, [], len(S), max(cards), E_tot)
+                        if recovery_widening['delta_log_total'] > F(1, 4):
+                            raise RP.RecoveryRefused('ARITHMETIC', 'global log-domain envelope is not admitted')
+                        margin = eps - recovery_widening['eps_num']
+                        if margin <= 0:
+                            raise RP.RecoveryRefused('ARITHMETIC', 'global numerical envelope exhausts requested epsilon')
+                        dense_order = sorted(interior, key=lambda x: len([u for u in interior if step_of[u] > step_of[x]]))
+                        attempt = RP.attempt_conditional(block=b, factors=blockfac[i], order=iorder[i], cards=cards,
+                            targets=interior, output_target_order=dense_order,
+                            trace_ft=trace_ft, trace_var=trace_var, step_of=step_of, source_binding=binding,
+                            query_fingerprint=query_problem.fingerprint, reduction_fingerprint=recovery_reduction,
+                            budget=optional_budget, deadline=recovery_plan_deadline, execution_deadline=cdead,
+                            outer_deadline=deadline, retained_byte_cap=RECOVERY_BYTE_BUDGET - bytes_used,
+                            max_response_error=min(F(1), margin + b.rho + 4 * UF),
+                            numerical_base=recovery_widening['eps_num'], previous_rho=max(qrhos, default=F(0)), epsilon=eps)
+                        recovery_attempts.append(attempt)
+                        recovery_record = attempt.record
+                        attempt.record.update(block_index=i, construction_live_base_bytes=live_base,
+                                              construction_live_inventory=dict(recovery_live))
+                        recovery_decisions['blocks'].append(attempt.record)
+                        bytes_used += attempt.retained_bytes
+                        if attempt.artifact is not None:
+                            artifact = attempt.artifact
+                            Q = artifact.values(source_binding=binding, query_fingerprint=query_problem.fingerprint,
+                                demand_fingerprint=artifact.demand.fingerprint, representation=RP.CONDITIONAL)
+                            blockQ.append((i, Q, artifact.rhos, None)); qcols += list(artifact.demand.columns)
+                            qrhos += list(artifact.rhos); conditional_dense.add(i); dense_blocks += 1
+                            recovered += len(interior)
+                            continue
+                    except (RP.RecoveryRefused, CE.Refused, RangeRefused) as error:
+                        now = tnow()
+                        if now >= deadline: raise Deadline('adaptive recovery at global compute deadline') from error
+                        if isinstance(error, RP.RecoveryRefused):
+                            if error.kind == 'DEADLINE':
+                                if now < recovery_plan_deadline: raise
+                            elif error.kind not in ('MEMORY', 'ARITHMETIC', 'UNSUPPORTED', 'INCOMPARABLE'): raise
+                        elif isinstance(error, CE.Refused) and error.kind != 'MEMORY': raise
+                        recovery_decisions['unrecorded_local_refusals'] += 1
+                        recovery_decisions['last_local_refusal'] = dict(
+                            kind=getattr(error, 'kind', type(error).__name__), reason=str(error)[:240])
+                    # Optional metadata can exhaust a formerly fitting output
+                    # allowance. Preserve the ordinary shared fallback then.
+                    if bytes_used + need > RECOVERY_BYTE_BUDGET and recovery_decisions['blocks']:
+                        recovery_decisions['blocks'][-1]['fallback'] = 'retained output allowance exhausted'
+                if bytes_used + need > RECOVERY_BYTE_BUDGET:
+                    Q = None
+                else:
+                    Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
+                for x in sorted(interior, key=lambda x: len([u for u in interior if step_of[u] > step_of[x]])) if Q is not None else ():
                     if tnow() >= cdead: okb = False; break
                     try: r = recover_query_table_float(b, x, cards, trace_ft, trace_var, step_of, cdead, stats)
                     except Deadline: okb = False; break
@@ -1681,7 +1771,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         if not np.all(np.isfinite(col)) or (pos_.size and float(pos_.min()) < ldexp(1.0, -1000)): out['refusal'] = 'query-table alignment leaves the normal range'; return finish_('NUMERIC_RANGE_REFUSED')
                         Q[:, c0] = col; cols.append((x, v)); rhos.append(r.rho); c0 += 1
                     del r; recovered += 1
-                if okb: blockQ.append((i, Q, rhos, None)); qcols += cols; qrhos += rhos; bytes_used += need; dense_blocks += 1; continue
+                if Q is not None and okb:
+                    blockQ.append((i, Q, rhos, None)); qcols += cols; qrhos += rhos; bytes_used += need; dense_blocks += 1
+                    if recovery_record is not None:
+                        recovery_record.update(executed=RP.ALIGNED, incumbent_completed=True,
+                            incumbent_completed_targets=len(interior), incumbent_query_work=stats['query_work'] - legacy_work_before)
+                    continue
                 del Q                                                                           # dense did not complete (deadline / range): fall back to the shared path for this block
             if tnow() >= cdead: window_to_shared += 1                                       # round 15: the optional dense precomputation has consumed its window; the block keeps ALL its queries through the shared representation (construction is a scopes-only simulation)
             try: sb = SharedBlock(live[i], blockfac[i], iorder[i], cards, pos, target_variables=target_variables,
@@ -1692,10 +1787,14 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             _record_computation_plan(out['mechanism'], sb.computation_plan)
             out['mechanism'].update(recovery_program_bytes_retained=program_bytes, recovery_bytes_retained=bytes_used)
             blockQ.append((i, None, [sb.rho_f] * len(sb.cols), sb)); qcols += sb.cols; qrhos += [sb.rho_f] * len(sb.cols); shared_blocks += 1; recovered += len(interior)
+            if recovery_record is not None:
+                recovery_record.update(executed='on_demand_shared', incumbent_completed=False,
+                                       on_demand_prepared=True)
         failed += skipped; ph['query_tables'] = tnow() - t0
         if range_refused: out['mechanism']['shared_blocks_range_refused'] = range_refused; out['refusal'] = 'shared recovery refused %d block(s) by the range preflight: %s' % (len(range_refused), range_refused[0])
         out['mechanism'].update(interior_queries_recovered=recovered, interior_queries_failed=0, interior_queries_skipped_window=len(skipped), interior_queries_resource_skipped=0, blocks_window_to_shared=window_to_shared, recovery_bytes_retained=bytes_used, recovery_program_bytes_retained=program_bytes, recovery_byte_budget=RECOVERY_BYTE_BUDGET, query_work=stats['query_work'],
-                                response_representation=('dense' if shared_blocks == 0 else ('shared' if dense_blocks == 0 else 'mixed')), dense_blocks=dense_blocks, shared_blocks=shared_blocks)
+                                response_representation=('dense' if shared_blocks == 0 else ('shared' if dense_blocks == 0 else 'mixed')), dense_blocks=dense_blocks, shared_blocks=shared_blocks,
+                                conditional_dense_blocks=len(conditional_dense))
         sq = sep_q + qcols; Kq = len(sq); qmap = {q: qix[q] for q in sq}
         out['mechanism'].update(Kq=Kq, interior_query_cols=len(qcols))
         if target_orig is not None:
@@ -1802,8 +1901,11 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     continue
                 if Q is not None:
                     idx = flat_index(Sb, i); g = gv[i]
-                    with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
-                    f[:, col:col + Kb] = np.clip(ratio, 0.0, 1.0); col += Kb
+                    if i in conditional_dense:
+                        f[:, col:col + Kb] = Q[idx]; col += Kb
+                    else:
+                        with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
+                        f[:, col:col + Kb] = np.clip(ratio, 0.0, 1.0); col += Kb
                 else:
                     # shared path: responses only for ACTIVE rows (X > 0): every certificate term involving the response carries X f or X^2 f, so any bounded response (0 here) stands on
                     # zero-weight rows; among the active rows each DISTINCT boundary assignment is evaluated once and scattered back (the Rao-Blackwellized response is unchanged);
@@ -1879,6 +1981,13 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         out['deadline_phase'] = str(e); return finish_('DEADLINE')
     except AssertionError as e:
         out['error'] = str(e); return finish_('CERTIFICATE_DEFECT')
+    finally:
+        # Drop every table view before releasing the corresponding owned
+        # reservation. Diagnostics become part of the returned result; the
+        # construction arrays and tapes never escape this engine call.
+        blockQ.clear(); Q = None; artifact = None
+        for attempt in recovery_attempts:
+            attempt.close()
 
 
 def main():

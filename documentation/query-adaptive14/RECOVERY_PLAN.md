@@ -1,13 +1,17 @@
-# Optional executable block recovery plan
+# Executable block recovery plan and default-wiring candidate
 
-`algorithms/block/recovery_plan.py` and `recovery_work.py` are experimental
-modules. Nothing in `integrated.solve` selects them. The sampler, proposal,
+`algorithms/block/recovery_plan.py` and `recovery_work.py` were first qualified
+as optional modules. The subsequent candidate wiring is prospectively specified
+in [RECOVERY_WIRING_PROTOCOL.md](RECOVERY_WIRING_PROTOCOL.md): a source-bound
+public `QueryProblem` now enables the named partial common-core heuristic in
+PAC dense recovery. Unbound direct compatibility callers retain legacy recovery.
+This implementation is not itself evidence of a runtime gain. The sampler, proposal,
 global weights, normalizer, mass witness, batch/RNG sequence, original query
 family and confidence allocation are untouched.
 
 One `RecoveryDemand` binds the original source/query hashes, checked exact
 reduction identity, cardinalities, recorded interior order, ordered boundary,
-full-state columns and the actual block/source/retained-trace tables. Table
+full-state output and kernel column orders and the actual block/source/retained-trace tables. Table
 digests include scope, shape, mantissa bytes, exponent, error/range metadata,
 factor occurrences and interior provenance. Inputs require sorted unique axes,
 contiguous finite nonnegative binary64 mantissas in the existing scaled FT
@@ -55,7 +59,8 @@ must include borrowed original/forward state in its existing process budget.
 
 An optional shared range/compiler/memory refusal retains the legacy descriptor;
 a global expiry escapes. A partial table is discarded on every failure.
-Materialization cannot extend the preparation's absolute deadline. Each plan
+Materialization cannot extend its separately admitted absolute execution
+deadline; optional preparation has an earlier phase-wide cutoff. Each plan
 and artifact has an explicit close operation; closed access refuses and owned
 array references are dropped. The ledger includes coexisting plan/table/scratch
 objects, and diagnostic records distinguish retained capacity from completed
@@ -74,12 +79,14 @@ a single requested variable.
 Some value-dependent scans/masks, exact envelope arithmetic, Python scopes and
 chunk overhead are not fully priced. Therefore every nonempty record currently
 has `complete_model=False` and `unit_cost=None`. The sum with unit weights over
-the four declared primary categories is a scoped diagnostic, not an automatic
-selector or a time forecast. `automatic` retains the aligned incumbent when
-the total comparison is `INCOMPARABLE`. An explicit experimental request can
-run the admitted normalized lowering for qualification. A later useful default
-choice needs a prospectively complete declared model or calibration; this
-module does not hide missing categories to make a fixture select itself.
+the four declared primary categories is a scoped logical heuristic, not a
+whole-work comparison or time forecast. The low-level `materialize(automatic)`
+contract still retains the aligned incumbent. The integrated caller separately
+applies `recovery-common-core-1`, defined before measurement as strict comparison
+of those four unit-weight totals. Every omitted cost remains in the record.
+Only a smaller shared score, bound positive-path counts, complete memory
+admission and strictly positive final numerical margin permit conditional
+materialization. Ties, missing counts and local limits keep the existing path.
 
 For the positive binary chain with 16 interiors, one binary boundary and all
 interior outputs, the scope derivation is:
@@ -107,9 +114,36 @@ limits, interrupted chunks, optional fallback and absolute expiry. The helper
 tests separately check mixed cardinalities, broadcast volumes, scalar and
 disconnected roots, tape tampering and bounded/polled inspection.
 
-Implementation has had static parsing/review only. No test, solver, build or
-numerical experiment was run by its implementers. The generic dense panel's
+The optional-module controls were subsequently qualified by the serialized
+root-run suite; wiring qualification is separate and pending at implementation.
+No test, solver, build or numerical experiment was run by its implementers. The generic dense panel's
 preserved failed block attempts have zero interior recovery, so even a
 successful experiment here cannot explain those failures. BN12's real repeated
 query-recovery work is a candidate application, whose timed benefit and
 regression repair remain unmeasured.
+
+The wiring's construction inventory additionally counts retained integer trace
+messages with their limb widths, original/reduced rational source objects,
+binary64 inputs, forward members and roots. It intersects conservative headroom
+with fresh RSS under the existing process ceiling. One charged 64-KiB diagnostic
+reservation per attempted block covers a fixed record limited to 16 KiB when
+serialized; this reservation survives the temporary plan. Artifact retained
+charges include the table and demand metadata, not only array bytes. After the
+stream or an early return, all table views are dropped before closing owners.
+These estimates are conservative logical reservations, not a replacement for
+the supervisor's physical RSS enforcement.
+
+`mechanism.recovery_lowering.blocks` distinguishes a proposed decision from
+actual completed conditional materialization, actual completed legacy replay,
+and on-demand shared preparation after a local fallback. The conditional subtype
+also appears as `conditional_dense_blocks`; compatibility `dense_blocks` includes
+both table tags. Complete shared calls/rows/steps are recorded by the real kernel.
+No-interior demand starts no optional recovery plan. Global weights and mass
+checks still include every block before any response-retirement skip.
+
+The new owner controls cover the actual integrated consumer, stable incumbent
+column order, local planning/memory/numerical refusal, an incomplete boundary
+chunk followed by on-demand fallback, retained-diagnostic exhaustion, global
+expiry, binding defects, heterogeneous cardinalities and independent rational
+truth. The separate fixed-work control continues eight declared complete batches
+and reports any publication differences without censoring early completion.

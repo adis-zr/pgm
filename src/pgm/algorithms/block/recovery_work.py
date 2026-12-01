@@ -12,9 +12,10 @@ The frozen primary diagnostic uses unit weight for those four categories.
 It is NOT a complete cost model: source gathering/indexing, value-dependent
 checks, Python construction, exact error arithmetic, and array/reduction
 implementation overhead are not all priced. ``unit_cost`` is therefore None
-and ``complete_model`` is False for nonempty work. Consumers must not use the
-primary sum as an automatic selection or elapsed-time guarantee. Auxiliary
-counts expose some of the additional work without silently pricing omissions.
+and ``complete_model`` is False for nonempty work. A separately declared
+partial scheduling heuristic may compare the primary sums; this is never a
+whole-cost dominance or elapsed-time guarantee. Auxiliary counts expose some
+of the additional work without silently pricing omissions.
 
 Legacy counts include aligned numerator storage, not later sampled division.
 Shared counts include normalized responses for every supplied boundary row.
