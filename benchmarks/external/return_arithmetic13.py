@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Round13 fixed-work arithmetic identity against the held shared-plan engine.
 
-Both arms already implement the shared plan. Five declared source changes repair
+Both arms already implement the shared plan. Six declared source changes repair
 optional construction and local cutoff ownership. They do not relax identical
 numerical state or independently valid identical execution counters. The source
 delta is frozen and rederived from Git-bound manifests; all other protected
@@ -71,7 +71,9 @@ SOURCE_CHANGE_CONTRACT = {
     'src/pgm/planning/features.py':
         'Preserve a completed forecast when optional order construction reaches its local cutoff.',
     'src/pgm/algorithms/block/integrated.py':
-        'Bound optional shared-plan construction and correctly own retained/temporary plan memory.',
+        'Bound optional plan construction, account for owned plan memory, and skip inversions for already certified coordinates.',
+    'src/pgm/algorithms/structural/native_exact.py':
+        'Price a completed reduction under the remaining structural-attempt deadline only when no currently admitted native incumbent exists.',
     'src/pgm/backends/block.py':
         'Admit checked conditional fallback after range refusal or a typed local construction cutoff.',
     'src/pgm/backends/conditional.py':

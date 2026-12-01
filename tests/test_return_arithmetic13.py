@@ -29,7 +29,7 @@ def test_exact_declared_source_delta_preserves_all_other_inference_sources():
     config = frozen_config()
     review = h.inference_source_review(config)
     assert review["status"] == "DECLARED_CHANGES"
-    assert len(review["differences"]) == 5
+    assert len(review["differences"]) == 6
     assert review["unchanged_files"] == 2
     assert not h.source_review_faults(config)
     assert all(row["baseline_sha256"] == "a" * 64

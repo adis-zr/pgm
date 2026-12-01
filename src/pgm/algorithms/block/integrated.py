@@ -774,13 +774,25 @@ class Certificate:
         self.A += lam * Xf.sum(axis=0); self.B += lam * X.sum(); self.Lam += B * lam; self.Psi += B * psi
         self.P += psi * (a * a).sum(axis=0); ab = a * b; self.Q += psi * ab.sum(axis=0); self.Qabs += psi * np.abs(ab).sum(axis=0); self.R += psi * (b * b).sum(axis=0)
         self.SA += Xf.sum(axis=0); self.SB += X.sum(); self.SXX += (X * X).sum(); self.SXXf += (X[:, None] * Xf).sum(axis=0); self.SXXff += (Xf * Xf).sum(axis=0); self.t += B
-    def sets(self):
-        """conservative [lo_j, hi_j] containing {m in [0,1] : 0 in CS_t(m)}; nan = empty (recorded, never published)"""
+    def sets(self, *, omit=None):
+        """Conservative current-prefix enclosures, indexed by original coordinate.
+
+        The default inverts every coordinate. ``omit`` may contain coordinates
+        whose earlier accepted rows are already retained by the caller; their
+        slots are NaN, not historical intervals represented as current ones.
+        An evaluated empty set also yields NaN. No certificate state is changed.
+        """
+        if omit is not None and (not isinstance(omit, (set, frozenset, dict)) or
+                any(type(j) is not int or not 0 <= j < self.K for j in omit)):
+            raise ValueError('omitted certificate coordinates must be a set or dict of original indices')
         t = self.t; acc = up(up((t + 2) * U) * (1 + 2 ** -40)); eps = self.eps_num; K = self.K
         A_up = self.A * (1 + acc); B_up = self.B * (1 + acc); P_up = self.P * (1 + acc); R_up = self.R * (1 + acc); Lam_up = self.Lam * (1 + acc); Psi_up = self.Psi * (1 + acc); Qerr = self.Qabs * acc * (1 + acc)
         c_up = np.nextafter(np.nextafter(self.log_term * (1 + 2 ** -45) + np.nextafter(Lam_up * eps, inf) + np.nextafter(8 * eps * Psi_up, inf), inf), inf)
         lo = np.zeros(K); hi = np.ones(K)
         for j in range(K):
+            if omit is not None and j in omit:
+                lo[j] = hi[j] = np.nan
+                continue
             A, B = self.A[j], self.B[j]; Aerr = up(A_up[j] - A); Berr = up(B_up[j] - B); aq = up(2 * R_up[j]); kept = []
             if B <= 0: continue
             m0 = min(1.0, max(0.0, A / B))
@@ -1618,6 +1630,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         witness = False; draws = 0; zero_draws = 0; pub = {}; trace_rows = []; t_loop = 0.0; t_cert = 0.0; next_chk = tnow() + check_s; sumX = 0.0; maxlogX = -inf; sumX2 = 0.0; maxX = 0.0
         last_width = np.full(Kq, inf); abandoned = 0; shared_rows = dict(draws=0, active=0, unique=0, chunks=0, cache_hits=0, cache_misses=0); t_shared = 0.0; stream_refusal = None
         checked_draws = None; batch_cost_max = 0.0; check_cost_max = 0.0; stop_reason = 'compute deadline'
+        inversion_counts = dict(evaluated=0, skipped_already_published=0)
         pac_peak_planned = base_bytes + plan['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET; cache_allow = (max(0, min(RESPONSE_CACHE_BUDGET, USABLE - pac_peak_planned)) if shared_blocks else 0)   # optional: from the capacity the mandatory plan leaves
         rcache = dict(entries={}, bytes=0, budget=cache_allow); out['mechanism']['response_cache_budget_bytes'] = cache_allow
         class BatchCut(Exception): pass
@@ -1627,7 +1640,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             return idx
         def check_publish():
             nonlocal t_cert, checked_draws, check_cost_max
-            t0 = tnow(); lo, hi = cert.sets(); width = hi - lo
+            t0 = tnow(); omitted = len(pub)
+            # First-passing rows are immutable. Later inversions of those same
+            # coordinates cannot affect publication or any live accumulator.
+            lo, hi = cert.sets(omit=pub) if pub else cert.sets(); width = hi - lo
+            inversion_counts['evaluated'] += Kq - omitted
+            inversion_counts['skipped_already_published'] += omitted
             for j in range(Kq):
                 if j in pub or not np.isfinite(width[j]): continue
                 L_, H_ = F(float(lo[j])), F(float(hi[j]))
@@ -1681,7 +1699,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             finite_width = width[np.isfinite(width)]
             out['mechanism']['query_scope'].update(
                 candidate_worst_radius_before_publication=(float(finite_width.max()) / 2 if finite_width.size == Kq else None),
-                candidate_radius_note='diagnostic confidence-sequence enclosure radius at the last completed check; not an additional published answer')
+                candidate_current_radius_coordinates=int(finite_width.size),
+                candidate_radius_unavailable_reason=('not every coordinate has a finite current-prefix inversion at the last completed check' if finite_width.size != Kq else None),
+                candidate_radius_note='current-prefix confidence-sequence radius only when every coordinate was inverted at the last completed check; retired coordinates are omitted, never replaced with historical intervals')
         if anytime_return:
             out['mechanism']['anytime_return'].update(stop_reason=('all coordinates certified' if len(pub) == Kq else stop_reason),
                 largest_completed_batch_s=batch_cost_max, largest_certificate_check_s=check_cost_max,
@@ -1695,6 +1715,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                 response_residual_variance_median=float(np.median(var_resid)), response_residual_variance_p90=float(np.percentile(var_resid, 90)), proposal_used=proposal)
         shared_rows['cache_entries'] = sum(len(e) for e in rcache['entries'].values()); shared_rows['cache_bytes'] = rcache['bytes']
         out['mechanism'].update(abandoned_batches=abandoned, shared_rows=shared_rows, shared_active_fraction=(shared_rows['active'] / shared_rows['draws'] if shared_rows['draws'] else None), shared_unique_per_active=(shared_rows['unique'] / shared_rows['active'] if shared_rows['active'] else None), shared_responses_s=t_shared, draws=draws, zero_draws=zero_draws, X_mean=sumX / max(1, draws), log2_Zhat_over_Ucap_DIAGNOSTIC=(log2(sumX / draws) if sumX > 0 else None), max_log2_X_observed=maxlogX, ms_per_draw=1000 * per_draw, cert_evals=len(trace_rows), cert_s=t_cert,
+                                certificate_coordinate_inversions=inversion_counts,
                                 published=len(pub), remaining=len(unpub), max_remaining_width=(float(wf.max()) if wf.size else (None if unpub else 0.0)), median_remaining_width=(float(np.median(wf)) if wf.size else (None if unpub else 0.0)),
                                 Z_over_Ucap_EB_interval=zi, Z_EB_relative_width=((zi[1] - zi[0]) / zi[0] if zi[0] > 0 else None), lam_last_median=float(np.median(cert.lam())), schedule=schedule,
                                 extrapolated_s_max_width=((total * (float(wf.max()) / (2 * float(eps))) ** 2) if wf.size else 0.0), extrapolated_s_median_width=((total * (float(np.median(wf)) / (2 * float(eps))) ** 2) if wf.size else 0.0))

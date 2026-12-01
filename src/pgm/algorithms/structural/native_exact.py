@@ -16,7 +16,7 @@ from ...planning.features import PlanningRefused, forecast_model, refine_native_
 from . import cex_executor, core, reduction
 
 
-VERSION = "admitted-native-contraction-query-3"
+VERSION = "admitted-native-contraction-query-4"
 NATIVE_ROWS_PER_SECOND = 20_000_000
 NO_ADMITTED_NATIVE_PLAN = "NO_ADMITTED_NATIVE_PLAN"
 
@@ -144,8 +144,18 @@ def solve(model, *, deadline, cap_bytes, configuration, query_variables=None):
                 return dict(status="EXACT_OR_ENCLOSED_PROTOTYPE", intervals=intervals, points=points,
                             decoder=proposed["decoder"], reduction_certificate=proposed.get("certificate"),
                             stats={"native_exact": trace, "components": [], "total_s": time.monotonic()-started})
-            candidate = forecast_model(rm, deadline=scout_deadline,
-                                       memory_bytes=max(1, cap_bytes-core.rss_bytes()),
+            # Reduction remains locally bounded. With no currently admitted
+            # incumbent, finish its first physical forecast under the attempt
+            # deadline. Improving an admitted incumbent keeps the scout cutoff.
+            incumbent_admitted = _admitted(selected_forecast, selected_model, deadline, cap_bytes)
+            forecast_deadline = scout_deadline if incumbent_admitted else deadline
+            forecast_headroom = cap_bytes - core.rss_bytes()
+            info.update(physical_forecast_mode="optional_improvement" if incumbent_admitted else "first_usable_plan",
+                        incumbent_admitted_at_forecast=incumbent_admitted,
+                        physical_forecast_deadline_monotonic=forecast_deadline,
+                        physical_forecast_rss_headroom_bytes=forecast_headroom)
+            candidate = forecast_model(rm, deadline=forecast_deadline,
+                                       memory_bytes=max(1, forecast_headroom),
                                        query_variables=_reduced_queries(proposed, query_variables))
             info["physical_forecast"] = candidate
             usable = _admitted(candidate, rm, deadline, cap_bytes)

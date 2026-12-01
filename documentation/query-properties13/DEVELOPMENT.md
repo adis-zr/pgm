@@ -34,3 +34,29 @@ identities distinguish this implementation. Historical protocols stay unchanged.
 Further qualification, mechanism and scored outcomes are recorded in their own
 frozen receipts and the final report. This note records development, not a
 performance result or promotion decision.
+
+Construction snapshot b963eb5 passed all 58 construction, arithmetic-harness and
+shared-execution controls (1.476s supervised). The five selected new construction
+controls failed against held d1d6520 (0.462s): optional-compiler allowance in exact
+and PAC recovery, both precise local construction boundaries, and sequential
+temporary tape release. These are observed behavioral failures, not missing
+helper names. The after controls retain hard-expiry, independent truth and
+unpublished-answer checks.
+
+Full qualification at b963eb5 passed in 233.334s supervised: 1,496 tests and 47
+subtests, six private-fixture skips, identical same-host parity, DGP10 checks and
+oracle, 39 portable inherited controls and 51 explicitly blocked records,
+specialists, and clean installed-wheel/native relocation. No unresolved child
+processes were recorded. The scored source 870cf843b11f3f166366f0c9c2a863660cb374b0
+has byte-identical production sources and pyproject.toml to this qualified source.
+
+The first dense harness test at 289efd8 had 44 passes and one failure: a truncated
+scope exhausted a generator and raised RuntimeError instead of the reader's
+ValueError refusal. A one-line harness-only correction made all 45 dense and
+arithmetic-harness controls pass at 870cf84 (0.618s supervised). Both first logs
+remain retained; no scored benchmark cell existed before this correction.
+
+The 24-cell fixed-work comparison at 870cf84 is valid and bit-identical to held
+d1d6520, with identical checked execution counters and 5.046293s charged. This
+establishes identity on the fixed fixtures, not runtime monotonicity or a general
+proof of every numerical path.
