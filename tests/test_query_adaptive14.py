@@ -99,7 +99,7 @@ def test_each_pgm_reference_has_the_public_automatic_certificate_contract(arm):
     contract = h.cell_contract(config('external'), task, arm)
     assert contract is not None and contract['reader'] == 'public'
     assert contract['policy'] == 'automatic'
-    assert contract['policy_version'] == 'structural-portfolio-8'
+    assert contract['policy_version'] == ('structural-portfolio-9' if arm == 'PGM_AUTOMATIC' else 'structural-portfolio-8')
     assert contract['epsilon'] == task['epsilon'] and contract['delta'] == task['delta']
     assert contract['mode'] == 'deterministic'
     assert set(contract['backends_allowed']) == {'structural', 'block', 'quotient', 'response'}

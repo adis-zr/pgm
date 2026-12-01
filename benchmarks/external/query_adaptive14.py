@@ -70,7 +70,7 @@ def protocol(panel):
         cohorts={'stage_a': dict(all_marginal=2, query=8), 'external': dict(all_marginal=61, query=60),
                  'dense': dict(all_marginal=24, query=24)}[panel],
         memory_mib=3072, epsilon='1/200', delta='1/1000000', per_cell_cleanup_reserve_s=2,
-        policy_versions={arm: 'structural-portfolio-8' for arm in pgm},
+        policy_versions={arm: 'structural-portfolio-9' if arm == 'PGM_AUTOMATIC' else 'structural-portfolio-8' for arm in pgm},
         output_validation=dict(claimed_publication_timestamps='finite_within_cli_and_recorded_api_budgets',
             late_empty_deadline_refusal='typed_nonanswer_with_clean_outer_completion',
             nonzero_exit_comparator='censored_nonanswer', resource_killed_comparator='censored_nonanswer'),
