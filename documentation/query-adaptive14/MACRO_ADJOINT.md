@@ -26,6 +26,17 @@ plan, recognition scan, or counter scan. Explicit demand covering every input
 also bypasses the graph compiler, after bounded input selection. Existing
 empty/fixed/factorless effective-query fallback is retained.
 
+At the `solve` boundary, a proper query subset admits this optional macro
+planning only when the caller supplies the shared `QueryProblem` already
+checked against the source binding, model metadata and request at entry.
+Legacy direct calls without that contract retain the full reverse path,
+including calls whose `binding` contains diagnostic text rather than source
+hashes. A syntactically valid hash dictionary alone does not opt a caller in.
+This avoids imposing new hash requirements or macro metadata charges on the
+existing direct API. It does not relax the compiler's strict malformed/stale
+binding checks for explicitly admitted plans or turn a mismatched supplied
+query contract into an optional fallback.
+
 ## Exact arithmetic and positive mass
 
 All original forward operations, every scalar root, and the full normalizer
@@ -136,6 +147,16 @@ rebuild. A separate real-native control verifies noncontiguous separator-ID
 renumbering, retained rows and unchanged global mass. Integrated controls use
 a controlled partition to expose the exact macro route and explicitly do not
 establish that the automatic public selector naturally reaches it.
+
+Admission controls additionally exercise legacy direct subset calls with
+diagnostic bindings and with canonical hashes but no `QueryProblem`. They
+forbid optional macro selection/compilation and compare the actual full
+reverse with the copied pre-slice routine and independent rational truth.
+The bound-contract control must still execute the smaller closure; supplied
+type/source/query mismatches must fail at entry, and a malformed explicit
+plan fingerprint must fail before any forward array is released. The older
+sequential-tape accounting and interior-recovery deadline controls retain
+their original direct calls and diagnostic bindings unchanged.
 
 The next public experiment must retain natural routing and report both route
 selection and completed macro counters. A private fixed-work saving alone

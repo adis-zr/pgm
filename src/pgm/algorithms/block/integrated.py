@@ -1802,7 +1802,10 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 if float(Zft.M) == 0.0: return finish_('ZERO_EVIDENCE')
                 if Zft.rho >= 1: raise RangeRefused('normalizer enclosure reaches zero (rho_Z = %s): deterministic ratios unresolved' % float(Zft.rho))
                 separator_blocks = None; macro_record_bytes = 0
-                if target_variables is None:
+                # A legacy direct caller's binding may be diagnostic text.
+                # Only the shared query contract checked at solve entry admits
+                # optional source-bound macro planning and its metadata charge.
+                if target_variables is None or query_problem is None:
                     D = backward_derivatives(mbp, cards, deadline, release=True)
                     Dblk = [D[id(fi)] for fi in mbp.inputs]
                 else:
