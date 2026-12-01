@@ -54,13 +54,15 @@ planning and its explicit work heuristic; the post-GAC fixed-point redundant-pas
 repair; the separately reviewed spectral constructor selector; discarded initial
 conditional-extrema storage; exact reciprocal initial odds and bounded bit-refusal
 fallback; redundant exact-conversion elimination; selected Gray-bit iteration;
+static binary-axis representation invariance and explicit-stream-only discovery;
 indexed recovery inspection with an owned compiler cutoff; two-sided recovery
 pricing and completed-hash positivity reuse; demand on the unsplit macro
 reverse tape; authenticated completion-observation reconciliation; and bounded
-engine-phase diagnostic transport. The contract contains exactly 28 required
-paths: 22 modifications and six additions. Eighteen reviewed source blobs are
+engine-phase diagnostic transport. The contract contains exactly 29 required
+paths: 23 modifications and six additions. Twenty reviewed source blobs are
 pinned before freeze: support closure, the four spectral paths, conditional
-bounds, the stream kernel, CEX conversion, the three recovery
+bounds, the stream kernel and wrapper, forced-stream core discovery, CEX
+conversion, the three recovery
 integration/planning/inspection paths, the new macro-adjoint module and the six
 completion-observation paths (including the updated attempt diagnostics).
 The spectral metadata retention/copy/release
@@ -85,11 +87,42 @@ test with exact integer comparisons, reuses the input rational when its shift
 is zero, and constructs the converted float's exact rational value once.
 It preserves binary64 values, rounding labels and all exact range/envelope
 checks. It adds no source-value cache and does not remove duplicate source
-occurrences. The stream change compiles the already validated
+occurrences. The earlier stream change compiles the already validated
 conditioned-side mask and visits selected Gray bits in the original ascending
-order. Existing requested numerator values, floating operation counters, global
-mass work, independent-side suffix work and the native ABI are unchanged. It
-removes index/mask scans; it is not a new claim of numerator arithmetic savings.
+order, removing index/mask scans without changing that path's floating operation
+counters. The entire resulting legacy four/seven-counter native source prefix
+is retained byte-for-byte.
+
+Separate additive twelve/fifteen-counter native symbols now compile per-axis
+invariance from the exact binary64 leaf bits and common source error label one.
+Every exact source entry still passes the original gauge/conversion check;
+representation equality does not assert exact factor independence, sampled
+support or population rank. Invariant unary/pair tree sets can be omitted, with
+all initial trees, assignments, global normalizer adds, retained numerator
+operations and error labels preserved. Axes whose pair leaves all vary retain
+the original dense per-flip loop. Actual tree-update and multiplication counts
+can decrease; additional counters describe actual recognition and handled-prefix
+omissions, including refused prefixes, without claiming complete certification.
+
+The wrapper's strict Boolean option defaults to invariant updates, with explicit
+False preserving the old symbols. Checked metadata admission adds
+4096 + 16*(m+1) + 8*m*n bytes under the original 512-MiB native bound; if this
+optional addition does not fit while the old work fits, LOCAL_MEMORY records a
+fallback to the old entrypoint. Range, exponent, positive-mass and absolute
+clock obligations remain. The diagnostic retains at most sixteen fixed-shape
+component details at 4096 bytes each, with total/processed/dropped counts and
+all native aggregates kept separately. Its capped prefix is not a complete
+component inventory, and the native bound is not a whole-Python-RSS claim.
+All-varying inputs still pay recognition overhead; no elapsed-time dominance
+follows from the unchanged dense execution loop.
+
+When core discovery is explicitly bound to the stream route, it now prices only
+that method and records order=None. The same graph/domain recognition and stream
+forecast retain the supplied absolute deadline, while unused support-order and
+geometry searches are omitted. General automatic/DAG/support discovery and all
+source validation, fallback, mass, decoding and output verification remain
+unchanged. This is an explicit-route planning change, not a lower forecast or
+an unpriced minimum-among-methods claim.
 
 Recovery inspection preserves occurrence multiplicity, operand order, all
 primary/auxiliary physical counts and the pre-removal replay peak formula.
@@ -194,7 +227,8 @@ artifact inventory invalidate the campaign.
 These are nonpublishing NumPy shared/exact controls. Their direct fixtures do
 not provide a bound public `QueryProblem` and retain the incumbent recovery
 path. They neither exercise the native CEX demand mask or exact conversion,
-stream mask scan, conditional algebra/fallback, two-sided owner pricing,
+stream mask scan or invariant-update ABI, explicit-stream discovery,
+conditional algebra/fallback, two-sided owner pricing,
 positivity-scan reuse, query-selected macro adjoints, completion reconciliation
 or phase-diagnostic transport, nor establish adaptive recovery or spectral
 construction speed. Native all/subset/empty demand
