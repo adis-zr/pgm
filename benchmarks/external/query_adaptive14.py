@@ -656,7 +656,7 @@ def step_spec(config, name):
                  'prepare', '--run-dir', config['run_directory']], 'candidate', 180)
     if name.endswith('_build') and name[:-6] in {root_key(config, arm) for arm in config['protocol']['pgm_arms']}:
         return ([config['runtime_python'], str(Path(config['roots']['harness']['path']) / 'benchmarks/external/query_adaptive14.py'),
-                 'build-native', '--run-dir', config['run_directory'], '--root-key', name[:-6]], name[:-6], 600)
+                 'build-native', '--run-dir', config['run_directory'], '--root-key', name[:-6]], name[:-6], 180)
     raise ValueError('Unknown setup step')
 
 
