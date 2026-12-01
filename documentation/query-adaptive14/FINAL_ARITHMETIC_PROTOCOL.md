@@ -101,6 +101,24 @@ another remaining-time/10 slice; callers without that explicit cutoff retain
 the historical local allowance. No request/publication deadline is extended.
 Bounded typed compiler refusals remain available in diagnostics.
 
+The named common-core attempt also permits shared-first pricing with a cheap
+legacy-score lower bound. During the existing input hashing pass, an observer
+checks each eligible snapshot union and proves mandatory work only: each later
+variable present must survive until its own elimination, contributing at least
+its cardinality plus one; the final boundary-by-target row contributes at least
+twice its volume plus two. The bound retains the same source fingerprint,
+complete positive-path assumption, original scope checks and 63-bit score
+domain. It changes no operation weights, numerical lowering or sampler.
+
+Only a shared primary score strictly below this lower bound can skip exact
+legacy pricing. An inconclusive or unavailable bound still requires the exact
+comparison. The lower bound remains a separate record; a skipped exact legacy
+record stays absent. The bound supplies no replay-memory estimate and cannot
+authorize aligned materialization without the original exact peak record.
+Direct preparation retains its previous exact-pricing default. Temporary
+observer state and its retained record have separate reservations. These are
+claims about the declared partial arithmetic score, not total cost or latency.
+
 Completion reconciliation requires an invocation-bound worker stamp, the
 supervisor's natural owned-work closure receipt, unchanged source/query and
 resource contracts, and fresh parent certificate validation. Both publication

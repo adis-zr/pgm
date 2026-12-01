@@ -96,7 +96,8 @@ def _ft_hash(ft, clock, cards):
     return digest.hexdigest()
 
 
-def _input_hash(block, factors, targets, trace_ft, trace_var, step_of, clock, cards):
+def _input_hash(block, factors, targets, trace_ft, trace_var, step_of, clock, cards,
+                *, snapshot_observer=None):
     memo = {}
 
     def table(ft):
@@ -109,7 +110,19 @@ def _input_hash(block, factors, targets, trace_ft, trace_var, step_of, clock, ca
     for x in targets:
         clock.poll("recovery trace binding")
         at = step_of[x]
-        snapshot = [table(f) for f in trace_ft[at] if f.facs <= block.facs]
+        if snapshot_observer is None:
+            snapshot = [table(f) for f in trace_ft[at] if f.facs <= block.facs]
+        else:
+            snapshot = []
+            union = set()
+            for index, f in enumerate(trace_ft[at]):
+                if index % 256 == 0:
+                    clock.poll("legacy lower-bound snapshot union")
+                if f.facs <= block.facs:
+                    snapshot.append(table(f))
+                    union.update(f.scope)
+            if snapshot_observer(x, union) is False:
+                snapshot_observer = None
         later = [(step_of[u], trace_var[step_of[u]]) for u in block.interior if step_of[u] > at]
         records.append((x, at, snapshot, sorted(later)))
     return _json_hash(records)
@@ -363,6 +376,7 @@ def common_core_decision(plan):
                   weights={name: 1 for name in W.PRIMARY_CATEGORIES},
                   complete_model=False, elapsed_time_guarantee=False,
                   componentwise_dominance_claim=False, legacy_score=None,
+                  legacy_score_lower_bound=None,
                   shared_score=None, proposed=ALIGNED,
                   missing_costs=list(W.LIMITS))
     comparison = plan.comparison
@@ -370,18 +384,39 @@ def common_core_decision(plan):
         record.update(proposed=NONE, reason="no interior response demand")
     elif not comparison.get("operation_counts_admissible"):
         record["reason"] = "exact positive-path operation counts unavailable"
-    elif plan.shared is None or comparison.get("legacy") is None or comparison.get("shared") is None:
-        record["reason"] = "both bound physical-work records are required"
+    elif plan.shared is None or comparison.get("shared") is None:
+        record["reason"] = "a bound shared physical-work record is required"
     else:
-        scores = []
-        for name in ("legacy", "shared"):
-            counts = comparison[name]["primary_counts"]
+        def score(counts):
             if set(counts) != set(W.PRIMARY_CATEGORIES) or any(type(v) is not int or v < 0 for v in counts.values()):
                 raise RecoveryRefused("BINDING", "invalid bound common-core operation counts")
-            score = sum(counts.values())
-            record[name + "_score"] = score
-            scores.append(score)
-        if scores[1] < scores[0]:
+            value = sum(counts.values())
+            if value.bit_length() > W.MAX_COUNT_BITS:
+                raise RecoveryRefused("BINDING", "bound common-core score exceeds its count domain")
+            return value
+        shared_score = score(comparison["shared"]["primary_counts"])
+        record["shared_score"] = shared_score
+        lower = comparison.get("legacy_lower_bound")
+        if lower is not None:
+            lower_score = score(lower["primary_lower_counts"])
+            if (lower.get("schema") != "legacy-recovery-lower-bound-1" or
+                    lower.get("kind") != "LOWER_BOUND" or
+                    lower.get("input_fingerprint") != plan.demand.input_fingerprint or
+                    lower.get("declared_primary_lower_bound") != lower_score):
+                raise RecoveryRefused("BINDING", "legacy lower bound disagrees with its source demand")
+            record["legacy_score_lower_bound"] = lower_score
+        if comparison.get("legacy") is None:
+            if lower is not None and shared_score < lower_score:
+                record.update(proposed=CONDITIONAL,
+                              reason="shared declared score is strictly below the bound legacy minimum")
+            else:
+                record["reason"] = "lower bound is inconclusive and exact legacy work is unavailable"
+            return record
+        legacy_score = score(comparison["legacy"]["primary_counts"])
+        record["legacy_score"] = legacy_score
+        if lower is not None and lower_score > legacy_score:
+            raise RecoveryRefused("BINDING", "legacy lower bound exceeds completed exact work forecast")
+        if shared_score < legacy_score:
             record.update(proposed=CONDITIONAL, reason="strictly smaller declared common-core score")
         else:
             record["reason"] = "incumbent score is no larger"
@@ -533,6 +568,7 @@ def attempt_conditional(*, numerical_base, previous_rho, epsilon, outer_deadline
     if kwargs["retained_byte_cap"] < record_bytes:
         raise RecoveryRefused("MEMORY", "optional recovery diagnostic does not fit retained allowance")
     kwargs["retained_byte_cap"] -= record_bytes
+    kwargs["bound_first"] = True
     owner = RV.Owner(budget, "adaptive recovery diagnostic")
     record = dict(policy=HEURISTIC, executed=None, status="INCUMBENT",
                   diagnostic_retained_bytes=record_bytes,
@@ -610,7 +646,7 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                      source_binding, query_fingerprint, reduction_fingerprint,
                      budget, deadline, retained_byte_cap, max_response_error,
                      plan_byte_cap=1 << 20, output_columns=None, execution_deadline=None,
-                     output_target_order=None):
+                     output_target_order=None, bound_first=False):
     """Prepare bound alternatives under an existing caller-owned memory budget.
 
     The caller supplies checked exact-reduction/source identities and existing
@@ -627,6 +663,8 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
             type(plan_byte_cap) is not int or plan_byte_cap < 0 or
             not isinstance(max_response_error, F) or not 0 <= max_response_error <= 1):
         raise RecoveryRefused("INVALID_PLAN", "invalid recovery memory/error admission")
+    if type(bound_first) is not bool:
+        raise RecoveryRefused("INVALID_PLAN", "bound-first pricing flag must be Boolean")
     if not _hash_name(query_fingerprint) or not _hash_name(reduction_fingerprint):
         raise RecoveryRefused("BINDING", "query and exact-reduction fingerprints are required")
     if any(not isinstance(values, (tuple, list)) for values in (factors, order, cards, trace_ft)):
@@ -703,8 +741,46 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                 if (type(at) is not int or not 0 <= at < len(trace_ft)
                         or at >= len(trace_var) or trace_var[at] != v):
                     raise RecoveryRefused("BINDING", "interior variable does not match its retained trace step")
-            digest = (_input_hash(block, factors, chosen, trace_ft, trace_var, step_of, clock, cards)
-                      if chosen else _json_hash(("no recovery", source, query_fingerprint)))
+            lower_bound = lower_refusal = None
+            if chosen and bound_first:
+                bound_record_token = txn.reserve(4096, "recovery lower-bound record")
+                metadata += 4096
+                bound_token = txn.reserve(4096 + 512 * (len(cards) + len(order) + len(chosen)),
+                                          "temporary recovery lower-bound accumulator and union")
+                builder = None
+                try:
+                    builder = W.LegacyLowerBound(cards, boundary, order, chosen, step_of, trace_var,
+                        poll=lambda: clock.poll("legacy lower-bound scope evidence"))
+                except W.WorkRefused as error:
+                    lower_refusal = error.reason
+
+                def observe_snapshot(x, union):
+                    nonlocal builder, lower_refusal
+                    try:
+                        builder.observe(x, union)
+                    except W.WorkRefused as error:
+                        lower_refusal = error.reason
+                        builder = None
+                        return False
+                    return True
+
+                digest = _input_hash(block, factors, chosen, trace_ft, trace_var, step_of, clock, cards,
+                                     snapshot_observer=observe_snapshot if builder is not None else None)
+                if builder is not None:
+                    try:
+                        lower_bound = builder.finish()
+                    except W.WorkRefused as error:
+                        lower_refusal = error.reason
+                # All observed unions and helper frames are now gone. Only a
+                # bounded scalar record survives under its separate token.
+                builder = observe_snapshot = None
+                txn.release(bound_token)
+                txn.transfer(bound_record_token, owner)
+                if lower_bound is not None:
+                    lower_bound["input_fingerprint"] = digest
+            else:
+                digest = (_input_hash(block, factors, chosen, trace_ft, trace_var, step_of, clock, cards)
+                          if chosen else _json_hash(("no recovery", source, query_fingerprint)))
             identity = dict(schema=SCHEMA, source=source, query=query_fingerprint,
                             reduction=reduction_fingerprint, cards=cards, boundary=boundary,
                             order=order, requested="all" if requested is None else sorted(requested),
@@ -717,6 +793,11 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                               reason="no interior output demanded" if not chosen else
                               "complete construction cost is not known; retain incumbent",
                               legacy=None, shared=None, strictly_positive_inputs=None)
+            if bound_first:
+                comparison.update(pricing="shared-first-legacy-lower-bound",
+                                  legacy_lower_bound=lower_bound,
+                                  legacy_lower_bound_refusal=lower_refusal,
+                                  exact_legacy_inspection="NOT_STARTED")
             if chosen:
                 allowed = set(boundary) | set(order)
                 provenance = set()
@@ -748,31 +829,35 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                                   + sum(cards[v].bit_length() for v in order))
                 if 4 * exponent_bound >= 1 << 50:
                     raise RecoveryRefused("ARITHMETIC", "shared exponent sums leave the exact-integer float domain")
-                work_token = None
-                try:
-                    # The legacy record also bounds replay memory; its value
-                    # counts are not advertised as actual on a zero branch.
-                    work_bytes = W.inspection_workspace_bytes(cards, trace_ft,
-                        poll=lambda: clock.poll("recovery inspection scratch admission"))
-                    comparison["work_inspection_workspace_bytes"] = work_bytes
-                    work_token = txn.reserve(work_bytes, "temporary indexed recovery inspection")
-                    legacy = W.legacy_work(block, chosen, cards, trace_ft, trace_var, step_of,
-                                           poll=lambda: clock.poll("legacy recovery work inspection"))
-                    comparison["legacy"] = legacy
-                    if not positive:
-                        comparison["reason"] = "zero/nonpositive branches make exact operation comparison unavailable"
-                        comparison["operation_counts_admissible"] = False
-                    else:
-                        comparison["operation_counts_admissible"] = True
-                except W.WorkRefused as error:
-                    comparison["reason"] = error.reason
-                    comparison["operation_counts_admissible"] = False
-                # A handled comparison refusal has left its exception scope;
-                # its traceback no longer owns the temporary index. Absolute
-                # expiry and unexpected errors instead unwind the whole Txn.
-                if work_token is not None:
-                    txn.release(work_token)
+                def inspect_legacy():
                     work_token = None
+                    try:
+                        # This complete record alone can price replay memory.
+                        # A lower bound never substitutes for its workspace.
+                        work_bytes = W.inspection_workspace_bytes(cards, trace_ft,
+                            poll=lambda: clock.poll("recovery inspection scratch admission"))
+                        comparison["work_inspection_workspace_bytes"] = work_bytes
+                        work_token = txn.reserve(work_bytes, "temporary indexed recovery inspection")
+                        legacy = W.legacy_work(block, chosen, cards, trace_ft, trace_var, step_of,
+                                               poll=lambda: clock.poll("legacy recovery work inspection"))
+                        comparison["legacy"] = legacy
+                        comparison["exact_legacy_inspection"] = "COMPLETED"
+                        comparison["operation_counts_admissible"] = positive
+                        if not positive:
+                            comparison["reason"] = "zero/nonpositive branches make exact operation comparison unavailable"
+                    except W.WorkRefused as error:
+                        comparison["reason"] = error.reason
+                        comparison["exact_legacy_inspection"] = "REFUSED"
+                        comparison["operation_counts_admissible"] = False
+                    # The handled exception's frame is gone before rollback.
+                    # Escaping errors retain the token until the Txn unwinds.
+                    if work_token is not None:
+                        txn.release(work_token)
+
+                if not bound_first:
+                    inspect_legacy()
+                else:
+                    comparison["operation_counts_admissible"] = positive
                 # Optional new construction may refuse without erasing the
                 # complete incumbent description. Global expiry still escapes.
                 shared_reservation = (2 * sum(f.M.nbytes for f in factors) + plan_byte_cap
@@ -820,6 +905,20 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                 if shared_failed and shared_token is not None:
                     txn.release(shared_token)
                     shared_token = None
+                if bound_first:
+                    # Both records describe the same four-category heuristic.
+                    # The incumbent record here is only a certified minimum.
+                    settled = (positive and lower_bound is not None and shared is not None
+                               and comparison.get("shared") is not None
+                               and comparison["shared"]["declared_primary_cost"]
+                               < lower_bound["declared_primary_lower_bound"])
+                    if settled:
+                        comparison["exact_legacy_inspection"] = "SKIPPED_STRICT_BOUND"
+                    else:
+                        # A live shared source/tape remains charged while the
+                        # exact legacy scratch is admitted. A failed shared
+                        # constructor has already released its own token.
+                        inspect_legacy()
                 comparison.update(shared_reserved_bytes=shared_reservation if shared is not None else 0,
                                   shared_program_bytes=shared.program_metadata_bytes if shared is not None else 0,
                                   shared_program_fingerprint=shared.program.fingerprint if shared is not None else None,

@@ -53,6 +53,155 @@ class WorkRefused(ValueError):
         super().__init__(reason)
 
 
+class LegacyLowerBound:
+    """Mandatory primary work implied by already bound snapshot unions.
+
+    The owner supplies each eligible snapshot union during its existing input
+    hashing pass, after FT scope/value validation. This accumulator does not
+    inspect factors, revisit a trace or execute a replay. It owns only O(cards
+    + order + targets) metadata and never retains a per-target union. Its
+    prospective transient reservation belongs to the preparation owner.
+    """
+    def __init__(self, cards, boundary, order, targets, step_of, trace_var, *, poll=None):
+        if poll is not None and not callable(poll):
+            raise WorkRefused("lower-bound poll must be callable")
+        self._poll = poll
+        self._check_clock()
+        for values, name in ((cards, "cards"), (boundary, "boundary"),
+                             (order, "order"), (step_of, "step map"),
+                             (trace_var, "trace variables")):
+            if not isinstance(values, (tuple, list, Mapping)) or len(values) > MAX_INSPECTION_ITEMS:
+                raise WorkRefused("bounded lower-bound " + name + " required")
+        if targets is not None and (not isinstance(targets, (tuple, list, set, frozenset))
+                                    or len(targets) > MAX_INSPECTION_ITEMS):
+            raise WorkRefused("bounded lower-bound targets required")
+        self.cards = dict(cards) if isinstance(cards, Mapping) else dict(enumerate(cards))
+        for v, cardinality in self.cards.items():
+            self._check_clock()
+            if type(v) is not int or v < 0 or type(cardinality) is not int or cardinality <= 0:
+                raise WorkRefused("invalid lower-bound cardinality map")
+            self._count(cardinality)
+        boundary = tuple(boundary)
+        order = tuple(order)
+        for values in (boundary, order):
+            for v in values:
+                self._check_clock()
+                if type(v) is not int or v not in self.cards:
+                    raise WorkRefused("invalid lower-bound boundary or interior order")
+        ordered = set(order)
+        if (tuple(sorted(set(boundary))) != boundary
+                or len(ordered) != len(order) or set(boundary).intersection(ordered)):
+            raise WorkRefused("invalid lower-bound boundary or interior order")
+        chosen = order if targets is None else tuple(targets)
+        for v in chosen:
+            self._check_clock()
+            if type(v) is not int or v not in ordered:
+                raise WorkRefused("lower-bound targets must be distinct interior variables")
+        if len(set(chosen)) != len(chosen):
+            raise WorkRefused("lower-bound targets must be distinct interior variables")
+        self._ranks = {}
+        previous = -1
+        for v in order:
+            self._check_clock()
+            try:
+                rank = step_of[v]
+                valid = (type(rank) is int and previous < rank < len(trace_var)
+                         and type(trace_var[rank]) is int and trace_var[rank] == v)
+            except (KeyError, IndexError, TypeError):
+                valid = False
+            if not valid:
+                raise WorkRefused("lower-bound order does not bind to injective ordered trace ranks")
+            self._ranks[v] = rank
+            previous = rank
+        self._boundary = frozenset(boundary)
+        self._targets = frozenset(chosen)
+        self._seen = set()
+        self._primary = {key: 0 for key in PRIMARY_CATEGORIES}
+        self._eliminations = 0
+        self.boundary_rows = 1
+        for v in boundary:
+            self._check_clock()
+            self.boundary_rows = self._multiply(self.boundary_rows, self.cards[v])
+        self._check_clock()
+
+    def _check_clock(self):
+        if self._poll is not None:
+            self._poll()
+
+    @staticmethod
+    def _count(value):
+        if type(value) is not int or value < 0 or value.bit_length() > MAX_COUNT_BITS:
+            raise WorkRefused("lower-bound work exceeds count domain")
+        return value
+
+    @classmethod
+    def _multiply(cls, a, b):
+        if b and a > ((1 << MAX_COUNT_BITS) - 1) // b:
+            raise WorkRefused("lower-bound volume exceeds count domain")
+        return cls._count(a * b)
+
+    def observe(self, x, union):
+        """Admit one target's union; commit counts only after the full proof."""
+        self._check_clock()
+        if type(x) is not int or x not in self._targets or x in self._seen:
+            raise WorkRefused("lower-bound target is unrequested or already observed")
+        if (not isinstance(union, (tuple, list, set, frozenset))
+                or len(union) > MAX_INSPECTION_ITEMS):
+            raise WorkRefused("bounded lower-bound snapshot union required")
+        present = set()
+        for v in union:
+            self._check_clock()
+            if type(v) is not int or v not in self.cards:
+                raise WorkRefused("invalid lower-bound snapshot variable")
+            present.add(v)
+        if x not in present or not self._boundary.issubset(present):
+            raise WorkRefused("lower-bound final scope lacks boundary or target")
+        pending = dict(self._primary)
+        eliminations = 0
+        for y in present:
+            self._check_clock()
+            if y == x or y in self._boundary:
+                continue
+            if y not in self._ranks or self._ranks[y] <= self._ranks[x]:
+                raise WorkRefused("lower-bound final scope has a surviving non-boundary variable")
+            # y cannot disappear while another variable is eliminated. At its
+            # nonempty bucket, output volume O>=1: reduction=(card[y]-1)*O,
+            # rescale multiplication=O and scalar ldexp=1. Products add >=0.
+            pending["mul"] += 1
+            pending["reduction_add"] += self.cards[y] - 1
+            pending["ldexp"] += 1
+            eliminations += 1
+        entries = self._multiply(self.boundary_rows, self.cards[x])
+        # Final FT rescale and aligned storage each multiply all B*card[x]
+        # entries and evaluate one scalar ldexp. Final products are omitted.
+        pending["mul"] += 2 * entries
+        pending["ldexp"] += 2
+        for count in pending.values():
+            self._count(count)
+        self._count(sum(pending.values()))
+        total_eliminations = self._count(self._eliminations + eliminations)
+        self._check_clock()
+        self._primary = pending
+        self._eliminations = total_eliminations
+        self._seen.add(x)
+
+    def finish(self):
+        self._check_clock()
+        if self._seen != self._targets:
+            raise WorkRefused("lower-bound target coverage is incomplete")
+        return dict(schema="legacy-recovery-lower-bound-1", kind="LOWER_BOUND",
+                    method="legacy_aligned_numerators",
+                    primary_lower_counts=dict(self._primary),
+                    declared_primary_lower_bound=self._count(sum(self._primary.values())),
+                    guaranteed_replay_eliminations=self._eliminations,
+                    requested_variables=len(self._targets), complete_model=False,
+                    primary_unit_weights={key: 1 for key in PRIMARY_CATEGORIES},
+                    assumptions=["completed execution", "strictly positive mantissas verified by caller",
+                                 "actual eligible snapshot union bound in the input hashing pass",
+                                 "snapshot union minus later interiors equals boundary plus target"],
+                    meaning="lower bound on the declared primary unit sum; not exact work, workspace or time")
+
+
 class _Inspection:
     def __init__(self, cards, *, poll=None):
         self.visits = self.reference_visits = 0

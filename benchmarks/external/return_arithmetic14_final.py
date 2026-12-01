@@ -91,9 +91,9 @@ SOURCE_CHANGE_CONTRACT = {
     'pyproject.toml': dict(operation='M', reason='Package version agrees with the frozen runtime module version.'),
     'src/pgm/__init__.py': dict(operation='M', reason='Version 0.3.7 to 0.3.9.'),
     'src/pgm/algorithms/block/integrated.py': dict(operation='M', reason='Vectorized live-coordinate retirement, stopped response retirement and bound query recovery selection; transport an existing owner construction cutoff without a nested allowance, preserving default calls and global weight obligations.'),
-    'src/pgm/algorithms/block/recovery_plan.py': dict(operation='A', reason='Bound demand, ownership, output-column mapping and optional shared recovery; charge/release temporary inspection indexes, forward the existing absolute planning cutoff and retain bounded typed compiler refusal evidence.'),
+    'src/pgm/algorithms/block/recovery_plan.py': dict(operation='A', reason='Bind demand, ownership and output columns; charge inspection scratch and preserve compiler cutoffs/refusals. The named common-core owner prices shared work first and skips exact legacy pricing only below a source-bound primary-score lower bound; preserve direct exact preparation and never substitute a score for replay memory.'),
     'src/pgm/algorithms/block/support_closure.py': dict(operation='M', reason='Record the convergence key after GAC reaches its fixed point; skip only the redundant identical quotient pass, preserving scalar, decoder and refusal semantics.'),
-    'src/pgm/algorithms/block/recovery_work.py': dict(operation='A', reason='Physical operation records and common-core heuristic; ordered occurrence indexes preserve exact legacy counts/peak formula, with explicit separate 65536 reference/scope admission caps and prospective temporary-storage bounds; no fitted rate or dominance claim.'),
+    'src/pgm/algorithms/block/recovery_work.py': dict(operation='A', reason='Ordered occurrence indexes preserve exact physical counts/peak formula under separate 65536 reference/scope caps. A bounded same-pass snapshot observer proves only a positive completed-path primary-score minimum, retaining shape/63-bit guards and no workspace or whole-cost claim; no fitted rate.'),
     'src/pgm/algorithms/response/spectral_interaction_exact.py': dict(operation='A', reason='Exact integer-grid centering with unchanged logarithm intervals/proof consumer and deterministic adaptive preflight.'),
     'src/pgm/algorithms/response/spectral_heatbath_run.py': dict(operation='M', reason='Transport only the explicit reviewed construction selector; preserve sampling and response proof arithmetic.'),
     'src/pgm/algorithms/response/spectral_witness.py': dict(operation='M', reason='Reviewed construction selector and metadata only; logarithms, proposal and spectral proof arithmetic stay unchanged.'),
@@ -120,8 +120,8 @@ SOURCE_CHANGE_CONTRACT = {
 # and a new committed declaration, not a mutable caller-supplied waiver.
 NARROW_SOURCE_BLOBS = {
     'src/pgm/algorithms/block/integrated.py': '32a76225def8213578d6676739a78e57284d6aeb60f6582e0122fceda699a3e0',
-    'src/pgm/algorithms/block/recovery_plan.py': '8facc493fd1fb9125b63b76827e81c1cbfc3e88426e8f784196fbfcdf731413c',
-    'src/pgm/algorithms/block/recovery_work.py': '704abbcf33825039abc372afb084c3401a92ff7b0e58626e3fea2d47c286683f',
+    'src/pgm/algorithms/block/recovery_plan.py': '6a9b14b99dad252ecff7687a5cb2929c5d7108484d9bb8c9d017ad8dc4105651',
+    'src/pgm/algorithms/block/recovery_work.py': '629bd5bf617eba7aa90dca006bf7465945776fcfc263bcfd12da8efe375449fe',
     'src/pgm/algorithms/block/support_closure.py': 'f04768a4e7843b932b7df82223d14e44014397282f94a19adc688ad7cb116176',
     'src/pgm/algorithms/response/spectral_witness.py': '44a2e3ad565e2a7ef9c12fb82c1ec22cd7bd0ea96aabaa1f68b9893f2aa5e296',
     'src/pgm/algorithms/response/spectral_interaction_exact.py': 'ba46ad5c55d591a962bc9c6588366ee523e591f22667d914987dcc75a1d807ca',
