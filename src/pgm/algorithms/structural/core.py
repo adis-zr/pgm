@@ -89,7 +89,90 @@ def _lift_stream_queries(reduced, intervals, points, query_variables):
 def _dag_forecast(stats):
     return sum(stats.get(k,0) for k in ('scalar_ops_predicted','normalization_adds','normalization_divisions','additive_recognition_subtractions','additive_recognition_additions'))
 
+def _discover_stream_component(m, deadline, inherited_dag=None):
+    """Recognize and price the fixed method, without building an unused order.
+
+    This is the same binary/bipartite scopes-only forecast as general discovery.
+    Execution still validates source values, eligibility and positive mass. The
+    absolute compute deadline covers recognition, including every 256 visits;
+    removing optional support searches does not remove cooperative cancellation.
+    """
+    from collections import deque
+    t = time.monotonic()
+    visits = 0
+
+    def check():
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError('stream discovery deadline')
+
+    def visit():
+        nonlocal visits
+        visits += 1
+        if visits % 256 == 0:
+            check()
+
+    check()
+    g = {}
+    valid = True
+    for v, d in enumerate(m['cards']):
+        visit()
+        g[v] = set()
+        if d != 2:
+            valid = False
+    check()
+    for f in m['factors']:
+        visit()
+        if len(f['scope']) > 2:
+            valid = False
+            break
+        if len(f['scope']) == 2:
+            a, b = f['scope']
+            g[a].add(b)
+            g[b].add(a)
+    check()
+    color = {}
+    if valid:
+        for a in g:
+            visit()
+            if a in color:
+                continue
+            color[a] = 0
+            q = deque([a])
+            while q:
+                visit()
+                v = q.popleft()
+                for w in g[v]:
+                    visit()
+                    if w not in color:
+                        color[w] = 1 - color[v]
+                        q.append(w)
+                    elif color[w] == color[v]:
+                        valid = False
+    check()
+    candidates = []
+    discovery = [dict(kind='support', not_priced='explicit stream route; support order and geometry unused')]
+    cost = float('inf')
+    if valid:
+        sides = [0, 0]
+        for c in color.values():
+            visit()
+            sides[c] += 1
+        size = min(sides)
+        entries = 0
+        for f in m['factors']:
+            visit()
+            entries += len(f['values'])
+        cost = (1 << size) * (8 * len(g) + 4) + entries
+        candidates.append((cost, 'stream'))
+        discovery.append(dict(kind='stream', conditioned_variables=size, scalar_forecast=cost))
+    check()
+    discovery.append(dict(candidate_selection='explicit stream route; no comparison with unpriced methods',
+                          candidates=candidates, planning_wall_s=time.monotonic() - t))
+    return dict(model=m, kind='stream', forecast=cost, dag=inherited_dag, order=None, discovery=discovery)
+
 def _discover_component(m, deadline, route='auto', inherited_dag=None):
+    if route == 'stream':
+        return _discover_stream_component(m, deadline, inherited_dag)
     from pgm.algorithms.structural import dag, planning, geometry
     from collections import deque
     t=time.monotonic();discovery=[];candidates=[];dp=inherited_dag
