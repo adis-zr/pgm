@@ -1,9 +1,13 @@
 # Experimental exact-integer spectral interaction construction
 
-`algorithms/response/spectral_interaction_exact.py` is separately callable and
-is not selected by the response runner. `spectral_witness.py` remains unchanged.
-There is no default change, new spectral theorem, acceptance threshold, rate,
-cache policy or logarithm approximation in this experiment.
+The initial `39449b8` experiment kept
+`algorithms/response/spectral_interaction_exact.py` separately callable and
+left response dispatch and `spectral_witness.py` unchanged. Its completed
+48-cell comparison found all 24 matrix/full-witness pairs identical; integer
+end-to-end wall was lower in 21 pairs and higher in three. That frozen
+experiment is separate from the subsequent wiring described below. There is
+no new spectral theorem, acceptance threshold, work rate, cache policy or
+logarithm approximation.
 
 The existing logarithm returns exact interval endpoints on the grid `2^-80`.
 For one `ki` by `kj` factor, represent its centered lower endpoint over the
@@ -46,13 +50,51 @@ transfer and external-cache ownership. A nonvacuous construction control counts
 this module's actual Fraction conversions to distinguish the integer lowering
 from a diagnostic-only change. A test-only substitution into the existing
 `certify` function also checks identical admitted bounds/gap and Cholesky proof
-fields, with both returned owners released; production dispatch is untouched.
+fields, with both returned owners released. That default-call injection seam
+remains available to historical controls.
 
-No numerical execution has been performed during implementation. Static
-parsing and whitespace checks do not establish arithmetic parity or performance.
-The next authorized serial qualification must run these controls and a bounded
-phase comparison. Current evidence does not isolate how much of dense witness
-setup time is spent on centering versus the unchanged exact logarithms.
+Static parsing and whitespace checks alone do not establish arithmetic parity
+or performance. The closed comparison does not isolate how much of dense
+witness setup time is spent on centering versus unchanged exact logarithms.
 Counters report completed construction and actual conversion counts, not a
-calibrated elapsed-time saving. A later default switch requires a prospective
-decision based on that evidence; the fixed-point log evaluator remains deferred.
+calibrated elapsed-time saving. The fixed-point log evaluator remains deferred.
+
+## Explicit automatic wiring after the comparison
+
+The prospective wiring adds `legacy`, `integer` and `adaptive` constructor
+tokens to `certify`. Direct `certify`, callable runner and standalone CLI
+defaults remain legacy; the automatic response adapter explicitly selects
+adaptive. Private reference policy uses legacy. A lazy import resolves the
+integer constructor without replacing module globals. Legacy construction and
+the exact log/cache, proposal, and interval-proof bodies remain unchanged.
+
+Adaptive preflight reuses the integer constructor's existing positivity and
+bit-length scan. It compares available named-ledger headroom with a conservative
+peak covering metadata, matrix, scratch, a per-occurrence upper bound on new
+cache chunks, and subsequent retained/eigenvalue/proof reservations. If metadata
+alone cannot fit, it selects legacy without the new value scan. If the complete
+bound does not fit, it drops/releases the admitted metadata before calling
+legacy once; no integer logarithm or matrix has been computed. There is no
+fallback after integer work, deadline refusal or failed proof.
+
+The cache bound avoids another distinct-value set. It can preselect legacy even
+when integer would fit repeated values. A named-container bound is not an RSS
+guarantee, and the new scan can still cost time. No uniform coverage or speed
+improvement is claimed. Method/selection/charge diagnostics travel with the
+actual witness; a completed method is reported only after a constructor returns.
+Frozen campaign manifests bind the constructor, shared proof, runner and adapter
+sources separately from their method strings and the original comparison.
+
+The witness owner explicitly reserves another 4096 bytes for its bounded
+construction/admission record; the adaptive follow-on bound includes that same
+charge. `witness_record` copies these bounded maps into caller-owned diagnostic
+output, and `release_retained` drops the witness's construction alias with its
+arrays. These diagnostics are not an inference certificate. Standalone builder
+calls retain their existing convention: returned arrays/metadata need caller
+admission once the temporary builder ledger has been released.
+
+`test_query_adaptive14_spectral_wiring.py` adds explicit-token proof equality,
+default legacy compatibility, actual worker/adapter dispatch and memory-tight
+preselection controls, including cache and later proof headroom. No tests or
+numerical runs were launched by the wiring author; root-supervised qualification
+must validate this distinct source wave before final combined campaigns.

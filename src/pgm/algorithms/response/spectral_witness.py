@@ -22,6 +22,9 @@ GRID_BITS = 80; SERIES_TERMS = 16; LOG2_TERMS = 48; WIDEN = 4; U53 = 2.0 ** -53;
 CACHE_ENTRY_BYTES = 512; CACHE_CHUNK = 256; FRACTION_BYTES = 200
 POLICY_FIXED = dict(name='fixed', extra_margins=[0.0])                                                                   # DGP8: ONE proposal, no retry
 POLICY_REVISED = dict(name='revised', extra_margins=[0.0, 1e-8, 4e-8, 1.6e-7, 6.4e-7])                                   # DGP9 mechanism change A: E0 = 1e-8, R = 4, K = 4 extra attempts (frozen in FREEZE.json before scoring)
+LEGACY_INTERACTION_METHOD = 'exact-fraction-centering/1'
+INTERACTION_BUILDERS = ('legacy', 'integer', 'adaptive')
+CONSTRUCTION_RECORD_BYTES = 4096  # bounded selection/admission/method record retained with W
 PROFILE = dict(grid_bits=GRID_BITS, series_terms=SERIES_TERMS, log2_terms=LOG2_TERMS, widen_ulps=WIDEN, proposal_margin_rel=1e-9, proposal_margin_abs=1e-12, eligibility_width=2, reduction_interval=('7/10', '7/5'), policies=dict(fixed=POLICY_FIXED, revised=POLICY_REVISED),
                arithmetic='exact Fractions for the log enclosures, the centering AND the per-pair accumulation (repeated factors added exactly); ONE outward binary64 conversion per entry; binary64 round-to-nearest with 4-ulp outward widening for the interval Cholesky', cache='request-scoped, charged %d B per entry in chunks of %d' % (CACHE_ENTRY_BYTES, CACHE_CHUNK))
 
@@ -276,14 +279,48 @@ def _prove(built, l, u, clock, budget, txn=None):
         raise
 
 
-def certify(M, budget, clock, l=None, u=None, policy=None):
+def _interaction_selection(selection):
+    if type(selection) is not str or selection not in INTERACTION_BUILDERS:
+        raise RefusedSpectral('BUILDER', 'unknown spectral interaction constructor')
+    return selection
+
+
+def _selected_interaction(M, budget, clock, cache, txn, selection):
+    """Explicit constructor choice; shared logs and proof implementations stay fixed."""
+    if selection == 'legacy':
+        # Resolve at call time, retaining the existing test-only injection seam.
+        built = build_interaction(M, budget, clock, cache, txn=txn)
+    else:
+        from pgm.algorithms.response import spectral_interaction_exact as SI
+        D, n = sum(M.cards), len(M.cards)
+        retained = 8 * D + 40 * (2 * n + 1) + 1024 + CONSTRUCTION_RECORD_BYTES
+        proposal = 3 * 8 * D * D + 64 * 8 * D + 4096
+        proof = (3 * 8 * D * D + 4096) + (2 * 8 * D * D + 4096)
+        built = SI.build_interaction(M, budget, clock, cache, txn=txn,
+                                     _adaptive=selection == 'adaptive',
+                                     _follow_on_bytes=retained + max(proposal, proof))
+    construction = dict(built.get('construction') or
+                        dict(method=LEGACY_INTERACTION_METHOD, completed=True,
+                             selection_reason='explicit legacy constructor'))
+    construction['requested_builder'] = selection
+    construction['implementation'] = (
+        'pgm.algorithms.response.spectral_interaction_exact.build_interaction'
+        if construction['method'] == 'exact-grid-integer-centering/1' else
+        'pgm.algorithms.response.spectral_witness.build_interaction')
+    construction['shared_proof_implementation'] = 'pgm.algorithms.response.spectral_witness.certify'
+    built['construction'] = construction
+    return built
+
+
+def certify(M, budget, clock, l=None, u=None, policy=None, *, interaction_builder='legacy'):
     """the full witness: build the interval matrix, propose (l, u) unless given, PROVE lambda_min(A) >= l and lambda_max(A) <= u by two interval Cholesky runs (under `policy` the proposal is widened by the frozen extra margins
-    until a proof succeeds or the width cannot qualify), compute w / m / g outward. -> dict (never raises on ineligibility: `eligible` False with `refusal`); raises RefusedSpectral only for the class violations (arity / hard zero)
-    and CE.Refused / Deadline from admission / polls. The returned record keeps `retained_bytes` CHARGED (h / offsets / cards): the caller releases them (`release_retained`)."""
+    until a proof succeeds or the width cannot qualify), compute w / m / g outward. -> dict (never raises on ineligibility: `eligible` False with `refusal`); raises RefusedSpectral for class violations (arity / hard zero) or invalid constructor selection,
+    and CE.Refused / Deadline from admission / polls. The returned record keeps `retained_bytes` CHARGED (h / offsets / cards / bounded construction metadata): the caller releases them (`release_retained`)."""
+    interaction_builder = _interaction_selection(interaction_builder)
     t0 = CE.tnow(); policy = policy or POLICY_FIXED
     with RV.Txn(budget, clock, 'spectral witness') as txn:
-        cache = LogCache(budget, clock, txn=txn); built = build_interaction(M, budget, clock, cache, txn=txn); owned = built['bytes']; cache_rec = cache.record(); cache.release()
-        D = built['D']; n = built['n']; retained = 8 * D + 40 * (2 * n + 1) + 1024; tok_ret = txn.reserve(retained, 'spectral witness: retained advisory fields / offsets / cards'); owner = RV.Owner(budget, 'spectral witness retained fields')
+        cache = LogCache(budget, clock, txn=txn); built = _selected_interaction(M, budget, clock, cache, txn, interaction_builder); owned = built['bytes']; cache_rec = cache.record(); cache.release()
+        D = built['D']; n = built['n']; retained = 8 * D + 40 * (2 * n + 1) + 1024 + CONSTRUCTION_RECORD_BYTES; tok_ret = txn.reserve(retained, 'spectral witness: retained advisory fields / offsets / cards / construction record'); owner = RV.Owner(budget, 'spectral witness retained fields')
         def done(rec):
             """the successful return: the retained token is TRANSFERRED to the owner (the matrix token is released: A_lo / A_hi are not retained), the owner travels with the record"""
             txn.release(built['token']); txn.transfer(tok_ret, owner); rec['owner'] = owner; return rec
@@ -321,15 +358,23 @@ def release_retained(W, budget):
     if owner is not None: n = owner.close(); W['owner'] = None
     elif W.get('retained_bytes'): n = W['retained_bytes']; budget.release(n)
     if W.get('retained_bytes'): W['retained_bytes'] = 0; W['retained_released'] = True
-    for k in ('h', 'offsets', 'cards', 'A_lo', 'A_hi'): W[k] = None
+    for k in ('h', 'offsets', 'cards', 'A_lo', 'A_hi', 'construction'): W[k] = None
     return n
 
 
-def _strip(built): return dict(pairs=built['pairs'], blocks=built['blocks'], log_width_max=built['log_width_max'], matrix_width_max=built['matrix_width_max'], h=built['h'], offsets=built['offsets'], cards=built['cards'])
+def _strip(built): return dict(pairs=built['pairs'], blocks=built['blocks'], log_width_max=built['log_width_max'], matrix_width_max=built['matrix_width_max'], h=built['h'], offsets=built['offsets'], cards=built['cards'], construction=built.get('construction'))
 
 
 def witness_record(w):
-    """the JSON-safe record of a certify() result (arrays dropped)"""
+    """Caller-owned diagnostic snapshot; arrays dropped, construction maps copied.
+
+    The output owner admits/limits its serialized diagnostics separately from
+    the constructor ledger, as for the pre-existing proof/timing record.
+    """
     out = {k: v for k, v in w.items() if k not in ('h', 'offsets', 'cards', 'owner', 'token')}
     if 'proposal' in out: out['proposal'] = {k: v for k, v in out['proposal'].items()}
+    if out.get('construction') is not None:
+        out['construction'] = dict(out['construction'])
+        if out['construction'].get('admission') is not None:
+            out['construction']['admission'] = dict(out['construction']['admission'])
     return out

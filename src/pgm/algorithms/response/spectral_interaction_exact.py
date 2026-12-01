@@ -1,13 +1,16 @@
 """Experimental exact-integer construction of the existing spectral matrix.
 
-This module is not selected by the response runner. It uses the unchanged
+The automatic response route may select this constructor after conservative
+ledger admission. It uses the unchanged
 spectral_witness logarithm enclosures and reproduces its rational centering and
 pair accumulation over a common denominator. It does not alter the spectral
 condition, positivity/arity domain, factor occurrences, or proof procedure.
 
 Like spectral_witness.build_interaction, a supplied reservation transaction
-owns the returned matrix token. A standalone call returns arrays with its
-temporary ledger released; the caller must admit their subsequent use.
+owns the returned matrix token, including its bounded construction metadata.
+A standalone call returns arrays and metadata with its temporary ledger
+released; the caller must admit their subsequent use. certify transfers the
+retained fields and a separate construction-record charge to its witness owner.
 """
 from fractions import Fraction as F
 
@@ -30,13 +33,16 @@ def _grid_integer(value):
     return value.numerator << (SW.GRID_BITS - (denominator.bit_length() - 1))
 
 
-def build_interaction(M, budget, clock, cache=None, txn=None):
+def build_interaction(M, budget, clock, cache=None, txn=None, *,
+                      _adaptive=False, _follow_on_bytes=0):
     """Build the same A_lo/A_hi/h as SW.build_interaction, experimentally.
 
     All log calls and advisory-field additions retain their source order.
     Centered entries and repeated-pair sums use exact signed integers. The
     only Fraction conversion of an accumulated entry is its final outward
     binary64 conversion. Counts describe completed construction, not seconds.
+    The internal adaptive mode can preselect legacy before logarithms or
+    matrix allocation; it never retries after integer construction starts.
     """
     t0 = CE.tnow()
     own_txn = txn is None
@@ -46,10 +52,27 @@ def build_interaction(M, budget, clock, cache=None, txn=None):
     own_cache = cache is None
     if own_cache:
         cache = SW.LogCache(budget, clock, txn=txn)
+    def legacy(reason, admission):
+        rec = SW.build_interaction(M, budget, clock, cache, txn=txn)
+        rec['construction'] = dict(method=SW.LEGACY_INTERACTION_METHOD, completed=True,
+                                   selection_reason=reason, admission=admission)
+        if own_cache:
+            cache.release()
+        if own_txn:
+            txn.release(rec['token'])
+            rec['token'] = None
+            txn.__exit__(None, None, None)
+        return rec
     try:
         clock.poll("integer spectral witness: entry")
         n = len(M.cards)
-        meta = txn.reserve(8192 + 256 * (n + len(M.factors)),
+        metadata_bytes = 8192 + 256 * (n + len(M.factors))
+        available = budget.cap-budget.live if budget is not None else None
+        if _adaptive and available is not None and metadata_bytes > available:
+            return legacy('legacy preselected: integer metadata does not fit',
+                          dict(available_bytes=available, metadata_bytes=metadata_bytes,
+                               integer_peak_upper_bytes=None, integer_started=False))
+        meta = txn.reserve(metadata_bytes,
                            "integer spectral witness: source indexes and counts")
         cards = list(M.cards)
         off = [0]
@@ -95,6 +118,29 @@ def build_interaction(M, budget, clock, cache=None, txn=None):
         temp_bytes = (4096 + (160 + 4 * integer_bytes) * acc_entries
                       + (128 + 8 * integer_bytes) * (max_block + 2 * max_card))
         need = 2 * 8 * D * D + 8 * D + 40 * (2 * n + 1) + 4096
+        admission = None
+        if _adaptive:
+            # At most one new log-cache entry per inspected occurrence. This
+            # upper bound needs no second value scan or extra distinct set.
+            # Existing cache charges, if any, already belong to entry live.
+            cache_upper = ((checked + SW.CACHE_CHUNK - 1) // SW.CACHE_CHUNK
+                           * SW.CACHE_CHUNK * SW.CACHE_ENTRY_BYTES)
+            peak = max(metadata_bytes + need + temp_bytes + cache_upper,
+                       need + _follow_on_bytes)
+            admission = dict(available_bytes=available, metadata_bytes=metadata_bytes,
+                             matrix_bytes=need, scratch_bytes=temp_bytes,
+                             new_cache_upper_bytes=cache_upper,
+                             follow_on_bytes=_follow_on_bytes,
+                             integer_peak_upper_bytes=peak, integer_started=False,
+                             source_values_scanned=checked,
+                             scope='named ledger upper bound, not an RSS or runtime guarantee')
+            if available is not None and peak > available:
+                # These copied indexes are the only new containers so far.
+                # Drop them before releasing the token and entering legacy.
+                cards = off = pair_entries = None
+                txn.release(meta)
+                return legacy('legacy preselected: integer construction/proof peak does not fit', admission)
+            admission['integer_started'] = True
         token = txn.reserve(need, "integer spectral witness: interval matrix and advisory fields")
         temporary = txn.reserve(temp_bytes, "integer spectral witness: exact pair accumulators and block workspace")
         A_lo = np.zeros((D, D))
@@ -183,6 +229,8 @@ def build_interaction(M, budget, clock, cache=None, txn=None):
                    h=h, bytes=need, token=token, seconds=CE.tnow() - t0,
                    cache=cache.record(), exact_accumulation=True,
                    construction=dict(method=METHOD, completed=True,
+                                     selection_reason=('integer preflight admitted' if _adaptive else 'explicit integer constructor'),
+                                     admission=admission,
                                      centered_entries=centered_entries,
                                      accumulated_integer_additions=2 * centered_entries,
                                      outward_entry_conversions=converted,
@@ -205,7 +253,7 @@ def build_interaction(M, budget, clock, cache=None, txn=None):
         # An exception traceback may retain this frame after ledger rollback.
         # Do not leave newly allocated tables/accumulators reachable through it.
         A_lo = A_hi = h = acc = block = lower = upper = None
-        rowlo = rowhi = collo = colhi = pair_entries = rec = None
+        rowlo = rowhi = collo = colhi = pair_entries = cards = off = rec = None
         if own_cache:
             cache.release()
         if own_txn:

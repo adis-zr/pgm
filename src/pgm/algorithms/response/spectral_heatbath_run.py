@@ -62,11 +62,12 @@ class Options:
         assert not kw, kw
 
 
-def solve_response(model, binding, budget, admission_stop, seed, epsilon, delta, policy='revised', response=True, input_path=None, rate_model=None, exact_chain=False, plan_rho=None, requested_queries=None):
+def solve_response(model, binding, budget, admission_stop, seed, epsilon, delta, policy='revised', response=True, input_path=None, rate_model=None, exact_chain=False, plan_rho=None, requested_queries=None, *, interaction_builder='legacy'):
     """The CALLABLE solver (consolidation step 1): the same request on an already validated model + binding, nothing written, no argv.
     Returns the result record (the in-memory mirror of the chosen payload: rows suppressed when the hard sample is late)."""
     a = Options(input=(input_path or '<model>'), output=None, budget=float(budget), admission_stop=float(admission_stop), seed=int(seed), epsilon=str(epsilon), delta=str(delta), policy=policy, dev_stream=None, rate_model=rate_model, exact_chain=bool(exact_chain), plan_rho=plan_rho, response=bool(response))
-    return run_request(a, model=model, binding=binding, requested_queries=requested_queries)
+    return run_request(a, model=model, binding=binding, requested_queries=requested_queries,
+                       interaction_builder=interaction_builder)
 
 
 def main(argv=None):
@@ -78,12 +79,14 @@ def main(argv=None):
     return out
 
 
-def run_request(a, model=None, binding=None, requested_queries=None):
+def run_request(a, model=None, binding=None, requested_queries=None, *, interaction_builder='legacy'):
     """one request under the options `a` (CLI namespace or Options); `a.output` None = return the record without writing; a supplied (model, binding) skips the parse (the parse / infer seam)"""
+    interaction_builder = SW._interaction_selection(interaction_builder)
     t_start = tnow(); hard = t_start + a.budget; work = t_start + a.admission_stop; eps = F(a.epsilon); delta = F(a.delta); ph = {}; policy = a.policy; response = bool(a.response)
     if response and policy != 'revised': raise SystemExit('--response requires --policy revised')
     out = dict(version=VERSION, input=(os.path.abspath(a.input) if a.output is not None else str(a.input)), argv=[('--%s' % k.replace('_', '-'), getattr(a, k)) for k in OPTION_NAMES if getattr(a, k) not in (None, False)], seed=a.seed, epsilon=str(eps), delta=str(delta), budget_s=a.budget, admission_stop_s=a.admission_stop, policy=policy, response=response, mechanism=dict(route=('spectral_heatbath_response' if response else 'spectral_heatbath'), policy=policy, refusal=None), Z=None, Z_enclosure=None, positive_mass_witness=None, K=0, answers=[], enclosures=[], published=0, diagnostics={})
-    mech = out['mechanism']; B = CE.Budget(CE.CONSTRUCTOR_BYTES); hclock = CE.Clock(hard, {}); wclock = CE.Clock(work, {}); chain_box = [None]; canonical_charge_box = [0]; witness_box = [None]; inventory = []; rows_none = []; exit_code = [0]
+    mech = out['mechanism']; mech['interaction_builder_requested'] = interaction_builder
+    B = CE.Budget(CE.CONSTRUCTOR_BYTES); hclock = CE.Clock(hard, {}); wclock = CE.Clock(work, {}); chain_box = [None]; canonical_charge_box = [0]; witness_box = [None]; inventory = []; rows_none = []; exit_code = [0]
     def finish(outcome, rows=None, enc=None, note=None):
         """EVERY variable-size assembly happens BEFORE the one authoritative final timestamp (the kernel's storage and the retained witness fields are released first; rows / enclosures / counts / guarantee / resource diagnostics are
         all built here; DGP10 review F9-1: BOTH candidate payloads are JSON-ENCODED here too); the sample decides between the encoded intended payload and the encoded late-suppressed payload; the physical commit after the sample is
@@ -140,7 +143,7 @@ def run_request(a, model=None, binding=None, requested_queries=None):
             return finish('COMPLETE' if all(r['guarantee'] != 'NOT_PUBLISHED' for r in rows) else 'PARTIAL', rows, [])
         # ---- the checked spectral witness (under the arm's proposal policy)
         t0 = tnow(); pol = SW.PROFILE['policies'][policy]
-        try: W = SW.certify(M, B, wclock, policy=pol); witness_box[0] = W
+        try: W = SW.certify(M, B, wclock, policy=pol, interaction_builder=interaction_builder); witness_box[0] = W
         except SW.RefusedSpectral as e: mech['refusal'] = dict(kind=e.kind, reason=e.reason); ph['witness'] = tnow() - t0; return finish('REFUSED', note='the spectral heat-bath route refused typed (%s); no other route is affected' % e.kind)
         ph['witness'] = tnow() - t0; mech['witness'] = SW.witness_record(W); mech['witness']['seconds_verify'] = (W.get('proof') or {}).get('seconds_verify')
         if not W['eligible']: mech['refusal'] = W['refusal']; return finish('REFUSED', note='spectral eligibility refused: %s' % W['refusal']['reason'])

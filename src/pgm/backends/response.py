@@ -29,4 +29,5 @@ def run(bound, context: AdapterContext) -> dict:
     return runner.solve_response(bound.model, bound.binding, budget=left, admission_stop=max(0.0, left - 0.35),
                                  seed=context.seed, epsilon=context.epsilon, delta=context.delta,
                                  policy="revised", response=True, input_path=str(bound.path),
-                                 requested_queries=problem.queries)
+                                 requested_queries=problem.queries,
+                                 interaction_builder="adaptive" if context.policy == "automatic" else "legacy")
