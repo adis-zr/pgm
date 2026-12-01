@@ -54,12 +54,15 @@ planning and its explicit work heuristic; the post-GAC fixed-point redundant-pas
 repair; the separately reviewed spectral constructor selector; discarded initial
 conditional-extrema storage; exact reciprocal initial odds and bounded bit-refusal
 fallback; redundant exact-conversion elimination; selected Gray-bit iteration;
-indexed recovery inspection with an owned compiler cutoff; and authenticated
-completion-observation reconciliation. The contract contains exactly 27 required
-paths: 22 modifications and five additions. Seventeen reviewed source
-blobs are pinned before freeze: support closure, the four spectral paths,
-conditional bounds, the stream kernel, CEX conversion, the three recovery
-integration/planning/inspection paths and the six completion-observation paths.
+indexed recovery inspection with an owned compiler cutoff; two-sided recovery
+pricing and completed-hash positivity reuse; demand on the unsplit macro
+reverse tape; authenticated completion-observation reconciliation; and bounded
+engine-phase diagnostic transport. The contract contains exactly 28 required
+paths: 22 modifications and six additions. Eighteen reviewed source blobs are
+pinned before freeze: support closure, the four spectral paths, conditional
+bounds, the stream kernel, CEX conversion, the three recovery
+integration/planning/inspection paths, the new macro-adjoint module and the six
+completion-observation paths (including the updated attempt diagnostics).
 The spectral metadata retention/copy/release
 changes carry their explicit 4096-byte charge when a construction record is
 retained; direct legacy calls preserve the original record and retained charge. Existing logarithm,
@@ -101,23 +104,66 @@ another remaining-time/10 slice; callers without that explicit cutoff retain
 the historical local allowance. No request/publication deadline is extended.
 Bounded typed compiler refusals remain available in diagnostics.
 
-The named common-core attempt also permits shared-first pricing with a cheap
-legacy-score lower bound. During the existing input hashing pass, an observer
-checks each eligible snapshot union and proves mandatory work only: each later
-variable present must survive until its own elimination, contributing at least
-its cardinality plus one; the final boundary-by-target row contributes at least
-twice its volume plus two. The bound retains the same source fingerprint,
-complete positive-path assumption, original scope checks and 63-bit score
-domain. It changes no operation weights, numerical lowering or sampler.
+The named common-core attempt uses two separate source-bound lower scores.
+During the existing input hashing pass, an observer proves mandatory legacy
+work: a later variable present in an eligible snapshot survives until its own
+elimination and contributes at least its cardinality plus one; the final
+boundary-by-target row contributes at least twice its volume plus two. A shared
+primary score strictly below this legacy minimum can omit exact legacy pricing.
+That exact record remains absent and cannot be replaced by a replay-memory
+estimate derived from the lower score.
 
-Only a shared primary score strictly below this lower bound can skip exact
-legacy pricing. An inconclusive or unavailable bound still requires the exact
-comparison. The lower bound remains a separate record; a skipped exact legacy
-record stays absent. The bound supplies no replay-memory estimate and cannot
-authorize aligned materialization without the original exact peak record.
-Direct preparation retains its previous exact-pricing default. Temporary
-observer state and its retained record have separate reservations. These are
-claims about the declared partial arithmetic score, not total cost or latency.
+The other bound is on completed, positive shared forward work over all boundary
+rows. Let B be the boundary volume and E the distinct interior variables present
+in the validated source scopes. The minimum is B times the sum of their
+cardinalities: output rescaling contributes at least B*|E| multiplications and
+reduction contributes at least B*sum(card[v]-1) additions. Shared rescaling uses
+auxiliary exp2, so there is no extra scalar primary operation per variable.
+Absent/factorless order variables contribute zero. Source products and all other
+work are omitted conservatively. The record binds both input and demand hashes.
+
+Only positive demands whose validated legacy minimum reports exactly zero
+replay eliminations try exact legacy pricing first. If its complete score is
+no larger than the shared minimum, including equality, the incumbent preference
+settles the comparison before shared construction. The exact shared score and
+record stay absent; the lower score is reported separately. Otherwise the
+existing shared construction/comparison continues without repeating a completed
+or refused legacy inspection. Other demands retain shared-first ordering.
+Private preparation keeps its exact-pricing default. All shape, positivity,
+63-bit, numerical, memory and deadline guards remain; neither bound authorizes
+an aligned artifact without its exact replay peak record. Observer/union scratch
+and retained records have separately admitted owners.
+
+Preparation also reuses positivity from the complete input-hash validation.
+The default hash APIs still return the identical digest string; optional capture
+returns the digest and an exact Boolean only after the full table/inventory hash
+succeeds. Zero and negative-zero entries make that property false but never stop
+later checks or alter raw-byte hash layout. Both nonempty preparation modes
+remove only the duplicate mantissa scan. Empty demand bypasses hashing as before,
+and materialization performs a fresh full digest-only revalidation. This is an
+exact property of the bound tables, not sampled support, observed rank or a
+population assumption. There is no cross-call cache or changed proof obligation.
+
+The unsplit exact macro route can bind effective query demand to physical input
+occurrences and their consumer closure. Selected separator blocks preserve the
+existing minimum-table-size choice and first-index tie. Every original forward
+operation and scalar root remains, including unrequested components that can
+invalidate global positive mass. Selected reverse outputs retain complete
+ordered buckets/siblings, tile order, range checks, exponents and error labels;
+only unnecessary member derivatives and their ancestor paths are omitted.
+Every consumer position still performs lifetime cleanup. The native crosscheck
+retains full global mass even with an empty output mask. Original decoding and
+risk-family inventory remain unchanged.
+
+Macro recognition checks occurrence/buffer identity, scopes/layout, source/query
+hashes and the checked reduction owner, without scanning numerical payloads.
+Selection, recognition and verification share one optional construction cutoff
+and pre-admitted metadata headroom. The bounded diagnostic has its own 16-KiB
+reservation, separate from the owner map, source/query binding copy and compiler
+scratch. Local allowance/memory refusal falls back before releasing forward
+values; malformed binding and global expiry remain failures. Full-query direct
+calls retain the old reverse path. A missing derivative is never a zero answer.
+These repairs make no whole-cost, memory-dominance or elapsed-time claim.
 
 Completion reconciliation requires an invocation-bound worker stamp, the
 supervisor's natural owned-work closure receipt, unchanged source/query and
@@ -127,6 +173,13 @@ validation and final cleanup must precede the original attempt deadline.
 Nonblocking, no-follow, bounded regular-file reads admit the completed packet.
 Missing, ambiguous, late, signalled or incompletely cleaned evidence cannot
 authorize reconciliation. No deadline, sampling rate or theorem is extended.
+
+Attempt diagnostics may additionally copy the engine's existing phase-duration
+map. Only an admitted builtin map, bounded builtin names and finite nonnegative
+builtin numbers are retained under the fixed entry/byte limits; malformed or
+oversized input is omitted. These reported phases may overlap and are not an
+exhaustive clock decomposition. This optional transport changes neither
+certificate validation, acceptance, deadlines nor any solver operation.
 
 The protocol, worker, reused validators and supervisor are also bound to a
 clean committed harness. Source and package checks replay from Git without
@@ -141,9 +194,10 @@ artifact inventory invalidate the campaign.
 These are nonpublishing NumPy shared/exact controls. Their direct fixtures do
 not provide a bound public `QueryProblem` and retain the incumbent recovery
 path. They neither exercise the native CEX demand mask or exact conversion,
-stream mask scan, conditional algebra/fallback, indexed owner preparation or
-completion reconciliation nor establish the
-adaptive recovery or spectral default's speed. Native all/subset/empty demand
+stream mask scan, conditional algebra/fallback, two-sided owner pricing,
+positivity-scan reuse, query-selected macro adjoints, completion reconciliation
+or phase-diagnostic transport, nor establish adaptive recovery or spectral
+construction speed. Native all/subset/empty demand
 has separate real-kernel exact-oracle and operation-counter controls; public
 wiring and spectral construction have their own prospectively frozen evidence.
 Do not describe the 24-cell identity result as native savings, public-query

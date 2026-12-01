@@ -35,7 +35,9 @@ def test_all_declared_modifications_and_additions_are_bound_with_exact_operation
     config = frozen_config()
     review = h.inference_source_review(config)
     assert review['status'] == 'DECLARED_CHANGES'
-    assert len(review['differences']) == len(h.SOURCE_CHANGE_CONTRACT)
+    assert len(review['differences']) == len(h.SOURCE_CHANGE_CONTRACT) == 28
+    assert Counter(rule['operation'] for rule in h.SOURCE_CHANGE_CONTRACT.values()) == {'M': 22, 'A': 6}
+    assert h.SOURCE_CHANGE_CONTRACT['src/pgm/algorithms/block/macro_adjoint.py']['operation'] == 'A'
     assert review['unchanged_files'] == 2
     assert review['scope'] == ['src/pgm/', 'pyproject.toml']
     assert not h.source_review_faults(config)
@@ -103,8 +105,10 @@ def test_declared_path_does_not_authorize_the_wrong_filesystem_operation(declare
 
 
 def test_reviewed_narrow_blobs_cannot_change_under_an_unchanged_declaration():
+    assert len(h.NARROW_SOURCE_BLOBS) == 18
     assert set(h.NARROW_SOURCE_BLOBS) == {
         'src/pgm/algorithms/block/integrated.py',
+        'src/pgm/algorithms/block/macro_adjoint.py',
         'src/pgm/algorithms/block/recovery_plan.py',
         'src/pgm/algorithms/block/recovery_work.py',
         'src/pgm/algorithms/block/support_closure.py',
