@@ -1,4 +1,4 @@
-"""Unused neighbor tables disappear; exact initial/propagated bounds do not."""
+"""Legacy products keep their contract; initial lowerings keep exact bounds."""
 from copy import deepcopy
 from fractions import Fraction as F
 from itertools import product
@@ -120,9 +120,9 @@ def test_initial_bounds_match_independent_exact_odds_and_joint_conditionals():
     expected, actual = legacy_initial(m, 0, old), C._initial(m, 0, new)
     assert expected == actual == ([F(1, 18), F(9, 46), F(5, 19)],
                                   [F(8, 19), F(18, 37), F(25, 36)])
-    assert old.arithmetic == new.arithmetic
+    assert new.operations < old.operations
     assert len(old.matrices) == 4 and len(new.matrices) == 2
-    assert len(old.holds) - len(new.holds) == 18
+    assert len(new.holds) < len(old.holds)
     # Compute each complete conditional from source joint weights, without
     # any prepared edge, odds-product or extrema implementation.
     rows, truth = oracle(model)
@@ -136,7 +136,7 @@ def test_initial_bounds_match_independent_exact_odds_and_joint_conditionals():
 
 @pytest.mark.parametrize('passes', [0, 1, 2, 3])
 @pytest.mark.parametrize('queries', [None, [(0, 1)], [(3, 0)], []])
-def test_completed_full_solver_bounds_mass_and_rational_work_match_legacy(monkeypatch, passes, queries):
+def test_completed_full_solver_bounds_mass_and_reduced_work_match_legacy(monkeypatch, passes, queries):
     model = source(); before = deepcopy(model)
     with monkeypatch.context() as patch:
         patch.setattr(C, '_initial', legacy_initial)
@@ -146,8 +146,11 @@ def test_completed_full_solver_bounds_mass_and_rational_work_match_legacy(monkey
     assert old['status'] == new['status'] == 'BOUNDS'
     assert old['bounds'] == new['bounds']
     for key in ('initial_variables', 'conditional_neighbor_updates', 'completed_passes',
-                'positive_cartesian_witness', 'rational_operations', 'retained_output_bytes'):
+                'positive_cartesian_witness', 'retained_output_bytes'):
         assert old['stats'][key] == new['stats'][key], key
+    assert new['stats']['rational_operations'] <= old['stats']['rational_operations']
+    if new['stats']['initial_variables']:
+        assert new['stats']['rational_operations'] < old['stats']['rational_operations']
     assert new['stats']['workspace_peak_bytes'] <= old['stats']['workspace_peak_bytes']
     assert new['stats']['peak_entries'] <= old['stats']['peak_entries']
     check(model, old); check(model, new)
@@ -163,12 +166,12 @@ def test_real_neighbor_propagation_still_collects_and_uses_extrema(monkeypatch):
         return result
     monkeypatch.setattr(C, '_products', observe)
     initial = C.solve(model, [(0, 0)], max_passes=0)
+    assert calls == []  # Initial symmetry needs no stored neighbor extrema.
     improved = C.solve(model, [(0, 0)], max_passes=1)
     assert initial['bounds'][0][0] == (F(1, 10), F(9, 10))
     assert improved['stats']['conditional_neighbor_updates'] > 0
     assert max(hi-lo for lo, hi in improved['bounds'][0]) < F(1, 100)
-    assert any(not collect and not neighbors for _, collect, neighbors in calls)
-    assert any(collect and neighbors for _, collect, neighbors in calls)
+    assert calls and all(collect and neighbors for _, collect, neighbors in calls)
     check(model, improved)
 
 
@@ -219,7 +222,7 @@ def test_later_initial_refusal_preserves_the_same_completed_owned_row(monkeypatc
 ])
 def test_full_model_mass_and_support_checks_still_precede_initial_work(monkeypatch, extra, status):
     model = dict(cards=[3, 2, 2], evidence={}, factors=small_source()['factors'] + [extra])
-    monkeypatch.setattr(C, '_products', lambda *a, **k: pytest.fail('unproved model reached initial odds'))
+    monkeypatch.setattr(C, '_initial', lambda *a, **k: pytest.fail('unproved model reached initial odds'))
     result = C.solve(model, [(0, 0)])
     assert result['status'] == status and not result['bounds']
     assert not result['positive_mass_witness'] and result['stats']['ledger_identity']

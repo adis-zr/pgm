@@ -239,9 +239,62 @@ def _products(m, v, b, *, collect_extremes=True):
     return lower, upper, extremes
 
 
+def _initial_reciprocal(m, v, b):
+    unary, domains, adj = m[2], m[3], m[5]
+    dom = domains[v]; k = len(dom)
+    if not adj[v]:
+        # Full-model _prepare has already proved positive Cartesian support.
+        # An isolated variable therefore has its exact normalized unary row.
+        b.allocate(128 + 16 * k)
+        mass = b.sum(unary[v][a] for a in dom)
+        row = [b.hold(b.div(unary[v][a], mass)) for a in dom]
+        return row, list(row)
+
+    lower, upper = b.matrix(k, k), b.matrix(k, k)
+    for ai, a in enumerate(dom):
+        b.poll()
+        lower[ai][ai] = upper[ai][ai] = ONE
+        for ci in range(ai + 1, k):
+            ratio = b.hold(b.div(unary[v][dom[ci]], unary[v][a]))
+            lower[ai][ci] = upper[ai][ci] = ratio
+    for u in adj[v]:
+        b.poll()
+        for ai, a in enumerate(dom):
+            for ci in range(ai + 1, k):
+                c = dom[ci]; lo = hi = None
+                for s in domains[u]:
+                    ratio = b.div(_pair(m, v, u, c, s), _pair(m, v, u, a, s))
+                    lo = ratio if lo is None else b.min(lo, ratio)
+                    hi = ratio if hi is None else b.max(hi, ratio)
+                lower[ai][ci] = b.hold(b.mul(lower[ai][ci], lo))
+                upper[ai][ci] = b.hold(b.mul(upper[ai][ci], hi))
+    # Positive reversed odds are reciprocal, swapping extrema. Apply this to
+    # the complete products, so reverse pairs need no neighbor-state scans.
+    # Propagation still uses _products' full per-neighbor extrema contract.
+    for ai in range(k):
+        b.poll()
+        for ci in range(ai + 1, k):
+            lower[ci][ai] = b.hold(b.div(ONE, upper[ai][ci]))
+            upper[ci][ai] = b.hold(b.div(ONE, lower[ai][ci]))
+    b.allocate(128 + 16 * k)
+    return ([b.hold(b.div(ONE, b.sum(row))) for row in upper],
+            [b.hold(b.div(ONE, b.sum(row))) for row in lower])
+
+
 def _initial(m, v, b):
-    # Initial odds use only the accumulated products. Neighbor propagation
-    # keeps the default per-neighbor extrema needed for its later divisions.
+    mark = b.mark()
+    try:
+        return _initial_reciprocal(m, v, b)
+    except Refused as exc:
+        if exc.kind != "BITS":
+            raise
+    # Leave the exception scope first: its traceback owned the failed helper's
+    # matrices/rows. No partial row has escaped or been committed. Reclaim only
+    # that arena, keeping trial operations, polls and peak charges recorded.
+    b.release_to(mark)
+    b.poll()
+    # Different exact representations can have different prospective bit
+    # growth. Try the previous construction once at the original limits.
     lower, upper, _ = _products(m, v, b, collect_extremes=False)
     b.allocate(128 + 16 * len(lower))
     return ([b.hold(b.div(ONE, b.sum(row))) for row in upper],

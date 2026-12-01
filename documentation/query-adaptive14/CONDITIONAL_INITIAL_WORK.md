@@ -1,5 +1,12 @@
 # Omit unused neighbor extrema from initial conditional bounds
 
+Historical scope: this note records the storage-only wave before the separately
+authorized `CONDITIONAL_ODDS_SYMMETRY.md` follow-up. That follow-up replaces
+`_initial`'s arithmetic and its call to the cheap-extrema path; `_products`'s
+default and optional contracts below remain unchanged. Claims here about
+unchanged initial operation order describe this earlier wave, not the later
+reciprocal construction. Its motivating evidence is preserved below.
+
 This narrow repair was authorized after the preserved wave-B diagnosis and
 before its own numerical qualification. It changes construction work, without
 changing the conditional theorem, query order, rational operation sequence,
