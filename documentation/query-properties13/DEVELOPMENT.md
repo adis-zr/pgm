@@ -60,3 +60,49 @@ The 24-cell fixed-work comparison at 870cf84 is valid and bit-identical to held
 d1d6520, with identical checked execution counters and 5.046293s charged. This
 establishes identity on the fixed fixtures, not runtime monotonicity or a general
 proof of every numerical path.
+
+The complete first external campaign at870cf84 is valid:968/968 cells, zero
+validation issues,4003.045447s including setup, preservation OBSERVED_LOSSES.
+Full-marginal completions were main92/122,held93/122,candidate93/122; query
+completions were86/120,87/120,84/120. Coordinate gains and losses are both retained
+in ANALYSIS.json/PAIRS.json. All four candidate completion-loss pairs were queried
+cases: CSP12/single2 twice, ObjectDetection56/all8 repeat1, and Pedigree13/single2
+repeat1. Exact requested-coordinate audit showed that all eight below-accepted-
+count flags were cropping of unrequested decoded rows, not erased requested
+answers. No changed native numerical work or ownership leak was found in the
+admitted-identity execution-cutoff cases. The conditional quarter-share policy
+was confirmed intentional and remains unchanged.
+
+FOLLOWUP_PROTOCOL.md was committed before inversion-retirement edits; its native
+first-forecast amendment was committed before that additional edit. Both first
+measurements and subsequent exposed-case review remain identified as adaptive
+development. A complete first-run recovery checkpoint was saved before numerical
+follow-up, including all original cells and the unqualified follow-up code.
+
+At follow-up source75e57d0 the first targeted controls produced114 passes and four
+failures, all native admission fixtures. Their64MiB cap equalled the physical
+forecast's fixed64MiB base and left no headroom for even the tiny model; production
+correctly refused. Test-only commitbbf6221 sets128MiB and adds an explicit check
+that the unchanged real forecast is admitted before deliberate refusal mutations.
+All118 controls then passed (1.020s supervised). Original failures remain under
+development/followup-controls-a; the passing rerun is followup-controls-b.
+Production is byte-identical between75e57d0 andbbf6221. Full numerical qualification
+and new frozen scored runs are required separately.
+
+The first full follow-up qualification at bbf6221 remains recorded as FAIL:
+1,600 tests and 47 subtests passed, six private-fixture instances were skipped,
+and one existing query-recovery test failed. Its published-row truth, accuracy,
+positive-mass and fixed-risk assertions passed; its final assertion incorrectly
+required a numeric all-coordinate current-prefix diagnostic after the legacy
+final check had omitted every already-published coordinate. The prospectively
+declared retirement contract requires `None`, zero current coordinates and an
+unavailability reason in that case. The test now covers both legacy final-check
+and anytime-return reuse paths while retaining all numerical publication checks.
+Production code is unchanged by this correction.
+
+Every other qualification step passed: native setup, identical same-host parity,
+12 DGP10 checks, the nine-model DGP10 oracle (seven nonvacuous), 39 portable
+inherited controls with 51 declared blocked records, specialist conformance,
+wheel build and clean wheel/native relocation. The original qualification logs
+and FAIL verdict remain under `qualification-final/qualification`; the corrected
+test and complete qualification require a separate rerun.

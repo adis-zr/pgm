@@ -149,7 +149,8 @@ def test_exact_backward_recovery_keeps_unrequested_message_derivatives():
         assert estimate * (1 - selected[0].rho) <= truth <= estimate * (1 + selected[0].rho)
 
 
-def test_pac_family_is_frozen_to_selected_full_states(monkeypatch):
+@pytest.mark.parametrize('anytime_return', [False, True])
+def test_pac_family_is_frozen_to_selected_full_states(monkeypatch, anytime_return):
     m = model([2] * 3, [((0, 1), [10, 11, 11, 10]), ((1, 2), [10, 11, 11, 10]),
                         ((0, 2), [10, 11, 11, 10])])
     _, truth = enumerate_truth(m)
@@ -161,8 +162,10 @@ def test_pac_family_is_frozen_to_selected_full_states(monkeypatch):
         return original(k, alpha, *args)
 
     monkeypatch.setattr(I, 'Certificate', certificate)
+    return_options = {'return_deadline': I.tnow() + 10} if anytime_return else {}
     result = solve(m, [(1, 0)], route='pac', enum_cap=0, force_approx=True,
-                   table_cap=1, mb_cap=4, eps=F(1, 4), delta=F(1, 100), batch=128, check_s=0)
+                   table_cap=1, mb_cap=4, eps=F(1, 4), delta=F(1, 100), batch=128, check_s=0,
+                   **return_options)
     assert allocations == [(2, float(F(1, 100)) / 2)], result
     assert result['positive_mass_witness']
     assert result['mechanism']['Kq'] == 2
@@ -171,7 +174,18 @@ def test_pac_family_is_frozen_to_selected_full_states(monkeypatch):
     for coordinate, row in published.items():
         assert F(row['lo']) <= truth[coordinate] <= F(row['hi'])
         assert max(F(row['point']) - F(row['lo']), F(row['hi']) - F(row['point'])) <= F(1, 4)
-    assert result['mechanism']['query_scope']['candidate_worst_radius_before_publication'] <= .25
+    scope = result['mechanism']['query_scope']
+    if anytime_return:
+        # The same-prefix final check is reused, retaining its current inversions.
+        assert scope['candidate_worst_radius_before_publication'] <= .25
+        assert scope['candidate_current_radius_coordinates'] == 2
+        assert scope['candidate_radius_unavailable_reason'] is None
+    else:
+        # The legacy final check still occurs, but both accepted rows are retired.
+        # Their frozen valid intervals above are not fresh diagnostic inversions.
+        assert scope['candidate_worst_radius_before_publication'] is None
+        assert scope['candidate_current_radius_coordinates'] == 0
+        assert scope['candidate_radius_unavailable_reason']
 
 
 def test_pac_aliases_share_one_effective_simultaneous_family(monkeypatch):
