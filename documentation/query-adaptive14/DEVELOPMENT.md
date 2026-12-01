@@ -17,3 +17,22 @@ passed in the first run. The later truth/counter checks still require a rerun;
 they are not counted as having passed merely because the assertion was repaired.
 The original failed stdout/stderr, frozen source/test hashes and receipt remain
 under stage-a/controls-a.*. This is not full qualification or a timed benchmark.
+
+The second targeted run used clean commit74ef002. In addition to correcting
+those inventory assertions, the response-retirement fixture now has nonconstant
+exact boundary weights1 and2, checked independently and observed in the real
+response path. All210 targeted tests passed in17.197 supervised seconds. All
+nine registered nested groups were closed. Production bytes remain those of
+9975976; the later two commits changed tests and this development record only.
+
+Initial full qualification used the same clean74ef002 source. All required
+steps passed:1,685 tests plus47 subtests, byte-identical same-host arithmetic
+parity, the DGP10 checker and independent oracle, portable inherited controls,
+specialist conformance, wheel build and clean wheel relocation. Six specialist
+test instances and51 inherited records remain explicitly blocked on unavailable
+private inputs. They are not counted as passes. The supervised charge was
+254.15859161299886 seconds with all36 registered nested groups closed. The wheel
+SHA-256 is b1a2756ce43646c77de50f604da10213111251ea6c30747ac08b9e033c5820f0.
+The source-bound qualification and all raw logs are retained under
+qualification-initial. These validity checks do not establish timed regression
+preservation or a dense-graph capability gain; those require the paired campaign.
