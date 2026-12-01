@@ -15,7 +15,9 @@ from pgm.algorithms.structural import closure_scout, core, native_exact as N
 from pgm.planning import features
 
 
-CAP = 64 << 20
+# The real physical forecast includes a 64 MiB base plus payload/state charges.
+# Successful-admission fixtures need headroom above that unchanged base.
+CAP = 128 << 20
 DEADLINE = 110.
 
 
@@ -82,6 +84,8 @@ def _physical_forecast(monkeypatch, clock, *, at=100.6, alter=None):
         clock['now'] = at
         result = original(model, **kwargs)
         assert result['order'] == [0], 'the actual complete physical order is required'
+        assert N._admitted(result, model, DEADLINE, CAP), (
+            'the unmodified real forecast must fit before testing later refusal boundaries')
         if alter is not None:
             alter(result)
         return result
