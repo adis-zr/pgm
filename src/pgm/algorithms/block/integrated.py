@@ -1476,6 +1476,22 @@ def numerical_widening_wmb(blocks, mbp, qrhos, n_sep, maxcard, E_tot):
     return dict(rho_X=rho_X, rho_cap=rho_cap, rho_f=rho_f, law=law, trunc=trunc, eps_num=2 * rho_X + rho_f + law + trunc, delta_log_total=d_total, max_log_mag=max_mag, rho_msgs=rho_msgs, d_cap_rows=d_cap_rows)
 
 
+def _recovery_inventory(live, fns, conv, trace_var, step_of, wanted):
+    """Bind full recovery inputs only for blocks with a demanded interior.
+
+    Global block/trace conversion precedes this helper. In a nonempty trace
+    its first snapshot contains every source; with no trace, live is the
+    source inventory. Thus these conv calls are cache hits, never validation
+    that can be skipped. Within each retained block all factors and all
+    elimination steps remain necessary, including unrequested variables.
+    """
+    blockfac = {i: [conv(f) for f in fns if f.facs <= b.facs]
+                for i, b in enumerate(live) if any(wanted(x) for x in b.interior)}
+    iorder = {i: [trace_var[st] for st in sorted(step_of[u] for u in live[i].interior)]
+              for i in blockfac}
+    return blockfac, iorder
+
+
 # ---------------------------------------------------------------- the integrated solve
 def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None, query_problem=None, recovery_policy='common-core-1'):
     global BLOCK_CARDS
@@ -1787,8 +1803,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                 mb_splits=mbp.splits, mb_split_steps=mbp.split_steps[:12], mb_unsplit=(mbp.splits == 0), mb_forward_bytes_actual=sum(R.M.nbytes for _, _, R in mbp.fwd))
         if mbp.logU == -inf: return finish_('ZERO_EVIDENCE')
         if construct_only: out['outcome'] = 'CONSTRUCT_ONLY'; return BR.finish(out, t_start, queries, {}, failed)
-        blockfac = {i: [conv(f) for f in fns if f.facs <= live[i].facs] for i in range(len(blocks))}
-        iorder = {i: [trace_var[st] for st in sorted(step_of[u] for u in live[i].interior)] for i in range(len(blocks))}
+        blockfac, iorder = _recovery_inventory(live, fns, conv, trace_var, step_of, wanted)
         fwd_actual = sum(R.M.nbytes for _, _, R in mbp.fwd if R.M is not None); exact_peak = base_bytes + plan['reverse_live_bytes'] + TILE_BUDGET + sum(b.M.nbytes for b in blocks) + (64 << 20)   # simulated reverse live payload (persistent + transient) + one tiled step's scratch + block derivatives + headroom
         out['mechanism']['memory_policy'].update(exact_route_peak_estimate=exact_peak, exact_route_fits=(exact_peak <= USABLE))
         # ---- EXACT ROUTE first (unsplit): needs the forward messages, not the sampler tables or PAC query tables; only when its estimated peak fits the policy
