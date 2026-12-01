@@ -111,6 +111,20 @@ def live_identity(config):
         if sha(config['compilers'][key])!=config['compilers'][key+'_sha256']:raise RuntimeError('Compiler changed')
 
 
+
+def recovery_job_name(task,arm,replicate,cohort):
+    """Own the new phase labels without extending any historical whitelist."""
+    allowed={'recovery_preflight':(1,),'recovery_wiring':(1,2,3)}
+    name=task.get('name')
+    if cohort not in allowed or arm not in ARMS:
+        raise ValueError('Unplanned recovery phase or arm')
+    if type(replicate) is not int or replicate not in allowed[cohort]:
+        raise ValueError('Unplanned recovery repetition')
+    if (not isinstance(name,str) or re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.-]*',name) is None
+            or '__' in name or name in ('.','..')):
+        raise ValueError('Unsafe recovery task name')
+    return f'{cohort}--{name}__{arm}__r{replicate}'
+
 def jobs_for(tasks,stage='full'):
     plan=protocol(stage);count=2*len(plan['demands'])
     if len(tasks)!=count or len({t['name'] for t in tasks})!=count:raise ValueError('Wrong unique contract inventory')
@@ -123,7 +137,7 @@ def jobs_for(tasks,stage='full'):
             arms=list(ARMS)
             if (index+repeat)%2:arms.reverse()
             for position,arm in enumerate(arms):
-                jobs.append(dict(job=inherited.job_name(task,arm,repeat,plan['cohort']),phase=plan['cohort'],cohort=plan['cohort'],
+                jobs.append(dict(job=recovery_job_name(task,arm,repeat,plan['cohort']),phase=plan['cohort'],cohort=plan['cohort'],
                     task=task['name'],arm=arm,replicate=repeat,seed=1701,
                     pair_id=task['name']+'--r'+str(repeat),pair_position=position,schedule_index=len(jobs)))
     return jobs

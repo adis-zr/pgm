@@ -203,3 +203,44 @@ def test_public_command_environment_and_supervisor_keep_the_two_source_roles_dis
         assert 'PGM_NATIVE_CACHE=/cache/'+key in supervisor
         assert h.inherited.environment(config,key)['PYTHONPATH']=='/sources/'+key+'/src'
     with pytest.raises(ValueError):h.base.root_key(config,'ROUND13_AUTOMATIC')
+
+
+@pytest.mark.parametrize('stage,expected', [('preflight',4),('full',36)])
+def test_actual_freeze_writes_the_new_phase_job_inventory_without_historical_whitelist(tmp_path,monkeypatch,stage,expected):
+    """Exercise the real freeze/JOBS writer; solver setup is deliberately replaced."""
+    import argparse
+    import json
+    root=tmp_path/stage;setup=root/'setup';setup.mkdir(parents=True)
+    config=dict(stage=stage,protocol=h.protocol(stage),smoke_all_valid=True,prior_charge_receipts=[])
+    h.write(setup/'SETUP.json',config)
+    (setup/'RECEIPTS.jsonl').write_text('')
+    h.write(root/'INPUTS.json',dict(schema='fixture-only'))
+    if stage=='full':h.write(root/'PREFLIGHT_VERIFICATION.json',dict(status='fixture-only'))
+    tasks=h.tasks_from_models(models(),stage)
+    monkeypatch.setattr(h,'live_identity',lambda config:None)
+    monkeypatch.setattr(h,'supervised_step',lambda root,config,name:None)
+    monkeypatch.setattr(h,'inputs',lambda root,config:({},tasks))
+    monkeypatch.setattr(h,'archive_artifacts',lambda root,config:None)
+    monkeypatch.setattr(h,'archived_identity',lambda root,config,issues:{})
+    assert h.freeze(argparse.Namespace(run_dir=root))==0
+    frozen=json.loads((root/'FREEZE.json').read_text())
+    written=json.loads((root/'JOBS.json').read_text())['jobs']
+    assert len(written)==expected and written==h.jobs_for(tasks,stage)
+    assert frozen['jobs_sha256']==h.sha(root/'JOBS.json')
+    assert frozen['expected_cells']==expected
+    assert {job['cohort'] for job in written}=={h.protocol(stage)['cohort']}
+    assert all(job['phase']==job['cohort'] and job['job'].startswith(job['cohort']+'--') for job in written)
+    assert all(h.recovery_job_name({'name':job['task']},job['arm'],job['replicate'],job['cohort'])==job['job'] for job in written)
+    # Historical callers keep their original declared cohort boundary.
+    with pytest.raises(ValueError):h.inherited.job_name(tasks[0],h.ARMS[0],1,h.protocol(stage)['cohort'])
+
+
+@pytest.mark.parametrize('name',['','..','../escape','a/b','a\\b','a__b','a\nline'])
+def test_own_recovery_job_identity_rejects_path_or_separator_injection(name):
+    with pytest.raises(ValueError):h.recovery_job_name({'name':name},h.ARMS[0],1,'recovery_preflight')
+
+
+def test_own_recovery_job_identity_rejects_unplanned_phase_arm_and_repeat():
+    for arm,repeat,cohort in ((h.ARMS[0],1,'query'),('HELD_AUTOMATIC',1,'recovery_wiring'),
+                            (h.ARMS[0],2,'recovery_preflight'),(h.ARMS[0],True,'recovery_wiring')):
+        with pytest.raises(ValueError):h.recovery_job_name({'name':'safe'},arm,repeat,cohort)
