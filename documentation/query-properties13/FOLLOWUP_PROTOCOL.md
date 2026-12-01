@@ -50,3 +50,33 @@ existing ceilings fit the remaining aggregate allowance; any necessary smaller
 phase allocation is declared before execution. No old charge is forgiven and no
 new numerical phase starts while the first external run is active. Source review
 and implementation are recorded separately from supervised computation.
+
+## First usable reduced forecast: prospective scope amendment
+
+Declared before this additional source edit or any follow-up execution. The first
+campaign Pedigree_13/single2 repetition delivered main2/held2/candidate0. The
+candidate completed exact reduction at about0.05366s of a0.05897s local scout
+window, then expired before completing an optional-order forecast. No native
+executor started. The earlier post-order preservation repair correctly cannot
+recover a physical order that never completed. This loss remains in the record.
+
+After a complete nontrivial reduction, test whether the current native incumbent
+is still admitted under the unchanged structural-attempt clock and memory cap.
+If it is, reduced-model forecasting remains an optional improvement and retains
+the scout deadline. Otherwise, its first physical forecast may use the remaining
+absolute structural-attempt deadline. Do not extend or retry reduction, accept
+partial orders, retry failed partial forecasts, or change rates/thresholds.
+Preserve current RSS/headroom accounting for original and reduced models, decoder
+ownership, post-forecast/refinement admission, native host-RSS admission, the
+absolute deadline, independent execution/decoding/publication checks, and release
+of rejected representations. A completed reduction is not a mass witness.
+
+This changes scheduling opportunity costs: a first reduced forecast can consume
+more of its allocated attempt, leaving less time for source-DAG fallback or later
+portfolio choices. No per-case performance preservation is promised. The same
+complete fresh follow-up matrix evaluates this change together with retirement.
+Controls distinguish no incumbent, a currently admitted incumbent, an incumbent
+that became unaffordable, incomplete reduction, global expiry, insufficient
+headroom, and a complete but execution-inadmissible forecast. The changed native
+adapter source must be explicitly added to the fixed-work source declaration;
+all numerical kernels and numerical contracts remain unchanged.
