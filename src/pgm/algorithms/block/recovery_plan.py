@@ -61,7 +61,14 @@ def _json_hash(value):
     return hashlib.sha256(json.dumps(value, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
 
 
-def _ft_hash(ft, clock, cards):
+def _ft_hash(ft, clock, cards, *, with_positivity=False):
+    """Validate/hash one table; optionally return its exact zero-entry property.
+
+    The optional Boolean describes the supplied mantissas, not sampled support
+    or a population assumption. No evidence escapes before the full hash does.
+    """
+    if type(with_positivity) is not bool:
+        raise RecoveryRefused("INVALID_PLAN", "positivity capture flag must be Boolean")
     clock.poll("recovery table binding")
     if not isinstance(ft.M, np.ndarray) or ft.M.dtype != np.dtype("float64"):
         raise RecoveryRefused("BINDING", "recovery requires binary64 input tables")
@@ -75,12 +82,15 @@ def _ft_hash(ft, clock, cards):
             or not isinstance(ft.rho, F) or ft.rho < 0):
         raise RecoveryRefused("BINDING", "recovery factor axes, shape or enclosure metadata are invalid")
     smallest, largest = math.inf, 0.0
+    strictly_positive = True
     for index, value in enumerate(ft.M.flat):
         value = float(value)
         if not math.isfinite(value) or value < 0:
             raise RecoveryRefused("BINDING", "recovery factors must have finite nonnegative mantissas")
         if value > 0:
             smallest, largest = min(smallest, value), max(largest, value)
+        else:
+            strictly_positive = False
         if index % 1024 == 0:
             clock.poll("recovery mantissa validation")
     if largest and (not 1 <= largest < 2 or smallest < math.ldexp(1.0, -ft.R)):
@@ -93,17 +103,28 @@ def _ft_hash(ft, clock, cards):
     for start in range(0, len(raw), 65536):
         clock.poll("recovery table digest")
         digest.update(raw[start:start + 65536])
-    return digest.hexdigest()
+    result = digest.hexdigest()
+    return (result, strictly_positive) if with_positivity else result
 
 
 def _input_hash(block, factors, targets, trace_ft, trace_var, step_of, clock, cards,
-                *, snapshot_observer=None):
+                *, snapshot_observer=None, with_positivity=False):
+    """Bind the complete inventory, preserving the digest-only default seam."""
+    if type(with_positivity) is not bool:
+        raise RecoveryRefused("INVALID_PLAN", "positivity capture flag must be Boolean")
     memo = {}
+    strictly_positive = True
 
     def table(ft):
+        nonlocal strictly_positive
         key = id(ft)
         if key not in memo:
-            memo[key] = _ft_hash(ft, clock, cards)
+            if with_positivity:
+                digest, positive = _ft_hash(ft, clock, cards, with_positivity=True)
+                memo[key] = digest
+                strictly_positive = strictly_positive and positive
+            else:
+                memo[key] = _ft_hash(ft, clock, cards)
         return memo[key]
 
     records = [table(block), [table(f) for f in factors]]
@@ -125,7 +146,8 @@ def _input_hash(block, factors, targets, trace_ft, trace_var, step_of, clock, ca
                 snapshot_observer = None
         later = [(step_of[u], trace_var[step_of[u]]) for u in block.interior if step_of[u] > at]
         records.append((x, at, snapshot, sorted(later)))
-    return _json_hash(records)
+    result = _json_hash(records)
+    return (result, strictly_positive) if with_positivity else result
 
 
 @dataclass(frozen=True, slots=True)
@@ -794,8 +816,8 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                         return False
                     return True
 
-                digest = _input_hash(block, factors, chosen, trace_ft, trace_var, step_of, clock, cards,
-                                     snapshot_observer=observe_snapshot if builder is not None else None)
+                digest, positive = _input_hash(block, factors, chosen, trace_ft, trace_var, step_of, clock, cards,
+                    snapshot_observer=observe_snapshot if builder is not None else None, with_positivity=True)
                 if builder is not None:
                     try:
                         lower_bound = builder.finish()
@@ -808,9 +830,11 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                 txn.transfer(bound_record_token, owner)
                 if lower_bound is not None:
                     lower_bound["input_fingerprint"] = digest
+            elif chosen:
+                digest, positive = _input_hash(block, factors, chosen, trace_ft, trace_var, step_of,
+                                              clock, cards, with_positivity=True)
             else:
-                digest = (_input_hash(block, factors, chosen, trace_ft, trace_var, step_of, clock, cards)
-                          if chosen else _json_hash(("no recovery", source, query_fingerprint)))
+                digest = _json_hash(("no recovery", source, query_fingerprint))
             identity = dict(schema=SCHEMA, source=source, query=query_fingerprint,
                             reduction=reduction_fingerprint, cards=cards, boundary=boundary,
                             order=order, requested="all" if requested is None else sorted(requested),
@@ -849,22 +873,9 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                         source_union.update(factor.scope)
                 if provenance != set(block.facs):
                     raise RecoveryRefused("BINDING", "source factors do not cover the bound block")
-                positive = True
-                seen = set()
-                inputs = [block, *factors]
-                for x in chosen:
-                    inputs.extend(f for f in trace_ft[step_of[x]] if f.facs <= block.facs)
-                for factor in inputs:
-                    if id(factor) in seen:
-                        continue
-                    seen.add(id(factor))
-                    if factor.M.size != math.prod(cards[v] for v in factor.scope):
-                        raise RecoveryRefused("BINDING", "factor shape disagrees with bound cardinalities")
-                    for index, value in enumerate(factor.M.flat):
-                        if not math.isfinite(float(value)) or value <= 0:
-                            positive = False
-                        if index % 1024 == 0:
-                            clock.poll("recovery work-count positivity precondition")
+                # Every table in this property was fully validated and hashed
+                # above. The shape check there also fixes its complete volume.
+                # Reuse that exact input property, never sample support.
                 comparison["strictly_positive_inputs"] = positive
                 if bound_first:
                     if positive:
