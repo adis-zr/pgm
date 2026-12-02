@@ -16,7 +16,7 @@ from ...planning.features import PlanningRefused, forecast_model, refine_native_
 from . import cex_executor, core, reduction
 
 
-VERSION = "admitted-native-contraction-query-5"
+VERSION = "admitted-native-contraction-query-6"
 NATIVE_ROWS_PER_SECOND = 20_000_000
 NO_ADMITTED_NATIVE_PLAN = "NO_ADMITTED_NATIVE_PLAN"
 
@@ -182,31 +182,11 @@ def solve(model, *, deadline, cap_bytes, configuration, query_variables=None, pu
         trace["selected"] = None
         return dict(status=NO_ADMITTED_NATIVE_PLAN, refusal="FORECAST", reason="no physical native plan fits the remaining allowance",
                     intervals=None, points=None, stats={"native_exact": trace, "total_s": time.monotonic()-started})
-    remaining = max(0.0, deadline-time.monotonic())
     execution_queries = query_variables if reduced is None else _reduced_queries(reduced, query_variables)
-    native_seconds = selected_forecast["sum_product"] / NATIVE_ROWS_PER_SECOND
-    refinement_seconds = min(0.5, native_seconds, max(0.0, remaining-native_seconds))
-    if refinement_seconds > 0:
-        try:
-            refined = refine_native_order(
-                selected_model, selected_forecast,
-                deadline=min(deadline, time.monotonic()+refinement_seconds),
-                memory_bytes=max(1, cap_bytes-core.rss_bytes()),
-                query_variables=execution_queries)
-            selected_forecast = refined
-            trace["order_refinement"] = selected_forecast.get("order_refinement")
-        except (PlanningRefused, TimeoutError, MemoryError) as exc:
-            # Every optional boundary preserves the complete incumbent, even
-            # if admission inside the helper refuses before its own try block.
-            trace["order_refinement"] = dict(status="REFUSED",
-                kind=getattr(exc, "kind", "MEMORY" if isinstance(exc, MemoryError) else "DEADLINE"),
-                reason=str(exc)[:240])
-    else:
-        trace["order_refinement"] = dict(status="SKIPPED", reason="no time beyond incumbent native forecast")
-    if not _admitted(selected_forecast, selected_model, deadline, cap_bytes):
-        trace["selected"] = None
-        return dict(status=NO_ADMITTED_NATIVE_PLAN, refusal="FORECAST", reason="native plan no longer fits after bounded order refinement",
-                    intervals=None, points=None, stats={"native_exact": trace, "total_s": time.monotonic()-started})
+    # The admitted forecast owns the order. Optional order competition belongs
+    # to the shared planner, before the physical selection is committed.
+    trace["order_refinement"] = selected_forecast.get("order_refinement", {
+        "status": "PLANNED", "reason": "execute the admitted order without rediscovery"})
     trace["selected"] = "reduced_native" if reduced is not None else "identity_native"
     trace["physical_forecast"] = selected_forecast
     trace["executor_started"] = True

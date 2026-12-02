@@ -238,20 +238,14 @@ def test_complete_forecast_requires_real_execution_admission(monkeypatch, clock,
     assert trace['executor_started'] is False and result['intervals'] is None
 
 
-def test_selected_forecast_is_readmitted_after_optional_refinement(monkeypatch, clock):
+def test_selected_forecast_is_readmitted_after_planner_finishes(monkeypatch, clock):
     _complete_reduction(monkeypatch, clock)
-    _physical_forecast(monkeypatch, clock)
-    refinements = []
-
-    def expire(model, incumbent, **kwargs):
-        refinements.append(kwargs)
+    def expire(_):
         clock['now'] = DEADLINE
-        return incumbent
-
-    monkeypatch.setattr(N, 'refine_native_order', expire)
+    forecasts = _physical_forecast(monkeypatch, clock, alter=expire)
     monkeypatch.setattr(N.cex_executor, 'execute', _forbidden)
     result = _solve(_model())
-    assert len(refinements) == 1 and refinements[0]['deadline'] <= DEADLINE
+    assert len(forecasts) == 1
     assert result['status'] == N.NO_ADMITTED_NATIVE_PLAN
     assert result['stats']['native_exact']['executor_started'] is False
 

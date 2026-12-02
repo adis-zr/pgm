@@ -136,7 +136,7 @@ def test_native_numerical_refusal_does_not_start_rational_fallback(monkeypatch):
     (TimeoutError("injected order expiry"), "DEADLINE"),
     (MemoryError("injected order allocation"), "MEMORY"),
 ])
-def test_optional_order_refinement_refusal_retains_admitted_plan(monkeypatch, failure, kind):
+def test_executor_cannot_invoke_order_refinement(monkeypatch, failure, kind):
     m = model()
     def refuse(*args, **kwargs):
         raise failure
@@ -147,7 +147,7 @@ def test_optional_order_refinement_refusal_retains_admitted_plan(monkeypatch, fa
     assert out["points"] == core.brute_force(m)
     trace = out["stats"]["native_exact"]
     assert trace["selected"] == "identity_native" and trace["executor_started"] is True
-    assert trace["order_refinement"]["kind"] == kind
+    assert trace["order_refinement"]["status"] == "PLANNED"
 
 
 def test_exact_mode_retains_legacy_route(monkeypatch):

@@ -16,7 +16,7 @@ from ..runtime.envelope import StructuralAllocation, native_forecast_fits
 from ..runtime.deadlines import PUBLICATION_RESERVE_SECONDS
 
 NAME = "automatic"
-VERSION = "structural-portfolio-9"
+VERSION = "structural-portfolio-10"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -120,7 +120,7 @@ def record():
                     tradeoff="extra possible structural wall time reduces downstream opportunity; no instancewise coverage guarantee",
                     rounding="bounded outward correction; price achieved C and record desired versus achieved compute; no refusal for target roundoff"),
                   exact_contraction_admission="preliminary native and projected-stream prices use the same compute-share allocation as dispatch; frozen compute deadline readmitted at native launch and execution; unchanged work rate excludes startup and return costs",
-                  native_order_refinement="bounded weighted-min-fill competition after admission; same physical native work/memory units; incumbent retained on optional refusal",
+                  native_order_refinement="bounded weighted-min-fill competition inside shared planning before admission; execution consumes the selected order unchanged; incumbent retained on optional refusal",
                   source_dag_fallback="original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",
                   support_scout=dict(max_seconds=SUPPORT_SCOUT_SECONDS,
                                      remaining_fraction=SUPPORT_SCOUT_FRACTION,

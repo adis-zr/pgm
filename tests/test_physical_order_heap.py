@@ -90,7 +90,10 @@ def refinement_model():
 
 def test_refinement_compares_orders_using_identical_native_price():
     model = refinement_model()
-    incumbent = forecast_model(model, deadline=float("inf"), memory_bytes=256 << 20)
+    scopes = [f["scope"] for f in model["factors"]]
+    incumbent = _forecast_order(model["cards"], {}, scopes,
+        sum(len(f["values"]) for f in model["factors"]), _Context(float("inf"), 256 << 20),
+        float("inf"), "min_product")
     prior_order = list(incumbent["order"])
     result = refine_native_order(model, incumbent, deadline=float("inf"), memory_bytes=256 << 20)
     expected = reference(model["cards"], [f["scope"] for f in model["factors"]], "weighted_min_fill")

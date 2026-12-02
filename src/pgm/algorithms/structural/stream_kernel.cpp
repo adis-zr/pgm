@@ -53,6 +53,48 @@ struct Tree {
  }
  V root()const{return t[1];}
 };
+// Fixed product-tree topology, stored by node across independent trees. Each
+// multiplication has exactly the legacy children and rounding label. This is
+// a layout change, not a new elimination/recovery order. The checked products
+// are separated from bookkeeping so independent trees can execute together.
+struct FixedForest {
+ size_t base, width; Kernel* k;
+ std::vector<double> x; std::vector<uint64_t> e;
+ void level(size_t node) {
+#if defined(__clang__)
+#pragma clang fp exceptions(ignore)
+#pragma clang loop vectorize(enable)
+#endif
+  for(size_t j=0;j<width;++j)
+   x[node*width+j]=x[2*node*width+j]*x[(2*node+1)*width+j];
+  k->muls+=width;
+  for(size_t j=0;j<width;++j){
+   const size_t at=node*width+j,l=2*node*width+j,r=(2*node+1)*width+j;
+   if((j&1023)==1023)k->poll();
+   const double z=x[at];
+   if(!std::isfinite(z) || (x[l]>0 && x[r]>0 && (z<2*DBL_MIN || z>DBL_MAX/2)))k->status=1;
+   e[at]=e[l]+e[r]+1;if(e[at]>=(uint64_t(1)<<52))k->status=4;
+  }
+ }
+ FixedForest(int m,int n,const double* rho,const double* psi,Kernel* kk):width(2*size_t(n)),k(kk){
+  k->poll();base=1;while(base<size_t(m)+1)base*=2;
+  x.assign(2*base*width,1.0);e.assign(2*base*width,0);
+  for(size_t j=0;j<width;++j){x[base*width+j]=rho[j];e[base*width+j]=1;}
+  for(int i=0;i<m;++i)for(size_t j=0;j<width;++j){
+   size_t at=(base+size_t(i)+1)*width+j;
+   x[at]=psi[4*(size_t(i)*size_t(n)+j/2)+j%2];e[at]=1;
+  }
+  for(size_t node=base-1;node>0;--node){level(node);if((node&1023)==0)k->poll();}
+  k->poll();
+ }
+ void set_all(size_t leaf,const double* row,int a){
+  size_t node=base+leaf;
+  for(size_t j=0;j<width;++j){x[node*width+j]=row[4*(j/2)+2*size_t(a)+j%2];e[node*width+j]=1;}
+  while(node>1){node/=2;level(node);}
+  k->updates+=width;k->poll();
+ }
+ V root(size_t j)const{return {x[width+j],e[width+j]};}
+};
 // The legacy specialization retains its arithmetic and four-counter ABI.  A
 // query mask only projects numerator recovery; every configuration still
 // contributes to the full component normalizer and its rounding certificate.
@@ -88,12 +130,7 @@ static int stream_run_impl(int m,int n,const double* phi,const double* rho,
  std::vector<double> leaves(std::max(1,m),1.0);
  for(int i=0;i<m;++i)leaves[i]=phi[2*i];
  Tree ut(leaves,&k);
- std::vector<Tree> qt;qt.reserve(2*n);
- for(int j=0;j<n && !k.status;++j)for(int b=0;b<2 && !k.status;++b){
-  std::vector<double> x(m+1,1.0);x[0]=rho[2*j+b];
-  for(int i=0;i<m;++i)x[i+1]=psi[4*(i*n+j)+b];
-  qt.emplace_back(x,&k); k.poll();
- }
+ FixedForest qt(m,n,rho,psi,&k);
  V Z={0,0};std::vector<V> N(m+n,{0,0}),ss(n),pre(n+1);
  const uint64_t total=uint64_t(1)<<m;
  for(uint64_t step=0;step<total;++step){
@@ -105,12 +142,9 @@ static int stream_run_impl(int m,int n,const double* phi,const double* rho,
   if(step){
    int i=__builtin_ctzll(step);int a=(gray>>i)&1;
    ut.set(i,phi[2*i+a]);
-   for(int j=0;j<n;++j){for(int b=0;b<2;++b)
-    qt[2*j+b].set(i+1,psi[4*(i*n+j)+2*a+b]);
-    if((j&1023)==0)k.poll();
-   }
+   qt.set_all(size_t(i)+1,psi+4*size_t(i)*size_t(n),a);
   }
-  for(int j=0;j<n;++j)ss[j]=k.add(qt[2*j].root(),qt[2*j+1].root());
+  for(int j=0;j<n;++j)ss[j]=k.add(qt.root(2*j),qt.root(2*j+1));
   pre[0]=ut.root();for(int j=0;j<n;++j)pre[j+1]=k.mul(pre[j],ss[j]);
   V W=pre[n];Z=k.add(Z,W);
   if constexpr(Projected){
@@ -128,7 +162,7 @@ static int stream_run_impl(int m,int n,const double* phi,const double* rho,
   V suffix={1,0};
   for(int j=n-1;j>=first_b;--j){
    if(!Projected || selected[m+j]){
-    V term=k.mul(k.mul(pre[j],qt[2*j+1].root()),suffix);
+    V term=k.mul(k.mul(pre[j],qt.root(2*j+1)),suffix);
     N[m+j]=k.add(N[m+j],term);
     if constexpr(Projected){++recovery_adds;numerator_muls+=2;}
    }

@@ -613,7 +613,17 @@ def forecast_model(model, *, deadline, memory_bytes, query_variables=None):
     """
     context = _Context(deadline, memory_bytes)
     args = _model_forecast_inputs(model, context)
-    return _forecast(*args, context, deadline, query_variables)
+    incumbent = _forecast(*args, context, deadline, query_variables)
+    return _planned_refinement(args, incumbent, deadline, memory_bytes, query_variables)
+
+
+def _planned_refinement(args, incumbent, deadline, memory_bytes, query_variables):
+    # Bound the optional search by the incumbent's work forecast and the
+    # existing planning deadline. No execution allowance is consumed later.
+    from ..policies.experimental import NATIVE_ROWS_PER_SECOND
+    until = min(deadline, time.monotonic() + min(0.5, incumbent["sum_product"] / NATIVE_ROWS_PER_SECOND))
+    context = _Context(until, memory_bytes)
+    return _refine_inputs(args, incumbent, context, until, memory_bytes, query_variables)
 
 
 def refine_native_order(model, incumbent, *, deadline, memory_bytes, query_variables=None):
@@ -626,6 +636,10 @@ def refine_native_order(model, incumbent, *, deadline, memory_bytes, query_varia
     execution deadline. No rational/native operation-count comparison occurs.
     """
     context = _Context(deadline, memory_bytes)
+    return _refine_inputs(None, incumbent, context, deadline, memory_bytes, query_variables, model=model)
+
+
+def _refine_inputs(args, incumbent, context, deadline, memory_bytes, query_variables, model=None):
     started = time.monotonic()
     try:
         context.charge(4096, "optional order refinement diagnostic")
@@ -639,7 +653,8 @@ def refine_native_order(model, incumbent, *, deadline, memory_bytes, query_varia
                 incumbent_native_bytes=incumbent["native_bytes_estimate"])
     candidate = None
     try:
-        args = _model_forecast_inputs(model, context)
+        if args is None:
+            args = _model_forecast_inputs(model, context)
         candidate = _forecast_order(*args, context, deadline, "weighted_min_fill", query_variables)
         info["candidate"] = {key: candidate[key] for key in (
             "sum_product", "max_product", "sum_output", "max_output", "native_bytes_estimate", "order_search")}
@@ -801,6 +816,9 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
       try:
         context.meta["physical_volume"] = _forecast(cards, evidence, conditioned,
                                                      effective_entries, context, forecast_deadline, query_variables)
+        context.meta["physical_volume"] = _planned_refinement(
+            (cards, evidence, conditioned, effective_entries), context.meta["physical_volume"],
+            forecast_deadline, max(1, context.cap-base_charge), query_variables)
         context.meta["forecast_refusal"] = None
       except PlanningRefused as exc:
         context.meta["physical_volume"] = None
