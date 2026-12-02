@@ -50,12 +50,26 @@ class JointStream(Stream):
         super().__init__(sid, 'joint', model, queries, seed, eps, delta_s, opts, label=label or 'joint(%s)' % mode, scale_to_original=(M_par.scalar if scale_to_original is None else scale_to_original))
         self.M_fine = M_fine; self.M_par = M_par; self.par_stages = par_stages; self.n_par = len(M_par.cards); self.mode = mode; self.profile = dict(profile or JP.PROFILE_PRODUCTION); self.mech.update(joint_mode=mode, profile=self.profile, parent_exact_stages=len(par_stages), parent_cards=list(M_par.cards))
         self.epochs = []; self.epoch = None; self.joint_bytes = 0; self.allowance_end = None; self.allowance_start = None; self.phase_ends = None; self.attempts = []; self.refinement_ended = None; self.pilot = None; self.pairs = None; self.updated_vars = set()
+        self.seed_plan = opts.get('seed_plan')
+        self.seed_plan_bytes = self.seed_plan.metadata_bytes if self.seed_plan is not None else 0
+        self.retained_bytes += self.seed_plan_bytes
         self.fit = dict(n=0, lmax=-inf, lsum=0.0); self.held = dict(n=0, lmax=-inf, lsum=0.0); self.pilot_store = None; self.pairs_bytes = 0; self.bound_kind = 'target_over_direct_conditional_law'; self.mech['bound_kind'] = self.bound_kind; self.epoch_switches = 0; self.batch_pins = []
     # ---- ownership (DGP5 finding 3)
-    OWNED_ATTRS = ('fine_bytes', 'joint_bytes')
+    OWNED_ATTRS = ('fine_bytes', 'joint_bytes', 'seed_plan_bytes')
+    def _release_seed_plan(self):
+        plan = getattr(self, 'seed_plan', None)
+        if plan is not None:
+            self.seed_plan = None
+            self.opts.pop('seed_plan', None)
+            self.retained_bytes = max(0, self.retained_bytes - self.seed_plan_bytes)
+            self.seed_plan_bytes = 0
+            plan.close()
+
     def _drop_owned(self):
         """DGP6 repair (finding 2): seed_prop, the interaction-score dict and every candidate reference are dropped as well (the DGP5 close retained the 992 B seed law and the score dict after release); idempotent"""
         dropped = []
+        if getattr(self, 'seed_plan', None) is not None:
+            self._release_seed_plan(); dropped.append('seed_plan')
         for attr in ('fine', 'fLM', 'fstr', 'fscope'):
             if getattr(self, attr, None): setattr(self, attr, []); dropped.append(attr)
         for ep in self.epochs:
@@ -94,11 +108,32 @@ class JointStream(Stream):
         except Exception as e:                                                                              # DGP5 validity amendment 1: an UNEXPECTED exception inside the OPTIONAL joint stream closes THIS stream typed (recorded with its traceback) and never the request
             import traceback; self.measurements.append(dict(kind='joint_stage', stage=self.stage, seconds=tnow() - t0, completed=False, censored='INTERNAL', features=self.stage_features(self.stage))); self.mech['internal_error'] = dict(stage=self.stage, error=repr(e)[:200], traceback=traceback.format_exc()[-1500:]); self.defect = 'joint internal error (optional route closed, nothing published from it): %s' % repr(e)[:120]; self.mech['construction_defect'] = self.defect; return self._close('INTERNAL in joint stage %s: %s' % (self.stage, repr(e)[:160]))
     def _j_order(self, deadline):
-        clk = CE.Clock(deadline, {}); B_ = self.opts.get('budget_obj') or CE.Budget(CE.CONSTRUCTOR_BYTES); self.order, vols = CE.elimination_order(list(self.M_par.cards), [tuple(sc) for sc, _ in self.M_par.factors], clk, B_); self.mech['elimination'] = dict(order=self.order, max_bucket_volume=max(vols) if vols else 0); self.stage = 'INTEGERIZED'
+        clk = CE.Clock(deadline, {}); B_ = self.opts.get('budget_obj') or CE.Budget(CE.CONSTRUCTOR_BYTES)
+        self.opts['budget_obj'] = B_
+        if self.seed_plan is None:
+            self.order, vols = CE.elimination_order(list(self.M_par.cards), [tuple(sc) for sc, _ in self.M_par.factors], clk, B_)
+            self.seed_plan = JP.compile_seed_plan(self.M_par, self.order, self.profile, B_, clk)
+            self.seed_plan_bytes = self.seed_plan.metadata_bytes
+            self.retained_bytes += self.seed_plan_bytes
+            self.mech['elimination'] = dict(order=self.order, max_bucket_volume=max(vols) if vols else 0, parent_order_reused=False)
+        else:
+            self.order = list(self.seed_plan.order)
+            self.mech['elimination'] = dict(order=self.order, parent_order_reused=True,
+                                           max_bucket_volume=self.opts.get('seed_order_max_volume'))
+        self.mech['seed_plan'] = self.seed_plan.record()
+        self.stage = 'INTEGERIZED'
+
+    def _execute_seed(self, deadline, budget, clock, trace, sink=None):
+        try:
+            return JP.compile_seed(self.M_par, self.order, self.profile, budget, clock,
+                                   deadline_fn=(lambda: tnow() >= deadline), trace=trace,
+                                   sink=sink, plan=self.seed_plan)
+        finally:
+            self._release_seed_plan()
     def _j_seed(self, deadline):
         """the checked seed (brief section 5); its conditionals are owned by the stream (joint_bytes); a zero U = the zero-target terminal"""
         B_ = self.opts.get('budget_obj') or CE.Budget(CE.CONSTRUCTOR_BYTES); clk = CE.Clock(deadline, {}); t0 = tnow(); trace = []
-        prop, rec, owned = JP.compile_seed(self.M_par, self.order, self.profile, B_, clk, deadline_fn=(lambda: tnow() >= deadline), trace=trace)
+        prop, rec, owned = self._execute_seed(deadline, B_, clk, trace)
         if owned > self.profile['owned_cap_bytes']: B_.release(owned); raise StreamRefused('MEMORY_POLICY', 'the seed owns %d B > the 64 MiB joint storage cap' % owned)
         self.joint_bytes += owned; self.retained_bytes += owned; self.ph['seed'] = tnow() - t0; self.mech['seed'] = {k: v for k, v in rec.items() if k != 'plan'}; self.mech['seed']['plan_groups'] = len(rec['plan']); self.seed_prop = prop
         if rec['zero_U']: self.Z = F(0); self.witness = False; self.stage = 'COMPLETE'; self.mech['terminal'] = 'ZERO_MASS_PROVED_BY_UPPER_MODEL'; return      # a checked zero U proves zero target mass (never READY with B = 0)

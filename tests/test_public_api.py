@@ -140,7 +140,8 @@ def mocked_choices(monkeypatch, meta, results):
     monkeypatch.setattr(switchboard, "inspect_model", lambda *a, **k: meta)
     monkeypatch.setattr(switchboard, "candidate_plan", lambda *a: choices)
     def attempt(choice, request, deadline, directory, number):
-        candidate = dict(results[number], query_problem={"fingerprint": choice["expected_problem"]})
+        candidate = dict(results[number], query_problem={"fingerprint": choice["expected_problem"]},
+                         execution_plan_fingerprint=choice['execution_plan_fingerprint'])
         return candidate, dict(choice, outcome=candidate["outcome"], wall_s=0)
     monkeypatch.setattr(switchboard, "run_attempt", attempt)
 

@@ -72,7 +72,7 @@ class ResidualStream(JS.JointStream):
         mid = hashlib.sha256(json.dumps([list(self.M_par.cards), [[list(sc), [str(x) for x in v]] for sc, v in self.M_par.factors], [[str(x) for x in ps] for ps in self.M_par.psi]]).encode()).hexdigest()
         self.model_identity = mid; self.state = RB.ResidualState(model_identity=mid, seed_proof_identity=None, law=None, envelope_B=None, consumed_B=None, initial_seed_cap=None, budget=B_)
         sink = RB.BankSink(self.state, clk, time_cap, branch_owned_fn=(lambda: self.joint_bytes + max(0, B_.live - live0)), phase=(t0, deadline))
-        try: prop, rec, owned = JP.compile_seed(self.M_par, self.order, self.profile, B_, clk, deadline_fn=(lambda: tnow() >= deadline), trace=trace, sink=sink)
+        try: prop, rec, owned = self._execute_seed(deadline, B_, clk, trace, sink=sink)
         except BaseException:
             self.state.release_all(); raise
         while owned + self.state.owned > p['owned_cap_bytes'] and self.state.atoms:                                                   # the optional bank never turns a valid seed into a policy refusal

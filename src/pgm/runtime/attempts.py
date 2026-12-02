@@ -300,7 +300,9 @@ def run_attempt(choice, request, deadline, directory, number):
               '--attempt-nonce', nonce]
     if compute_deadline is not None:
         worker += ['--compute-deadline', repr(compute_deadline)]
-    if choice.get("configuration"):
+    if choice.get('_execution_plan'):
+        worker += ['--execution-plan', choice['_execution_plan']]
+    elif choice.get("configuration"):
         worker += ["--configuration", json.dumps(choice["configuration"], sort_keys=True)]
     if request.queries is not None:
         worker += ["--queries", json.dumps(request.queries, separators=(",", ":"))]
@@ -313,7 +315,7 @@ def run_attempt(choice, request, deadline, directory, number):
     env["PYTHONPATH"] = src + os.pathsep + env.get("PYTHONPATH", "")
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         env[key] = "1"
-    record = dict({k: v for k, v in choice.items() if k not in ("expected_binding", "_query_problem")}, delta=str(delta), started_s=start, allowance_s=max(0, deadline-start),
+    record = dict({k: v for k, v in choice.items() if k not in ("expected_binding", "_query_problem", "_execution_plan")}, delta=str(delta), started_s=start, allowance_s=max(0, deadline-start),
                   outcome="NOT_STARTED", peak_tree_rss_bytes=0, wall_s=0.0,
                   work_deadline_s=work_deadline, return_deadline_s=deadline,
                   compute_deadline_s=compute_deadline, execution_window=envelope.packet(),

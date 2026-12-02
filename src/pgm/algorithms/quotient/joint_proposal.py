@@ -16,11 +16,12 @@ import numpy as np
 from pgm.algorithms.quotient import coarse_envelope as CE
 from pgm.algorithms.quotient import residual_max_envelope as RM
 from pgm.algorithms.quotient.residual_max_envelope import MBITS, ZERO, norm_up, from_fraction_up, to_fraction, mul_exact, ge_exact, sum_up, lead, log2_up
+from pgm.algorithms.quotient.seed_plan import compile_seed_plan, group_occurrences, COUNT_BYTES
 
 D_BITS = 40; D = 1 << D_BITS
 PROFILE_PRODUCTION = dict(V_seed=1024, V_coef=4096, V_family=4096, fanin=16, mantissa_bits=128, D_bits=40, pilot_draws=1024, pilot_batch=256, max_attempts=2, frontier_points=17, bisections=64, promotion_margin=0.01,
                           offer_min_work_s=8.0, allowance_frac=0.20, allowance_max_s=4.0, reserve_frac=0.10, seed_frac=0.50, pilot_frac=0.65, owned_cap_bytes=64 << 20)
-ENTRY_BYTES = RM.ENTRY_BYTES; COUNT_BYTES = 16                                     # counts + cumulative counts (int64 each) per family entry
+ENTRY_BYTES = RM.ENTRY_BYTES
 
 
 class RefusedJoint(Exception):
@@ -78,9 +79,20 @@ def convert_up(vals, power=1):
     return out
 
 
-def source_tables(M_par, budget, clock, owned, V=None, power=1):
+def source_tables(M_par, budget, clock, owned, V=None, power=1, *, plan=None):
     """compact upward tables of every target factor of the parent canonical model (unaries psi_v + factors; the scalar is OWNED SEPARATELY and never enters W_0); physical volume checked BEFORE allocation; charged"""
     cards = list(M_par.cards); tabs = []; tid = 0
+    if plan is not None:
+        for source in plan.sources:
+            owned[0] += budget.charge(ENTRY_BYTES * source.volume + 128,
+                                     'planned joint source %s %d' % (source.role, source.index))
+            clock.poll('before converting a planned joint source')
+            values = M_par.psi[source.index] if source.role == 'unary' else M_par.factors[source.index][1]
+            arr = convert_up(values, power).reshape([cards[v] for v in source.layout])
+            if source.axes != source.layout:
+                arr = np.transpose(arr, [source.layout.index(v) for v in source.axes])
+            tabs.append(JTable(source.axes, arr, source.tid, (source.role, source.index)))
+        return tabs
     for v in range(len(cards)):
         if V is not None and cards[v] > V: raise RefusedJoint('VOLUME', 'unary of variable %d (%d entries) exceeds the volume cap %d' % (v, cards[v], V))
         owned[0] += budget.charge(ENTRY_BYTES * cards[v] + 128, 'joint source unary %d' % v); clock.poll('before joint source unary %d' % v)
@@ -165,7 +177,8 @@ class JointCompile:
     """mode 'seed': group 0 -> family table + SUM message + conditional; others MAX. mode 'max': every group MAX (the b-pass). mode 'sum': group 0 SUM, others MAX (the a-pass). `retain` = variables never eliminated
     (the family F of a witness pass). Every output is admitted before allocation; every stage is checked independently (check_joint.check_stage) before commit; consumed inputs are released at commit; refusal /
     interruption releases everything owned."""
-    def __init__(self, cards, sources, order, V, fanin, budget, clock, mode, retain=(), owned=None, trace=None, sink=None):
+    def __init__(self, cards, sources, order, V, fanin, budget, clock, mode, retain=(), owned=None, trace=None, sink=None, schedule=None):
+        self.schedule = schedule
         self.sink = sink                                                                                     # DGP7: an optional residual-bank sink (residual_bank.BankSink) offered every checked MAX group while its inputs / message are live
         self.cards = list(cards); self.active = list(sources); self.order = [v for v in order if v not in set(retain)]; self.V = int(V); self.fanin = int(fanin); self.budget = budget; self.clock = clock; self.mode = mode; self.retain = tuple(retain)
         self.owned = owned if owned is not None else [0]; self.next_tid = (max(T.tid for T in sources) + 1) if sources else 0; self.plan = []; self.stages_done = 0; self.max_splits = 0; self.work_cells = 0; self.peak_owned = 0; self.checker_receipts = []
@@ -177,17 +190,17 @@ class JointCompile:
         n = self.owned[0]; self.owned[0] = 0; return n
     def _release_table(self, T): self.budget.release(T.bytes); self.owned[0] -= T.bytes
     def _groups(self, bucket):
-        bucket = sorted(bucket, key=lambda T: (-T.volume(), T.tid)); groups = []
-        for T in bucket:
-            best = None
-            for gi, (axes, mem) in enumerate(groups):
-                u = tuple(sorted(set(axes) | set(T.axes))); vol = vol_of(u, self.cards)
-                if vol <= self.V and len(mem) < self.fanin and (best is None or vol < best[0]): best = (vol, gi, u)
-            if best is None:
-                if T.volume() > self.V: raise RefusedJoint('VOLUME', 'an individual table (%s, %d entries) exceeds the volume cap %d' % (T.origin, T.volume(), self.V))
-                groups.append((T.axes, [T]))
-            else: groups[best[1]] = (best[2], groups[best[1]][1] + [T])
-        return bucket, groups
+        # Witness stages use the same structural planner as seed compilation.
+        # A seed supplied with a whole schedule never enters this compatibility
+        # boundary: its executor only resolves already planned occurrence IDs.
+        by_id = {table.tid: table for table in bucket}
+        try:
+            ids, groups = group_occurrences([(t.tid, t.axes, t.volume()) for t in bucket],
+                self.cards, self.V, self.fanin, self.clock.poll)
+        except CE.Refused as error:
+            if error.kind == 'VOLUME': raise RefusedJoint(error.kind, error.reason) from error
+            raise
+        return [by_id[tid] for tid in ids], [(axes, [by_id[tid] for tid in inputs]) for axes, inputs in groups]
     def stage(self, v):
         from pgm.algorithms.quotient import check_joint as CJ
         bucket = [T for T in self.active if v in T.axes]
@@ -195,12 +208,23 @@ class JointCompile:
             if self.mode == 'sum': k = from_fraction_up(F(self.cards[v])); self.scalars.append(k); self.absent_sum_scalars.append(v)      # a variable absent from every live factor: SUM contracts to its cardinality
             if self.mode == 'seed': raise CE.Defect('seed: variable %d has no active table (every variable carries its unary)' % v)
             self.plan.append(dict(v=v, groups=[], note='no active table carries the variable')); self.stages_done += 1; return
-        bucket, groups = self._groups(bucket)
+        scheduled = self.schedule.stage(self.stages_done, v) if self.schedule is not None else None
+        if scheduled is None:
+            bucket, groups = self._groups(bucket)
+        else:
+            by_id = {T.tid: T for T in bucket}
+            if set(by_id) != set(scheduled.bucket) or len(by_id) != len(bucket):
+                raise CE.Defect('actual seed bucket differs from the admitted plan')
+            bucket = [by_id[tid] for tid in scheduled.bucket]
+            groups = [(group.axes, [by_id[tid] for tid in group.inputs]) for group in scheduled.groups]
         part = RM.check_partition([T.tid for T in bucket], [[T.tid for T in mem] for _, mem in groups])
         if not part['ok']: raise CE.Defect('joint stage %d: %s' % (v, part['why']))
         if len(groups) > 1: self.max_splits += len(groups) - 1
-        out_bytes = sum(ENTRY_BYTES * vol_of([a for a in u if a != v], self.cards) + 128 for u, _ in groups); fam = (ENTRY_BYTES * vol_of(groups[0][0], self.cards) + COUNT_BYTES * vol_of(groups[0][0], self.cards) + 256) if self.mode == 'seed' else 0
-        peak_extra = max(ENTRY_BYTES * vol_of(u, self.cards) * 2 for u, _ in groups)
+        if scheduled is None:
+            out_bytes = sum(ENTRY_BYTES * vol_of([a for a in u if a != v], self.cards) + 128 for u, _ in groups); fam = (ENTRY_BYTES * vol_of(groups[0][0], self.cards) + COUNT_BYTES * vol_of(groups[0][0], self.cards) + 256) if self.mode == 'seed' else 0
+            peak_extra = max(ENTRY_BYTES * vol_of(u, self.cards) * 2 for u, _ in groups)
+        else:
+            out_bytes, fam, peak_extra = scheduled.output_bytes, scheduled.family_bytes, scheduled.scratch_bytes
         if self.sink is not None: self.sink.make_room(out_bytes + fam + peak_extra)                        # DGP7 (brief section 3): optional residual atoms are evicted BEFORE the ordinary seed allocation could fail
         self.owned[0] += self.budget.charge(out_bytes + fam + peak_extra, 'joint stage %d outputs + family + workspace' % v); self._bump(); self.budget.release(peak_extra); self.owned[0] -= peak_extra
         outs = []; rec = dict(v=v, groups=[], mode=self.mode); cond = None; charged_now = out_bytes + fam
@@ -210,6 +234,10 @@ class JointCompile:
                 self.clock.poll('before joint group %d of variable %d' % (gi, v)); P = _norm(product_exact(mem, u, self.cards)); self.work_cells += vol_of(u, self.cards) * len(mem)
                 agg = 'max'
                 if (self.mode == 'seed' or self.mode == 'sum') and gi == 0: agg = 'sum'
+                if scheduled is not None:
+                    group = scheduled.groups[gi]
+                    if group.output != self.next_tid or group.operation != agg:
+                        raise CE.Defect('seed executor message/operator differs from its plan')
                 if agg == 'sum': R, raxes = sum_over_up(P, u, [v])
                 else: R, raxes = max_over(P, u, [v])
                 T = JTable(raxes, R, self.next_tid, ('sum_message' if agg == 'sum' else 'max_message', v, tuple(t.tid for t in mem))); self.next_tid += 1
@@ -326,12 +354,24 @@ class Proposal:
         return dict(sha256=self.sha256, order=self.order, conditionals=[dict(z=v, parents=list(self.conds[v].parents), volume=self.conds[v].family_volume(), counts_sha256=self.conds[v].sha256) for v in self.order], log2_B_W0=self.log2_B(), log2_S_W0sq=self.log2_S(), B=(self.B[0], str(self.B[1])), S=(self.S[0], str(self.S[1])), bytes=self.bytes, provenance=self.provenance, predecessor=self.predecessor)
 
 
-def compile_seed(M_par, order, profile, budget, clock, deadline_fn=None, trace=None, sink=None):
+def compile_seed(M_par, order, profile, budget, clock, deadline_fn=None, trace=None, sink=None, *, plan=None):
     """the checked seed proposal on the parent canonical model; returns (Proposal, record). Raises RefusedJoint / CE.Refused / CE.Defect with every owned byte released; on success the Proposal's conditionals are owned by
     the caller (their bytes are left charged: `owned_bytes` in the record)"""
-    owned = [0]; cards = list(M_par.cards); t0 = CE.tnow()
+    owned = [0]; cards = list(M_par.cards); t0 = CE.tnow(); own_plan = plan is None
     try:
-        srcs = source_tables(M_par, budget, clock, owned, V=profile['V_seed']); comp = JointCompile(cards, srcs, order, profile['V_seed'], profile['fanin'], budget, clock, 'seed', owned=owned, trace=trace, sink=sink); comp.run(deadline_fn)
+        if own_plan:
+            try: plan = compile_seed_plan(M_par, order, profile, budget, clock)
+            except CE.Refused as error:
+                if error.kind == 'VOLUME': raise RefusedJoint(error.kind, error.reason) from error
+                raise
+        plan.validate(M_par, order, profile, budget, clock)
+        # Admission and execution refer to this same complete structural schedule.
+        # Bank retention remains optional; the existing sink evicts it before
+        # each ordinary stage allocation. The checker never trusts the schedule.
+        if budget.live + plan.peak_execution_bytes > budget.cap:
+            raise CE.Refused('MEMORY', 'planned seed peak exceeds constructor headroom')
+        plan_record = plan.record()
+        srcs = source_tables(M_par, budget, clock, owned, V=profile['V_seed'], plan=plan); comp = JointCompile(cards, srcs, order, profile['V_seed'], profile['fanin'], budget, clock, 'seed', owned=owned, trace=trace, sink=sink, schedule=plan); comp.run(deadline_fn)
         if comp.active: raise CE.Defect('seed: live tables remain after the elimination: %s' % [(T.tid, T.axes) for T in comp.active])
         U = comp.scalar_product(); zero = (U[1] == 0)
         # the cap: U x prod_z D / (D - k_z), rounded upward
@@ -342,8 +382,12 @@ def compile_seed(M_par, order, profile, budget, clock, deadline_fn=None, trace=N
         if set(conds) != set(cards and range(len(cards))): raise CE.Defect('seed: a variable has no conditional')
         S0 = norm_up(*mul_exact(B, B)) if not zero else ZERO
         prop = Proposal(cards, conds, order_s, B, S0, dict(kind='seed', U=(U[0], str(U[1])), log2_U=(log2_up(U) if U[1] else -math.inf), D_over_D_minus_k_bits=sum(math.log2(D / (D - k)) for k in comp.k_values), zero_U=zero, V=profile['V_seed'], fanin=profile['fanin'], plan_sha256=comp.record()['plan_sha256']))
-        rec = comp.record(); rec.update(seconds=CE.tnow() - t0, owned_bytes=owned[0], proposal=prop.record(), zero_U=zero)
+        rec = comp.record(); rec.update(seconds=CE.tnow() - t0, owned_bytes=owned[0], proposal=prop.record(), zero_U=zero,
+                                       execution_plan=plan_record, executed_plan_fingerprint=plan.fingerprint,
+                                       grouping_recognitions_during_execution=0)
         return prop, rec, owned[0]
     except BaseException:
         if owned[0]: budget.release(owned[0]); owned[0] = 0
         raise
+    finally:
+        if own_plan and plan is not None: plan.close()

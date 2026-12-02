@@ -29,6 +29,7 @@ from ..runtime.envelope import finite_time, structural_compute_deadline
 from ..runtime.completion import SCHEMA as COMMIT_SCHEMA
 from ..registry import backend, selectable_backends
 from ..planning.problem import QueryProblem
+from ..planning.execution import PlannedAttempt
 from ..planning import PlanningRefused
 from .. import policies
 
@@ -91,6 +92,7 @@ def _validated_queries(raw, cards):
 
 def run(args) -> dict:
     started = time.monotonic()
+    execution_plan = None
     inventory, emission_inventory, binding, problem = [], [], {}, None
     timings = {}
     compute_deadline = None
@@ -143,6 +145,15 @@ def run(args) -> dict:
                                              memory_bytes=args.memory_bytes, deadline=compute_deadline if compute_deadline is not None else args.deadline)
         if expected_problem is not None and expected_problem != problem.fingerprint:
             raise AdapterRefused("BINDING", "controller and worker query problems disagree")
+        configuration = args.configuration
+        packet = getattr(args, 'execution_plan', None)
+        if packet is not None:
+            try:
+                execution_plan = PlannedAttempt.from_packet(packet)
+                configuration = execution_plan.consume(problem, backend=args.backend,
+                    route=args.structural_route, policy=args.policy, configuration=configuration)
+            except ValueError as error:
+                raise AdapterRefused('BINDING', str(error)) from error
         if problem.queries is not None:
             # Evidence answers are owned by the controller. This is a projection
             # of a validated original query, never a smaller inference target or
@@ -151,7 +162,7 @@ def run(args) -> dict:
                                        if v not in bound.evidence)
         context = AdapterContext(deadline=args.deadline, epsilon=args.epsilon, delta=args.delta, seed=args.seed,
                                  memory_bytes=args.memory_bytes, mode=args.mode, structural_route=args.structural_route,
-                                 configuration=args.configuration, policy=args.policy, queries=problem.queries,
+                                 configuration=configuration, policy=args.policy, queries=problem.queries,
                                  problem=problem, request_delta=request_delta, compute_deadline=compute_deadline)
         context.remaining()
         if compute_deadline is not None:
@@ -163,6 +174,8 @@ def run(args) -> dict:
         with _record_stage(timings, "normalization_s"):
             result = normalize_result(result, inventory, binding, args.epsilon,
                                       publication_inventory=emission_inventory if problem.queries is not None else None)
+        if execution_plan is not None:
+            result['execution_plan_fingerprint'] = execution_plan.fingerprint
     except SourceRefused as e:
         if e.bound is not None:
             inventory, binding = e.bound.inventory, e.bound.binding; result["binding"] = binding
@@ -224,6 +237,7 @@ def main(argv=None):
     ap.add_argument("--structural-route", "--route", choices=("auto", "stream", "support", "dag"), default="auto")
     ap.add_argument("--policy", default="accepted", help="the public policy that selected this attempt (recorded)")
     ap.add_argument("--configuration", default=None, help="JSON: the explicit backend configuration selected by the policy")
+    ap.add_argument('--execution-plan', default=None, help='immutable query-bound instruction selected by the planner')
     ap.add_argument("--queries", default=None, help="JSON: original (variable, state) pairs; omitted means all nonobserved coordinates; [] is an empty request")
     ap.add_argument("--expected-binding", default=None, help="JSON: the controller's source binding (model_sha256 / evidence_sha256); a mismatch is a typed BINDING refusal")
     ap.add_argument("--expected-problem", default=None, help="controller's source-and-contract-bound query problem digest")

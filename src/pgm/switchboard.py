@@ -21,6 +21,7 @@ from .contracts import InferenceRequest, InferenceResult
 from .planning import inspect_model, PlanningRefused
 from .planning.problem import QueryProblem
 from .planning.decisions import validate_plan
+from .planning.execution import ExecutionPlan
 from . import policies
 from .policies import experimental as _experimental
 from .registry import method as resolve_method
@@ -61,6 +62,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
     choices = []
     admissions, attempted_choices, skipped_choices = [], set(), {}
     problem = None
+    execution_plan = None
     # Observational timers only: the existing monotonic deadline remains authoritative.
     # All diagnostics are assembled before its final sample.
     phases = dict(inspection_s=0.0, query_problem_s=0.0, planning_s=0.0, attempts_s=0.0, publication_s=0.0)
@@ -93,6 +95,9 @@ def solve(request: InferenceRequest) -> InferenceResult:
         choices = candidate_plan(meta, request, max(0, work_deadline-time.monotonic()))          # dispatches to the request's policy (tests may substitute the plan)
         choices = validate_plan(meta, problem, request, choices,
                                 remaining=max(0, work_deadline-time.monotonic()), deadline=work_deadline)
+        execution_plan = ExecutionPlan.create(problem, policy.NAME, choices,
+            retained_bytes=meta.get('inspection_memory_estimate_bytes', 0))
+        choices = list(execution_plan.choices())
         phases["planning_s"] = time.perf_counter() - phase_start
         with tempfile.TemporaryDirectory(prefix="pgm-infer-") as temporary:
             for choice_index, choice in enumerate(choices):
@@ -143,6 +148,10 @@ def solve(request: InferenceRequest) -> InferenceResult:
                     continue
                 if result.get("binding") != binding:
                     raise ValueError("input identity changed across an inference attempt")
+                planned = record.get('execution_plan_fingerprint')
+                if (planned is not None and (result.get('published', 0) or result.get('positive_mass_witness'))
+                        and result.get('execution_plan_fingerprint') != planned):
+                    raise ValueError('worker did not consume the selected execution plan')
                 if (result.get("query_problem") or {}).get("fingerprint") != problem.fingerprint:
                     # An entry/parse refusal can precede reconstruction. It
                     # contributes no rows or mass witness; retain its typed
@@ -221,6 +230,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                                        api_publication_reserve_s=publication_reserve(request.budget),
                                        optional_admissions=admissions)
     result["query_problem"] = problem.compact_record() if problem is not None else None
+    result['execution_plan'] = execution_plan.record() if execution_plan is not None else None
     # Prepare the late-suppression inventory before the single publication
     # sample. A late result may select it, but must not build O(K) rows after it.
     late_rows = rows if published == 0 else _empty(inventory)

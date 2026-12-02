@@ -65,11 +65,14 @@ class UPlanner(UP.Planner):
         if self.force_stream: s = {'original': 1, 'exact_parent': 1, 'lifted': 2, 'joint': 2, 'global': 2, 'residual': 2}[kind]                      # the joint stream takes the OPTIONAL role's risk (delta / 4), never fresh risk                                # forced-stream diagnostic: the PLANNER-ROLE risk index (original / exact parent = stream 1 -> delta / 2; lifted = stream 2 -> delta / 4), never a free full delta
         if s > MAX_STREAMS: raise Refused('STREAMS', 'the declared maximum of %d statistical streams is reached' % MAX_STREAMS)
         delta_s = self.delta / 2 ** s; seed = np.random.SeedSequence([int(self.seed), s]).generate_state(1)[0]
-        if kind == 'lifted': S = PA.LiftedStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], kw['classes'], kw['Cz'], int(seed), self.eps, delta_s, dict(PAC_OPTS, other_retained_bytes=self.retained_bytes(), budget_obj=self.budget), label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), envelope=self.envelope)
-        elif kind == 'joint': S = JS.JointStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], int(seed), self.eps, delta_s, dict(PAC_OPTS, other_retained_bytes=self.retained_bytes(), budget_obj=self.budget), label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), mode=self.joint, profile=JP.PROFILE_PRODUCTION)
-        elif kind == 'global': S = GS.GlobalStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], int(seed), self.eps, delta_s, dict(PAC_OPTS, other_retained_bytes=self.retained_bytes(), budget_obj=self.budget), label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), mode=self.glob)
-        elif kind == 'residual': S = RS.ResidualStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], int(seed), self.eps, delta_s, dict(PAC_OPTS, other_retained_bytes=self.retained_bytes(), budget_obj=self.budget), label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), mode=self.residual)
-        else: S = PA.Stream(s, kind, kw['model'], kw['queries'], int(seed), self.eps, delta_s, dict(PAC_OPTS, other_retained_bytes=self.retained_bytes(), budget_obj=self.budget), label=kw.get('label'), scale_to_original=kw.get('scale_to_original', F(1)))
+        options = dict(PAC_OPTS, other_retained_bytes=self.retained_bytes(), budget_obj=self.budget)
+        if kw.get('seed_plan') is not None:
+            options.update(seed_plan=kw['seed_plan'], seed_order_max_volume=kw.get('seed_order_max_volume'))
+        if kind == 'lifted': S = PA.LiftedStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], kw['classes'], kw['Cz'], int(seed), self.eps, delta_s, options, label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), envelope=self.envelope)
+        elif kind == 'joint': S = JS.JointStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], int(seed), self.eps, delta_s, options, label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), mode=self.joint, profile=JP.PROFILE_PRODUCTION)
+        elif kind == 'global': S = GS.GlobalStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], int(seed), self.eps, delta_s, options, label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), mode=self.glob)
+        elif kind == 'residual': S = RS.ResidualStream(s, kw['M_fine'], kw['M_par'], kw['par_stages'], int(seed), self.eps, delta_s, options, label=kw.get('label'), scale_to_original=kw.get('scale_to_original'), mode=self.residual)
+        else: S = PA.Stream(s, kind, kw['model'], kw['queries'], int(seed), self.eps, delta_s, options, label=kw.get('label'), scale_to_original=kw.get('scale_to_original', F(1)))
         S.decode_rows = kw.get('decode'); S.semantic_key = key; self.streams.append(S); self.out['risk_ledger'].append(dict(stream=s, kind=kind, label=S.label, delta_s=str(delta_s), created_t_s=round(tnow() - self.t_start, 4), seed=int(seed))); self.log_action(action='create_stream', stream=s, kind=kind, label=S.label, delta_s=str(delta_s)); return S
     def retained_bytes(self): return self.budget.live + sum(S.retained_bytes for S in self.streams)
     # ---- the three stream constructors
@@ -121,13 +124,18 @@ class UPlanner(UP.Planner):
         """the already available proper exact-quotient parent (checked response maps) when present, else identity (never a new discovery for this branch)"""
         return next((c for c in self.cands if c.kind == 'exact' and not c.alias_of), None) or next((c for c in self.cands if c.kind == 'identity'), None)
     def joint_admitted(self):
-        """shared admission of the direct branch BEFORE creation: a seed-storage estimate (source tables + one family per variable at the seed volume + counts) must fit the constructor account and the process headroom"""
+        """Cheap necessary source-storage bound; final admission uses the seed plan.
+
+        This does not invent one maximum-size family per variable. The selected
+        construction plans actual groups inside its existing owned allowance.
+        """
         par = self.joint_parent()
         if par is None: return False, 'no parent'
-        M_par = par.M1; n = len(M_par.cards); est = JP.ENTRY_BYTES * (sum(M_par.cards) + sum(math.prod(M_par.cards[v] for v in sc) for sc, _ in M_par.factors)) + n * (JP.ENTRY_BYTES + JP.COUNT_BYTES) * JP.PROFILE_PRODUCTION['V_seed'] + (1 << 20)
+        M_par = par.M1; n = len(M_par.cards)
+        est = JP.ENTRY_BYTES * (sum(M_par.cards) + sum(math.prod(M_par.cards[v] for v in sc) for sc, _ in M_par.factors)) + 128 * (n + len(M_par.factors))
         if self.budget.live + est > self.budget.cap: return False, 'constructor account: %d live + %d estimate > %d' % (self.budget.live, est, self.budget.cap)
         if est > self.headroom(): return False, 'process headroom %d < %d' % (self.headroom(), est)
-        return True, dict(estimate_bytes=est, parent=par.name)
+        return True, dict(necessary_source_bytes=est, parent=par.name, final_admission='compiled seed schedule')
     def joint_allowance(self):
         """min(E_remaining, 0.20 x the initial request work allowance, 4 s) -- ONE absolute end set at the stream's first entry"""
         E_rem = max(0.0, (self.E or 0.0) - self.E_used); frac, mx = self.allowance_rule(); return min(E_rem, frac * (self.adm - self.t_start), mx)
@@ -141,7 +149,26 @@ class UPlanner(UP.Planner):
             outr = {}
             for j, (L, H) in rows_q.items(): v, a = S.queries[j]; outr[(M.orig_of[v], a)] = (L, H)
             return outr
-        return self.new_stream(kind, M_fine=M, M_par=M_par, par_stages=par_stages, decode=decode, label='%s_%s(%s)' % (kind, self.direct_mode(), par.name), scale_to_original=M_par.scalar * (M.scalar if par.kind != 'identity' else F(1)))
+        if (M_par is not par.M1 or tuple(par.cards) != tuple(M_par.cards)
+                or tuple(map(tuple, par.scopes)) != tuple(tuple(sc) for sc, _ in M_par.factors)):
+            raise Defect('direct seed parent differs from its checked elimination owner')
+        cutoff = min(self.adm, getattr(self, '_optional_constructor_deadline', self.adm))
+        plan = JP.compile_seed_plan(M_par, par.order, JP.PROFILE_PRODUCTION,
+                                    self.budget, CE.Clock(cutoff, {}))
+        transferred = False
+        try:
+            if self.budget.live + plan.peak_execution_bytes > self.budget.cap:
+                raise Refused('MEMORY', 'planned seed peak exceeds constructor account')
+            if plan.peak_execution_bytes > self.headroom():
+                raise Refused('MEMORY', 'planned seed peak exceeds process headroom')
+            S = self.new_stream(kind, M_fine=M, M_par=M_par, par_stages=par_stages,
+                decode=decode, label='%s_%s(%s)' % (kind, self.direct_mode(), par.name),
+                scale_to_original=M_par.scalar * (M.scalar if par.kind != 'identity' else F(1)),
+                seed_plan=plan, seed_order_max_volume=(par.vol or {}).get('max_product'))
+            transferred = getattr(S, 'seed_plan', None) is plan
+            return S
+        finally:
+            if not transferred: plan.close()
     def is_direct(self, S): return S.kind in ('joint', 'global', 'residual')
     # ---- DGP6: the common primary-probe / protection policy (REPAIRED / SEED / GLOBAL; disabled below 8 s of remaining work and under --old-policy)
     def policy_active(self): return (not self.old_policy) and (not self.force_stream) and self.primary is not None
@@ -405,6 +432,8 @@ class UPlanner(UP.Planner):
             return self._construct_optional_stream_owned(constructor, until, started, *args)
     def _construct_optional_stream_owned(self, constructor, until, started, *args):
         S = None; previous = tuple(self.streams)
+        prior_cutoff = getattr(self, '_optional_constructor_deadline', None)
+        self._optional_constructor_deadline = until
         try:
             if tnow() >= until: raise Refused('ALLOWANCE', 'optional stream constructor: the admitted interval has expired')
             S = constructor(*args)
@@ -415,6 +444,8 @@ class UPlanner(UP.Planner):
                 S._close('ALLOWANCE in optional stream constructor: the admitted interval expired before preparation')
             return S
         finally:
+            if prior_cutoff is None: del self._optional_constructor_deadline
+            else: self._optional_constructor_deadline = prior_cutoff
             record = None
             try: record = self.log_action(action='stream_constructor', stream=(S.label if S is not None else None), actual_s=tnow() - started, constructed=S is not None)
             finally:
