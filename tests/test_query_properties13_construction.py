@@ -170,7 +170,7 @@ def test_sequential_exact_tapes_release_their_reservation(monkeypatch):
         assert plan is not None
         block_bytes = sum(prod(cards[v] for v in scope) * 8 for scope in scopes)
         plan['reverse_live_bytes'] = (I.USABLE_BYTES - base_bytes - I.TILE_BUDGET
-                                     - block_bytes - (64 << 20) - headroom - plan['metadata_bytes'])
+                                     - block_bytes - (64 << 20) - headroom - plan['metadata_bytes'] - plan['sampler_row_bytes'])
         return cap, plan, tried
 
     def conservative_tape(*args, **kwargs):

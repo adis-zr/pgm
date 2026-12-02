@@ -358,8 +358,8 @@ class WMBFloat:
             if m > 1 and F(1, m) < W_MIN: raise RangeRefused('wmb: %d groups in one bucket exceed the admitted weight domain (w >= %s)' % (m, W_MIN))
             w = [F(1, m)] * m
             glog = []; gE = []; grho = []; gunion = []
-            for g in groups:
-                union, P, e, rho = ft_product_log(g, cards); glog.append(P); gE.append(e); grho.append(rho); gunion.append(union)
+            for group, g in zip(op.groups, groups):
+                union, P, e, rho = ft_product_log(g, cards, union=group.union); glog.append(P); gE.append(e); grho.append(rho); gunion.append(union)
             if m > 1 and tnow() - t0 < opt_s:                       # FIXED policy: equal weights, and for two groups the best of the grid by the bucket's total raw log2 bound
                 best = None
                 for wc in ([tuple(w)] + (WMB_GRID if m == 2 else [])):
@@ -438,9 +438,10 @@ class WMBFloat:
 def f_sig(f): return (f.scope, getattr(f, 'tag', None))
 
 
-def ft_product_log(fts, cards):
+def ft_product_log(fts, cards, *, union=None):
     """log2 of the product of FTs over the union scope (no underflow possible): returns (union, log2 P (with -inf at zeros), exponent sum, rho of the product of mantissas)"""
-    union = tuple(sorted(set().union(*(set(f.scope) for f in fts)))); L = None; e = 0
+    if union is None: union = tuple(sorted(set().union(*(set(f.scope) for f in fts))))
+    L = None; e = 0
     for f in fts:
         with np.errstate(divide='ignore'): lm = np.where(f.M > 0, np.log2(np.maximum(f.M, 1e-300)), -inf).reshape([cards[v] if v in f.scope else 1 for v in union])
         L = lm if L is None else L + lm; e += f.e
@@ -1084,11 +1085,12 @@ def backward_derivatives(mbp, cards, deadline, release=False, tile_budget=None, 
     D = {}; inputs_ids = {id(f) for f in mbp.inputs}
     for i, r in enumerate(roots):                                  # dZ / dr_i = prod_{j != i} r_j: the differential of the FINAL product of roots (disconnected components)
         parts = [x for x in (pre[i], suf[i]) if x is not None]; D[id(r)] = ft_scalar_product(parts) if parts else FT((), np.array(1.0), 0, F(0))
-    for v, bucket, R in reversed(mbp.fwd):
+    for step_index in range(len(mbp.fwd) - 1, -1, -1):
+        v, bucket, R = mbp.fwd[step_index]
         if tnow() >= deadline: raise Deadline('backward')
         DR = D.get(id(R))
         if DR is None: raise RangeRefused('backward: a message without a consumer derivative (internal)')
-        union = tuple(sorted(set().union(*(set(f.scope) for f in bucket)))); k = len(bucket)
+        union = mbp.program.steps[step_index].groups[0].union; k = len(bucket)
         if sum(f.R for f in bucket) + DR.R > RANGE_BUDGET: raise RangeRefused('backward product of %d tables could underflow (range bits %d > %d)' % (k + 1, sum(f.R for f in bucket) + DR.R, RANGE_BUDGET))
         A = [f.M.reshape([cards[u] if u in f.scope else 1 for u in union]) for f in bucket]; DRa = DR.M.reshape([cards[u] if u in DR.scope else 1 for u in union])
         outs = tiled_member_derivatives(DRa, A, union, cards, [f.scope for f in bucket], list(range(k)), tile_budget or TILE_BUDGET, deadline)
@@ -1199,7 +1201,7 @@ def _backward_derivatives_demanded(mbp, cards, deadline, release, tile_budget,
         if step_index in plan.needed_steps:
             DR = D.get(id(R))
             if DR is None: raise ValueError('macro demand lost a required consumer derivative')
-            union = tuple(sorted(set().union(*(set(f.scope) for f in bucket)))); k = len(bucket)
+            union = mbp.program.steps[step_index].groups[0].union; k = len(bucket)
             if sum(f.R for f in bucket) + DR.R > RANGE_BUDGET: raise RangeRefused('backward product of %d tables could underflow (range bits %d > %d)' % (k + 1, sum(f.R for f in bucket) + DR.R, RANGE_BUDGET))
             A = [f.M.reshape([cards[u] if u in f.scope else 1 for u in union]) for f in bucket]; DRa = DR.M.reshape([cards[u] if u in DR.scope else 1 for u in union])
             outs = tiled_member_derivatives(DRa, A, union, cards, [f.scope for f in bucket], wanted, tile_budget or TILE_BUDGET, deadline)
