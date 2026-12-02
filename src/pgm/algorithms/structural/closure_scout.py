@@ -91,7 +91,12 @@ def _preflight(model, deadline, byte_ceiling):
         for i, value in enumerate(values):
             if not i % 512:
                 _poll(deadline, "support closure rational forecast")
-            if not isinstance(value, (int, Fraction)) or value < 0:
+            if not isinstance(value, (int, Fraction)):
+                raise ValueError("nonnegative exact rational source values required")
+            # Canonical Fraction denominators are positive, so their exact
+            # numerator sign is the same check without generic numeric dispatch.
+            negative = value.numerator < 0 if type(value) is Fraction else value < 0
+            if negative:
                 raise ValueError("nonnegative exact rational source values required")
             max_num_bits = max(max_num_bits, value.numerator.bit_length())
             max_den_bits = max(max_den_bits, value.denominator.bit_length())

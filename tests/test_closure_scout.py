@@ -74,6 +74,24 @@ def relation(cards, scope, predicate, weights):
                                     for a in product(*(range(cards[v]) for v in scope))])
 
 
+@pytest.mark.parametrize("last,missing", [(F(2, 7), False), (F(3, 7), False), (F(2, 7), True)])
+def test_constant_proof_requires_full_coverage_and_all_equal_values_without_hashing(monkeypatch, last, missing):
+    # Hashing rationals is unrelated to this proof and can be much more
+    # expensive than equality. Exercise constants, a late unequal witness and
+    # a missing positive row against the exhaustive weight/decoder oracle.
+    def forbidden_hash(_):
+        raise AssertionError("constant detection must not hash rational weights")
+    monkeypatch.setattr(F, "__hash__", forbidden_hash)
+    values = [F(2, 7)] * 8
+    values[-1] = F(0) if missing else last
+    model = dict(cards=[2, 2, 2], evidence={}, factors=[
+        dict(scope=(0, 1, 2), values=values),
+        dict(scope=(0,), values=[F(3, 5), F(4, 5)]),
+    ])
+    result = check_exact_identity(model)
+    assert F(result["certificate"]["scalar"]) == (F(2, 7) if not missing and last == F(2, 7) else F(1))
+
+
 def test_weighted_duplicate_occurrences_scalar_and_alias_are_preserved():
     cards = [2, 2, 2]
     alias = relation(cards, (0, 1), lambda a: a[0] == a[1], lambda a: (2, 3)[a[0]])

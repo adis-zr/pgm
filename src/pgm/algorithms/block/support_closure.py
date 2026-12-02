@@ -41,9 +41,13 @@ def rows_from_model(model, deadline=inf):
         if len(sc) != len(set(sc)): raise ValueError('malformed scope %r' % (sc,))
         rows = {}
         for a, x in zip(product(*(range(cards[v]) for v in sc)), vals):
-            x = F(x)
-            if x < 0: raise ValueError('negative factor value')
-            if x: rows[a] = x
+            # Exact Fraction values are immutable and already normalized.
+            # Preserve them rather than allocating an identical rational for
+            # every source row; other accepted inputs still use Fraction's
+            # original conversion and validation.
+            if type(x) is not F: x = F(x)
+            if x.numerator < 0: raise ValueError('negative factor value')
+            if x.numerator: rows[a] = x
         fs.append((sc, rows))
     return domains, fs
 
@@ -105,7 +109,7 @@ def quotient(domains, fs, detect_bijections=True, deadline=inf):
         if not valid: raise ZeroEvidence('inconsistent bijection cycle: no representative state survives')
         cycle_removed += len(domains[r]) - len(valid); newdomains[r] = valid; comp_sizes.append(len(rm))
         for v, m in rm.items(): maps[v] = (r, {x: m[x] for x in valid})
-    newfs = []; constants = []; collapsed_rows = 0; local_checked = 0
+    newfs = []; constants = []; collapsed_rows = 0; local_checked = 0; zero = F(0)
     identity_factors = identity_rows = identity_entries = 0
     for sc, rs in fs:
         if tnow() >= deadline: raise ClosureRefused('deadline during substitution')
@@ -148,9 +152,13 @@ def quotient(domains, fs, detect_bijections=True, deadline=inf):
         else:
             for na in product(*(sorted(newdomains[v]) for v in ns)):                             # exact entrywise check for a nonidentity substitution (incl. zeros)
                 ra = dict(zip(ns, na)); olda = tuple(maps[v][1][ra[maps[v][0]]] if maps[v][0] is not None else maps[v][1][None] for v in sc)
-                assert nrs.get(na, F(0)) == rs.get(olda, F(0)), (sc, ns, na); local_checked += 1
+                assert nrs.get(na, zero) == rs.get(olda, zero), (sc, ns, na); local_checked += 1
             volume = prod(len(newdomains[v]) for v in ns)
-        if len(nrs) == volume and len(set(nrs.values())) == 1: constants.append(next(iter(nrs.values())))
+        # A constant factor requires full domain coverage and exact equality
+        # with one value. A single unequal pair disproves constancy; hashing
+        # every rational (including modular denominator inverses) adds no proof.
+        values = iter(nrs.values()); first = next(values)
+        if len(nrs) == volume and all(value == first for value in values): constants.append(first)
         else: newfs.append((ns, nrs))
     return newdomains, newfs, maps, dict(bijection_relations=edge_count, nontrivial_components=sorted([n for n in comp_sizes if n > 1], reverse=True), constant_factors=len(constants), constant_multiplier=str(prod(constants)), cycle_removed_root_states=cycle_removed, removed_inconsistent_rows=collapsed_rows, exact_local_entry_checks=local_checked, identity_substitution_factors=identity_factors, identity_substitution_rows=identity_rows, identity_substitution_domain_entries=identity_entries)
 
@@ -188,10 +196,10 @@ def compile_closure(model, deadline, byte_ceiling, max_rounds=50):
     else: raise ClosureRefused('no fixed point after %d rounds' % max_rounds)
     identity = (deleted == 0 and relations == 0 and scalar == 1 and (len(domains), sum(map(len, domains.values())), len(fs)) == start_key and all(len(domains[v]) == cards[v] for v in domains if v not in ev))
     reps = sorted(domains); rid = {r: i for i, r in enumerate(reps)}; rep_states = {r: sorted(domains[r]) for r in reps}
-    red_cards = [len(rep_states[r]) for r in reps]; red_factors = []
+    red_cards = [len(rep_states[r]) for r in reps]; red_factors = []; zero = F(0)
     for sc, rs in fs:
         if tnow() >= deadline: raise ClosureRefused('deadline while materialising the reduced tables')
-        red_factors.append(dict(scope=tuple(rid[r] for r in sc), values=[rs.get(a, F(0)) for a in product(*(rep_states[r] for r in sc))]))
+        red_factors.append(dict(scope=tuple(rid[r] for r in sc), values=[rs.get(a, zero) for a in product(*(rep_states[r] for r in sc))]))
     reduced = dict(cards=red_cards, factors=red_factors, evidence={})
     est = max(est, _bytes_estimate(domains, fs, decoders) + sum(len(f['values']) * 56 for f in red_factors))
     if est > byte_ceiling: raise ClosureRefused('reduced tables push the estimate to %d B > ceiling %d B' % (est, byte_ceiling))
