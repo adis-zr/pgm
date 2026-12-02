@@ -10,6 +10,7 @@ if [ "$#" -ge 3 ]; then
 else
     SCR="$(mktemp -d /tmp/pgm-qualify-XXXXXX)"
 fi
+SCR="$(cd "$SCR" && pwd)" || exit 2
 if [ -z "${PARITY_REFERENCE:-}" ] && [ -z "${PGM_BASELINE_ROOT:-}" ]; then
     echo "Set PARITY_REFERENCE to an explicit same-host reference, or PGM_BASELINE_ROOT to its pinned checkout" >&2; exit 2
 fi
@@ -31,7 +32,16 @@ if [ -n "${PARITY_REFERENCE:-}" ]; then
     REF="$PARITY_REFERENCE"
 else
     REF="$SCR/parity_baseline.json"
-    ( cd "$PGM_BASELINE_ROOT" && run 02b_baseline_generate env PYTHONPATH="$PGM_BASELINE_ROOT/src:$PGM_BASELINE_ROOT/code" "$PY" tests/parity/generate_reference.py "$REF" )
+    # Native build targets are keyed by implementation directory, not checkout.
+    # Keep the caller's candidate cache, but never let the baseline replace it.
+    BASELINE_NATIVE_CACHE="$(mktemp -d "$SCR/native-baseline-XXXXXX")" || exit 2
+    printf '%s\n' "$BASELINE_NATIVE_CACHE" > "$Q/BASELINE_NATIVE_CACHE.txt"
+    # As for the candidate, compile outside the parity workers' timed budgets.
+    if ( cd "$PGM_BASELINE_ROOT" && run 02a_baseline_native_setup env PGM_NATIVE_CACHE="$BASELINE_NATIVE_CACHE" PYTHONPATH="$PGM_BASELINE_ROOT/src:$PGM_BASELINE_ROOT/code" "$PY" -m pgm.runtime.build --h4 ); then
+        ( cd "$PGM_BASELINE_ROOT" && run 02b_baseline_generate env PGM_NATIVE_CACHE="$BASELINE_NATIVE_CACHE" PYTHONPATH="$PGM_BASELINE_ROOT/src:$PGM_BASELINE_ROOT/code" "$PY" tests/parity/generate_reference.py "$REF" )
+    else
+        echo "Baseline native setup failed; skipping baseline timed parity controls" >&2
+    fi
 fi
 run 03_parity_compare "$PY" tests/parity/compare.py "$SCR/parity_final.json" --reference "$REF" --report "$Q/parity_report.json"
 cp "$SCR/parity_final.json" "$Q/parity_candidate.json"
@@ -54,6 +64,8 @@ import json, re, sys, platform
 from pathlib import Path
 Q = Path(sys.argv[1])
 REQUIRED = ["00_native_setup", "01_pytest", "02_parity_generate", "03_parity_compare", "04_check_dgp10", "05_dgp10_oracle", "06_inherited_controls", "07_specialist_conformance", "08_wheel_build", "09_clean_wheel_relocation"]
+if (Q / "BASELINE_NATIVE_CACHE.txt").exists():
+    REQUIRED[3:3] = ["02a_baseline_native_setup", "02b_baseline_generate"]
 out = dict(commit=(Q / "SOURCE_COMMIT.txt").read_text().strip(), git_status_dirty_lines=(Q / "GIT_STATUS.txt").read_text().splitlines(), python=sys.version.split()[0], platform=platform.platform())
 log = (Q / "COMMANDS.log").read_text(); out["commands"] = [dict(step=m.group(1), command=m.group(2), exit=int(m.group(3))) for m in re.finditer(r"## (\S+): (.*)\nexit (\d+)", log)]
 exits = {c["step"]: c["exit"] for c in out["commands"]}
