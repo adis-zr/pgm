@@ -42,11 +42,18 @@ def D1_forced_pac_matches_accepted():
     IG.SUPPORT_CLOSURE_DEFAULT = True
     out = IG.solve(path, 2.0, seed=7, route='pac', schedule='targeted', table_cap=OPTS['table_cap'], enum_cap=OPTS['enum_cap'], mb_cap=OPTS['mb_cap'], batch=OPTS['batch'], evidence_expansion=False, layered_contraction=False, ancestral_response=False)
     m = out['mechanism']; nb = m['draws'] // m['batch_used']; assert m['route'] == 'pac' and nb >= 2, (m.get('route'), nb)
-    st, S = run_stream(model, binding, 7, 30.0, DELTA, OPTS, n_batches=nb, exact_route=False)
-    w = S.check(); same_draws = S.draws == m['draws']; same_sumX = abs(S.sumX - m['sum_X']) <= 1e-12 * max(1.0, abs(m['sum_X'])); same_zero = S.zero_draws == m['zero_draws']
-    acc_pub = out['mechanism']['published']; our_pub = len(S.pub)
+    # Flow18 prices construction against the remaining time. Replay the
+    # realized cap, rather than choosing a different proposal with 30s of
+    # construction time. A deadline can leave later uninverted batches.
+    tr = out['trace'][-1]; checked_nb = tr['draws'] // m['batch_used']
+    realized_cap = m['memory_policy']['cap_used']
+    st, S = run_stream(model, binding, 7, 30.0, DELTA, dict(OPTS, mb_cap=realized_cap), n_batches=checked_nb, exact_route=False)
+    w = S.check(); checked_width = S.max_unresolved_width(); checked_published = len(S.pub)
+    for _ in range(nb - checked_nb): assert S.batch(PA.tnow() + 30) == 'COMMITTED'
+    same_draws = S.draws == m['draws']; same_sumX = abs(S.sumX - m['sum_X']) <= 1e-12 * max(1.0, abs(m['sum_X'])); same_zero = S.zero_draws == m['zero_draws']
+    acc_pub = out['mechanism']['published']; our_pub = checked_published
     # the accepted run checks on a 0.5 s cadence and once at the end; our single check after nb batches must reproduce its final published set and widths from identical accumulators
-    tr = out['trace'][-1]; same_width = abs(tr['max_remaining_width'] - S.max_unresolved_width()) <= 1e-9 if tr['remaining'] else S.all_published()
+    same_width = abs(tr['max_remaining_width'] - checked_width) <= 1e-9 if tr['remaining'] else S.all_published()
     rec('D1_forced_pac_matches_accepted', same_draws and same_sumX and same_zero and our_pub == acc_pub and same_width and S.witness == bool(out['positive_mass_witness']) and S.mech['alpha_per_coordinate'] == float(DELTA) / m['Kq'],
         accepted=dict(draws=m['draws'], sum_X=m['sum_X'], published=acc_pub, Kq=m['Kq'], batch_used=m['batch_used'], max_remaining=tr['max_remaining_width'], eps_num=m['eps_num'], rho_cap=m['rho_cap']), stream=dict(draws=S.draws, sum_X=S.sumX, published=our_pub, Kq=S.Kq, batch_used=S.batch_used, max_remaining=S.max_unresolved_width(), eps_num=S.eps_num, rho_cap=S.mech['rho_cap'], stage=S.stage, stages=[x['stage'] for x in S.measurements if x['kind'] == 'pac_stage']))
 
@@ -74,12 +81,12 @@ def D3_pending_batch_resumes_same_draws():
         st2 = PA.RequestState(model, binding, EPS, DELTA); t0 = PA.tnow(); PA.structural_routes(st2, t0 + 30, flags=dict(evidence_expansion=False, layered_contraction=False, ancestral_response=False, support_closure=True))
         B = PA.Stream(1, 'original', st2.model, st2.queries, 11, EPS, DELTA, dict(opts3, exact_route=False)); B.prepare(t0 + 30, cdead=t0 + 15); assert B.stage == 'READY', (B.stage, B.closed_reason)
         for k in range(2): assert B.batch(PA.tnow() + 30) == 'COMMITTED'
-        r = B.batch(PA.tnow() - 1.0)                                  # deadline already passed when the shared block is reached -> PENDING (draws retained)
+        r = B.batch(PA.tnow() - 1.0, hard=PA.tnow() + 30)              # expired scheduling slice, live hard contract: retain pending draws
         pend = r == 'PENDING' and B.pending is not None; Sb_pending = B.pending['Sb'].copy() if pend else None
         r2 = B.batch(PA.tnow() + 30); committed = r2 == 'COMMITTED' and B.batches == 3
         same = pend and committed and A.draws == B.draws and A.sumX == B.sumX and np.array_equal(A.cert.A, B.cert.A)
         # abandon path: a new pending batch, then abandon -> CLOSED, committed prefix intact
-        r3 = B.batch(PA.tnow() - 1.0); B.abandon('control'); closed = B.stage == 'CLOSED' and B.batches == 3 and B.draws == A.draws
+        r3 = B.batch(PA.tnow() - 1.0, hard=PA.tnow() + 30); B.abandon('control'); closed = B.stage == 'CLOSED' and B.batches == 3 and B.draws == A.draws
         rec('D3_pending_batch_resumes_same_draws', same and closed and (B.shared_blocks > 0), pending=pend, resumed=committed, closed=closed, shared_blocks=B.shared_blocks, draws=(A.draws, B.draws), r3=r3)
     finally: IG.RECOVERY_BYTE_BUDGET = old
 

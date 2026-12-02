@@ -41,6 +41,12 @@ class MiniBucketPlan:
     metadata_bytes: int
     fingerprint: str
 
+    def __deepcopy__(self, memo):
+        # Every field is immutable, including the read-only scalar work counts.
+        # Numerical arrays belong to the executor, not this plan.
+        memo[id(self)] = self
+        return self
+
     @property
     def order(self):
         return tuple(s.variable for s in self.steps)
