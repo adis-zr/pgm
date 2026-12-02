@@ -36,6 +36,7 @@ class MiniBucketPlan:
     cap: int
     steps: tuple[MiniStep, ...]
     roots: tuple[int, ...]
+    sampler_rows: tuple[int, ...]
     memory: object
     metadata_bytes: int
     fingerprint: str
@@ -49,7 +50,7 @@ class MiniBucketPlan:
         return len(self.sources) + sum(len(s.groups) for s in self.steps)
 
     def identity(self):
-        return (self.sources, self.cards, self.cap, self.steps, self.roots,
+        return (self.sources, self.cards, self.cap, self.steps, self.roots, self.sampler_rows,
                 tuple(sorted(self.memory.items())), self.metadata_bytes)
 
     def bind(self, scopes, cards, cap):
@@ -155,10 +156,20 @@ def compile_mini_bucket(scopes, cards, cap, *, deadline=inf, clock=None,
         poll()
         rev_live = max(rev_live, (pref + sum(sizes) + max(sizes + [0])) * 8)
         pref -= 1 if si in scalar_steps else created[si]
-    memory = MappingProxyType(dict(forward_bytes=fwd, log_bytes=logs, max_table=mx,
+    # Compile fixed conditional rows where their full representation fits a
+    # bounded retained allowance. This is independent of model names/values.
+    # The numerical executor must obey this selection; it cannot repartition.
+    row_cap = 64 << 20
+    row_bytes = 0; row_steps = []
+    for index in sorted(range(len(steps)), key=lambda i: steps[i].groups[0].volume):
+        step = steps[index]; volume = step.groups[0].volume
+        charge = 16 * volume + 16 * (volume // cards[step.variable])
+        if row_bytes + charge <= row_cap:
+            row_steps.append(index); row_bytes += charge
+    memory = MappingProxyType(dict(sampler_row_bytes=row_bytes,forward_bytes=fwd, log_bytes=logs, max_table=mx,
         splits=splits, steps=len(steps), peak_step_bytes=peak,
         reverse_live_bytes=rev_live, max_k=max([k for _, k, _ in rec] + [1])))
-    args = (sources, tuple(sorted(known.items())), cap, tuple(steps), tuple(roots), memory, charged)
+    args = (sources, tuple(sorted(known.items())), cap, tuple(steps), tuple(roots), tuple(sorted(row_steps)), memory, charged)
     p = MiniBucketPlan(*args, '')
     digest = sha256(repr(p.identity()).encode()).hexdigest()
     poll()

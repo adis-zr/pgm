@@ -59,11 +59,22 @@ def library(deadline):
         build(None if deadline == float('inf') else deadline)
         _library = C.CDLL(str(LIB))
         ip = C.POINTER(C.c_int64); dp = C.POINTER(C.c_double)
-        _library.pgm_sample_tape.argtypes = [C.c_int64] * 3 + [ip] * 3 + [C.POINTER(dp)] + [ip] * 5 + [dp, C.c_double, ip, dp, C.POINTER(C.c_uint8)]
+        _library.pgm_sample_tape.argtypes = [C.c_int64] * 3 + [ip] * 3 + [C.POINTER(dp)] + [ip] * 5 + [dp, C.c_double] + [C.POINTER(dp)] * 2 + [ip] * 4 + [dp, C.POINTER(C.c_uint8)]
         _library.pgm_sample_tape.restype = C.c_int
+        _library.pgm_compile_rows.argtypes = [C.c_int64] * 4 + [C.POINTER(dp)] + [ip] * 5 + [C.c_int64, ip, ip, C.c_double, dp, dp]
+        _library.pgm_compile_rows.restype = C.c_int
         _library.pgm_batch_moments.argtypes = [C.c_int64, C.c_int64, dp, dp, dp, C.c_double, dp]
         _library.pgm_batch_moments.restype = C.c_int
+        _library.pgm_excluded.argtypes = [C.c_double] * 5 + [dp]
+        _library.pgm_excluded.restype = C.c_int
     return _library
+
+
+def excluded(a, b, c, lo, hi):
+    result = (C.c_double * 2)()
+    code = library(float('inf')).pgm_excluded(a, b, c, lo, hi, result)
+    if code < 0: raise ArithmeticError('certificate inversion rounding environment refusal')
+    return (result[0], result[1]) if code else None
 
 
 def batch_moments(X, f, centers, center_X):
@@ -80,7 +91,7 @@ def batch_moments(X, f, centers, center_X):
 
 
 class SamplerTape:
-    def __init__(self, prep, cards, pos, deadline, clock=time.monotonic):
+    def __init__(self, prep, cards, pos, deadline, clock=time.monotonic, program=None):
         self.clock = clock
         self.pos = tuple(sorted(pos.items()))
         self.tables = []; variables = []; cardinalities = []; steps = [0]
@@ -104,11 +115,44 @@ class SamplerTape:
         self.lib = library(time.monotonic() + max(0., deadline - clock()))
         self.metadata_bytes = sum(a.nbytes for a in self.arrays) + 256 * (len(self.tables) + len(prep) + 1)
         self.max_card = max(cardinalities, default=1)
+        self.row_cdfs = [None] * len(prep); self.row_logq = [None] * len(prep)
+        offsets = [0]; cpositions = []; cstrides = []
+        ip = lambda a: a.ctypes.data_as(C.POINTER(C.c_int64))
+        dp = lambda a: a.ctypes.data_as(C.POINTER(C.c_double))
+        selected = frozenset(program.sampler_rows) if program is not None else frozenset()
+        for si, (v, tabs) in enumerate(prep):
+            if si in selected:
+                op = program.steps[si]
+                if op.variable != v: raise ValueError('conditional row plan order changed')
+                context = tuple(u for u in op.groups[0].union if u != v)
+                cp = np.array([pos[u] for u in context], dtype=np.int64)
+                cc = np.array([cards[u] for u in context], dtype=np.int64)
+                stride = 1; cs = []
+                for u in reversed(context): cs.append(stride); stride *= cards[u]
+                cpositions.extend(cp.tolist()); cstrides.extend(reversed(cs))
+                n = cards[v]; rows = op.groups[0].volume // n
+                cdf = np.empty((rows, n + 1)); lq = np.empty((rows, n))
+                start, stop = steps[si:si + 2]
+                ptrs = (C.POINTER(C.c_double) * (stop - start))(*self.pointers[start:stop])
+                code = self.lib.pgm_compile_rows(n, rows, len(pos), stop - start, ptrs,
+                    ip(self.arrays[3][start:stop]), ip(self.arrays[4][start:stop]),
+                    ip(self.arrays[5][start:stop + 1]), ip(self.arrays[6]), ip(self.arrays[7]),
+                    len(context), ip(cp), ip(cc), max(0., deadline - clock()), dp(cdf), dp(lq))
+                if code == 1 or clock() >= deadline: raise TimeoutError('conditional row construction')
+                if code: raise ArithmeticError('conditional row construction refused: %s' % code)
+                self.row_cdfs[si] = cdf; self.row_logq[si] = lq
+            offsets.append(len(cpositions))
+        self.row_context = [np.asarray(a, dtype=np.int64) for a in (offsets, cpositions, cstrides)]
+        self.row_pointers = [(C.POINTER(C.c_double) * len(prep))(*(dp(t) if t is not None else C.POINTER(C.c_double)() for t in tables))
+                             for tables in (self.row_cdfs, self.row_logq)]
+        self.row_bytes = sum(t.nbytes for ts in (self.row_cdfs, self.row_logq) for t in ts if t is not None)
+        if program is not None and self.row_bytes > program.memory['sampler_row_bytes']:
+            raise ValueError('conditional row allocation exceeds admitted plan')
 
     def sample(self, rng, batch, pos, deadline):
         if tuple(sorted(pos.items())) != self.pos: raise ValueError('sampling tape coordinate binding changed')
         if self.clock() >= deadline: raise TimeoutError('sampling tape entry')
-        physical_deadline = time.monotonic() + max(0., deadline - self.clock())
+        remaining = max(0., deadline - self.clock())
         ns = len(self.arrays[0]); nv = len(pos)
         # Match the old generator's call order exactly. These uniforms are
         # prospective; no certificate or law can depend on them.
@@ -119,8 +163,8 @@ class SamplerTape:
         dp = lambda a: a.ctypes.data_as(C.POINTER(C.c_double))
         a = self.arrays
         code = self.lib.pgm_sample_tape(ns, nv, batch, ip(a[0]), ip(a[1]), ip(a[2]),
-            self.pointers, *(ip(x) for x in a[3:]), dp(uniforms), physical_deadline,
-            ip(states), dp(logq), zeros.ctypes.data_as(C.POINTER(C.c_uint8)))
+            self.pointers, *(ip(x) for x in a[3:]), dp(uniforms), remaining,
+            *self.row_pointers, *(ip(x) for x in self.row_context), ip(states), dp(logq), zeros.ctypes.data_as(C.POINTER(C.c_uint8)))
         if code == 1 or self.clock() >= deadline: raise TimeoutError('sampling tape execution')
         if code: raise ArithmeticError('sampling tape numerical or layout refusal: %s' % code)
         return states, logq, zeros.astype(bool)

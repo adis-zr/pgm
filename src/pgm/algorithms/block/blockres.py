@@ -35,15 +35,16 @@ class Fn:
 def _align(fn, union, cards): return fn.arr.reshape([cards[v] if v in fn.scope else 1 for v in union])
 
 
-def _product(fns, cards):
-    union = tuple(sorted(set().union(*(set(f.scope) for f in fns)))); P = None
+def _product(fns, cards, *, union=None):
+    if union is None: union = tuple(sorted(set().union(*(set(f.scope) for f in fns))))
+    P = None
     for f in fns:
         a = _align(f, union, cards); P = a if P is None else P * a
     return union, P
 
 
-def _eliminate(bucket, v, cards):
-    union, P = _product(bucket, cards); ax = union.index(v); res = P.sum(axis=ax); scope = tuple(u for u in union if u != v)
+def _eliminate(bucket, v, cards, *, union=None):
+    union, P = _product(bucket, cards, union=union); ax = union.index(v); res = P.sum(axis=ax); scope = tuple(u for u in union if u != v)
     if not scope: res = np.array(res, dtype=object).reshape(())
     return Fn(scope, res, frozenset().union(*(f.facs for f in bucket)), [u for f in bucket for u in f.interior] + [v])
 
@@ -65,50 +66,47 @@ def integerize(model):
 
 
 def contract(fns, cards, table_cap, deadline, stats, trace, order):
-    """bounded-width partial VE (min-size greedy): eliminate the variable with the smallest resulting table while that table has <= table_cap entries.
-    trace[step] = (v, live snapshot BEFORE the step) for the query-table replay; order = elimination order so far (appended)."""
-    live = {i: f for i, f in enumerate(fns)}; nid = len(fns); vf = {}
-    for i, f in live.items():
-        for v in f.scope: vf.setdefault(v, set()).add(i)
-    def nbsize(v):
-        nb = set().union(*(live[i].scope for i in vf[v])) - {v}; return prod(cards[u] for u in nb) if nb else 1
-    def nbbytes(v, s):
-        bits = sum(live[i].bits for i in vf[v]) + cards[v].bit_length(); return s * cards[v] * (bits // 8 + 40)
-    size = {v: nbsize(v) for v in vf}
-    while True:
+    """Execute staged plans; checked result widths return to the planner."""
+    from pgm.planning.contraction import ContractionPlanner
+    def poll():
         if tnow() >= deadline: raise Deadline('contract')
-        best = None
-        for v, s in size.items():
-            if s <= table_cap and (best is None or s < best[0]) and nbbytes(v, s) <= BYTE_CAP: best = (s, v)
-        if best is None: break
-        s, v = best; ids = sorted(vf[v]); bucket = [live[i] for i in ids]
-        trace.append((v, [live[i] for i in sorted(live)])); order.append(v)
-        new = _eliminate(bucket, v, cards)
-        for i in ids:
-            for u in live[i].scope: vf[u].discard(i)
-            del live[i]
-        del vf[v]; del size[v]; live[nid] = new
-        for u in new.scope: vf[u].add(nid)
-        nid += 1
-        for u in new.scope: size[u] = nbsize(u)
-        stats['elim_work'] += s * cards[v] * len(bucket); stats['eliminations'] += 1
-    return [live[i] for i in sorted(live)]
+    planner = ContractionPlanner([f.scope for f in fns], [f.bits for f in fns],
+        cards, table_cap, BYTE_CAP, poll=poll)
+    values = {i: f for i, f in enumerate(fns)}
+    while (op := planner.next()) is not None:
+        trace.append((op.variable, [values[i] for i in op.snapshot])); order.append(op.variable)
+        bucket = [values[i] for i in op.inputs]
+        new = _eliminate(bucket, op.variable, cards, union=op.union)
+        planner.commit(op, new.scope, new.bits)
+        for i in op.inputs: del values[i]
+        values[op.output] = new
+        stats['elim_work'] += op.volume * len(bucket); stats['eliminations'] += 1
+    return [values[i] for i in planner.roots]
 
 
-def recover_query_table(block, x, cards, cap, trace, step_of, deadline, stats):
-    """g_bx over block.scope + (x,): replay the block's own elimination from the cached prefix at x's step, with x retained (same order). None if a table would exceed cap."""
-    i = step_of[x]; facs = block.facs; live = [f for f in trace[i][1] if f.facs <= facs]
-    later = sorted((step_of[u] for u in block.interior if step_of[u] > i), key=int)
-    for st in later:
+def recover_query_table(block, x, cards, cap, trace, step_of, deadline, stats, *, program=None):
+    from pgm.planning.retained import compile_replay
+    from pgm.planning.computation import PlanRefused
+    snapshots = [row[1] for row in trace]
+    def poll():
         if tnow() >= deadline: raise Deadline('recover')
-        v = trace[st][0]; bucket = [f for f in live if v in f.scope]
-        if not bucket: continue
-        live = [f for f in live if v not in f.scope]; nb = set().union(*(set(f.scope) for f in bucket)) - {v}
-        sz = prod(cards[u] for u in nb) if nb else 1
-        if sz > cap or sz * cards[v] * ((sum(f.bits for f in bucket) + cards[v].bit_length()) // 8 + 40) > BYTE_CAP: return None
-        live.append(_eliminate(bucket, v, cards)); stats['query_work'] += sz * cards[v] * len(bucket)
-    union, P = _product(live, cards)
-    assert set(union) == set(block.scope) | {x}, (union, block.scope, x)
+    if program is None:
+        try: program = compile_replay(block, x, cards, snapshots, [row[0] for row in trace], step_of, poll=poll)
+        except PlanRefused as error:
+            if error.kind == 'MEMORY': return None
+            raise
+    values = program.bind(block, x, cards, snapshots, step_of)
+    values += [None] * len(program.steps)
+    for op in program.steps:
+        poll()
+        bucket = [values[i] for i in op.inputs]
+        bits = sum(f.bits for f in bucket) + cards[op.variable].bit_length()
+        if op.volume // cards[op.variable] > cap or op.volume * (bits // 8 + 40) > BYTE_CAP: return None
+        values[op.output] = _eliminate(bucket, op.variable, cards, union=op.union)
+        for i in op.inputs: values[i] = None
+        stats['query_work'] += op.volume * len(op.inputs)
+    poll()
+    union, P = _product([values[i] for i in program.roots], cards, union=program.union)
     return np.moveaxis(P, union.index(x), -1)
 
 

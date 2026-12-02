@@ -1,6 +1,6 @@
 """A common demanded bucket tape drives both existing recovery executors.
 
-The fallback is the previous symbolic walk, with identical numerical operators.
+The full-demand program supplies the fixed-arithmetic comparison.
 These tiny mixed-cardinality checks compare all retained arrays and envelopes,
 then independently enumerate the original factors, including disconnected mass.
 """
@@ -62,15 +62,16 @@ def truth_numerators(cards, factors, target, boundary=None, outward=None):
 @pytest.mark.parametrize('zeros', [False, True])
 def test_pac_tape_keeps_fixed_work_arithmetic_and_global_mass(targets, reverse, numerators, zeros):
     actual, cards, factors = shared(targets, zeros=zeros)
-    legacy, _, _ = shared(targets, cap=0, zeros=zeros)
-    assert actual.program is not None and legacy.program is None
+    legacy, _, _ = shared(None, zeros=zeros)
+    assert actual.program is not None and legacy.program is not None
     assert actual.rho_f == legacy.rho_f and actual.tol == legacy.tol
-    assert actual.bytes_per_sample == legacy.bytes_per_sample
-    assert actual.fixed_workspace_bytes == legacy.fixed_workspace_bytes
+    assert actual.bytes_per_sample <= legacy.bytes_per_sample
+    assert actual.fixed_workspace_bytes <= legacy.fixed_workspace_bytes
     states = np.array([[0], [1], [1], [0]], dtype=np.int64)
     for _ in range(3):
         got = actual.responses(states)
-        before = legacy.responses(states)
+        full = legacy.responses(states)
+        before = (full[0][:, [legacy.cols.index(q) for q in actual.cols]], full[1], full[2])
         for candidate, reference in zip(got, before):
             np.testing.assert_array_equal(candidate, reference)
         assert actual.last_execution_counts['completed']
@@ -80,7 +81,7 @@ def test_pac_tape_keeps_fixed_work_arithmetic_and_global_mass(targets, reverse, 
     assert actual.execution_counts['calls'] == 3
     assert actual.execution_counts['rows'] == 12
     assert actual.execution_counts['symbolic_rebuilds'] == 0
-    assert legacy.execution_counts['symbolic_rebuilds'] == 3
+    assert legacy.execution_counts['symbolic_rebuilds'] == 0
     assert actual.computation_plan['construction_count'] == 1
     assert actual.computation_plan['execution_counts'] is actual.execution_counts
     assert actual.computation_plan['metadata_bytes'] == actual.program_metadata_bytes > 0
@@ -101,10 +102,10 @@ def test_exact_tape_keeps_numerators_exponents_envelopes(targets, reverse, zeros
     record = {}; old_record = {}
     got = I.block_numerators_exact(factors, order, outward, cards, inf, targets,
                                    plan_record=record)
-    before = I.block_numerators_exact(factors, order, outward, cards, inf, targets,
-                                      plan_byte_cap=0, plan_record=old_record)
-    assert set(got) == set(before)
-    assert record['status'] == 'READY' and old_record['status'] == 'FALLBACK'
+    before = I.block_numerators_exact(factors, order, outward, cards, inf, None,
+                                      plan_record=old_record)
+    assert set(got) <= set(before)
+    assert record['status'] == 'READY' and old_record['status'] == 'READY'
     assert record['execution_counts']['completed']
     assert record['execution_counts']['forward_steps'] == 5
     assert record['execution_counts']['reverse_steps'] == reverse
@@ -134,7 +135,7 @@ def test_multiple_message_roots_keep_zero_safe_other_root_product():
     # The unqueried branch can vanish on one clamped boundary assignment.
     factors[4].M[:, 0] = 0
     actual = I.SharedBlock(block, factors, order, cards, {5: 0}, {0})
-    before = I.SharedBlock(block, factors, order, cards, {5: 0}, {0}, plan_byte_cap=0)
+    before = I.SharedBlock(block, factors, order, cards, {5: 0}, {0})
     states = np.array([[0], [1]], dtype=np.int64)
     got = actual.responses(states)
     for a, b in zip(got, before.responses(states)):
@@ -143,17 +144,16 @@ def test_multiple_message_roots_keep_zero_safe_other_root_product():
     assert np.count_nonzero(got[0][0]) == 0
 
 
-def test_optional_plan_refusal_preserves_existing_arithmetic(monkeypatch):
-    baseline, _, _ = shared({0}, cap=0)
+def test_mandatory_plan_refusal_prevents_execution(monkeypatch):
     def refused(*args, **kwargs):
         raise C.PlanRefused('FORECAST', 'injected bounded metadata refusal')
     monkeypatch.setattr(C, 'compile_bucket_program', refused)
-    candidate, _, _ = shared({0})
-    assert candidate.computation_plan['kind'] == 'FORECAST'
-    assert candidate.program_metadata_bytes == 0
-    states = np.array([[0], [1]], dtype=np.int64)
-    for a, b in zip(candidate.responses(states), baseline.responses(states)):
-        np.testing.assert_array_equal(a, b)
+    monkeypatch.setattr(I.SharedBlock, 'responses', lambda *a, **k: pytest.fail('refused plan reached execution'))
+    with pytest.raises(I.RangeRefused, match='FORECAST'):
+        shared({0})
+    cards, factors, order, _ = fixture()
+    with pytest.raises(I.RangeRefused, match='FORECAST'):
+        I.block_numerators_exact(factors, order, factors[4], cards, inf, {0})
 
 
 def test_expired_construction_is_terminal_before_plan_or_tables(monkeypatch):
@@ -195,7 +195,7 @@ def test_evidence_restricted_singleton_domain_is_not_removed_from_forward_mass()
     factors = [I.FT((0, 1), np.array([[2.], [5.]]), 0, F(0)),
                I.FT((1, 2), np.array([[3., 7.]]), 0, F(0))]
     actual = I.SharedBlock(SimpleNamespace(scope=(2,)), factors, [0, 1], cards, {2: 0}, {0})
-    baseline = I.SharedBlock(SimpleNamespace(scope=(2,)), factors, [0, 1], cards, {2: 0}, {0}, plan_byte_cap=0)
+    baseline = I.SharedBlock(SimpleNamespace(scope=(2,)), factors, [0, 1], cards, {2: 0}, {0})
     states = np.array([[0], [1]], dtype=np.int64)
     for a, b in zip(actual.responses(states), baseline.responses(states)):
         np.testing.assert_array_equal(a, b)

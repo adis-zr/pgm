@@ -119,8 +119,8 @@ def test_completed_certificate_prefix_returns_before_hard_cutoff(monkeypatch, tm
     monkeypatch.setattr(ig.BR, "tnow", clock)
     original_sample, original_sets = ig.MBFloat.sample_batch, ig.Certificate.sets
     samples, checks = [], []
-    def sample(self, *args):
-        result = original_sample(self, *args)
+    def sample(self, *args, **kwargs):
+        result = original_sample(self, *args, **kwargs)
         samples.append(result[0].copy())
         clock.now += 0.1
         return result
@@ -173,8 +173,8 @@ def test_previously_sealed_rows_survive_a_subsequent_incomplete_batch(monkeypatc
     original_sets = ig.Certificate.sets
     batches, updates, checkpoints = [], [], []
 
-    def sample(self, *args):
-        result = original_sample(self, *args)
+    def sample(self, *args, **kwargs):
+        result = original_sample(self, *args, **kwargs)
         batches.append(result[0].copy())
         if len(batches) == 2:
             # Draws were made but never admitted to the certificate. This is a

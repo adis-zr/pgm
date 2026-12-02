@@ -850,7 +850,7 @@ def test_owner_forwards_its_cutoff_and_preserves_bounded_typed_compiler_refusal(
         assert plan.shared is None and plan.comparison['shared'] is None
         assert plan.comparison['legacy'] is not None
         assert plan.comparison['shared_compiler_refusal'] == detail
-        assert plan.comparison['shared_refusal'] == 'shared compiler did not return a bound tape'
+        assert plan.comparison['shared_refusal'] == 'shared compiler did not return a bound tape: CONSTRUCTION_ALLOWANCE'
     finally:
         plan.close()
     assert budget.live == 4096

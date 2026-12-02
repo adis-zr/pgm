@@ -158,9 +158,9 @@ def solve(monkeypatch, queries, *, reference=False, route='exact', table_cap=2,
             raise I.RangeRefused('controlled unrequested source conversion refusal')
         return convert(factor, cards)
 
-    def sampling(self, rng, *args):
+    def sampling(self, rng, *args, **kwargs):
         if samples: raise I.Deadline('controlled cutoff after one complete batch')
-        answer = sample(self, rng, *args)
+        answer = sample(self, rng, *args, **kwargs)
         samples.append((tuple((a.shape, a.dtype.str, a.tobytes()) for a in answer), deepcopy(rng.bit_generator.state)))
         return answer
 

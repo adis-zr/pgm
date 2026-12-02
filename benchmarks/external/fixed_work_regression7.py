@@ -209,10 +209,10 @@ class PACCapture:
             batch = capture.construction["batch_used"]
             if any(n % batch for n in capture.prefixes):
                 raise ValueError("prefix not aligned to actual certificate batch size")
-        def sample(sampler, rng, batch, pos):
+        def sample(sampler, rng, batch, pos, **kwargs):
             if capture.certificate.t >= capture.prefixes[-1]:
                 raise FixedWorkStop("all fixed prefixes recorded")
-            result = capture.original_sample(sampler, rng, batch, pos)
+            result = capture.original_sample(sampler, rng, batch, pos, **kwargs)
             capture.rng_state = canonical(rng.bit_generator.state)
             update_chain(capture.sample_chain, batch, result, rng.bit_generator.state)
             return result

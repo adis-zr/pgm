@@ -130,8 +130,8 @@ def _run_stream(monkeypatch, representation, *, full_reference=False, epsilon=F(
     original_shared = I.evaluate_shared
     exclusions = []
 
-    def sample(self, *args):
-        result = original_sample(self, *args)
+    def sample(self, *args, **kwargs):
+        result = original_sample(self, *args, **kwargs)
         samples.append(tuple(part.copy() for part in result))
         if len(samples) == 3:
             clock['now'] = 100.51
@@ -172,7 +172,7 @@ def _run_stream(monkeypatch, representation, *, full_reference=False, epsilon=F(
         patch.setattr(I, '_excluded', excluded)
         patch.setattr(I, 'evaluate_shared', shared)
         patch.setattr(I, 'RESPONSE_CACHE_BUDGET', 0)
-        if representation == 'shared': patch.setattr(I, 'RECOVERY_BYTE_BUDGET', 0)
+        if representation == 'shared': patch.setattr(I, 'recover_query_table_float', lambda *a, **k: None)
         result = I.solve('<retirement-stream>', budget=1., model=_stream_model(),
             binding={'test': 'retirement13'}, seed=1, table_cap=2, enum_cap=0,
             mb_cap=4, route='pac', batch=2048, check_s=.01, schedule='targeted',

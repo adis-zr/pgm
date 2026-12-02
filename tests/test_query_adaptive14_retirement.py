@@ -203,8 +203,8 @@ def _run(monkeypatch, *, reference=False, cache=True, partial_block=False, epsil
         else: init(self, *args, retirement_kernel=kernel)
         certs.append(self)
 
-    def sample_batch(self, rng, *args):
-        result = sample(self, rng, *args)
+    def sample_batch(self, rng, *args, **kwargs):
+        result = sample(self, rng, *args, **kwargs)
         samples.append(dict(parts=tuple(p.copy() for p in result), rng=deepcopy(rng.bit_generator.state)))
         if len(samples) == 3:
             clock['now'] = 100.51

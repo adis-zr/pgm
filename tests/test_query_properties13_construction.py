@@ -36,43 +36,19 @@ def _exact(cap=None, deadline=10.):
 
 
 @pytest.mark.parametrize('executor', ['exact', 'pac'])
-def test_optional_allowance_falls_back_to_identical_arithmetic(monkeypatch, executor):
+def test_mandatory_plan_allowance_refuses_without_rediscovery(monkeypatch, executor):
     clock = {'now': 0.}
     monkeypatch.setattr(I, 'tnow', lambda: clock['now'])
-    if executor == 'exact':
-        expected, _ = _exact(cap=0)
-    else:
-        expected = I.SharedBlock(SimpleNamespace(scope=(1,)), _factors(), [0],
-            [2, 2], {1: 0}, {0}, deadline=10., plan_byte_cap=0)
     original = C.compile_bucket_program
     hits = []
-
     def consume_allowance(*args, **kwargs):
-        hits.append(kwargs['deadline'])
-        clock['now'] = 0.15
+        hits.append(kwargs['deadline']); clock['now'] = .15
         return original(*args, **kwargs)
-
     monkeypatch.setattr(C, 'compile_bucket_program', consume_allowance)
-    if executor == 'exact':
-        got, record = _exact()
-        np.testing.assert_array_equal(got[0].M, expected[0].M)
-        assert (got[0].e, got[0].rho) == (expected[0].e, expected[0].rho)
-        # Enumerating the two boundary states gives these exact numerators.
-        for state, truth in enumerate([80, 207]):
-            value = F(float(got[0].M[state])) * F(2) ** got[0].e
-            assert value * (1 - got[0].rho) <= truth <= value * (1 + got[0].rho)
-    else:
-        got = I.SharedBlock(SimpleNamespace(scope=(1,)), _factors(), [0],
-            [2, 2], {1: 0}, {0}, deadline=10.)
-        record = got.computation_plan
-        states = np.array([[0], [1]], dtype=np.int64)
-        for candidate, baseline in zip(got.responses(states), expected.responses(states)):
-            np.testing.assert_array_equal(candidate, baseline)
-        assert got.program is None and got.program_metadata_bytes == 0
-    assert hits == [10.], 'the outer deadline is passed through unchanged'
-    assert record['status'] == 'FALLBACK'
-    assert record['kind'] == 'CONSTRUCTION_ALLOWANCE'
-    assert record['global_forward_retained'] is True
+    with pytest.raises(I.RangeRefused, match='CONSTRUCTION_ALLOWANCE'):
+        if executor == 'exact': _exact()
+        else: I.SharedBlock(SimpleNamespace(scope=(1,)), _factors(), [0], [2, 2], {1: 0}, {0}, deadline=10.)
+    assert hits == [10.]
 
 
 def test_hard_expiry_wins_when_compiler_crosses_both_cutoffs(monkeypatch):
@@ -189,12 +165,12 @@ def test_sequential_exact_tapes_release_their_reservation(monkeypatch):
     tape_charge = 64 << 10
     caps = []
 
-    def limited_headroom(scopes, cards, requested_cap, base_bytes):
-        cap, plan, tried = original_plan(scopes, cards, requested_cap, base_bytes)
+    def limited_headroom(scopes, cards, requested_cap, base_bytes, *args, **kwargs):
+        cap, plan, tried = original_plan(scopes, cards, requested_cap, base_bytes, *args, **kwargs)
         assert plan is not None
         block_bytes = sum(prod(cards[v] for v in scope) * 8 for scope in scopes)
         plan['reverse_live_bytes'] = (I.USABLE_BYTES - base_bytes - I.TILE_BUDGET
-                                     - block_bytes - (64 << 20) - headroom)
+                                     - block_bytes - (64 << 20) - headroom - plan['metadata_bytes'])
         return cap, plan, tried
 
     def conservative_tape(*args, **kwargs):

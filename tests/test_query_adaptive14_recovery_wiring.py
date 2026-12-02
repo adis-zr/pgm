@@ -48,8 +48,8 @@ def run(monkeypatch, demand='all', *, policy='common-core-1', fault=None, bound=
     old_prepare, old_attempt, old_materialize = R.prepare_recovery, R.attempt_conditional, R.RecoveryPlan.materialize
     old_sets = I.Certificate.sets
 
-    def sample(self, rng, *args):
-        result = old_sample(self, rng, *args)
+    def sample(self, rng, *args, **kwargs):
+        result = old_sample(self, rng, *args, **kwargs)
         samples.append((tuple(a.copy() for a in result), deepcopy(rng.bit_generator.state)))
         if len(samples) == 3:
             clock['now'] = 109.
@@ -235,11 +235,12 @@ def test_diagnostic_retention_cannot_overfill_a_previous_dense_allowance(monkeyp
     new = run(monkeypatch, recovery_cap=65536)
     m = new['result']['mechanism']; record = m['recovery_lowering']['blocks'][0]
     assert record['status'] == 'LOCAL_REFUSAL' and record['refusal_kind'] == 'MEMORY'
-    assert record['executed'] == 'on_demand_shared'
+    assert record['executed'] is None  # the diagnostic leaves no mandatory tape allowance
+    assert new['result']['outcome'] == 'QUERY_RECOVERY_UNAVAILABLE'
     assert record['fallback'] == 'retained output allowance exhausted'
     assert m['recovery_bytes_retained'] <= m['recovery_byte_budget'] == 65536
     assert m['conditional_dense_blocks'] == m['dense_blocks'] == 0
-    assert m['shared_blocks'] == 1 and len(new['batches']) == 2
+    assert m['shared_blocks'] == 0 and not new['batches']
 
 
 def test_exhausted_process_memory_is_terminal_not_an_optional_plan_miss(monkeypatch):

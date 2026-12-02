@@ -204,13 +204,14 @@ class RecoveryArtifact:
 
 class RecoveryPlan:
     def __init__(self, demand, block, factors, trace_ft, trace_var, step_of,
-                 shared, comparison, budget, retained_byte_cap, max_response_error, deadline, owner):
+                 shared, comparison, budget, retained_byte_cap, max_response_error, deadline, owner, replays=()):
         self.demand, self.block, self.factors = demand, block, factors
         self.trace_ft, self.trace_var, self.step_of = trace_ft, trace_var, step_of
         self.shared, self.comparison, self.budget = shared, comparison, budget
         self.retained_byte_cap, self.max_response_error = retained_byte_cap, max_response_error
         self.deadline = deadline
         self._owner = owner
+        self.replays = {p.target: p for p in replays}
 
     def _verify(self, clock, source_binding, query_fingerprint, demand_fingerprint):
         if self._owner.closed:
@@ -340,7 +341,7 @@ class RecoveryPlan:
                     for x in demand.targets:
                         clock.poll("legacy recovery target")
                         response = I.recover_query_table_float(self.block, x, demand.cards,
-                            self.trace_ft, self.trace_var, self.step_of, deadline, stats)
+                            self.trace_ft, self.trace_var, self.step_of, deadline, stats, program=self.replays.get(x))
                         if response is None:
                             raise RecoveryRefused("MEMORY", "legacy retained elimination exceeded its table cap")
                         scale = math.ldexp(1.0, response.e - self.block.e)
@@ -911,6 +912,7 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                                   + sum(cards[v].bit_length() for v in order))
                 if 4 * exponent_bound >= 1 << 50:
                     raise RecoveryRefused("ARITHMETIC", "shared exponent sums leave the exact-integer float domain")
+                replays = []
                 def inspect_legacy():
                     work_token = None
                     try:
@@ -921,7 +923,7 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                         comparison["work_inspection_workspace_bytes"] = work_bytes
                         work_token = txn.reserve(work_bytes, "temporary indexed recovery inspection")
                         legacy = W.legacy_work(block, chosen, cards, trace_ft, trace_var, step_of,
-                                               poll=lambda: clock.poll("legacy recovery work inspection"))
+                                               poll=lambda: clock.poll("legacy recovery work inspection"), capture=replays)
                         comparison["legacy"] = legacy
                         comparison["exact_legacy_inspection"] = "COMPLETED"
                         comparison["operation_counts_admissible"] = positive
@@ -934,6 +936,9 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                     # The handled exception's frame is gone before rollback.
                     # Escaping errors retain the token until the Txn unwinds.
                     if work_token is not None:
+                        if replays:
+                            replay_token = txn.reserve(sum(p.metadata_bytes for p in replays), 'retained executable recovery tapes')
+                            txn.transfer(replay_token, owner)
                         txn.release(work_token)
 
                 if not bound_first:
@@ -996,6 +1001,7 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                             raise
                         clock.poll("optional shared construction refusal")
                         comparison["shared_refusal"] = str(error)
+                        if hasattr(error, "plan_record"): comparison["shared_compiler_refusal"] = error.plan_record
                         if bound_first:
                             comparison["exact_shared_inspection"] = "REFUSED"
                         shared = None
@@ -1031,7 +1037,8 @@ def prepare_recovery(*, block, factors, order, cards, targets, trace_ft, trace_v
                     txn.transfer(shared_token, owner)
             clock.poll("recovery plan commit")
             plan = RecoveryPlan(demand, block, factors, trace_ft, trace_var, step_of,
-                                shared, comparison, budget, retained_byte_cap, max_response_error, execution_deadline, owner)
+                                shared, comparison, budget, retained_byte_cap, max_response_error, execution_deadline, owner,
+                                replays if chosen else ())
             txn.transfer(meta_token, owner)
             txn.transfer(column_token, owner)
             return plan

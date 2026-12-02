@@ -338,9 +338,9 @@ class Stream:
         for st, (v, snap) in enumerate(self.trace_c): self.trace_var[st] = v; self.trace_ft.append([conv(f) for f in snap])
         self.ph['float_convert'] = tnow() - t0; self.pos = {v: i for i, v in enumerate(self.S)}; self.sep_q = [(x, v) for (x, v) in self.queries if x in self.pos]
         base_bytes = sum(f.M.nbytes for f in cache.values()) + sum(f.arr.size * 48 for f in self.fns) + IG.PROCESS_HEADROOM_BYTES + o.get('other_retained_bytes', 0)
-        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks], self.cards, o['mb_cap'], base_bytes, deadline, self.cdead, exact_allowed=False); self.mech['memory_policy'] = dict(usable_bytes=IG.USABLE_BYTES, base_bytes=base_bytes, cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried)
+        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks], self.cards, o['mb_cap'], base_bytes, deadline, self.cdead); self.mech['memory_policy'] = dict(usable_bytes=IG.USABLE_BYTES, base_bytes=base_bytes, cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried)
         if plan is None: raise StreamRefused('MEMORY_POLICY', 'no mini-bucket cap in the ladder fits the memory policy')
-        base_bytes += plan['metadata_bytes']
+        base_bytes += plan['metadata_bytes'] + plan['sampler_row_bytes']
         self.plan = plan; self.cap_used = cap_used; self.base_bytes = base_bytes; t0 = tnow(); self.mbp = IG.MBFloat(self.blocks, self.cards, cap_used, min(deadline, self.cdead), program=plan['program']); self.ph['mb_construct'] = tnow() - t0
         self.mech.update(mb_cap=cap_used, mb_logU=self.mbp.logU, mb_splits=self.mbp.splits, mb_unsplit=(self.mbp.splits == 0), sep_queries=len(self.sep_q))
         if self.mbp.logU == -inf: self.Z = F(0); self.witness = False; self.stage = 'COMPLETE'; self.mech['terminal'] = 'ZERO_EVIDENCE'; return
@@ -680,9 +680,9 @@ class LiftedStream(Stream):
             if const_C == 0 or factorless_C: raise StreamRefused('SUPPORT', 'upper coarse model has a zero nullary factor or a factorless coarse variable')
             self.scale_C = scale_C; self.blocks_C = [IG.ft_from_int(f, cm['cards']) for f in fns_C]; self.ccards = list(cm['cards']); self.S = list(range(len(self.ccards))); self.pos = {v: v for v in self.S}
         base_bytes = sum(f.M.nbytes for f in self.blocks_C) + o.get('other_retained_bytes', 0) + IG.PROCESS_HEADROOM_BYTES
-        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks_C], self.ccards, o['mb_cap'], base_bytes, deadline, self.cdead, exact_allowed=False); self.mech['memory_policy'] = dict(cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried, base_bytes=base_bytes)
+        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks_C], self.ccards, o['mb_cap'], base_bytes, deadline, self.cdead); self.mech['memory_policy'] = dict(cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried, base_bytes=base_bytes)
         if plan is None: raise StreamRefused('MEMORY_POLICY', 'no mini-bucket cap in the ladder fits the memory policy (coarse proposal)')
-        base_bytes += plan['metadata_bytes']
+        base_bytes += plan['metadata_bytes'] + plan['sampler_row_bytes']
         self.plan = plan; self.cap_used = cap_used; self.base_bytes = base_bytes; t0 = tnow(); self.mbp = IG.MBFloat(self.blocks_C, self.ccards, cap_used, deadline, program=plan['program']); self.ph['mb_construct'] = tnow() - t0
         self.mech.update(mb_cap=cap_used, mb_logU=self.mbp.logU, mb_splits=self.mbp.splits, coarse_variables=len(self.S))
         if self.mbp.logU == -inf: self.Z = F(0); self.witness = False; self.stage = 'COMPLETE'; self.mech['terminal'] = 'ZERO_MASS_PROVED_BY_UPPER_MODEL'; return   # an exact checked upper zero proves zero target mass
