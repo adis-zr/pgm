@@ -114,7 +114,7 @@ def planner(monkeypatch, kind, *, constructor_s=2.0, prep_s=0.5,
     def probe(stream, deadline):
         p.probes.append((stream, deadline))
         clock.spend(probe_s)
-        p.E_used += probe_s
+        # The creation action owns the elapsed work of this probe stub.
         return None
 
     p.make_lifted = construct

@@ -20,6 +20,7 @@ PAC rows are labelled PAC_EB; a deterministic enclosure that alone meets the wid
 (the variable is withheld, the evidence retained). Z: deterministic enclosure when available; the stream normalizer interval stays DIAGNOSTIC.
 usage: unified_pac_planner.py --input M.uai --output R.json --budget 19.5 --admission-stop 19.0 --epsilon 1/200 --delta 1/1000000 --seed 1 [--lifted] [--no-pac]"""
 import sys, os, json, time, math, argparse, resource
+from contextlib import contextmanager
 from fractions import Fraction as F
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -272,13 +273,47 @@ class UPlanner(UP.Planner):
             return dict(kind='solve', cand=b2['cand'], side=b2['side'], deadline=self.adm, record=rec)
         rows = self.snapshot(); pub = sum(1 for r in rows.values() if r is not None)
         rec.update(chosen='finalize', why='no admitted action remains' + (' (every live stream has published its whole inventory)' if readyS else '')); return dict(kind='finalize', outcome=('PARTIAL' if pub else 'REFUSED'), why=rec['why'], record=rec)
+    # ---- exploration ownership (one additive debit for nested optional work)
+    def _flush_exploration(self, until=None):
+        cursor = getattr(self, '_exploration_cursor', None)
+        if cursor is None: return
+        end = tnow() if until is None else until
+        self.E_used += end - cursor
+        self._exploration_cursor = end
+    @contextmanager
+    def _exploration_owner(self, *, charge=True, started=None):
+        """Join an existing optional owner, or charge this complete scope once.
+
+        An exempt nested helper does not suspend its optional caller. A direct
+        exempt call creates no owner. Only the outer owner flushes and clears
+        the cursor, including when operation, diagnostics or cleanup raises.
+        """
+        own = charge and getattr(self, '_exploration_cursor', None) is None
+        if own: self._exploration_cursor = tnow() if started is None else started
+        try: yield
+        finally:
+            if own:
+                try: self._flush_exploration()
+                finally: self._exploration_cursor = None
     # ---- execution
     def _perform(self, d):
         k = d['kind']; t0 = tnow(); rec = d['record']
+        # A nested dispatch starts from an accounted entry balance. Ordinary
+        # create_joint subsequently reads this unchanged balance before any
+        # child work: its allowance and t0 remain paired. Do not flush a later
+        # prefix and then add a reduced remaining allowance to this old t0.
+        self._flush_exploration(t0)
+        charge = (k in ('optional', 'discover_fast_lift', 'probe', 'joint_pilot',
+                        'joint_refine', 'global_optimize', 'residual_optimize')
+                  or (k == 'prepare' and d['stream'] is not self.primary)
+                  or (k == 'create_lifted' and self.force_stream != 'lifted')
+                  or (k == 'create_joint' and self.force_stream not in ('joint', 'global', 'residual')))
+        with self._exploration_owner(charge=charge, started=t0):
+            return self._perform_owned(d, k, t0, rec)
+    def _perform_owned(self, d, k, t0, rec):
         if k in ('solve',): return super()._perform(d)
         if k == 'optional':
-            try: r = super()._perform(d)
-            finally: self.E_used += tnow() - t0
+            r = super()._perform(d)
             if d['act']['name'] == 'discover_fast' and self.out['actions'] and self.out['actions'][-1].get('action') == 'discover_fast' and self.out['actions'][-1].get('status') == 'REFUSED_BITS': self.fast_bits_refused = True
             return r
         if k == 'create_primary':
@@ -290,9 +325,10 @@ class UPlanner(UP.Planner):
             forced = self.force_stream == 'lifted'; until = min(self.adm, d['deadline'])
             try: S = self.make_lifted(d['approx']) if forced else self._construct_optional_stream(self.make_lifted, until, t0, d['approx'])
             except Refused as e:
-                log_start = tnow()
-                try: self.lifted = False; self.log_action(action='create_lifted', status='REFUSED_' + e.kind, reason=str(e.reason)[:160])
-                finally: self.E_used += tnow() - (t0 if forced else log_start)            # ordinary creation was already debited; forced refusal retains the whole legacy debit
+                # Successful forced primary work is exempt. Preserve its
+                # legacy typed-constructor-refusal debit, including recording.
+                with self._exploration_owner(charge=forced, started=t0):
+                    self.lifted = False; self.log_action(action='create_lifted', status='REFUSED_' + e.kind, reason=str(e.reason)[:160])
                 return None
             if forced: self.primary = S; return self._prepare(S, self.adm, charge=False)   # forced diagnostic: primary preparation stays uncharged
             if S.stage == 'CLOSED': return None                                          # constructor exhausted the optional cutoff: never reopen it as pending preparation
@@ -303,7 +339,7 @@ class UPlanner(UP.Planner):
             self.lift_discovery_tried = True; aclock = Clock(d['deadline'], self.stats)
             try: c = self.discover_fast_lift_only(d['parent'], aclock); self.lift_cands.append(c); self.log_action(action='discover_fast_lift', parent=d['parent'].name, actual_s=tnow() - t0, status='READY_LIFT_ONLY', cards=c.cards, R_bits_discarded=c.R_bits_discarded, charged_bytes=c.charged)
             except Refused as e: self.log_action(action='discover_fast_lift', parent=d['parent'].name, actual_s=tnow() - t0, status='REFUSED_' + e.kind, reason=str(e.reason)[:160])
-            self.E_used += tnow() - t0; return None
+            return None
         if k == 'primary_probe': return self._primary_probe(d['stream'])
         if k == 'create_joint':
             forced = self.force_stream in ('joint', 'global', 'residual')
@@ -311,15 +347,13 @@ class UPlanner(UP.Planner):
             until = min(self.adm, d['deadline'], t0 + allow)                               # forced diagnostics bypass selection, not this constructor-inclusive production window
             try: S = self._construct_optional_stream(self.make_joint, until, t0, charge=not forced)
             except Refused as e:
-                log_start = tnow()
-                try: self.joint_refused = 'CREATE_' + e.kind; self.log_action(action='create_joint', kind=self.direct_kind(), status='REFUSED_' + e.kind, reason=str(e.reason)[:160])
-                finally: self.E_used += tnow() - (t0 if forced else log_start)
+                with self._exploration_owner(charge=forced, started=t0):
+                    self.joint_refused = 'CREATE_' + e.kind; self.log_action(action='create_joint', kind=self.direct_kind(), status='REFUSED_' + e.kind, reason=str(e.reason)[:160])
                 return None
             log_start = tnow(); creation_record = None
             try: creation_record = self.log_action(action='create_joint', kind=S.kind, stream=S.label, mode=self.direct_mode(), allowance_s=allow, absolute_allowance_end_offset_s=until - self.t_start, parent=S.label)
             finally:
                 log_s = tnow() - log_start
-                if not forced: self.E_used += log_s
                 if creation_record is not None: creation_record['actual_s'] = log_s
             if forced:
                 self.primary = S
@@ -330,25 +364,29 @@ class UPlanner(UP.Planner):
         if k in ('global_optimize', 'global_activate', 'joint_pilot', 'joint_refine', 'probe', 'advance', 'residual_optimize', 'residual_activate'):
             try: return self._perform_stream_action(k, d, t0)
             except (Refused, PA.StreamRefused) as e:                                                                   # DGP7 repair R4: a resource refusal at the action boundary closes THAT stream typed; every other incumbent stays usable
-                S = d['stream']; self.E_used += (tnow() - t0) if k not in ('advance', 'global_activate', 'residual_activate') else 0.0
+                S = d['stream']
                 if S.live(): S._close('%s at the %s action boundary: %s' % (getattr(e, 'kind', 'REFUSED'), k, str(getattr(e, 'reason', e))[:120]))
                 self.log_action(action=k, stream=S.label, status='REFUSED_' + str(getattr(e, 'kind', 'REFUSED')), reason=str(getattr(e, 'reason', e))[:160], actual_s=tnow() - t0); return None
         raise Defect('unknown decision kind %s' % k)
     def _perform_stream_action(self, k, d, t0):
+        charge = k in ('global_optimize', 'joint_pilot', 'joint_refine', 'residual_optimize', 'probe')
+        with self._exploration_owner(charge=charge, started=t0):
+            return self._perform_stream_action_owned(k, d, t0)
+    def _perform_stream_action_owned(self, k, d, t0):
         if k == 'global_optimize':
-            S = d['stream']; r = S.optimize_action(min(self.adm, S.allowance_end), self.adm); dt = tnow() - t0; self.E_used += dt
+            S = d['stream']; r = S.optimize_action(min(self.adm, S.allowance_end), self.adm); dt = tnow() - t0
             self.log_action(action='global_optimize', stream=S.label, actual_s=dt, status=r.get('status'), promoted=r.get('promoted'), witness_only=r.get('witness_only'), winner=r.get('winner'), graph=(r.get('graph') or {}).get('label'), kind=r.get('kind'), why=r.get('why'), label=r.get('label'), committed_epoch=r.get('committed_epoch'), evaluations=(r.get('optimizer') or {}).get('evaluations')); return None
         if k == 'global_activate':
             S = d['stream']; r = S.activation_action(self.adm); dt = tnow() - t0                                   # charged to remaining SAMPLING work (not E); recorded separately from construction
             self.log_action(action='global_activate', stream=S.label, actual_s=dt, status=r.get('status'), batches=r.get('batches'), draws=r.get('draws'), checks=r.get('checks'), epoch=r.get('epoch')); self.record_checkpoint(); return self.try_finish()
         if k == 'joint_pilot':
-            S = d['stream']; r = S.pilot_action(min(self.adm, S.allowance_end)); dt = tnow() - t0; self.E_used += dt
+            S = d['stream']; r = S.pilot_action(min(self.adm, S.allowance_end)); dt = tnow() - t0
             self.log_action(action='joint_pilot', stream=S.label, actual_s=dt, result=r.get('status'), draws=r.get('draws'), batches=r.get('batches'), log2_Z_proxy_fit=r.get('log2_Z_proxy_fit'), d_seed_s_per_draw=r.get('d_seed_s_per_draw'), closed=S.closed_reason); self.record_checkpoint(); return self.try_finish()
         if k == 'joint_refine':
-            S = d['stream']; r = S.refine_action(min(self.adm, S.allowance_end), self.adm); dt = tnow() - t0; self.E_used += dt
+            S = d['stream']; r = S.refine_action(min(self.adm, S.allowance_end), self.adm); dt = tnow() - t0
             self.log_action(action='joint_refine', stream=S.label, actual_s=dt, status=r.get('status'), promoted=r.get('promoted'), winner=r.get('winner'), family=r.get('family'), payback=r.get('payback'), kind=r.get('kind'), why=r.get('why'), committed_epoch=r.get('committed_epoch')); return None
         if k == 'residual_optimize':
-            S = d['stream']; r = S.optimize_action(min(self.adm, S.allowance_end), self.adm); dt = tnow() - t0; self.E_used += dt; tx = r.get('transaction') or {}
+            S = d['stream']; r = S.optimize_action(min(self.adm, S.allowance_end), self.adm); dt = tnow() - t0; tx = r.get('transaction') or {}
             self.log_action(action='residual_optimize', stream=S.label, actual_s=dt, status=r.get('status'), promoted=r.get('promoted'), kind=(tx.get('kind') or r.get('kind')), why=r.get('why'), label=r.get('label'), committed_epoch=r.get('committed_epoch'), windows_fitted=r.get('windows_fitted'), windows_planned=len(r.get('windows_planned') or []), log2_B_before=tx.get('log2_B_before'), log2_B_after=tx.get('log2_B_after'), rows_changed=tx.get('rows_changed'), rank=tx.get('rank'), window=tx.get('window')); return None
         if k == 'residual_activate':
             S = d['stream']; r = S.activation_action(self.adm); dt = tnow() - t0                                   # charged to remaining SAMPLING work (not E); recorded separately from construction
@@ -363,6 +401,9 @@ class UPlanner(UP.Planner):
         the exit check cannot preempt a constructor, but its cost is never refunded
         or used to move the fixed optional cutoff forward.
         """
+        with self._exploration_owner(charge=charge, started=started):
+            return self._construct_optional_stream_owned(constructor, until, started, *args)
+    def _construct_optional_stream_owned(self, constructor, until, started, *args):
         S = None; previous = tuple(self.streams)
         try:
             if tnow() >= until: raise Refused('ALLOWANCE', 'optional stream constructor: the admitted interval has expired')
@@ -378,12 +419,15 @@ class UPlanner(UP.Planner):
             try: record = self.log_action(action='stream_constructor', stream=(S.label if S is not None else None), actual_s=tnow() - started, constructed=S is not None)
             finally:
                 elapsed = tnow() - started
-                if charge: self.E_used += elapsed
                 if record is not None: record['actual_s'] = elapsed
     def _prepare(self, S, deadline, charge):
         """F5: a CHARGED (optional) stream's stages run against the allowance end `deadline` as their hard cutoff (a Deadline inside a stage closes the stream typed), so an optional action can never consume the
         primary's remaining time first and debit the account afterwards; the primary (uncharged) stream keeps the work cutoff"""
-        t0 = tnow(); limited = charge or self.is_direct(S)
+        t0 = tnow()
+        with self._exploration_owner(charge=charge, started=t0):
+            return self._prepare_owned(S, deadline, charge, t0)
+    def _prepare_owned(self, S, deadline, charge, t0):
+        limited = charge or self.is_direct(S)
         if not limited:                                                                 # preserve the original primary's construction/yield policy
             r = S.prepare(self.adm, cdead=self.cdead, until=deadline); dt = tnow() - t0
             self.log_action(action='prepare_stream', stream=S.label, result=r, actual_s=dt, stage=S.stage, closed=S.closed_reason, retained_bytes=S.retained_bytes)
@@ -401,7 +445,6 @@ class UPlanner(UP.Planner):
                     r = S._close('ALLOWANCE in optional preparation: the stored cutoff expired before readiness')
             finally:
                 dt = tnow() - t0
-                if charge: self.E_used += dt
                 if record is not None: record.update(result=r, actual_s=dt, stage=S.stage, closed=S.closed_reason, retained_bytes=S.retained_bytes)
         if S.stage == 'COMPLETE': return self._stream_terminal(S)
         return None
@@ -440,14 +483,18 @@ class UPlanner(UP.Planner):
         return self.try_finish()
     def _probe(self, S, deadline):
         """one probe inside the exploration account: committed batches for the allowance with a certificate check after the first and after the last (two checkpoints -> a forecast can exist)"""
-        t0 = tnow(); r = S.batch(deadline, self.adm); n = (r == 'COMMITTED')
+        t0 = tnow()
+        with self._exploration_owner(started=t0):
+            return self._probe_owned(S, deadline, t0)
+    def _probe_owned(self, S, deadline, t0):
+        r = S.batch(deadline, self.adm); n = (r == 'COMMITTED')
         if n: S.check()
         while tnow() < deadline and S.ready() and not S.all_published():
             r = S.batch(deadline, self.adm)
             if r != 'COMMITTED': break
             n += 1
         if n >= 2: S.check()
-        self.E_used += tnow() - t0; self.log_action(action='probe_stream', stream=S.label, result=r, batches=n, actual_s=tnow() - t0, draws=S.draws, witness=S.witness, max_remaining_width=S.max_unresolved_width()); self.record_checkpoint()
+        self.log_action(action='probe_stream', stream=S.label, result=r, batches=n, actual_s=tnow() - t0, draws=S.draws, witness=S.witness, max_remaining_width=S.max_unresolved_width()); self.record_checkpoint()
         return self.try_finish()
     def _advance(self, S, deadline):
         t0 = tnow(); n = 0; r = None
