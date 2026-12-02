@@ -466,6 +466,16 @@ class Stream:
             strides = {}; s_ = 1
             for u in reversed(b.scope): strides[u] = s_; s_ *= cards[u]
             self.bstr.append(strides); self.bscope.append(b.scope); self.bMflat.append(b.M.reshape(-1))
+        from pgm.planning.responses import compile_indicators
+        self.indicator_plan = compile_indicators(self.sep_q, cards, self.pos)
+        self.dense_tape = None
+        if not self.shared_blocks:
+            from pgm.algorithms.block.sampler_native import DenseResponseTape
+            self.dense_tape = DenseResponseTape(self.bLM, self.bMflat, self.bscope,
+                self.bstr, self.pos, self.blockQ, self.indicator_plan, self.Kq)
+            self.base_bytes += self.dense_tape.metadata_bytes
+            if self.base_bytes + self.plan['log_bytes'] + self.bytes_used + IG.BATCH_BUDGET > IG.USABLE_BYTES:
+                raise StreamRefused('MEMORY_POLICY', 'dense response tape metadata exceeds memory allowance')
         self.sep_pos = np.array([self.pos[x] for (x, v) in self.sep_q], dtype=np.int64); self.sep_val = np.array([v for (x, v) in self.sep_q], dtype=np.int64)
         pac_peak = self.base_bytes + self.plan['log_bytes'] + min(IG.RECOVERY_BYTE_BUDGET, 1 << 62) + IG.BATCH_BUDGET; cache_allow = (max(0, min(IG.RESPONSE_CACHE_BUDGET, IG.USABLE_BYTES - pac_peak)) if self.shared_blocks else 0)
         self.rcache = dict(entries={}, bytes=0, budget=cache_allow); self.retained_bytes = self.base_bytes + self.plan['log_bytes'] + self.bytes_used + batch_used * cert_per_draw + fixed_ws
@@ -484,22 +494,33 @@ class Stream:
         hard = deadline if hard is None else hard; t0 = tnow()
         try:
             if self.pending is None:
-                Sb, logq, zero_row = self.mbp.sample_batch(self.rng, self.batch_used, self.pos, deadline=hard); B = Sb.shape[0]; logz = np.zeros(B); gv = []
-                for i in range(len(self.blocks)):
-                    idx = self._flat_index(Sb, i); logz += self.bLM[i][idx]; gv.append(self.bMflat[i][idx])
-                zero = ~np.isfinite(logz) | zero_row; logX = np.where(zero, -2000.0, (logz - logq - self.logU_capf) + float(self.E_tot)); mx = float(logX[~zero].max()) if (~zero).any() else -inf
-                assert mx <= self.cap_tol, 'importance weight exceeds the mini-bucket cap beyond its proved error bound (certificate defect): log2 X = %r > %r' % (mx, self.cap_tol)
-                X = np.where(zero, 0.0, np.minimum(1.0, np.exp2(logX))); f = np.zeros((B, self.Kq))
-                if len(self.sep_q): f[:, :len(self.sep_q)] = (Sb[:, self.sep_pos] == self.sep_val[None, :]).astype(float)
-                self.pending = dict(Sb=Sb, X=X, f=f, gv=gv, zero=zero, mx=mx, bi=0, col=len(self.sep_q), t_spent=0.0)
+                Sb, logq, zero_row = self.mbp.sample_batch(self.rng, self.batch_used, self.pos, deadline=hard); B = Sb.shape[0]; gv = []
+                if self.dense_tape is not None:
+                    try:
+                        X, f, zero, mx = self.dense_tape.execute(Sb, logq, zero_row,
+                            self.logU_capf, self.E_tot, self.cap_tol, remaining=max(0., hard - tnow()))
+                    except TimeoutError as error: raise IG.Deadline(str(error)) from error
+                    bi = len(self.blockQ)
+                else:
+                    logz = np.zeros(B)
+                    for i in range(len(self.blocks)):
+                        idx = self._flat_index(Sb, i); logz += self.bLM[i][idx]; gv.append(self.bMflat[i][idx])
+                    zero = ~np.isfinite(logz) | zero_row; logX = np.where(zero, -2000.0, (logz - logq - self.logU_capf) + float(self.E_tot)); mx = float(logX[~zero].max()) if (~zero).any() else -inf
+                    assert mx <= self.cap_tol, 'importance weight exceeds the mini-bucket cap beyond its proved error bound (certificate defect): log2 X = %r > %r' % (mx, self.cap_tol)
+                    X = np.where(zero, 0.0, np.minimum(1.0, np.exp2(logX))); f = np.zeros((B, self.Kq))
+                    if len(self.sep_q): self.indicator_plan.fill(Sb, f)
+                    bi = 0
+                self.pending = dict(Sb=Sb, X=X, f=f, gv=gv, zero=zero, mx=mx, bi=bi, col=len(self.sep_q), t_spent=0.0)
             P = self.pending; Sb = P['Sb']; X = P['X']; f = P['f']; B = Sb.shape[0]
             while P['bi'] < len(self.blockQ):
                 i, Q, rhos, sb = self.blockQ[P['bi']]
                 if Q is None and sb is None: P['bi'] += 1; continue
                 if Q is not None:
                     idx = self._flat_index(Sb, i); g = P['gv'][i]; Kb = Q.shape[1]
-                    with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
-                    f[:, P['col']:P['col'] + Kb] = np.clip(ratio, 0.0, 1.0); P['col'] += Kb
+                    target = f[:, P['col']:P['col'] + Kb]
+                    with np.errstate(divide='ignore', invalid='ignore'):
+                        np.divide(Q[idx], g[:, None], out=target, where=g[:, None] > 0)
+                    np.clip(target, 0.0, 1.0, out=target); P['col'] += Kb
                 else:
                     if tnow() >= deadline: P['t_spent'] += tnow() - t0; self.t_sample += tnow() - t0; return 'PENDING'           # yield INSIDE the batch: draws and completed block responses retained; the next call resumes HERE with the same draws
                     Kb = len(sb.cols); act = np.nonzero(X > 0)[0]

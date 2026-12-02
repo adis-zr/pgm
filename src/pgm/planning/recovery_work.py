@@ -594,7 +594,8 @@ def compile_retained(block, targets, cards, trace_ft, trace_var, step_of, *, pol
             capture.append(ReplayPlan.create(x, indices[x], tuple(source_indices),
                 tuple(source_scopes), tuple((u, inspect.cards[u]) for u in sorted(set(union) | set(interior))),
                 tuple(sorted(block.facs)), boundary, tuple(operations), tuple(live), union,
-                tuple(sorted(indices.items()))))
+                tuple(sorted(indices.items())),
+                tuple((tuple(f.scope), tuple(sorted(f.facs))) for f in snapshot)))
     a["replay_array_reserve_bytes"] = 8 * a["replay_peak_array_entries"]
     record = _record("legacy_aligned_numerators", p, a, inspect)
     record["replay_array_reserve_scope"] = (

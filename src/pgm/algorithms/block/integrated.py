@@ -895,6 +895,19 @@ class Certificate:
         self.matrix_elementwise_entries += 7 * B * matrix_columns
         self.matrix_elementwise_entries_skipped += 7 * B * (self.K - matrix_columns)
     def sets(self, *, omit=None):
+        from .sampler_native import certificate_sets
+        if omit is not None and (not isinstance(omit, (set, frozenset, dict)) or
+                any(type(j) is not int or not 0 <= j < self.K for j in omit)):
+            raise ValueError('omitted certificate coordinates must be a set or dict of original indices')
+        mask = np.zeros(self.K, dtype=np.uint8)
+        if getattr(self, 'retired_count', 0): mask[~self._live] = 1
+        if omit: mask[list(omit)] = 1
+        acc = up(up((self.t + 2) * U) * (1 + 2 ** -40))
+        lo, hi, _ = certificate_sets([self.A, self.B, self.P, self.Q, self.Qabs,
+            self.R, self.Lam, self.Psi], acc, self.eps_num, self.log_term, mask)
+        return lo, hi
+
+    def sets_reference(self, *, omit=None):
         """Conservative current-prefix enclosures, indexed by original coordinate.
 
         The default inverts every current coordinate. ``omit`` may contain coordinates

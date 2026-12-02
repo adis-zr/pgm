@@ -340,8 +340,10 @@ class RecoveryPlan:
                     completed = 0
                     for x in demand.targets:
                         clock.poll("legacy recovery target")
+                        if x not in self.replays:
+                            raise RecoveryRefused("INVALID_PLAN", "retained recovery target has no executable tape")
                         response = I.recover_query_table_float(self.block, x, demand.cards,
-                            self.trace_ft, self.trace_var, self.step_of, deadline, stats, program=self.replays.get(x))
+                            self.trace_ft, self.trace_var, self.step_of, deadline, stats, program=self.replays[x])
                         if response is None:
                             raise RecoveryRefused("MEMORY", "legacy retained elimination exceeded its table cap")
                         scale = math.ldexp(1.0, response.e - self.block.e)

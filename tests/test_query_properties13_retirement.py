@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from pgm.algorithms.block import integrated as I
+from pgm.algorithms.block import sampler_native as N
 from pgm.validation.publication import normalize_result
 
 
@@ -37,14 +38,17 @@ def _batch():
 def test_selected_inversions_are_identical_and_leave_all_state_untouched(monkeypatch, schedule):
     cert = I.Certificate(4, 1e-6 / 4, 1e-12, .005, schedule)
     X, f = _batch()
-    excluded = I._excluded
+    invert = N.certificate_sets
     calls = []
 
     def counted(*args):
-        calls.append(args)
-        return excluded(*args)
+        result = invert(*args)
+        active = [j for j in range(len(args[-1])) if not args[-1][j] and args[0][1][j] > 0]
+        assert result[2] == 2 * len(active)
+        calls.extend(j for j in active for _ in range(2))
+        return result
 
-    monkeypatch.setattr(I, '_excluded', counted)
+    monkeypatch.setattr(N, 'certificate_sets', counted)
     for prefix in range(1, 4):
         cert.update_batch(X, f)
         before = _state(cert)
@@ -77,9 +81,12 @@ def test_all_retired_skips_every_inversion_without_changing_default(monkeypatch)
     expected = cert.sets()
     before = _state(cert)
     with monkeypatch.context() as patch:
-        def forbidden(*args):
-            pytest.fail('retired coordinate reached quadratic inversion')
-        patch.setattr(I, '_excluded', forbidden)
+        invert = N.certificate_sets
+        def checked(*args):
+            result = invert(*args)
+            assert result[2] == 0, 'retired coordinate reached quadratic inversion'
+            return result
+        patch.setattr(N, 'certificate_sets', checked)
         lo, hi = cert.sets(omit=dict.fromkeys(range(4)))
     assert np.isnan(lo).all() and np.isnan(hi).all()
     _same_state(_state(cert), before)
@@ -126,7 +133,7 @@ def _run_stream(monkeypatch, representation, *, full_reference=False, epsilon=F(
     original_sample = I.MBFloat.sample_batch
     original_update = I.Certificate.update_batch
     original_sets = I.Certificate.sets
-    original_excluded = I._excluded
+    original_invert = N.certificate_sets
     original_shared = I.evaluate_shared
     exclusions = []
 
@@ -144,9 +151,12 @@ def _run_stream(monkeypatch, representation, *, full_reference=False, epsilon=F(
         batches.append(dict(X=X.copy(), f=f.copy(), state=_state(self)))
         return result
 
-    def excluded(*args):
-        exclusions.append(args)
-        return original_excluded(*args)
+    def inverted(*args):
+        result = original_invert(*args)
+        active = [j for j in range(len(args[-1])) if not args[-1][j] and args[0][1][j] > 0]
+        assert result[2] == 2 * len(active)
+        exclusions.extend(j for j in active for _ in range(2))
+        return result
 
     def sets(self, *, omit=None):
         start = len(exclusions)
@@ -169,7 +179,7 @@ def _run_stream(monkeypatch, representation, *, full_reference=False, epsilon=F(
         patch.setattr(I.MBFloat, 'sample_batch', sample)
         patch.setattr(I.Certificate, 'update_batch', update)
         patch.setattr(I.Certificate, 'sets', sets)
-        patch.setattr(I, '_excluded', excluded)
+        patch.setattr(N, 'certificate_sets', inverted)
         patch.setattr(I, 'evaluate_shared', shared)
         patch.setattr(I, 'RESPONSE_CACHE_BUDGET', 0)
         if representation == 'shared': patch.setattr(I, 'recover_query_table_float', lambda *a, **k: None)
