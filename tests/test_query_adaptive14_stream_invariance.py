@@ -239,13 +239,12 @@ def native_pair(tmp_path_factory):
  ++test_legacy_entries;test_legacy_entry_clock=test_clock_calls;
  test_legacy_deadline=deadline_abs;test_reports_failure_counts=ReportFailureCounts;
  Kernel k;''',1)
-    reserve='std::vector<Tree> qt;qt.reserve(2*n);'
-    # This exact line occurs in both executors. Only its first occurrence,
-    # inside the legacy helper, receives a fault at the reserve boundary.
-    assert observed.count(reserve)==2
-    observed=observed.replace(reserve,'''std::vector<Tree> qt;
- if(test_fail_tree_reserve){test_fail_tree_reserve=false;throw std::bad_alloc();}
- qt.reserve(2*n);''',1)
+    reserve='FixedForest qt(m,n,rho,psi,&k);'
+    # The dense executor now owns one transposed forest allocation. Inject at
+    # its actual allocation boundary; the independent frozen source is intact.
+    assert observed.count(reserve)==1
+    observed=observed.replace(reserve,'''if(test_fail_tree_reserve){test_fail_tree_reserve=false;throw std::bad_alloc();}
+ FixedForest qt(m,n,rho,psi,&k);''',1)
     libraries={}
     for label,source in [('legacy',FROZEN_CPP),('candidate',candidate),('clocked',clocked),('observed',observed)]:
         cpp=folder/(label+'.cpp');binary=folder/(label+'.so')
@@ -534,9 +533,10 @@ def test_dense_delegation_deadline_prefix_keeps_clock_and_truthful_counters(nati
     mask=[1,0,0,0,0,0,0,0,1] if projected else None
     # Exact poll indices for this fixed geometry: outer entry, optional mask,
     # two per recognized axis, recognition exit; delegated entry/mask, two
-    # unary-tree polls, three per pair tree, then initial configuration poll.
+    # unary-tree polls, two fixed-forest polls, then initial configuration poll.
+    # The same per-transition poll and failure-count obligations remain.
     recognized=2+int(projected)+2*m
-    first_config=recognized+1+int(projected)+2+6*3+1
+    first_config=recognized+1+int(projected)+2+2+1
     completed=first_config+(1<<m)
     cases=[(4,0,False),(recognized,0,False),(recognized+1,0,True),
            (first_config,0,True),(first_config+1,2,True),

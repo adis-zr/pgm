@@ -197,20 +197,33 @@ def test_independent_native_crosscheck_must_cover_every_would_be_published_separ
     assert tuple(actual['native'][0]['demand']) == (0,)
 
 
-def test_failed_exact_crosscheck_rebuilds_real_forward_values_before_pac_sampler(monkeypatch):
+@pytest.mark.parametrize('reuse', [True, False])
+def test_failed_exact_crosscheck_hands_real_forward_values_to_pac_sampler(monkeypatch, reuse):
+    from pgm.planning import elimination as E
+    if not reuse:
+        original = E.plan_reverse_lifetime
+        monkeypatch.setattr(E, 'plan_reverse_lifetime', lambda peak, forward, cap, **kw:
+                            original(peak, forward, cap, fallback_possible=False))
     reference = run(monkeypatch, ((0, 0),), crosscheck_failure='stop', pac=True, reference=True)
     actual = run(monkeypatch, ((0, 0),), crosscheck_failure='stop', pac=True)
     for result in (reference['result'], actual['result']):
         assert result['outcome'] == 'DEADLINE_PARTIAL'
         assert result['mechanism']['max_log2_X_observed'] == -math.inf
     assert actual['result']['answers'] == reference['result']['answers']
-    assert actual['result']['mechanism']['mb_rebuilt_for_pac'] is True
-    assert len(actual['constructors']) == 2
-    (first, first_values), (second, second_values) = actual['constructors']
-    assert first is not second and first_values == second_values
-    assert any(output.M is None for _, _, output in first.fwd)
-    assert actual['sampler'] and all(tape is second and intact for tape, intact in actual['sampler'])
-    assert len(actual['samples']) == 1 and actual['samples'][0][0] is second
+    mechanism = actual['result']['mechanism']
+    assert mechanism['mb_forward_reused_for_pac'] is reuse
+    if reuse:
+        assert not mechanism.get('mb_rebuilt_for_pac', False)
+        assert len(actual['constructors']) == 1
+        selected, _ = actual['constructors'][0]
+    else:
+        assert mechanism['mb_rebuilt_for_pac'] is True
+        assert len(actual['constructors']) == 2
+        (first, first_values), (selected, second_values) = actual['constructors']
+        assert first is not selected and first_values == second_values
+        assert any(output.M is None for _, _, output in first.fwd)
+    assert actual['sampler'] and all(tape is selected and intact for tape, intact in actual['sampler'])
+    assert len(actual['samples']) == 1 and actual['samples'][0][0] is selected
     assert actual['result']['mechanism']['route'] == 'pac'
 
 

@@ -166,7 +166,10 @@ def test_in_memory_forecast_matches_evidence_sliced_file_forecast(tmp_path):
     bound = dict(cards=[2, 2, 2], evidence={0: 1}, factors=[
         dict(scope=(0, 1), values=[1, 2, 3, 4]), dict(scope=(1, 2), values=[1] * 4)])
     actual = forecast_model(bound, deadline=float("inf"), memory_bytes=8 << 20)
-    assert actual == inspect_model(p)["physical_volume"]
+    expected = inspect_model(p)["physical_volume"]
+    # Optional-search timing is an observation, not a physical plan field.
+    assert {k:v for k,v in actual.items() if k != "order_refinement"} == {
+        k:v for k,v in expected.items() if k != "order_refinement"}
 
 
 def test_optional_support_mask_refusal_does_not_refuse_valid_source(tmp_path, monkeypatch):
