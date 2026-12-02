@@ -61,6 +61,10 @@ def freeze(a):
             for kind in ('model', 'evidence'):
                 if sha(task[kind]) != task[kind+'_sha256']:
                     raise ValueError('input hash mismatch: '+task[kind])
+            # The public API discovers evidence by the model sidecar name.
+            # Checking a detached evidence pathname alone cannot bind its read.
+            if sha(str(task['model']) + '.evid') != task['evidence_sha256']:
+                raise ValueError('model sidecar evidence does not match the task')
             tasks.append(task)
     tasks.sort(key=lambda t: digest([t['cohort'], t['name'], t['model_sha256']]))
     roots = {arm: dict(source(root), cache=str(cache), natives=natives(cache))
