@@ -338,9 +338,10 @@ class Stream:
         for st, (v, snap) in enumerate(self.trace_c): self.trace_var[st] = v; self.trace_ft.append([conv(f) for f in snap])
         self.ph['float_convert'] = tnow() - t0; self.pos = {v: i for i, v in enumerate(self.S)}; self.sep_q = [(x, v) for (x, v) in self.queries if x in self.pos]
         base_bytes = sum(f.M.nbytes for f in cache.values()) + sum(f.arr.size * 48 for f in self.fns) + IG.PROCESS_HEADROOM_BYTES + o.get('other_retained_bytes', 0)
-        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks], self.cards, o['mb_cap'], base_bytes); self.mech['memory_policy'] = dict(usable_bytes=IG.USABLE_BYTES, base_bytes=base_bytes, cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried)
+        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks], self.cards, o['mb_cap'], base_bytes, deadline, self.cdead, exact_allowed=False); self.mech['memory_policy'] = dict(usable_bytes=IG.USABLE_BYTES, base_bytes=base_bytes, cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried)
         if plan is None: raise StreamRefused('MEMORY_POLICY', 'no mini-bucket cap in the ladder fits the memory policy')
-        self.plan = plan; self.cap_used = cap_used; self.base_bytes = base_bytes; t0 = tnow(); self.mbp = IG.MBFloat(self.blocks, self.cards, cap_used, deadline); self.ph['mb_construct'] = tnow() - t0
+        base_bytes += plan['metadata_bytes']
+        self.plan = plan; self.cap_used = cap_used; self.base_bytes = base_bytes; t0 = tnow(); self.mbp = IG.MBFloat(self.blocks, self.cards, cap_used, min(deadline, self.cdead), program=plan['program']); self.ph['mb_construct'] = tnow() - t0
         self.mech.update(mb_cap=cap_used, mb_logU=self.mbp.logU, mb_splits=self.mbp.splits, mb_unsplit=(self.mbp.splits == 0), sep_queries=len(self.sep_q))
         if self.mbp.logU == -inf: self.Z = F(0); self.witness = False; self.stage = 'COMPLETE'; self.mech['terminal'] = 'ZERO_EVIDENCE'; return
         self.blockfac = {i: [conv(f) for f in self.fns if f.facs <= self.live_blocks[i].facs] for i in range(len(self.blocks))}
@@ -405,7 +406,7 @@ class Stream:
         except IG.RangeRefused as e: self.mech['exact_route'] = dict(status='REFUSED: ' + str(e)[:160])
         self.ph['exact_route'] = tnow() - t0
         if any(R.M is None for _, _, R in mbp.fwd):
-            t1 = tnow(); self.mbp = IG.MBFloat(self.blocks, cards, self.cap_used, deadline); self.ph['mb_rebuild_for_pac'] = tnow() - t1; self.mech['mb_rebuilt_for_pac'] = True
+            t1 = tnow(); self.mbp = IG.MBFloat(self.blocks, cards, self.cap_used, deadline, program=self.plan['program']); self.ph['mb_rebuild_for_pac'] = tnow() - t1; self.mech['mb_rebuilt_for_pac'] = True
         self.stage = 'EXACT_ROUTE_DONE'
     def _recovery(self, deadline):
         """PAC recovery representation per block (lines 1275-1310); resumable BETWEEN blocks (self.rec_i)"""
@@ -448,11 +449,11 @@ class Stream:
         o = self.opts; cards = self.cards; mbp = self.mbp; blocks = self.blocks; Kq = self.Kq
         if Kq == 0: raise StreamRefused('NO_COLUMNS', 'no certifiable coordinate (every interior block refused)')
         max_union = max([sb.max_union for _, _, _, sb in self.blockQ if sb is not None] + [1]); max_bps = max([sb.bytes_per_sample for _, _, _, sb in self.blockQ if sb is not None] + [0]); fixed_ws = max([sb.fixed_workspace_bytes for _, _, _, sb in self.blockQ if sb is not None] + [0])
-        cert_per_draw = Kq * 8 * 7; batch_used = o['batch']
+        cert_per_draw = Kq * 8 * 7 + 16 * len(self.S); batch_used = o['batch']
         while batch_used > 1 and batch_used * cert_per_draw + fixed_ws + min(batch_used, 1) * max_bps > IG.BATCH_BUDGET: batch_used //= 2
         if batch_used * cert_per_draw + fixed_ws + max_bps > IG.BATCH_BUDGET: raise StreamRefused('MEMORY_POLICY', 'even one draw per batch exceeds the batch budget')
         self.batch_used = batch_used; self.chunk = max(1, min(batch_used, (IG.BATCH_BUDGET - batch_used * cert_per_draw - fixed_ws) // max(1, max_bps)))
-        t0 = tnow(); self.sampler_bytes = prepare_sampler_polled(mbp, deadline, self.plan['log_bytes']); self.ph['sampler_prep'] = tnow() - t0        # RF2: polled per step, admitted against the accepted memory plan before allocation
+        t0 = tnow(); self.sampler_bytes = prepare_sampler_polled(mbp, deadline, self.plan['log_bytes']); self.mbp.bind_sampler(self.pos, deadline); self.ph['sampler_prep'] = tnow() - t0        # RF2: polled per step, admitted against the accepted memory plan before allocation
         wid = IG.numerical_widening(blocks, mbp, self.qrhos, len(self.S), max(cards), self.E_tot); self.eps_num = IG.fup(wid['eps_num']); rho_X = IG.fup(wid['rho_X']); rho_cap = IG.fup(wid['rho_cap'])
         if wid['delta_log_total'] > F(1, 4): raise StreamRefused('NUMERIC_RANGE', 'log-domain error budget %s too large' % float(wid['delta_log_total']))
         self.mech.update(eps_num=self.eps_num, rho_X=rho_X, rho_cap=rho_cap, E_tot=self.E_tot, batch_used=batch_used, shared_chunk=self.chunk, widening=dict(law=IG.fup(wid['law']), trunc_log2=float(IG.lg(wid['trunc'])) if wid['trunc'] > 0 else None))
@@ -483,7 +484,7 @@ class Stream:
         hard = deadline if hard is None else hard; t0 = tnow()
         try:
             if self.pending is None:
-                Sb, logq, zero_row = self.mbp.sample_batch(self.rng, self.batch_used, self.pos); B = Sb.shape[0]; logz = np.zeros(B); gv = []
+                Sb, logq, zero_row = self.mbp.sample_batch(self.rng, self.batch_used, self.pos, deadline=hard); B = Sb.shape[0]; logz = np.zeros(B); gv = []
                 for i in range(len(self.blocks)):
                     idx = self._flat_index(Sb, i); logz += self.bLM[i][idx]; gv.append(self.bMflat[i][idx])
                 zero = ~np.isfinite(logz) | zero_row; logX = np.where(zero, -2000.0, (logz - logq - self.logU_capf) + float(self.E_tot)); mx = float(logX[~zero].max()) if (~zero).any() else -inf
@@ -679,9 +680,10 @@ class LiftedStream(Stream):
             if const_C == 0 or factorless_C: raise StreamRefused('SUPPORT', 'upper coarse model has a zero nullary factor or a factorless coarse variable')
             self.scale_C = scale_C; self.blocks_C = [IG.ft_from_int(f, cm['cards']) for f in fns_C]; self.ccards = list(cm['cards']); self.S = list(range(len(self.ccards))); self.pos = {v: v for v in self.S}
         base_bytes = sum(f.M.nbytes for f in self.blocks_C) + o.get('other_retained_bytes', 0) + IG.PROCESS_HEADROOM_BYTES
-        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks_C], self.ccards, o['mb_cap'], base_bytes); self.mech['memory_policy'] = dict(cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried, base_bytes=base_bytes)
+        cap_used, plan, tried = IG.memory_plan([b.scope for b in self.blocks_C], self.ccards, o['mb_cap'], base_bytes, deadline, self.cdead, exact_allowed=False); self.mech['memory_policy'] = dict(cap_requested=o['mb_cap'], cap_used=cap_used, ladder_tried=tried, base_bytes=base_bytes)
         if plan is None: raise StreamRefused('MEMORY_POLICY', 'no mini-bucket cap in the ladder fits the memory policy (coarse proposal)')
-        self.plan = plan; self.cap_used = cap_used; self.base_bytes = base_bytes; t0 = tnow(); self.mbp = IG.MBFloat(self.blocks_C, self.ccards, cap_used, deadline); self.ph['mb_construct'] = tnow() - t0
+        base_bytes += plan['metadata_bytes']
+        self.plan = plan; self.cap_used = cap_used; self.base_bytes = base_bytes; t0 = tnow(); self.mbp = IG.MBFloat(self.blocks_C, self.ccards, cap_used, deadline, program=plan['program']); self.ph['mb_construct'] = tnow() - t0
         self.mech.update(mb_cap=cap_used, mb_logU=self.mbp.logU, mb_splits=self.mbp.splits, coarse_variables=len(self.S))
         if self.mbp.logU == -inf: self.Z = F(0); self.witness = False; self.stage = 'COMPLETE'; self.mech['terminal'] = 'ZERO_MASS_PROVED_BY_UPPER_MODEL'; return   # an exact checked upper zero proves zero target mass
         self.retained_bytes += plan['forward_bytes']; self.stage = 'CONTRACTED'
@@ -748,7 +750,7 @@ class LiftedStream(Stream):
         o = self.opts; mbp = self.mbp; Kq = self.Kq
         cert_per_draw = Kq * 8 * 7 + 8 * self.n_par * 3; batch_used = o['batch']
         while batch_used > 1 and batch_used * cert_per_draw > IG.BATCH_BUDGET: batch_used //= 2
-        self.batch_used = batch_used; t0 = tnow(); self.sampler_bytes = prepare_sampler_polled(mbp, deadline, self.plan['log_bytes']); self.ph['sampler_prep'] = tnow() - t0      # RF2
+        self.batch_used = batch_used; t0 = tnow(); self.sampler_bytes = prepare_sampler_polled(mbp, deadline, self.plan['log_bytes']); self.mbp.bind_sampler(self.pos, deadline); self.ph['sampler_prep'] = tnow() - t0      # RF2
         self.E_tot = self.E_fine - mbp.E_U
         if abs(self.E_tot) >= 1 << 50: raise StreamRefused('NUMERIC_RANGE', 'exponent sum too large for an exact float')
         # the constant scale_F / scale_C x K_hi in the LOG domain (F1 / compact kappa): three log2 terms (two integers, one compact significand) each within 1 ulp; their magnitudes enter the widening as part (k)
@@ -777,7 +779,7 @@ class LiftedStream(Stream):
         if self.stage != 'READY': return self.stage
         hard = deadline if hard is None else hard; t0 = tnow()
         try:
-            Sb, logq, zero_row = self.mbp.sample_batch(self.rng, self.batch_used, self.pos); B = Sb.shape[0]; z = np.zeros((B, self.n_par), dtype=np.int64); logr = np.zeros(B); R = self.rows
+            Sb, logq, zero_row = self.mbp.sample_batch(self.rng, self.batch_used, self.pos, deadline=hard); B = Sb.shape[0]; z = np.zeros((B, self.n_par), dtype=np.int64); logr = np.zeros(B); R = self.rows
             for v in range(self.n_par):
                 u = self.rng.integers(0, LD.Q, size=B, dtype=np.int64); cv = Sb[:, v]
                 for c in np.unique(cv):

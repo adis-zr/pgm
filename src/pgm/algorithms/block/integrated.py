@@ -143,87 +143,100 @@ def recover_query_table_float(block_ft, x, cards, trace_ft, trace_var, step_of, 
 
 
 # ---------------------------------------------------------------- mini-bucket proposal in float with a batch sampler
-def mb_plan(scopes, cards, cap):
-    """DRY RUN of the mini-bucket partition on scopes only (no tables): returns dict(forward_bytes, log_bytes, max_table, splits, steps, peak_step_bytes) for the memory policy"""
-    live = [(tuple(sc), None) for sc in scopes]; vars_ = sorted({v for sc, _ in live for v in sc}); fwd = 0; logs = 0; mx = 0; splits = 0; steps = 0; peak = 0
-    created = {}; consumed = {}; rec = []; scalar_steps = set()            # message lifetimes (message id = creation step) for the reverse-pass live-bytes simulation
-    while vars_:
-        best = None
-        for v in vars_:
-            nb = set().union(*(set(sc) for sc, _ in live if v in sc)) - {v}; size = prod(cards[u] for u in nb) if nb else 1
-            if best is None or size < best[0]: best = (size, v)
-        v = best[1]; vars_.remove(v); bucket = [t for t in live if v in t[0]]; live = [t for t in live if v not in t[0]]; steps += 1
-        if not bucket: continue
-        bucket.sort(key=lambda t: -len(t[0])); groups = []
-        for sc, mid in bucket:
-            for g in groups:
-                u = g[0] | set(sc)
-                if prod(cards[x] for x in u) <= cap: g[0] = u; g[1].append((sc, mid)); break
-            else: groups.append([set(sc), [(sc, mid)]])
-        splits += len(groups) - 1
-        for gi, (u, members) in enumerate(groups):
-            usz = prod(cards[x] for x in u); msz = usz // cards[v]; peak = max(peak, usz * 8 * 2); mx = max(mx, msz); si = len(rec)
-            for sc, mid in members:
-                if mid is not None: consumed[mid] = si
-            nsc = tuple(x for x in sorted(u) if x != v); created[si] = msz if nsc else 1; rec.append((si, len(members), usz, [mid for _, mid in members if mid is not None], [prod(cards[x] for x in sc) for sc, _ in members])); scalar_steps.add(si) if not nsc else None   # a scalar message is a 0-d array: one entry
-            fwd += created[si] * 8
-            if nsc: live.append((nsc, si))
-            if gi == 0: logs += sum(prod(cards[x] for x in sc) * 8 for sc, _ in members)
-    # reverse pass, IMPLEMENTED lifetimes (round 14): a message's mantissa is released right after its CONSUMER's reverse step has used it; its derivative is created at that same step and
-    # popped at its own reverse step. So at reverse step s (steps > s processed): message m with c(m) <= s < k(m) has only D alive, m with k(m) <= s has only M alive, m with c(m) > s has
-    # neither -> the persistent payload is the prefix sum of message sizes up to s (maximal at the start = all forward tables). TRANSIENT at step s: the members' derivative outputs
-    # (member sizes; their mantissas are still alive) + the rescale copy of the largest member + the derivative of R itself (DR, alive, created at its consumer). Simulated per step.
-    # a SCALAR message (0-d root) is never released and its derivative (8 bytes, from the root product) is alive from the start until its own step: both are counted.
-    rev_live = 0; pref = sum(created.values()) + len(scalar_steps)
-    for si, k, usz, mids, msizes in reversed(rec):
-        rev_live = max(rev_live, (pref + sum(msizes) + max(msizes + [0])) * 8); pref -= 1 if si in scalar_steps else created[si]                      # a scalar's derivative is popped at its step; its mantissa stays
-    return dict(forward_bytes=fwd, log_bytes=logs, max_table=mx, splits=splits, steps=steps, peak_step_bytes=peak, reverse_live_bytes=rev_live, max_k=max([k for _, k, _, _, _ in rec] + [1]))
+def mb_plan(scopes, cards, cap, deadline=inf):
+    """Price and compile the same executable mini-bucket partition."""
+    from pgm.planning.elimination import compile_mini_bucket
+    from pgm.planning.computation import PlanRefused
+    try:
+        program = compile_mini_bucket(scopes, cards, cap, deadline=deadline, clock=tnow)
+    except PlanRefused as exc:
+        if exc.kind == 'DEADLINE': raise Deadline('mb_plan') from exc
+        raise RangeRefused(str(exc)) from exc
+    return dict(program.memory, program=program, metadata_bytes=program.metadata_bytes)
 
 
-def memory_plan(scopes, cards, mb_cap, base_bytes):
-    """the process-wide plan: the requested cap first (2^24 maximum), then the fixed ladder downwards; planned peak during construction = base + forward messages + one step's product
-    workspace (x2 for the max copy); during PAC = base + sampler logs (the forward tables are released as they are built) + the dense recovery budget + the per-batch budget
-    (response matrix + certificate temporaries + shared workspace). Returns (cap_used or None, plan or None, the caps tried with their planned peaks)."""
-    tried = []
-    for cap_try in [mb_cap] + [c for c in CAP_LADDER if c < mb_cap]:
-        pl = mb_plan(scopes, cards, cap_try)
-        construct_peak = base_bytes + pl['forward_bytes'] + pl['peak_step_bytes']; pac_peak = base_bytes + pl['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET
-        tried.append(dict(cap=cap_try, construct_peak=construct_peak, pac_peak=pac_peak, splits=pl['splits'], fits=(construct_peak <= USABLE_BYTES and pac_peak <= USABLE_BYTES)))
+def _measure_elimination_rate(deadline):
+    """Paid, bounded host probe of the same FT kernel, never a soundness gate."""
+    samples = []
+    for size in (1024, 1 << 20):
+        if tnow() >= deadline: raise Deadline('mb_cost_probe')
+        cards_ = [4, size // 4]
+        table = np.ones((4, size // 4), dtype=float)
+        f = FT((0, 1), table, 0, F(0))
+        t = tnow(); result = ft_eliminate([f, f], 0, cards_)
+        elapsed = max(0., tnow() - t)
+        # Matches dense_traffic: one product, one reduction, output scans.
+        samples.append((4 * size + 11 * (size // 4), elapsed))
+        del f, table, result
+    slope = max(0., (samples[1][1] - samples[0][1]) / (samples[1][0] - samples[0][0]))
+    intercept = max(0., samples[0][1] - slope * samples[0][0])
+    return dict(seconds_per_entry=slope, seconds_per_group=intercept,
+                observations=samples, meaning='paid host forecast; not a bound')
+
+
+def memory_plan(scopes, cards, mb_cap, base_bytes, deadline=inf, construction_deadline=None, exact_allowed=False):
+    """Price one tape against memory and the owned construction window.
+
+    The cap ladder is unchanged. Large constructions additionally use a paid
+    host probe; a finite resource forecast can decline a cap before allocation.
+    Numerical deadlines, checks and confidence contracts remain authoritative.
+    """
+    from pgm.planning.elimination import dense_traffic
+    tried = []; rate = None
+    cutoff = deadline if construction_deadline is None else min(deadline, construction_deadline)
+    caps = ([1 << 62] if exact_allowed else []) + [mb_cap] + [c for c in CAP_LADDER if c < mb_cap]
+    for cap_try in caps:
+        pl = mb_plan(scopes, cards, cap_try, deadline)
+        construct_peak = base_bytes + pl['metadata_bytes'] + pl['forward_bytes'] + pl['peak_step_bytes']
+        pac_peak = base_bytes + pl['metadata_bytes'] + pl['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET
+        exact_candidate = exact_allowed and cap_try == (1 << 62)
+        fits_memory = construct_peak <= USABLE_BYTES and pac_peak <= USABLE_BYTES
+        if exact_candidate:
+            exact_peak = base_bytes + pl['metadata_bytes'] + pl['reverse_live_bytes'] + TILE_BUDGET + (64 << 20)
+            fits_memory = fits_memory and pl['splits'] == 0 and exact_peak <= USABLE_BYTES
+        if fits_memory and cutoff < inf and pl['peak_step_bytes'] >= (1 << 24) and rate is None:
+            rate = _measure_elimination_rate(deadline)
+        entries, groups = dense_traffic(pl['program'])
+        forecast = None if rate is None else rate['seconds_per_entry'] * entries + rate['seconds_per_group'] * groups
+        fits_time = forecast is None or forecast <= max(0., cutoff - tnow())
+        tried.append(dict(cap=cap_try, construct_peak=construct_peak, pac_peak=pac_peak,
+            splits=pl['splits'], exact_candidate=exact_candidate, fits=fits_memory and fits_time, fits_memory=fits_memory,
+            fits_time=fits_time, forecast_s=forecast, dense_entry_traffic=entries,
+            calibration=rate))
         if tried[-1]['fits']: return cap_try, pl, tried
     return None, None, tried
 
 
 class MBFloat:
-    def __init__(self, blocks, cards, cap, deadline):
-        self.cards = cards; live = [FT(b.scope, b.M, b.e, b.rho) for b in blocks]
-        for i, f in enumerate(live): f.tag = 'blk:%d' % i
-        self.inputs = list(live); steps = []; logU_f = 0.0; E_U = 0; n_scalar = 0; rhoU = F(0); order = []; vars_ = sorted({v for f in live for v in f.scope}); self.max_range_sum = 0; self.group_record = []
-        self.splits = 0; self.split_steps = []; self.fwd = []; self.scalars = []          # fwd: (v, bucket, message) for every step (meaningful as an exact elimination only when splits == 0)
-        while vars_:
+    def __init__(self, blocks, cards, cap, deadline, *, program=None):
+        # Compatibility construction boundary: all choices belong to the shared
+        # planner. Production callers supply the tape already priced/admitted.
+        if program is None: program = mb_plan([b.scope for b in blocks], cards, cap, deadline)['program']
+        program.bind([b.scope for b in blocks], cards, cap)
+        self.program = program
+        self.cards = cards; self.inputs = [FT(b.scope, b.M, b.e, b.rho) for b in blocks]
+        for i, f in enumerate(self.inputs): f.tag = 'blk:%d' % i
+        values = list(self.inputs) + [None] * (program.tensor_count - len(self.inputs))
+        steps = []; logU_f = 0.0; E_U = 0; n_scalar = 0; order = list(program.order)
+        self.max_range_sum = 0; self.group_record = []; self.splits = program.memory['splits']
+        self.split_steps = []; self.fwd = []
+        self.scalars = [values[i] for i in program.roots if i < len(self.inputs)]
+        for step_i, op in enumerate(program.steps):
             if tnow() >= deadline: raise Deadline('mb_float')
-            best = None
-            for v in vars_:
-                nb = set().union(*(set(f.scope) for f in live if v in f.scope)) - {v}; size = prod(cards[u] for u in nb) if nb else 1
-                if best is None or size < best[0]: best = (size, v)
-            v = best[1]; order.append(v); vars_.remove(v); bucket = [f for f in live if v in f.scope]; live = [f for f in live if v not in f.scope]
-            if not bucket: logU_f += log2(cards[v]); n_scalar += 1; steps.append((v, None)); self.scalars.append(FT((), np.array(float(cards[v])), 0, F(0))); self.group_record.append([]); continue
-            bucket.sort(key=lambda f: -len(f.scope)); groups = []
-            for f in bucket:
-                for g in groups:
-                    u = g[0] | set(f.scope)
-                    if prod(cards[x] for x in u) <= cap: g[0] = u; g[1].append(f); break
-                else: groups.append([set(f.scope), [f]])
-            if len(groups) > 1: self.splits += len(groups) - 1; self.split_steps.append((v, [len(g[1]) for g in groups]))
-            self.group_record.append([[f_sig(f) for f in g[1]] for g in groups])
-            for gi, (u, members) in enumerate(groups):
-                self.max_range_sum = max(self.max_range_sum, sum(f.R for f in members)); R = ft_eliminate(members, v, cards, 'sum' if gi == 0 else 'max'); R.tag = 'msg:%d:%d' % (len(steps), gi)
-                if gi == 0: self.fwd.append((v, list(members), R))
-                if R.scope: live.append(R)
-                else:
-                    if float(R.M) == 0.0: logU_f = -inf
-                    else: logU_f += log2(float(R.M)); E_U += R.e; n_scalar += 1          # float part in [0, 1) per scalar; the exponent stays an exact integer
-                    self.scalars.append(R)
-            steps.append((v, groups[0][1]))
+            v = op.variable
+            groups = [[values[i] for i in group.inputs] for group in op.groups]
+            if len(groups) > 1: self.split_steps.append((v, [len(g) for g in groups]))
+            self.group_record.append([[f_sig(f) for f in g] for g in groups])
+            for gi, (group, members) in enumerate(zip(op.groups, groups)):
+                self.max_range_sum = max(self.max_range_sum, sum(f.R for f in members))
+                R = ft_eliminate(members, v, cards, group.operation); R.tag = 'msg:%d:%d' % (step_i, gi)
+                values[group.output] = R
+                if group.operation == 'sum': self.fwd.append((v, members, R))
+                if not group.scope: self.scalars.append(R)
+            steps.append((v, groups[0]))
+        for R in self.scalars:
+            if float(R.M) == 0.0: logU_f = -inf
+            else: logU_f += log2(float(R.M)); E_U += R.e; n_scalar += 1
         rhoU = comb(*[r.rho for r in self.scalars], pow1pu(len(self.scalars)))                      # ONE bounded-size combination of the scalar-root allowances (F2)
         self.steps = steps; self.order = order; self.rhoU = rhoU; self.logU_f = logU_f; self.E_U = E_U; self.logU = (logU_f + E_U) if logU_f > -inf else -inf; self.n_scalar = n_scalar
         self.max_table = max((f.M.size for _, q1 in steps if q1 for f in q1), default=0); self.max_q1 = max((len(q1) for _, q1 in steps if q1), default=0)
@@ -273,26 +286,19 @@ class MBFloat:
         return logq, q_an
 
 
-    def sample_batch(self, rng, B, pos):
-        """B draws: S (B, n_sep) in separator order, log2 q (B,), zero_row (B,) = a row every completion of which has z = 0 (uniform draw, weight 0)"""
-        n_sep = len(pos); S = np.zeros((B, n_sep), dtype=np.int64); logq = np.zeros(B); zero_row = np.zeros(B, dtype=bool); cards = self.cards
-        for v, tabs in reversed(self.prep):
-            n = cards[v]; pv = pos[v]
-            if tabs is None: S[:, pv] = rng.integers(0, n, size=B); logq -= log2(n); continue
-            L = np.zeros((B, n))
-            for LM, strides, scope in tabs:
-                base = np.zeros(B, dtype=np.int64)
-                for u in scope:
-                    if u != v: base += S[:, pos[u]] * strides[u]
-                L += LM[base[:, None] + np.arange(n)[None, :] * strides[v]]
-            Lmax = L.max(axis=1); dead = ~np.isfinite(Lmax)
-            p = np.exp2(L - np.where(dead, 0.0, Lmax)[:, None]); p[p < ldexp(1.0, PROB_TRUNC_LOG2)] = 0.0; p[dead] = 1.0 / n
-            tot = p.sum(axis=1); c = np.cumsum(p, axis=1); r = rng.random(B) * tot; a = np.minimum((c <= r[:, None]).sum(axis=1), n - 1)
-            pa = p[np.arange(B), a]; bad = pa == 0.0
-            if bad.any(): a[bad] = p[bad].argmax(axis=1); pa = p[np.arange(B), a]
-            S[:, pv] = a; logq += np.log2(pa) - np.log2(tot); zero_row |= dead
-        return S, logq, zero_row
+    def bind_sampler(self, pos, deadline=inf):
+        from .sampler_native import SamplerTape
+        try:
+            self.sampler_tape = SamplerTape(self.prep, self.cards, pos, deadline, clock=tnow)
+        except TimeoutError as exc: raise Deadline(str(exc)) from exc
+        return self.sampler_tape
 
+    def sample_batch(self, rng, B, pos, deadline=inf):
+        tape = getattr(self, 'sampler_tape', None)
+        if tape is None: tape = self.bind_sampler(pos, deadline)
+        try: return tape.sample(rng, B, pos, deadline)
+        except TimeoutError as exc: raise Deadline(str(exc)) from exc
+        except ArithmeticError as exc: raise RangeRefused(str(exc)) from exc
 
 
 # ---------------------------------------------------------------- WEIGHTED mini-bucket proposal (Liu / Fisher / Ihler 2015; Lou / Dechter / Ihler 2019), round 8
@@ -332,24 +338,14 @@ class WMBFloat:
         # replay the reference partition: rebuild buckets from the reference's recorded group structure (same order, same member assignment by scope signature)
         ins = [FT(b.scope, b.M, b.e, b.rho) for b in blocks]
         for i, f in enumerate(ins): f.tag = 'blk:%d' % i                                   # the same tags as the reference pass, so the recorded partition replays exactly
-        live = {id(f): f for f in ins}; self.inputs = ins
-        order = ref.order; self.order = order; ref_groups = ref.group_record            # list per step: list of groups, each a list of member scope-signatures (scope tuple, source tag)
-        for step_i, (v, groups_sig) in enumerate(zip(order, ref_groups)):
+        self.program = ref.program.bind([b.scope for b in blocks], cards, ref.program.cap)
+        values = list(ins) + [None] * (self.program.tensor_count - len(ins)); self.inputs = ins
+        self.order = list(self.program.order)
+        self.scalars = [values[i] for i in self.program.roots if i < len(ins)]
+        for step_i, op in enumerate(self.program.steps):
             if tnow() >= deadline: raise Deadline('wmb')
-            bucket = [f for f in live.values() if v in f.scope]
-            for f in bucket: live.pop(id(f))
-            if not bucket: self.steps.append((v, None)); self.scalars.append(FT((), np.array(float(cards[v])), 0, F(0))); continue
-            # assign members to the reference groups by scope signature (tags: 'blk:i' or 'msg:step:r')
-            by_sig = {}
-            for f in bucket: by_sig.setdefault(f_sig(f), []).append(f)
-            groups = []
-            for gs in groups_sig:
-                g = []
-                for sg in gs:
-                    if not by_sig.get(sg): raise RangeRefused('wmb: partition replay mismatch at step %d' % step_i)
-                    g.append(by_sig[sg].pop())
-                groups.append(g)
-            if any(by_sig.values()): raise RangeRefused('wmb: unassigned members at step %d' % step_i)
+            v = op.variable
+            groups = [[values[i] for i in group.inputs] for group in op.groups]
             m = len(groups)
             if m > 1 and F(1, m) < W_MIN: raise RangeRefused('wmb: %d groups in one bucket exceed the admitted weight domain (w >= %s)' % (m, W_MIN))
             w = [F(1, m)] * m
@@ -385,8 +381,8 @@ class WMBFloat:
                     Mtab = Mfl * np.exp2(sh); etot = Emax + gE[r]
                 else: Mtab = np.zeros_like(Mfl); etot = 0
                 R = FT(nsc, np.ascontiguousarray(Mtab.reshape([cards[u] for u in nsc])) if nsc else np.asarray(Mtab).reshape(()), etot, rhoM); R.tag = 'msg:%d:%d' % (step_i, r)
-                if nsc: live[id(R)] = R
-                else: self.scalars.append(R)
+                values[op.groups[r].output] = R
+                if not nsc: self.scalars.append(R)
                 step_tabs.append((g, gunion[r], ax, w[r]))
             self.steps.append((v, step_tabs)); self.max_q = max(self.max_q, m)
         self.opt_s = tnow() - t0
@@ -409,7 +405,7 @@ class WMBFloat:
             self.prep.append((v, comps))
         self.step_ranges = [[f.R for g, _, _, _ in tabs for f in g] if tabs else [] for _, tabs in self.steps]
 
-    def sample_batch(self, rng, B, pos):
+    def sample_batch(self, rng, B, pos, deadline=inf):
         n_sep = len(pos); S = np.zeros((B, n_sep), dtype=np.int64); logq = np.zeros(B); zero_row = np.zeros(B, dtype=bool); cards = self.cards
         for v, comps in reversed(self.prep):
             n = cards[v]; pv = pos[v]
@@ -559,26 +555,35 @@ class SharedBlock:
             M = f.M.reshape([cards[u] for u in f.scope]); perm = [f.scope.index(u) for u in bv] + [f.scope.index(u) for u in iv]
             M2 = np.ascontiguousarray(np.transpose(M, perm)).reshape(prod(cards[u] for u in bv) if bv else 1, prod(cards[u] for u in iv) if iv else 1)
             self.facs.append(dict(bv=bv, iv=iv, M2=M2, e=f.e, rho=f.rho, R=f.R))
+        from pgm.planning.arithmetic import recovery_arithmetic
+        self.arithmetic = recovery_arithmetic([f['R'] for f in self.facs], cards, self.order)
         self.cols = [(x, a) for x in self.order if target_variables is None or x in target_variables for a in range(cards[x])]
         self.target_variables = None if target_variables is None else frozenset(target_variables)
+        self.program, self.computation_plan = _recovery_program(
+            self.facs, cards, self.order, target_variables, (),
+            deadline, plan_byte_cap, scope_key='iv', construction_deadline=program_deadline)
+        if self.program is None:
+            raise RangeRefused('shared computation plan refused: ' + self.computation_plan['kind'])
         # ---- trace simulation (scopes only): operation count for the error bound, static range preflight, per-sample live-bytes bound
         nmul = 0; nsum = 0; live = [(set(f['iv']), prod(cards[u] for u in f['iv']) if f['iv'] else 1, f['R'], None) for f in self.facs]      # (scope, size, static R or None for messages, creation step)
         nfac_floats = sum(sz for _, sz, _, _ in live); msgs = []; steps = []; mu = 1; fwd_peak = 0
-        for si, v in enumerate(self.order):
+        values = list(live) + [None] * len(self.program.steps)
+        for op in self.program.steps:
             if tnow() >= deadline: raise Deadline('shared_plan_forward')
-            bucket = [t for t in live if v in t[0]]; live = [t for t in live if v not in t[0]]
-            if not bucket: continue
-            u = set().union(*(t[0] for t in bucket)); usz = prod(cards[x] for x in u); mu = max(mu, usz); k = len(bucket)
+            si, v = op.index, op.var
+            bucket = [values[i] for i in op.input_ids]
+            u = set(op.union); usz = op.volume; mu = max(mu, usz); k = len(bucket)
             rstat = sum(t[2] for t in bucket if t[2] is not None)
-            if rstat > RANGE_BUDGET: raise RangeRefused('shared block preflight: the restricted original factors of one elimination step span %d range bits > %d (interior variable %d)' % (rstat, RANGE_BUDGET, v))
+            if rstat > self.arithmetic.range_bits: raise RangeRefused('shared block preflight: the restricted original factors of one elimination step span %d range bits > %d (interior variable %d)' % (rstat, self.arithmetic.range_bits, v))
             nmul += 2 * (k + 1); nsum += cards[v] + usz
             for t in bucket:
                 if t[3] is not None: msgs[t[3]]['consumed'] = si
-            nsc = u - {v}; msz = prod(cards[x] for x in nsc) if nsc else 1; msgs.append(dict(size=msz, created=si, consumed=None)); live.append((nsc, msz, None, len(msgs) - 1))
+            nsc = u - {v}; msz = prod(cards[x] for x in nsc) if nsc else 1; msgs.append(dict(size=msz, created=si, consumed=None)); values[op.output_id] = (nsc, msz, None, len(msgs) - 1)
             steps.append(dict(si=si, k=k, usz=usz, v=v))
             fwd_peak = max(fwd_peak, nfac_floats + sum(m['size'] for m in msgs) + 2 * usz)                                  # all restricted factors + all messages so far + P and its rescale copy
         self.rho_f = comb(*[f['rho'] for f in self.facs], pow1pu(nmul + nsum + 4))
         self.rho_f = comb(self.rho_f, self.rho_f, F(1, 1 << 1000))        # numerator and denominator each carry the bound; + the absolute 2^-1021 of a subnormal / underflowed final ratio
+        if self.arithmetic.wider: self.rho_f = comb(self.rho_f, UF)  # final binary64 response rounding
         self.tol = 2.0 * fup(self.rho_f) + 2.0 ** -40                    # a response above 1 + tol is a defect (the true conditional probability is <= 1)
         self.max_union = mu
         bwd_peak = 0; msg_total = sum(m['size'] for m in msgs)
@@ -587,16 +592,13 @@ class SharedBlock:
             si = st['si']; crossing = sum(m['size'] for m in msgs if m['created'] <= si and (m['consumed'] is None or m['consumed'] > si))    # derivatives alive at this backward step
             ws = (2 * st['k'] + 5) * st['usz'] + cards[st['v']]                                                                               # prefix / suffix (k each), P, full, Pm, Dm + rescale copy, Nv
             bwd_peak = max(bwd_peak, nfac_floats + msg_total + crossing + ws)
-        self.bytes_per_sample = 8 * (max(fwd_peak, bwd_peak) + len(self.cols) + 6 * len(self.facs) + 16)                                   # ARRAY PAYLOAD per sample (+ the response row, index / exponent / range arrays)
+        self.bytes_per_sample = self.arithmetic.itemsize * (max(fwd_peak, bwd_peak) + len(self.cols) + 6 * len(self.facs) + 16)                                   # ARRAY PAYLOAD per sample (+ the response row, index / exponent / range arrays)
         self.fixed_workspace_bytes = (16 << 10) + (1 << 10) * (len(self.facs) + 6 * len(steps) + len(self.cols))                        # allocation overhead that does not scale with B: array objects, views, dicts / lists (reviewer: 7.9 KiB at one variable, 35 KiB over the payload on a 40-step chain)
-        # This immutable tape is retained across batches. Its charge belongs
-        # to RECOVERY_BYTE_BUDGET, separately from unchanged array workspace.
-        self.program, self.computation_plan = _recovery_program(
-            self.facs, cards, self.order, target_variables, (),
-            deadline, plan_byte_cap, scope_key='iv', construction_deadline=program_deadline)
-        self.program_metadata_bytes = 0 if self.program is None else self.program.metadata_bytes
+        # Retained tape and workspace have separate, explicit ownership.
+        self.program_metadata_bytes = self.program.metadata_bytes
         self.execution_counts = {key: 0 for key in _execution_counts(self.program) if key != 'completed'}
         self.last_execution_counts = None
+        self.computation_plan['arithmetic'] = dict(format=np.dtype(self.arithmetic.dtype).name, range_bits=self.arithmetic.range_bits, itemsize=self.arithmetic.itemsize)
         self.computation_plan['execution_counts'] = self.execution_counts
         self.computation_plan['execution_counts_scope'] = 'completed_calls_only'
         self.computation_plan['last_execution_counts'] = None
@@ -614,14 +616,13 @@ class SharedBlock:
         (smallest nonzero entry >= 2^-R of the row max; 0 for a zero row); refuses non-finite rows"""
         flat = A.reshape(A.shape[0], -1); m = flat.max(axis=1)
         if not np.all(np.isfinite(m)): raise RangeRefused('shared block: a non-finite value appeared in a batched table')
-        nz = m > 0; k = np.zeros(A.shape[0]); k[nz] = np.floor(np.log2(m[nz])); sc = np.exp2(-k); out = (flat * sc[:, None])
+        nz = m > 0; k = np.zeros(A.shape[0], dtype=np.int64); k[nz] = np.frexp(m[nz])[1] - 1; out = np.ldexp(flat, -k[:, None])
         mn = np.where(out > 0, out, inf).min(axis=1); R = np.zeros(A.shape[0], dtype=np.int64); fin = np.isfinite(mn); R[fin] = np.ceil(-np.log2(mn[fin])).astype(np.int64) + 1
         return out.reshape(A.shape), E + k, R
-    @staticmethod
-    def _check_range(Rs, where):
+    def _check_range(self, Rs, where):
         tot = Rs[0].copy()
         for r in Rs[1:]: tot = tot + r
-        if tot.size and int(tot.max()) > RANGE_BUDGET: raise RangeRefused('shared block %s: a product of %d batched tables could underflow (range bits %d > %d on %d of %d samples)' % (where, len(Rs), int(tot.max()), RANGE_BUDGET, int((tot > RANGE_BUDGET).sum()), tot.size))
+        if tot.size and int(tot.max()) > self.arithmetic.range_bits: raise RangeRefused('shared block %s: a product of %d batched tables could underflow (range bits %d > %d on %d of %d samples)' % (where, len(Rs), int(tot.max()), self.arithmetic.range_bits, int((tot > self.arithmetic.range_bits).sum()), tot.size))
     def responses(self, Sb, deadline=inf):
         if tnow() >= deadline: raise Deadline('shared_entry')
         B = Sb.shape[0]; cards = self.cards; live = []
@@ -632,18 +633,12 @@ class SharedBlock:
         needed_msg_ids = set()
         for f in self.facs:
             if tnow() >= deadline: raise Deadline('shared_gather')
-            A = np.array(self._restricted(f, Sb), dtype=float); E = np.full(B, float(f['e'])); A, E, R = self._rescale(A, E); live.append([f['iv'], A, E, R])
+            A = np.array(self._restricted(f, Sb), dtype=self.arithmetic.dtype); E = np.full(B, float(f['e'])); A, E, R = self._rescale(A, E); live.append([f['iv'], A, E, R])
         steps = []
-        values = list(live) + [None] * len(program.steps) if program is not None else None
-        for op in program.steps if program is not None else self.order:
+        values = list(live) + [None] * len(program.steps)
+        for op in program.steps:
             if tnow() >= deadline: raise Deadline('shared_forward')
-            if program is None:
-                v = op
-                bucket = [t for t in live if v in t[0]]; live = [t for t in live if v not in t[0]]
-                if not bucket: continue
-                union = tuple(sorted(set().union(*(set(t[0]) for t in bucket))))
-            else:
-                v = op.var; bucket = [values[i] for i in op.input_ids]; union = op.union
+            v = op.var; bucket = [values[i] for i in op.input_ids]; union = op.union
             counts['forward_steps'] += 1
             self._check_range([t[3] for t in bucket], 'forward')
             P = None; E = np.zeros(B)
@@ -652,14 +647,10 @@ class SharedBlock:
             P = np.broadcast_to(P, (B,) + tuple(cards[u] for u in union)); ax = 1 + union.index(v); Msg = P.sum(axis=ax); del P
             Msg, Em, Rm = self._rescale(Msg, E); nsc = tuple(u for u in union if u != v); ent = [nsc, Msg, Em, Rm]
             steps.append((v, bucket, union, E, ent))
-            if program is None:
-                live.append(ent); needed_msg_ids.add(id(Msg))
-            else:
-                values[op.output_id] = ent
-                if op.output_id in program.needed_message_ids: needed_msg_ids.add(id(Msg))
-        if program is not None:
-            live = [values[i] for i in program.roots]
-            del values
+            values[op.output_id] = ent
+            if op.output_id in program.needed_message_ids: needed_msg_ids.add(id(Msg))
+        live = [values[i] for i in program.roots]
+        del values
         # root (per sample): product of the remaining scalars (range-checked)
         if live: self._check_range([t[3] for t in live], 'root')
         root = np.ones(B); Esum = np.zeros(B)
@@ -685,13 +676,12 @@ class SharedBlock:
             if tnow() >= deadline: raise Deadline('shared_backward')
             step_index = len(steps) - 1
             v, bucket, union, E, ent = steps.pop(); Msg = ent[1]
-            if program is not None and step_index not in program.needed_steps:
+            if step_index not in program.needed_steps:
                 continue
             counts['reverse_steps'] += 1
             DR, Ed, Rd = D.pop(id(Msg), (None, None, None))
             if DR is None:
-                if program is not None: raise RangeRefused('shared backward: demanded message without a consumer derivative (internal)')
-                DR = np.ones(B); Ed = np.zeros(B); Rd = np.ones(B, dtype=np.int64)
+                raise RangeRefused('shared backward: demanded message without a consumer derivative (internal)')
             self._check_range([t[3] for t in bucket] + [Rd], 'backward')
             nsc = tuple(u for u in union if u != v)
             DRb = DR.reshape((B,) + tuple(1 for _ in union)) if DR.ndim == 1 else DR.reshape((B,) + tuple(cards[u] if u in nsc else 1 for u in union))
@@ -707,7 +697,7 @@ class SharedBlock:
                 ex = E + Ed - Er                                                                       # exact integer exponents (E, Ed, Er hold integers far below 2^53)
                 if not np.all(np.abs(ex) < 2.0 ** 30): raise RangeRefused('shared block: exponent difference outside the admitted domain')
                 ex = ex.astype(np.int64)
-                assert int(ex.max(initial=-1)) <= 1023, 'shared conditional response exponent %d > 1023: N_v / r >= 2^-1001 by the range lemma, so a true ratio <= 1 cannot need it (certificate defect)' % int(ex.max())
+                assert int(ex.max(initial=-1)) <= self.arithmetic.range_bits + 23, 'shared conditional response exponent %d > 1023: N_v / r >= 2^-1001 by the range lemma, so a true ratio <= 1 cannot need it (certificate defect)' % int(ex.max())
                 val = np.ldexp(Nv / rsafe[:, None], np.maximum(ex, -2200)[:, None]); val = np.where(rootpos[:, None], val, 0.0)   # ex < -2200 gives exactly 0 for any mantissa < 2^80: the floor is value-preserving; an underflow in the ratio is an ABSOLUTE error <= 2^-1021, inside rho_f
                 assert np.all(np.isfinite(val)) and float(val.max(initial=0.0)) <= 1.0 + self.tol, 'shared conditional response exceeds 1 beyond its error bound (certificate defect): max %r' % float(val.max())
                 for a in range(cards[v]): f[:, ci[(v, a)]] = np.clip(val[:, a], 0.0, 1.0)
@@ -830,11 +820,13 @@ class Certificate:
         lam = self._lam(); psi = (-np.log1p(-lam) - lam) / 4.0; t1 = self.t + 1
         sum_X = X.sum()
         if not self.retired_count:
-            Xf = X[:, None] * f; a = Xf - (self.SA / t1)[None, :]; b = (X - self.SB / t1)[:, None]
-            sum_Xf = Xf.sum(axis=0)
+            from .sampler_native import batch_moments
+            sum_Xf, aa, ab, absab, xx_f, xx_ff = batch_moments(X, f, self.SA / t1, self.SB / t1)
+            b = (X - self.SB / t1)[:, None]
             self.A += lam * sum_Xf; self.B += lam * sum_X; self.Lam += B * lam; self.Psi += B * psi
-            self.P += psi * (a * a).sum(axis=0); ab = a * b; self.Q += psi * ab.sum(axis=0); self.Qabs += psi * np.abs(ab).sum(axis=0); self.R += psi * (b * b).sum(axis=0)
-            self.SA += sum_Xf; self.SB += sum_X; self.SXX += (X * X).sum(); self.SXXf += (X[:, None] * Xf).sum(axis=0); self.SXXff += (Xf * Xf).sum(axis=0); self.t += B
+            self.P += psi * aa; self.Q += psi * ab; self.Qabs += psi * absab; self.R += psi * (b * b).sum(axis=0)
+            self.SA += sum_Xf; self.SB += sum_X; self.SXX += (X * X).sum(); self.SXXf += xx_f; self.SXXff += xx_ff; self.t += B
+
         else:
             # Production responses have this exact layout. Keeping every
             # reduction operand at (B, original K), with the original strides,
@@ -1297,29 +1289,23 @@ def block_numerators_exact(fac_fts, order, Db, cards, deadline, target_variables
     if tnow() >= deadline: raise Deadline('block_plan_entry')
     program, record = _recovery_program(fac_fts, cards, order,
                          target_variables, Db.scope, deadline, plan_byte_cap)
+    if program is None:
+        raise RangeRefused('exact recovery computation plan refused: ' + record['kind'])
     counts = _execution_counts(program)
     record['execution_counts'] = counts
     record['execution_counts_scope'] = 'single_call_including_incomplete_work'
     if plan_record is not None: plan_record.update(record)
     live = list(fac_fts); steps = []; needed_messages = set()
-    values = list(live) + [None] * len(program.steps) if program is not None else None
-    for op in program.steps if program is not None else order:
+    values = list(live) + [None] * len(program.steps)
+    for op in program.steps:
         if tnow() >= deadline: raise Deadline('block_forward')
-        if program is None:
-            v = op; bucket = [f for f in live if v in f.scope]
-            if not bucket: continue
-            live = [f for f in live if v not in f.scope]
-        else:
-            v = op.var; bucket = [values[i] for i in op.input_ids]
+        v = op.var; bucket = [values[i] for i in op.input_ids]
         counts['forward_steps'] += 1
         R = ft_eliminate(bucket, v, cards, 'sum'); steps.append((v, bucket, R))
-        if program is None: live.append(R)
-        else:
-            values[op.output_id] = R
-            if op.output_id in program.needed_message_ids: needed_messages.add(id(R))
-    if program is not None:
-        live = [values[i] for i in program.roots]
-        del values
+        values[op.output_id] = R
+        if op.output_id in program.needed_message_ids: needed_messages.add(id(R))
+    live = [values[i] for i in program.roots]
+    del values
     # remaining functions are over boundary variables only; their product is g_b. Root derivatives: D_r = sum_{b.scope minus scope r} Db x prod_{others}
     D = {}; k = len(live); bsc = Db.scope
     if k:
@@ -1329,7 +1315,7 @@ def block_numerators_exact(fac_fts, order, Db, cards, deadline, target_variables
         acc = None
         for i in range(k - 1, -1, -1): suf[i] = acc; acc = As[i] if acc is None else acc * As[i]
         for i, f in enumerate(live):
-            if program is not None and id(f) not in needed_messages: continue
+            if id(f) not in needed_messages: continue
             counts['root_seeds'] += 1
             if tnow() >= deadline: raise Deadline('block_root_derivatives')
             P = Dm
@@ -1341,12 +1327,12 @@ def block_numerators_exact(fac_fts, order, Db, cards, deadline, target_variables
     out = {}
     for step_index in range(len(steps) - 1, -1, -1):
         if tnow() >= deadline: raise Deadline('block_backward')
-        if program is not None and step_index not in program.needed_steps: continue
+        if step_index not in program.needed_steps: continue
         counts['reverse_steps'] += 1
         v, bucket, R = steps[step_index]
         DR = D.get(id(R))
         if DR is None: raise RangeRefused('block backward: message without a consumer derivative (internal)')
-        union = program.steps[step_index].union if program is not None else tuple(sorted(set().union(*(set(f.scope) for f in bucket))))
+        union = program.steps[step_index].union
         k = len(bucket)
         if sum(f.R for f in bucket) + DR.R > RANGE_BUDGET: raise RangeRefused('block backward product could underflow (range bits %d > %d)' % (sum(f.R for f in bucket) + DR.R, RANGE_BUDGET))
         As = [f.M.reshape([cards[u] if u in f.scope else 1 for u in union]) for f in bucket]; DRa = DR.M.reshape([cards[u] if u in DR.scope else 1 for u in union]); full = [cards[u] for u in union]
@@ -1364,7 +1350,7 @@ def block_numerators_exact(fac_fts, order, Db, cards, deadline, target_variables
         for i in range(k - 1, -1, -1): suf[i] = acc; acc = As[i] if acc is None else acc * As[i]
         for i, f in enumerate(bucket):
             if id(f) in D or not f.scope: continue
-            if program is not None and id(f) not in needed_messages: continue
+            if id(f) not in needed_messages: continue
             counts['child_adjoints'] += 1
             if tnow() >= deadline: raise Deadline('block_backward')
             Pm = DRa
@@ -1816,13 +1802,14 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         ph['float_convert'] = tnow() - t0; pos = {v: i for i, v in enumerate(S)}; sep_q = [(x, v) for (x, v) in queries if x in pos and wanted(x)]
         base_bytes = sum(f.M.nbytes for f in cache.values()) + sum(f.arr.size * 48 for f in fns) + PROCESS_HEADROOM_BYTES          # live FTs + integer factors + process overhead / numpy headroom
         # ---- MEMORY POLICY (one process-wide plan before any large array): usable ceiling 2.5 GiB of the 3 GiB contract
-        USABLE = USABLE_BYTES; cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes)
+        USABLE = USABLE_BYTES; cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes, deadline, cdead, exact_allowed=False)
         out['mechanism'].update(memory_policy=dict(usable_bytes=USABLE, base_bytes=base_bytes, cap_requested=mb_cap, cap_used=cap_used, ladder_tried=tried))
         if plan is None: out['refusal'] = 'no mini-bucket cap in the ladder fits the memory policy (tried %s)' % [t['cap'] for t in tried]; return finish_('MEMORY_POLICY_REFUSED')
+        base_bytes += plan['metadata_bytes']
         out['mechanism']['memory_policy'].update(planned_forward_bytes=plan['forward_bytes'], planned_log_bytes=plan['log_bytes'], planned_peak_step_bytes=plan['peak_step_bytes'], planned_splits=plan['splits'])
         # ---- mini-bucket construction (forward only; no sampler tables, no PAC query tables yet)
         t0 = tnow()
-        try: mbp = MBFloat(blocks, cards, cap_used, deadline)
+        try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])
         except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
         ph['mb_construct'] = tnow() - t0
         out['mechanism'].update(mb_cap=cap_used, mb_logU=mbp.logU, mb_max_table=mbp.max_table, mb_max_range_sum_bits=mbp.max_range_sum, block_max_range_bits=max(b.R for b in blocks), sep_queries=len(sep_q),
@@ -1952,7 +1939,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             out['mechanism']['exact_route_fallback'] = 'PAC route after the exact route did not publish (%s)' % (exact_note or 'refused')
             if any(R.M is None for _, _, R in mbp.fwd):                   # the exact route released the forward tables: rebuild the (deterministic) construction for the PAC route
                 t0 = tnow()
-                try: mbp = MBFloat(blocks, cards, cap_used, deadline)
+                try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])
                 except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
                 ph['mb_rebuild_for_pac'] = tnow() - t0; out['mechanism']['mb_rebuilt_for_pac'] = True
         # A split construction is not an exact route. The earlier refusal is
@@ -2105,13 +2092,13 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             if Kq == 0: return finish_('QUERY_RECOVERY_UNAVAILABLE')
         # batch size under the memory policy: the shared path's per-batch workspace is B x largest union table; the certificate batch is B x Kq
         max_union = max([sb.max_union for _, _, _, sb in blockQ if sb is not None] + [1]); max_bps = max([sb.bytes_per_sample for _, _, _, sb in blockQ if sb is not None] + [0]); fixed_ws = max([sb.fixed_workspace_bytes for _, _, _, sb in blockQ if sb is not None] + [0])
-        cert_per_draw = Kq * 8 * 7                                                                  # the response row + the certificate's per-batch temporaries (Xf, a, b, a*a, ab, |ab|)
+        cert_per_draw = Kq * 8 * 7 + 16 * len(S)                                                                  # the response row + the certificate's per-batch temporaries (Xf, a, b, a*a, ab, |ab|)
         batch_used = batch
         while batch_used > 1 and batch_used * cert_per_draw + fixed_ws + min(batch_used, 1) * max_bps > BATCH_BUDGET: batch_used //= 2
         if batch_used * cert_per_draw + fixed_ws + max_bps > BATCH_BUDGET: out['refusal'] = 'even one draw per batch exceeds the batch budget (certificate %d B + shared workspace %d + %d B per draw > %d B)' % (cert_per_draw, fixed_ws, max_bps, BATCH_BUDGET); return finish_('MEMORY_POLICY_REFUSED')
         chunk = max(1, min(batch_used, (BATCH_BUDGET - batch_used * cert_per_draw - fixed_ws) // max(1, max_bps)))   # shared blocks are evaluated in microbatches of `chunk` distinct active boundary rows
         out['mechanism'].update(batch_requested=batch, batch_used=batch_used, shared_max_union=max_union, shared_bytes_per_sample_max=max_bps, shared_fixed_workspace_bytes=fixed_ws, shared_chunk=chunk, batch_budget_bytes=BATCH_BUDGET)
-        t0 = tnow(); mbp.prepare_sampler(release_forward=True); ph['sampler_prep'] = tnow() - t0
+        t0 = tnow(); mbp.prepare_sampler(release_forward=True); (mbp.bind_sampler(pos, deadline) if isinstance(mbp, MBFloat) else None); ph['sampler_prep'] = tnow() - t0
         if proposal == 'wmb':                                             # QUARANTINED candidate (controls only; the frozen panel runs proposal=mb): weighted mini-buckets on the SAME partition and order, selection by CERTIFIED caps
             t0 = tnow(); wrec = dict(requested='wmb')
             try:
@@ -2181,7 +2168,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
           if anytime_return and draws and deadline-tnow() <= batch_cost_max+check_cost_max:
             stop_reason = 'next batch and certificate do not fit measured compute window'; break
           try:
-            t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, batch_used, pos); B = Sb.shape[0]
+            t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, batch_used, pos, deadline=deadline); B = Sb.shape[0]
             logz = np.zeros(B); gv = []
             for i in range(len(blocks)):
                 idx = flat_index(Sb, i); logz += bLM[i][idx]; gv.append(bMflat[i][idx])

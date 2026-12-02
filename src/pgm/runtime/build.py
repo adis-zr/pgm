@@ -14,6 +14,8 @@ def main(argv=None):
     for name, module in [("contraction", cx), ("bipartite_stream", sf), ("heatbath", hn)]:
         built = module.build()
         results[name] = built[1] if isinstance(built, tuple) else built
+    from ..algorithms.block import sampler_native
+    results['sampling_tape'] = sampler_native.build()
     if args.h4:
         from ..algorithms.h4.kernels import build_all
         results["h4"] = build_all()
