@@ -63,6 +63,9 @@ static inline bool positive_normal(double value) {
     // Unsigned subtraction also rejects zeros/subnormals and all sign-bit cases.
     return bits - (uint64_t(1) << 52) < (uint64_t(2046) << 52);
 }
+#ifdef CEX_POSITIVE_TEST
+static uint64_t test_positive_buckets = 0;
+#endif
 static const int64_t VOL_LIMIT = int64_t(1) << 62;
 static const int64_t PLAN_FORMAT = 2;
 static const int64_t META_LIMIT = int64_t(1) << 40;     // ABI precondition on source labels / exponents
@@ -102,7 +105,7 @@ static inline bool mul_i(int64_t a, int64_t b, int64_t& out) { return !__builtin
 static inline bool add_i(int64_t a, int64_t b, int64_t& out) { return !__builtin_add_overflow(a, b, &out); }
 
 struct Rel {                       // a relation over `scope` (variable ids, in order): dense (values over the mixed-radix volume) or sparse (sorted keys + values)
-    vec<int> scope; vec<int64_t> card; vec<int64_t> stride; int64_t vol = 1; bool dense = true;
+    vec<int> scope; vec<int64_t> card; vec<int64_t> stride; int64_t vol = 1; bool dense = true; bool positive = false;
     vec<uint64_t> keys; vec<double> vals; int64_t exp2 = 0; int64_t label = 0; bool is_message = false; int child = -1; bool freed = false;
 };
 
@@ -135,6 +138,14 @@ struct Exec {
     // ---------------- the two arithmetic primitives (nonnegative operands). An exact zero operand yields an exact zero; otherwise the rounded result must be a NORMAL finite double.
     inline bool mul(double a, double b, double& out) {
         if (a == 0.0 || b == 0.0) { out = 0.0; return true; }
+        out = a * b; ++C.mults;
+        if (!positive_normal(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, a, b); return false; }
+        return true;
+    }
+    // Used only after every input row was checked strictly positive. A
+    // previous successful product is normal; a new zero is therefore
+    // underflow and is rejected, never treated as a support zero.
+    inline bool mul_positive(double a, double b, double& out) {
         out = a * b; ++C.mults;
         if (!positive_normal(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, a, b); return false; }
         return true;
@@ -283,15 +294,18 @@ struct Exec {
             int v = order[i]; vec<Rel*> ins; for (int s : bucket_src[i]) ins.push_back(&sources[s]); for (int m : bucket_msg[i]) ins.push_back(&msgs[m]);
             Rel& out = msgs[i]; out.is_message = true; out.child = i;
             if (ins.empty()) { // isolated variable without any factor: uniform
-                out.scope.clear(); out.vol = 1; out.dense = true; out.vals.assign(1, (double)card[v]); out.exp2 = 0; out.label = 0; C.messages_entries += 1; if (!poll(1)) return false; continue;
+                out.scope.clear(); out.vol = 1; out.dense = true; out.positive = true; out.vals.assign(1, (double)card[v]); out.exp2 = 0; out.label = 0; C.messages_entries += 1; if (!poll(1)) return false; continue;
             }
             Bag b; if (!make_bag(ins, v, b)) return false; if (b.vars.size() > 62) { stop = BADPLAN; std::snprintf(reason, sizeof reason, "bag of bucket %d has %zu variables (> 62)", i, b.vars.size()); return false; } int xpos = (int)b.vars.size() - 1; int64_t cx = card[v]; int64_t sepvol = b.vol / cx;
             out.scope.assign(b.vars.begin(), b.vars.end() - 1); out.card.assign(b.card.begin(), b.card.end() - 1); out.stride.assign(out.scope.size(), 1);
             for (int k = (int)out.scope.size() - 2; k >= 0; --k) out.stride[k] = out.stride[k + 1] * out.card[k + 1]; out.vol = sepvol;   // sub-products of the checked bag volume
-            bool all_dense = true; for (auto r : ins) all_dense = all_dense && r->dense;
+            bool all_dense = true, all_positive = true; for (auto r : ins) { all_dense = all_dense && r->dense; all_positive = all_positive && r->positive; }
             vec<vec<int>> bp(ins.size()); for (size_t j = 0; j < ins.size(); ++j) { bp[j].resize(ins[j]->scope.size()); for (size_t a = 0; a < ins[j]->scope.size(); ++a) bp[j][a] = b.pos_of[ins[j]->scope[a]]; }
             int64_t lab_in = 0, exp_in = 0; for (auto r : ins) { if (!addl(lab_in, r->label, lab_in, "label sum") || !addl(exp_in, r->exp2, exp_in, "exponent sum")) return false; } int k = (int)ins.size();
             if (all_dense) {
+#ifdef CEX_POSITIVE_TEST
+                if (all_positive) ++test_positive_buckets;
+#endif
                 ++C.buckets_dense; out.vals.assign((size_t)sepvol, 0.0); out.dense = true;
                 DenseCursor cursor; if (!dense_cursor(ins, b, d.data(), cursor)) return false;
                 for (int64_t sidx = 0; sidx < sepvol; ++sidx) {
@@ -299,7 +313,10 @@ struct Exec {
                     for (int64_t x = 0; x < cx; ++x) {
                         int64_t idx = sidx * cx + x; if (!cursor.enabled()) digits(b, idx, d.data()); double w = 0.0;
                         double first = ins[0]->vals[cursor.enabled() ? cursor.data[0] : rel_index(*ins[0], bp[0], d.data())]; bool z = first == 0.0;
-                        if (!z) {
+                        if (all_positive) {
+                            if (!checked_seed(first, w)) return false;
+                            for (size_t j = 1; j < ins.size(); ++j) { double f = ins[j]->vals[cursor.enabled() ? cursor.data[j] : rel_index(*ins[j], bp[j], d.data())]; if (!mul_positive(w, f, w)) return false; }
+                        } else if (!z) {
                             if (!checked_seed(first, w)) return false;
                             for (size_t j = 1; j < ins.size(); ++j) { double f = ins[j]->vals[cursor.enabled() ? cursor.data[j] : rel_index(*ins[j], bp[j], d.data())]; if (f == 0.0) { z = true; break; } if (!mul(w, f, w)) return false; }
                         }
@@ -339,7 +356,7 @@ struct Exec {
                 } else { out.dense = false; out.keys.swap(okeys); out.vals.swap(ovals); }
             }
             // rescale: max stored entry into [1, 2) (exact power-of-two scaling, round trip checked); an all-zero message = exact zero mass in this component
-            { double mx = 0.0; for (double x : out.vals) if (x > mx) mx = x; if (mx == 0.0) { stop = ZEROMASS; std::snprintf(reason, sizeof reason, "bucket %d produced an all-zero message: every evaluated row had an exact zero operand -> Z = 0 in this component", i); return false; } }
+            { double mx = 0.0; out.positive = out.dense; for (double x : out.vals) { if (x > mx) mx = x; if (x == 0.0) out.positive = false; } if (mx == 0.0) { stop = ZEROMASS; std::snprintf(reason, sizeof reason, "bucket %d produced an all-zero message: every evaluated row had an exact zero operand -> Z = 0 in this component", i); return false; } }
             out.exp2 = exp_in; if (!rescale(out, i, "message")) return false;
             if (out.label > (int64_t)C.max_label) C.max_label = out.label;
             C.messages_entries += out.vals.size(); live_msg_entries += (int64_t)out.vals.size(); if (live_msg_entries > C.max_live_message_entries) C.max_live_message_entries = live_msg_entries;
@@ -472,7 +489,7 @@ int cex_run(const int64_t* plan, int64_t plen, const double* vals, int64_t nvals
                 if (r.dense) { if (cnt != r.vol) bad("dense count"); r.vals.reserve((size_t)cnt); for (int64_t t = 0; t < cnt; ++t) { if (vp >= nvals) bad("values exhausted"); r.vals.push_back(vals[vp++]); if (!E.poll(1)) throw 2; } }
                 else { r.keys.reserve((size_t)cnt); r.vals.reserve((size_t)cnt); for (int64_t t = 0; t < cnt; ++t) { int64_t kk = rd(); if (kk < 0 || kk >= r.vol) bad("sparse key"); r.keys.push_back((uint64_t)kk); if (!E.poll(1)) throw 2; } for (int64_t t = 1; t < cnt; ++t) if (r.keys[t] <= r.keys[t - 1]) bad("sparse keys not strictly increasing"); for (int64_t t = 0; t < cnt; ++t) { if (vp >= nvals) bad("values exhausted"); r.vals.push_back(vals[vp++]); if (!E.poll(1)) throw 2; } }
                 r.label = rd(); if (r.label < 0 || r.label > META_LIMIT) bad("source label outside [0, 2^40] (ABI precondition)"); r.exp2 = rd(); if (r.exp2 < -META_LIMIT || r.exp2 > META_LIMIT) bad("source exponent outside [-2^40, 2^40] (ABI precondition)");
-                for (double x : r.vals) { if (!(x >= 0.0) || !std::isfinite(x) || (x != 0.0 && x < DMIN)) { E.stop = RANGE; std::snprintf(E.reason, sizeof E.reason, "source %lld: value outside the supported binary64 range", (long long)s); throw 2; } } if (!E.poll(r.vals.size())) throw 2; E.C.conversions += r.vals.size();
+                r.positive = r.dense; for (double x : r.vals) { if (x == 0.0) r.positive = false; if (!(x >= 0.0) || !std::isfinite(x) || (x != 0.0 && x < DMIN)) { E.stop = RANGE; std::snprintf(E.reason, sizeof E.reason, "source %lld: value outside the supported binary64 range", (long long)s); throw 2; } } if (!E.poll(r.vals.size())) throw 2; E.C.conversions += r.vals.size();
                 if (!E.rescale(r, (int)s, "source")) throw 2;                   // the Python side pre-scales (shift 0 expected); kept as an enforced invariant
                 int best = E.n; for (int w : r.scope) best = std::min(best, E.rank[w]); E.bucket_src[best].push_back((int)s);
             }

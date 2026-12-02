@@ -150,7 +150,7 @@ def floor_log2(q):
 def convert(q, shift):
     """nearest binary64 of the EXACTLY scaled positive rational q * 2^shift with its label (0 exact, 1 one rounding); the relative bound is CHECKED exactly.
     Raises the typed RANGE stop for a positive value whose scaled double would not be a normal double (never a zero witness) and for a float() OverflowError."""
-    if q == 0: return 0.0, 0
+    if (q.numerator == 0 if type(q) is F else q == 0): return 0.0, 0
     qs = q if shift == 0 else q * F(2) ** shift
     try: x = float(qs)
     except OverflowError: raise Stop('RANGE', 'source conversion overflow after exact scaling (value %s * 2^%d)' % (float(q) if q.denominator.bit_length() < 1000 and q.numerator.bit_length() < 1000 else 'huge', shift), {})
@@ -211,12 +211,22 @@ def lower(model, order, dense_fill_threshold=0.25, deadline=None, budget=None, q
         keep = [i for i, v in enumerate(sc) if v not in ev]; newsc = tuple(sc[i] for i in keep); vol = math.prod(cards[v] for v in newsc)
         if vol > 2 ** 62: raise Stop('REPRESENTATION', 'a source factor volume above 2^62 is not addressable by this kernel (64-bit keys): typed representation refusal, not a zero-evidence claim', stats)
         data_charge = B.charge(56 + 9 * vol + 64 + 2 * (56 + 8 * len(sc)) + 32 * len(sc) + 80, 'restricted value list (%d slots incl. append over-allocation) + product-iterator temporaries' % vol); data = []       # list of references to the caller's (shared) Fraction objects: CPython append growth over-allocates <= 12.5 % + 6 slots; the itertools.product tuple + its ints and the zip pair are transient temporaries charged once
-        for a, w in zip(product(*(range(cards[v]) for v in sc)), v_):
-            stats['source_entries_read'] += 1
-            if not isinstance(w, F): w = F(w)
-            if w < 0: raise ValueError('negative factor entry')
-            if all(a[i] == ev[v] for i, v in enumerate(sc) if v in ev): data.append(w)
-            tick()
+        if not any(v in ev for v in sc):
+            # No slicing is required. Validate every exact value and retain the
+            # same ordered references without constructing unused assignments.
+            for w in v_:
+                stats['source_entries_read'] += 1
+                if not isinstance(w, F): w = F(w)
+                if (w.numerator < 0 if type(w) is F else w < 0): raise ValueError('negative factor entry')
+                data.append(w)
+                tick()
+        else:
+            for a, w in zip(product(*(range(cards[v]) for v in sc)), v_):
+                stats['source_entries_read'] += 1
+                if not isinstance(w, F): w = F(w)
+                if (w.numerator < 0 if type(w) is F else w < 0): raise ValueError('negative factor entry')
+                if all(a[i] == ev[v] for i, v in enumerate(sc) if v in ev): data.append(w)
+                tick()
         # ---- streamed semantic hash: byte stream == json.dumps([list(newsc), [str(x) for x in data]]) without materializing it; value strings are built per BLOCK (charged, then released)
         sem.update(b'[' + json.dumps(list(newsc)).encode() + b', ['); block = []; block_bytes = 0; block_charge = 0; first = True
         for x in data:
@@ -225,7 +235,7 @@ def lower(model, order, dense_fill_threshold=0.25, deadline=None, budget=None, q
                 sem.update(b''.join(block)); stats['hash_blocks'] += 1; B.release(block_charge); block = []; block_bytes = 0; block_charge = 0; tick(True)
             block_charge += B.charge(bnd, 'hash block value string'); block_bytes += bnd; block.append((b'' if first else b', ') + b'"' + str(x).encode() + b'"'); first = False
         sem.update(b''.join(block) + b']]'); stats['hash_blocks'] += 1; B.release(block_charge)
-        nz = sum(1 for w in data if w != 0); stats['source_positive_rows'] += nz
+        nz = sum(1 for w in data if (w.numerator != 0 if type(w) is F else w != 0)); stats['source_positive_rows'] += nz
         if not newsc:
             if data[0] == 0: B.release(data_charge); return None, None, dict(stats, zero_evidence=True)
             stats['scalar_factors_cancelled'] += 1; B.release(data_charge); continue
@@ -240,7 +250,7 @@ def lower(model, order, dense_fill_threshold=0.25, deadline=None, budget=None, q
         else:
             stats['sources_sparse'] += 1; B.charge(2 * (56 + 36 * nz), 'converted sparse keys + values (%d)' % nz); keys = []; dv = []
             for k, w in enumerate(data):
-                if w != 0:
+                if (w.numerator != 0 if type(w) is F else w != 0):
                     x, l = convert(w, shift); keys.append(k); dv.append(x); lab = max(lab, l); stats['conversion_exact' if l == 0 else 'conversion_rounded'] += 1
             srcs.append((newsc, 1, keys, dv, lab, -shift))
         B.release(data_charge)                                                                   # the restricted-value list dies with the factor
