@@ -52,6 +52,17 @@ static double now_mono() { timespec ts; if (clock_gettime(CEX_CLOCK, &ts)) retur
 
 enum Stop : int { OK = 0, DEADLINE = 1, MEMORY = 2, RANGE = 3, BADPLAN = 4, FPENV = 5, FAULT = 6, ZEROMASS = 7, REPRESENTATION = 8 };
 static const double DMIN = std::numeric_limits<double>::min();
+// Exactly the positive, normal, finite binary64 predicate. The kernel already
+// requires IEEE binary64; inspect its representation once instead of issuing
+// separate floating comparisons and exponent tests after every product.
+static_assert(sizeof(double) == sizeof(uint64_t) && std::numeric_limits<double>::is_iec559
+              && std::numeric_limits<double>::digits == 53, "IEEE binary64 required");
+static inline bool positive_normal(double value) {
+    uint64_t bits; std::memcpy(&bits, &value, sizeof bits);
+    // Positive normals occupy the contiguous bit interval [2^52, 2047*2^52).
+    // Unsigned subtraction also rejects zeros/subnormals and all sign-bit cases.
+    return bits - (uint64_t(1) << 52) < (uint64_t(2046) << 52);
+}
 static const int64_t VOL_LIMIT = int64_t(1) << 62;
 static const int64_t PLAN_FORMAT = 2;
 static const int64_t META_LIMIT = int64_t(1) << 40;     // ABI precondition on source labels / exponents
@@ -125,7 +136,7 @@ struct Exec {
     inline bool mul(double a, double b, double& out) {
         if (a == 0.0 || b == 0.0) { out = 0.0; return true; }
         out = a * b; ++C.mults;
-        if (!(out >= DMIN) || !std::isfinite(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, a, b); return false; }
+        if (!positive_normal(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, a, b); return false; }
         return true;
     }
     // Exactly the value/range behavior of mul(1.0, f), including canonical
@@ -134,7 +145,7 @@ struct Exec {
     inline bool checked_seed(double f, double& out) {
         if (f == 0.0) { out = 0.0; return true; }
         out = f;
-        if (!(out >= DMIN) || !std::isfinite(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, 1.0, f); return false; }
+        if (!positive_normal(out)) { stop = RANGE; std::snprintf(reason, sizeof reason, "non-normal product (%g) of nonzero operands %g x %g", out, 1.0, f); return false; }
         return true;
     }
     inline bool add(double a, double b, double& out) {   // a, b >= 0 and each either exactly zero or normal: the sum is exact zero or normal unless it overflows
