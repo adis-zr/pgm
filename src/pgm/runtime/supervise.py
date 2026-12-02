@@ -48,7 +48,12 @@ def group_members(pgid, exclude_pid=None):
 
 def append(path, rec):
     with open(path, "a") as f:
-        f.write(json.dumps(rec, default=str) + "\n"); f.flush(); os.fsync(f.fileno())
+        f.write(json.dumps(rec, default=str) + "\n"); f.flush()
+        # Ownership depends on the journal bytes and file length, both covered
+        # by data-integrity synchronization. Inode timestamps are not part of
+        # the protocol. Preserve synchronous durability before launch/return;
+        # platforms without fdatasync retain the full fsync operation.
+        getattr(os, 'fdatasync', os.fsync)(f.fileno())
 
 
 def describe_members(pids, leader_pid=None):
@@ -145,6 +150,8 @@ def main():
         if launching:
             return
         stop("SUPERVISOR_SIGNAL_%d" % signum); raise KeyboardInterrupt()
+    launch_setup_started = time.perf_counter()
+    launch_setup_s = None
     launching = True
     signal.signal(signal.SIGTERM, on_term); signal.signal(signal.SIGINT, on_term)
     append(a.ledger, {"kind": "START", "jid": jid, "scope": a.scope, "job": a.job, "cmd": cmd, "cwd": a.cwd or os.getcwd(), "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "supervisor_pid": os.getpid(), "timeout_s": a.timeout, "deadline_monotonic": a.deadline_monotonic, "mem_cap_gib": a.mem_gib, "max_permitted_charge_s": maxcharge, "parent_jid": parent_jid, "owner_dir": own_dir, "supervisor": "gbidi.supervise v3 (owned-tree completion)", **completion_identity})
@@ -157,6 +164,7 @@ def main():
             raise TimeoutError(error)
         try:
             try:
+                launch_setup_s = time.perf_counter() - launch_setup_started
                 proc = subprocess.Popen(cmd, cwd=a.cwd, stdout=so or sys.stdout, stderr=se or sys.stderr, env=env, start_new_session=True)
             except (OSError, ValueError) as ex:
                 outcome = "LAUNCH_FAILED"; error = "%s: %s" % (type(ex).__name__, ex); raise
@@ -257,6 +265,8 @@ def main():
                            "wall_s": wall, "returncode": rc, "outcome": outcome, "outcome_before_cleanup": outcome_before_cleanup, "cleanup_unresolved": cleanup_unresolved, "descendants_after_leader_exit": survivors, "survivor_details": survivor_details, "survivor_detect_utc": survivor_detect_utc, "survivor_leader_returncode": survivor_leader_rc, "survivor_detect_wall_s": survivor_leader_exit_to_detect_s, "group_empty_at_receipt": group_empty, "nested_groups_registered": nested["registered"], "nested_groups_killed": nested["killed"], "nested_groups_live_at_receipt": nested["live_at_receipt"], "nested_receipts_written_by_parent": nested["receipts_written_by_parent"], "nested_live": nested_live, "owner_dir": own_dir, "launch_error": (error if outcome_before_cleanup == "LAUNCH_FAILED" else None), "error": error, "pending_signal": pending_signal,
                            "peak_tree_rss_bytes": peak, "rss_samples": samples, "sampling_interval_s": a.interval, "mem_cap_gib": a.mem_gib, "mem_overshoot_bytes": overshoot, "timeout_s": a.timeout, "deadline_monotonic": a.deadline_monotonic, "pid": (proc.pid if proc is not None else None), "pgid": pgid,
                            "leader_create_time": leader_create_time, "signals_sent": signals_sent,
+                           "launch_setup_s": launch_setup_s,
+                           "journal_sync": "fdatasync" if hasattr(os, 'fdatasync') else "fsync",
                            "natural_completion": natural_completion, "owned_work_closed_monotonic": owned_work_closed,
                            **completion_identity,
                            "enforcement": "sampled process-tree RSS (best effort, not an allocator cap); SIGKILL of RECORDED groups only (membership re-checked at signal time) on threshold, the earlier of relative timeout + grace and an explicit absolute work-stop deadline, supervisor signal, survivors after the leader's exit or registered nested groups still alive; cancellation deferred across the launch boundary; completion = every owned group empty; wall measured after cleanup"})

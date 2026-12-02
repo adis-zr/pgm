@@ -200,3 +200,23 @@ def dense_traffic(program):
             work += g.volume + 11 * prod(cards[v] for v in g.scope)
             scopes.append(g.scope); groups += 1
     return work, groups
+
+
+@dataclass(frozen=True)
+class ReverseLifetime:
+    release_forward: bool
+    peak_bytes: int
+    retained_forward_bytes: int
+
+
+def plan_reverse_lifetime(releasing_peak, forward_bytes, byte_cap, *, fallback_possible):
+    """Keep reusable forward messages through an optional reverse transaction.
+
+    Charging the entire forward inventory on top of the releasing simulation
+    is conservative: some messages already occur in that simulation's peak.
+    If it does not fit, retain the original releasing schedule.
+    """
+    if any(type(x) is not int or x < 0 for x in (releasing_peak, forward_bytes, byte_cap)):
+        raise ValueError('invalid reverse lifetime byte count')
+    keep = fallback_possible and releasing_peak + forward_bytes <= byte_cap
+    return ReverseLifetime(not keep, releasing_peak + (forward_bytes if keep else 0), forward_bytes if keep else 0)

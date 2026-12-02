@@ -93,7 +93,7 @@ def freeze(a):
         libdai_qualification=qualification, budget_s=20, epsilon='1/200', delta='1/1000000',
         memory_mib=3072, exposure='previously exposed regression inputs; no unseen-model or speed claim',
         protocol=dict(output_validation=prior['protocol']['output_validation'],
-                      policy_versions={arm:'structural-portfolio-9' for arm in PGM}),
+                      policy_versions={'BASELINE':'structural-portfolio-9', 'CANDIDATE':'structural-portfolio-10'}),
         supervisor=str(a.candidate/'benchmarks/external/strict_supervisor.py'),
         harness_sha256=sha(__file__),
         request_cap_sum_s=sum(tasks[j['task']].get('outer_seconds',20) for j in jobs))
@@ -118,7 +118,7 @@ def validate(config, task, job, folder, receipt):
                        all_queries_returned=False, contract_faults=[])
         elif arm in PGM:
             contract = dict(reader.checks.CONTRACTS['PGM_EXPERIMENTAL'], policy='automatic',
-                policy_version='structural-portfolio-9', epsilon=task.get('epsilon','1/200'),
+                policy_version=config['protocol']['policy_versions'][arm], epsilon=task.get('epsilon','1/200'),
                 delta=task.get('delta','1/1000000'), mode=task.get('mode','auto'))
             view = dict(config, budget_s=outer, pgm_allowance_s=outer-.5)
             row.update(reader.prior.check_public_output(view, folder/'result.json', task, contract, receipt))

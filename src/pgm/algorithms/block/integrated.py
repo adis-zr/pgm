@@ -1231,7 +1231,7 @@ def _backward_derivatives_demanded(mbp, cards, deadline, release, tile_budget,
 
 
 def _macro_backward_for_queries(mbp, blocks, blocks_int, separator, targets, cards,
-                                deadline, byte_cap, binding, query_problem, reduction_owner):
+                                deadline, byte_cap, binding, query_problem, reduction_owner, *, release=True):
     """One admitted optional phase: output-block selection plus tape closure."""
     started = tnow()
     from pgm.algorithms.block import macro_adjoint as MA
@@ -1297,11 +1297,11 @@ def _macro_backward_for_queries(mbp, blocks, blocks_int, separator, targets, car
         selected = separator_blocks = owner_binding = None
         record['recognition_s'] = tnow() - started
         if tnow() >= deadline: raise Deadline('macro_adjoint_selection')
-        D = backward_derivatives(mbp, cards, deadline, release=True, plan_record=record)
+        D = backward_derivatives(mbp, cards, deadline, release=release, plan_record=record)
         return D, None, record
     selection_s = tnow() - started
     record['selection_metadata_bytes'] = selection_bytes
-    D = backward_derivatives(mbp, cards, deadline, release=True, target_inputs=selected,
+    D = backward_derivatives(mbp, cards, deadline, release=release, target_inputs=selected,
         plan_byte_cap=byte_cap - optional_bytes, plan_record=record,
         source_binding=owner_binding, reduction_owner=reduction_owner,
         construction_deadline=cutoff)
@@ -1849,7 +1849,13 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         if construct_only: out['outcome'] = 'CONSTRUCT_ONLY'; return BR.finish(out, t_start, queries, {}, failed)
         blockfac, iorder = _recovery_inventory(live, fns, conv, trace_var, step_of, wanted)
         fwd_actual = sum(R.M.nbytes for _, _, R in mbp.fwd if R.M is not None); exact_peak = base_bytes + plan['reverse_live_bytes'] + TILE_BUDGET + sum(b.M.nbytes for b in blocks) + (64 << 20)   # simulated reverse live payload (persistent + transient) + one tiled step's scratch + block derivatives + headroom
-        out['mechanism']['memory_policy'].update(exact_route_peak_estimate=exact_peak, exact_route_fits=(exact_peak <= USABLE))
+        from pgm.planning.elimination import plan_reverse_lifetime
+        reverse_lifetime = plan_reverse_lifetime(exact_peak, fwd_actual, USABLE,
+                                                 fallback_possible=route == 'auto' and delta > 0)
+        exact_peak = reverse_lifetime.peak_bytes
+        out['mechanism']['memory_policy'].update(exact_route_peak_estimate=exact_peak, exact_route_fits=(exact_peak <= USABLE),
+            reverse_release_forward=reverse_lifetime.release_forward,
+            reverse_retained_forward_bytes=reverse_lifetime.retained_forward_bytes)
         # ---- EXACT ROUTE first (unsplit): needs the forward messages, not the sampler tables or PAC query tables; only when its estimated peak fits the policy
         if mbp.splits == 0 and route in ('auto', 'exact') and exact_peak > USABLE:
             out['mechanism']['exact_route'] = dict(status='MEMORY_POLICY_SKIPPED: estimated peak %d MiB > usable %d MiB' % (exact_peak >> 20, USABLE >> 20))
@@ -1865,13 +1871,13 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 # Only the shared query contract checked at solve entry admits
                 # optional source-bound macro planning and its metadata charge.
                 if target_variables is None or query_problem is None:
-                    D = backward_derivatives(mbp, cards, deadline, release=True)
+                    D = backward_derivatives(mbp, cards, deadline, release=reverse_lifetime.release_forward)
                     Dblk = [D[id(fi)] for fi in mbp.inputs]
                 else:
                     D, separator_blocks, macro_record = _macro_backward_for_queries(
                         mbp, blocks, live, S, target_variables, cards, deadline,
                         min(1 << 20, max(0, USABLE - exact_peak)), binding,
-                        query_problem, closure)
+                        query_problem, closure, release=reverse_lifetime.release_forward)
                     Dblk = [D.get(id(fi)) for fi in mbp.inputs]
                     charge = _computation_record_bytes(macro_record)
                     if charge <= max(0, USABLE - exact_peak):
@@ -1968,6 +1974,11 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             except RangeRefused as e: out['mechanism']['exact_route'] = dict(status='REFUSED: ' + str(e)); ph['exact_route'] = tnow() - t0
             if route == 'exact': return finish_('EXACT_ROUTE_UNAVAILABLE' if exact_note is None else 'EXACT_ROUTE_' + exact_note)
             out['mechanism']['exact_route_fallback'] = 'PAC route after the exact route did not publish (%s)' % (exact_note or 'refused')
+            # Optional reverse temporaries have no consumer in the PAC stage.
+            # Its original forward messages are reusable when the shared
+            # lifetime plan reserved them; no numerical work is repeated.
+            D = Dblk = Ns = Nft = separator_blocks = None
+            out['mechanism']['mb_forward_reused_for_pac'] = not any(R.M is None for _, _, R in mbp.fwd)
             if any(R.M is None for _, _, R in mbp.fwd):                   # the exact route released the forward tables: rebuild the (deterministic) construction for the PAC route
                 t0 = tnow()
                 try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])

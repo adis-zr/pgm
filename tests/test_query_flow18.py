@@ -23,6 +23,44 @@ def factors():
     return cards, fs
 
 
+def test_optional_reverse_refusal_preserves_the_admitted_forward_inventory(monkeypatch):
+    cards, fs = factors()
+    q = I.MBFloat(fs, cards, 100, inf)
+    retained = sum(r.M.nbytes for _, _, r in q.fwd)
+    ownership = E.plan_reverse_lifetime(1000, retained, 1000+retained, fallback_possible=True)
+    assert not ownership.release_forward and ownership.peak_bytes == 1000+retained
+    assert E.plan_reverse_lifetime(1000,retained,999+retained,fallback_possible=True).release_forward
+    assert E.plan_reverse_lifetime(1000,retained,1000+retained,fallback_possible=False).release_forward
+    before = [r.M.tobytes() for _, _, r in q.fwd]
+    original = I.tiled_member_derivatives; calls = []
+    def refuse_second(*args, **kw):
+        calls.append(1)
+        if len(calls) == 2: raise I.RangeRefused('injected reverse-only range limit')
+        return original(*args, **kw)
+    monkeypatch.setattr(I,'tiled_member_derivatives',refuse_second)
+    with pytest.raises(I.RangeRefused):
+        I.backward_derivatives(q,cards,inf,release=ownership.release_forward)
+    assert len(calls) == 2
+    assert [r.M.tobytes() for _, _, r in q.fwd] == before
+    # The next stage prepares its proposal from these same messages.
+    q.prepare_sampler()
+    assert q.prep
+
+
+def test_ownership_journal_syncs_bytes_before_returning(tmp_path, monkeypatch):
+    import json
+    import os
+    from pgm.runtime import supervise
+    path = tmp_path/'ledger.jsonl'; synced=[]
+    def sync(fd):
+        synced.append(os.fstat(fd).st_size)
+        assert json.loads(path.read_text()) == {'kind':'START'}
+    monkeypatch.setattr(supervise.os,'fdatasync',sync,raising=False)
+    monkeypatch.setattr(supervise.os,'fsync',lambda fd: pytest.fail('unnecessary metadata sync'))
+    supervise.append(path,{'kind':'START'})
+    assert synced == [len(path.read_bytes())]
+
+
 def test_mini_bucket_executor_consumes_occurrences_and_preserves_scalar_mass(monkeypatch):
     cards, fs = factors()
     plan = E.compile_mini_bucket([f.scope for f in fs], cards, 100)
