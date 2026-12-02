@@ -46,7 +46,7 @@ def _pr(x): return (x[0], str(x[1])) if x is not None else None
 
 
 class ResidualStream(JS.JointStream):
-    OWNED_ATTRS = ('fine_bytes', 'joint_bytes', 'bank_bytes')
+    OWNED_ATTRS = JS.JointStream.OWNED_ATTRS + ('bank_bytes',)
     def __init__(self, sid, M_fine, M_par, par_stages, seed, eps, delta_s, opts, label=None, scale_to_original=None, mode='residual_joint', profile=None):
         assert mode in RESIDUAL_MODES, mode
         super().__init__(sid, M_fine, M_par, par_stages, seed, eps, delta_s, opts, label=label or 'residual(%s)' % mode, scale_to_original=scale_to_original, mode='seed', profile=dict(PROFILE_RESIDUAL_STREAM, **(profile or {})))

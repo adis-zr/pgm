@@ -147,9 +147,12 @@ def test_disconnected_zero_component_remains_a_global_obligation():
     assert b.live == 0
 
 
-def test_planner_order_and_schedule_are_consumed_by_direct_stream():
+@pytest.mark.parametrize('kind', ['joint', 'global', 'residual'])
+def test_planner_order_and_schedule_are_consumed_by_direct_stream(kind):
     from types import SimpleNamespace
     from pgm.algorithms.quotient.joint_stream import JointStream
+    from pgm.algorithms.quotient.global_stream import GlobalStream
+    from pgm.algorithms.quotient.residual_stream import ResidualStream
     from pgm.algorithms.quotient.unified_pac_planner import UPlanner, PAC_OPTS
     m = model(duplicate=True, reversed_axes=True)
     b = CE.Budget(16 << 20)
@@ -157,16 +160,19 @@ def test_planner_order_and_schedule_are_consumed_by_direct_stream():
         scopes=[sc for sc, _ in m.factors], order=[1, 0, 2], vol={'max_product': 12}, name='identity')
     received = []
 
+    mode = {'joint': 'seed', 'global': 'global', 'residual': 'residual_joint'}[kind]
     def new_stream(kind, **kw):
         received.append(kw['seed_plan'].fingerprint)
-        return JointStream(2, m, m, [], 1, F(1, 200), F(1, 1000000),
+        constructor = {'joint': JointStream, 'global': GlobalStream, 'residual': ResidualStream}[kind]
+        return constructor(2, m, m, [], 1, F(1, 200), F(1, 1000000),
             dict(PAC_OPTS, budget_obj=b, seed_plan=kw['seed_plan'],
-                 seed_order_max_volume=kw['seed_order_max_volume']), mode='seed')
+                 seed_order_max_volume=kw['seed_order_max_volume']), mode=mode)
 
     planner = SimpleNamespace(M=m, budget=b, adm=time.monotonic() + 30,
-        joint_parent=lambda: parent, direct_kind=lambda: 'joint', direct_mode=lambda: 'seed',
+        joint_parent=lambda: parent, direct_kind=lambda: kind, direct_mode=lambda: mode,
         headroom=lambda: 16 << 20, new_stream=new_stream)
     stream = UPlanner.make_joint(planner)
+    assert b.live == sum(getattr(stream, attr, 0) for attr in stream.OWNED_ATTRS)
     with patch.object(CE, 'elimination_order', side_effect=AssertionError('executor reordered')):
         with patch.object(JP.JointCompile, '_groups', side_effect=AssertionError('executor regrouped')):
             stream._j_order(time.monotonic() + 30)

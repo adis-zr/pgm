@@ -172,6 +172,7 @@ def _fake_switchboard_run(cleanup_sequence):
             Path(cmd[cmd.index("--ledger") + 1]).write_text(json.dumps(dict(kind="RECEIPT", outcome="COMPLETED", cleanup_unresolved=False, group_empty_at_receipt=True, nested_groups_live_at_receipt=0)) + "\n")
             Path(cmd[cmd.index("--output") + 1]).write_text(json.dumps(dict(outcome="COMPLETE", binding=binding,
                 query_problem={"fingerprint": cmd[cmd.index("--expected-problem") + 1]},
+                execution_plan_fingerprint=json.loads(cmd[cmd.index('--execution-plan') + 1])['fingerprint'],
                 positive_mass_witness=True, answers=[dict(variable=0, var=0, state=a, lo="1/2", hi="1/2", point="1/2", guarantee="EXACT") for a in range(2)], published=2, guarantee="EXACT", wall_s=.01)))
         def poll(self): return self.returncode
     calls = []

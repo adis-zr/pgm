@@ -180,7 +180,10 @@ def _real_controller_pipeline(tmp_path, monkeypatch, *, fraction, setup=.02, pro
         return real_attempt(choice, req, deadline, directory, number)
 
     def encode_setup(value, *args, **kwargs):
-        if isinstance(value, dict) and 'native_exact' in value: clock[0] += setup
+        # Configuration now belongs to the already frozen plan. Source-binding
+        # serialization remains launch preparation inside the selected envelope.
+        if isinstance(value, dict) and set(value) == {'model_sha256', 'evidence_sha256'}:
+            clock[0] += setup
         return encode(value, *args, **kwargs)
 
     def numerical(model, *, deadline, publication_deadline, **kwargs):
