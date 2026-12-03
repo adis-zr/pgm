@@ -24,7 +24,13 @@ one proposal need not attain every coordinate's optimum simultaneously.
 The implementation estimates the absolute deviation with the current weighted
 pilot and current mean estimate. It prices a fresh future certificate under
 that estimated ideal variance, ideal normalizer-to-cap ratio one, zero numerical
-error, and the current measured draw/check cost. If construction plus preparation
+error, and the current measured draw/check cost. Both alternatives share the
+current certificate's measured work factor: the ratio of its width-based target
+to the moment-formula target, floored at one. Otherwise the comparison can invent
+a gain for an unchanged sampling law by comparing two different cost formulas.
+The first repair replay exposed precisely that defect; its raw results remain
+retained. This calibration is still a fallible forecast, not a theorem about
+future certificate widths. If construction plus preparation
 plus this optimistic sampling forecast does not beat continuing, the shared
 planner vetoes the experiment. An unsplit next table is exempt because it may
 finish through exact recovery without sampling. Unknown pilot quantities do

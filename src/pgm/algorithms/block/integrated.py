@@ -2462,7 +2462,8 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                 if pilot_mass>0 and live_moments.any() else float('nan'))
                             ideal_forecast=ideal_sampling_forecast(absolute_deviation=absolute_deviation,
                                 epsilon=float(eps),alpha=alpha,batch=batch_used,
-                                batch_seconds=batch_cost_max,check_seconds=check_cost_max)
+                                batch_seconds=batch_cost_max,check_seconds=check_cost_max,
+                                certificate_work_factor=forecast.get('certificate_work_factor',1.))
                             chooser.log['planning_s']+=max(0.,tnow()-forecast_started)
                             next_instruction=chooser.consider(draws=draws,batch=batch_used,
                                 batch_seconds=batch_cost_max,check_seconds=check_cost_max,

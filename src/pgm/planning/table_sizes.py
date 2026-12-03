@@ -55,7 +55,8 @@ def remaining_sampling(*, draws, variance, mean_weight, epsilon, numerical_error
     if scale<=0:return dict(status='unknown',remaining_s=None,reason='forecast scale underflow')
     # Sequential division and multiplication saturate to infinity instead of
     # underflowing a squared denominator or raising on a large squared ratio.
-    target=logterm*(2*(variance/scale)/scale+3/scale)
+    moment_target=logterm*(2*(variance/scale)/scale+3/scale)
+    target=moment_target
     if width is not None and math.isfinite(width) and width>2*epsilon:
         ratio=width/(2*epsilon)
         target=max(target,draws*ratio*ratio)
@@ -65,13 +66,14 @@ def remaining_sampling(*, draws, variance, mean_weight, epsilon, numerical_error
     if not math.isfinite(remaining):return dict(status='unknown',remaining_s=None,reason='forecast time overflow')
     return dict(status='forecast', remaining_s=remaining,
                 target_draws=math.ceil(target), remaining_batches=batches,
+                certificate_work_factor=max(1.,target/max(1.,moment_target)),
                 mean_weight=mean_weight,residual_variance=variance,
                 includes='measured whole batches and checks; variance and bounded-range terms',
                 certificate_input=False)
 
 
 def ideal_sampling_forecast(*, absolute_deviation, epsilon, alpha, batch,
-                            batch_seconds, check_seconds):
+                            batch_seconds, check_seconds, certificate_work_factor=1.):
     """Optimistic fresh-stage forecast from the current weighted pilot.
 
     For a fixed response, every importance proposal has normalized residual
@@ -81,10 +83,11 @@ def ideal_sampling_forecast(*, absolute_deviation, epsilon, alpha, batch,
     error and current measured draw/check cost; no old draws count in the target.
     """
     if (not math.isfinite(absolute_deviation) or not 0<=absolute_deviation<=1
-            or not epsilon>0 or not 0<alpha<1):
+            or not epsilon>0 or not 0<alpha<1
+            or not math.isfinite(certificate_work_factor) or certificate_work_factor<1):
         return dict(status='unknown', fresh_s=None)
     scale=absolute_deviation/epsilon
-    target=math.log(2/alpha)*(2*scale*scale+3/epsilon)
+    target=certificate_work_factor*math.log(2/alpha)*(2*scale*scale+3/epsilon)
     if not math.isfinite(target):return dict(status='unknown',fresh_s=None)
     batches=max(1,math.ceil(target/batch))
     seconds=batches*(batch_seconds+check_seconds)
@@ -92,6 +95,7 @@ def ideal_sampling_forecast(*, absolute_deviation, epsilon, alpha, batch,
     return dict(status='pilot forecast',fresh_s=seconds,target_draws=math.ceil(target),
         absolute_deviation=absolute_deviation,ideal_normalizer_ratio=1,
         variance_floor_estimate=absolute_deviation*absolute_deviation,
+        certificate_work_factor=certificate_work_factor,
         draw_cost='current measured batch and check cost',certificate_input=False,
         limitation='estimated population moment and runtime; not a certified lower bound')
 

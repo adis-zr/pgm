@@ -2,7 +2,7 @@ from fractions import Fraction as F
 import math
 
 from pgm.algorithms.block import integrated as I
-from pgm.planning.table_sizes import TableChooser, ideal_sampling_forecast
+from pgm.planning.table_sizes import TableChooser, ideal_sampling_forecast, remaining_sampling
 
 
 def test_population_variance_floor_and_attainment_are_independent_of_planner():
@@ -48,3 +48,15 @@ def test_ideal_forecast_is_fresh_and_unknown_pilot_cannot_veto():
     c=make_chooser();c.first();c.ready(.01,.01,1024)
     assert c.consider(draws=1024,batch=1024,batch_seconds=.01,check_seconds=.001,
         forecast={'remaining_s':1.},ideal_forecast={'fresh_s':None}) is not None
+
+
+def test_same_sampling_law_has_no_fictitious_gain_from_changing_forecast_formula():
+    current=remaining_sampling(draws=1024,variance=.25,mean_weight=1.,epsilon=.005,
+        numerical_error=0.,alpha=1e-9,batch=1024,batch_seconds=.003,check_seconds=.001,width=.4)
+    assert current['certificate_work_factor']>1
+    ideal=ideal_sampling_forecast(absolute_deviation=.5,epsilon=.005,alpha=1e-9,
+        batch=1024,batch_seconds=.003,check_seconds=.001,
+        certificate_work_factor=current['certificate_work_factor'])
+    # A fresh copy of an already optimal law cannot claim a gain just because
+    # its cost formula omitted the current certificate's observed work factor.
+    assert ideal['fresh_s']>=current['remaining_s']
