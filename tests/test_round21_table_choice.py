@@ -143,3 +143,11 @@ def test_exact_subset_completion_is_counted():
     log=result['mechanism']['table_adaptation']
     assert log['counts']['cost_decided']==1
     assert log['decisions'][-1]['action']=='sufficient_certificate'
+
+
+@pytest.mark.parametrize('mean,epsilon',[(1e-200,.01),(1.,1e-200),(1e-200,1e-200)])
+def test_forecast_underflow_is_unknown_not_worker_failure(mean,epsilon):
+    result=remaining_sampling(draws=1024,variance=1e-14,mean_weight=mean,
+        epsilon=epsilon,numerical_error=0.,alpha=1e-6,batch=1024,
+        batch_seconds=.01,check_seconds=.001,width=1.)
+    assert result['status']=='unknown' and result['remaining_s'] is None

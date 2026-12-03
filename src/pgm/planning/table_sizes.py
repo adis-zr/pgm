@@ -50,12 +50,19 @@ def remaining_sampling(*, draws, variance, mean_weight, epsilon, numerical_error
             or not 0<alpha<1 or not math.isfinite(variance) or variance<0):
         return dict(status='unknown', remaining_s=None, reason='uninformative moments or numerical floor')
     logterm=math.log(2/alpha)
-    target=logterm*(2*variance/(mean_weight*mean_weight*gap*gap)+3/(mean_weight*gap))
+    scale=mean_weight*gap
+    if scale<=0:return dict(status='unknown',remaining_s=None,reason='forecast scale underflow')
+    # Sequential division and multiplication saturate to infinity instead of
+    # underflowing a squared denominator or raising on a large squared ratio.
+    target=logterm*(2*(variance/scale)/scale+3/scale)
     if width is not None and math.isfinite(width) and width>2*epsilon:
-        target=max(target,draws*(width/(2*epsilon))**2)
+        ratio=width/(2*epsilon)
+        target=max(target,draws*ratio*ratio)
     if not math.isfinite(target):return dict(status='unknown', remaining_s=None, reason='unbounded forecast')
     batches=max(1,math.ceil(max(0,target-draws)/batch))
-    return dict(status='forecast', remaining_s=batches*(batch_seconds+check_seconds),
+    remaining=batches*(batch_seconds+check_seconds)
+    if not math.isfinite(remaining):return dict(status='unknown',remaining_s=None,reason='forecast time overflow')
+    return dict(status='forecast', remaining_s=remaining,
                 target_draws=math.ceil(target), remaining_batches=batches,
                 mean_weight=mean_weight,residual_variance=variance,
                 includes='measured whole batches and checks; variance and bounded-range terms',
