@@ -30,9 +30,16 @@ def local_refusal():
                     phase="contract", source_phase="contract", remaining_outer_s=2.0)))
 
 
-def test_typed_local_limit_reaches_original_model_certificate_via_block_adapter(monkeypatch):
+def forecast_refusal():
+    return dict(outcome="CONSTRUCTION_FORECAST_REFUSED", published=0, answers=[],
+                positive_mass_witness=None, mechanism=dict(memory_policy=dict(
+                    cap_used=None, ladder_tried=[dict(fits_memory=True, fits_time=False, fits=False)])))
+
+
+@pytest.mark.parametrize('make_refusal', [local_refusal, forecast_refusal])
+def test_typed_local_limit_reaches_original_model_certificate_via_block_adapter(monkeypatch, make_refusal):
     bound, context = fixture(queries=((0, 1),))
-    primary = local_refusal()
+    primary = make_refusal()
     monkeypatch.setattr(block, "module", lambda: SimpleNamespace(solve=lambda *a, **k: primary))
     output = block.run(bound, context)
     checked = normalize_result(output, bound.inventory, bound.binding, context.epsilon)
@@ -40,8 +47,8 @@ def test_typed_local_limit_reaches_original_model_certificate_via_block_adapter(
     selected = [r for r in checked["answers"] if r["guarantee"] != "NOT_PUBLISHED"]
     assert {r["var"] for r in selected} == {0}
     assert all(F(r["lo"]) <= F(1, 2) <= F(r["hi"]) for r in selected)
-    assert output["mechanism"]["conditional_bounds"]["primary_outcome"] == "LOCAL_CONSTRUCTION_LIMIT"
-    assert primary == local_refusal()
+    assert output["mechanism"]["conditional_bounds"]["primary_outcome"] == primary['outcome']
+    assert primary == make_refusal()
 
 
 @pytest.mark.parametrize("changes,primary", [
@@ -50,6 +57,10 @@ def test_typed_local_limit_reaches_original_model_certificate_via_block_adapter(
     ({}, dict(outcome="DEADLINE", published=0, answers=[])),
     ({}, dict(outcome="LOCAL_CONSTRUCTION_LIMIT", published=0, answers=[])),
     ({}, dict(local_refusal(), published=1)),
+    ({"mode": "exact"}, forecast_refusal()),
+    ({"policy": "accepted"}, forecast_refusal()),
+    ({}, dict(outcome="CONSTRUCTION_FORECAST_REFUSED", published=0, answers=[])),
+    ({}, dict(forecast_refusal(), published=1)),
 ])
 def test_global_or_untyped_refusal_and_existing_answers_do_not_start_optional_work(monkeypatch, changes, primary):
     bound, context = fixture(**changes)
@@ -57,20 +68,22 @@ def test_global_or_untyped_refusal_and_existing_answers_do_not_start_optional_wo
     assert conditional.after_block_refusal(primary, bound, context, context.deadline - 1) is primary
 
 
-def test_stale_local_remaining_time_cannot_extend_actual_compute_deadline(monkeypatch):
+@pytest.mark.parametrize('make_refusal', [local_refusal, forecast_refusal])
+def test_stale_local_remaining_time_cannot_extend_actual_compute_deadline(monkeypatch, make_refusal):
     monkeypatch.setattr(time, "monotonic", lambda: 100.0)
     bound, context = fixture(deadline=110.0)
     monkeypatch.setattr(conditional_bounds, "solve", lambda *a, **k: pytest.fail("expired fallback started"))
-    output = conditional.after_block_refusal(local_refusal(), bound, context, 99.0)
+    output = conditional.after_block_refusal(make_refusal(), bound, context, 99.0)
     assert output["published"] == 0
     assert output["mechanism"]["conditional_bounds"]["status"] == "NOT_STARTED"
 
 
-def test_local_refusal_does_not_bypass_disconnected_zero_mass():
+@pytest.mark.parametrize('make_refusal', [local_refusal, forecast_refusal])
+def test_local_refusal_does_not_bypass_disconnected_zero_mass(make_refusal):
     bound, context = fixture(queries=((0, 0),))
     model = dict(bound.model, factors=bound.model["factors"] + [dict(scope=(), values=[F(0)])])
     bound = BoundModel(bound.path, model, bound.binding, bound.inventory, bound.all_inventory)
-    output = conditional.after_block_refusal(local_refusal(), bound, context, context.deadline - 1)
+    output = conditional.after_block_refusal(make_refusal(), bound, context, context.deadline - 1)
     assert output["published"] == 0 and not output["answers"]
     assert output.get("positive_mass_witness") is not True
 
@@ -80,3 +93,15 @@ def test_legacy_range_helper_does_not_change_its_scope(monkeypatch):
     primary = local_refusal()
     monkeypatch.setattr(conditional_bounds, "solve", lambda *a, **k: pytest.fail("legacy scope changed"))
     assert conditional.after_range_refusal(primary, bound, context, context.deadline - 1) is primary
+
+
+@pytest.mark.parametrize('mutation', ['memory', 'admitted', 'missing', 'malformed'])
+def test_forecast_fallback_requires_a_real_time_refusal(monkeypatch, mutation):
+    bound, context = fixture()
+    primary = forecast_refusal(); policy = primary['mechanism']['memory_policy']
+    if mutation == 'memory': policy['ladder_tried'][0]['fits_memory'] = False
+    elif mutation == 'admitted': policy['cap_used'] = 1024
+    elif mutation == 'missing': policy['ladder_tried'] = []
+    else: policy['ladder_tried'].append(None)
+    monkeypatch.setattr(conditional_bounds, "solve", lambda *a, **k: pytest.fail("fallback started"))
+    assert conditional.after_block_refusal(primary, bound, context, context.deadline-1) is primary

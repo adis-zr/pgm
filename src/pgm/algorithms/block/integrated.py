@@ -1835,7 +1835,17 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         # ---- MEMORY POLICY (one process-wide plan before any large array): usable ceiling 2.5 GiB of the 3 GiB contract
         USABLE = USABLE_BYTES; cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes, deadline, cdead)
         out['mechanism'].update(memory_policy=dict(usable_bytes=USABLE, base_bytes=base_bytes, cap_requested=mb_cap, cap_used=cap_used, ladder_tried=tried))
-        if plan is None: out['refusal'] = 'no mini-bucket cap in the ladder fits the memory policy (tried %s)' % [t['cap'] for t in tried]; return finish_('MEMORY_POLICY_REFUSED')
+        if plan is None:
+            # A time forecast is not a memory failure or a global deadline.
+            # Preserve that distinction so another independently checked
+            # computation can use the remaining request window.
+            if tnow() >= deadline:
+                raise Deadline('mb_plan')
+            time_refused = any(t.get('fits_memory') is True and t.get('fits_time') is False
+                               for t in tried)
+            out['refusal'] = ('no mini-bucket cap fits the construction-time forecast' if time_refused
+                              else 'no mini-bucket cap in the ladder fits the memory policy')
+            return finish_('CONSTRUCTION_FORECAST_REFUSED' if time_refused else 'MEMORY_POLICY_REFUSED')
         base_bytes += plan['metadata_bytes'] + plan['sampler_row_bytes']
         out['mechanism']['memory_policy'].update(planned_forward_bytes=plan['forward_bytes'], planned_log_bytes=plan['log_bytes'], planned_peak_step_bytes=plan['peak_step_bytes'], planned_splits=plan['splits'])
         # ---- mini-bucket construction (forward only; no sampler tables, no PAC query tables yet)

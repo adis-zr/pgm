@@ -39,8 +39,9 @@ def run(bound, context: AdapterContext) -> dict:
                             requested_queries=problem.queries, query_problem=problem)
 
     if (context.policy == "automatic" and context.mode != "exact"
-            and result.get("outcome") in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT"}
             and result.get("published", 0) == 0):
+        # The shared fallback boundary owns typed applicability. Duplicating
+        # its outcome list here can silently suppress a newly priced refusal.
         from .conditional import after_block_refusal
         return after_block_refusal(result, bound, context, compute_deadline)
     return result

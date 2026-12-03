@@ -155,6 +155,27 @@ def test_enumeration_recovery_deadline_is_outside_typed_local_boundary(monkeypat
     _assert_no_publication(result)
 
 
+@pytest.mark.parametrize('kind', ['time', 'memory', 'hard_deadline'])
+def test_mini_bucket_forecast_refusal_preserves_its_resource_kind(monkeypatch, kind):
+    clock = {'now': 0.}
+    monkeypatch.setattr(I, 'tnow', lambda: clock['now'])
+    monkeypatch.setattr(I.BR, 'tnow', lambda: clock['now'])
+    calls = []
+    def refuse(*args, **kwargs):
+        calls.append(True)
+        if kind == 'hard_deadline': clock['now'] = 10.
+        return None, None, [dict(cap=64, fits=False,
+            fits_memory=kind != 'memory', fits_time=kind == 'memory')]
+    monkeypatch.setattr(I, 'memory_plan', refuse)
+    monkeypatch.setattr(I, 'MBFloat', lambda *a, **k: pytest.fail('refused plan was executed'))
+    result = _solve(_two_blocks_model())
+    assert calls == [True]
+    expected = {'time':'CONSTRUCTION_FORECAST_REFUSED', 'memory':'MEMORY_POLICY_REFUSED',
+                'hard_deadline':'DEADLINE'}
+    assert result['outcome'] == expected[kind]
+    _assert_no_publication(result)
+
+
 def test_sequential_exact_tapes_release_their_reservation(monkeypatch):
     monkeypatch.setattr(I, 'tnow', lambda: 0.)
     monkeypatch.setattr(I.BR, 'tnow', lambda: 0.)

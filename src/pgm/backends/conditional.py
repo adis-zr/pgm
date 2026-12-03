@@ -26,7 +26,8 @@ def _compact(lo, hi):
 
 def after_block_refusal(primary, bound, context, compute_deadline):
     if (context.policy != "automatic" or context.mode == "exact"
-            or primary.get("outcome") not in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT"}
+            or primary.get("outcome") not in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT",
+                                             "CONSTRUCTION_FORECAST_REFUSED"}
             or primary.get("published", 0) != 0):
         return primary
     if primary.get("outcome") == "LOCAL_CONSTRUCTION_LIMIT":
@@ -35,6 +36,14 @@ def after_block_refusal(primary, bound, context, compute_deadline):
                 or local.get("source_phase") not in {"contract", "recover"}
                 or not isinstance(local.get("remaining_outer_s"), (int, float))
                 or not local["remaining_outer_s"] > 0):
+            return primary
+    if primary.get("outcome") == "CONSTRUCTION_FORECAST_REFUSED":
+        policy = (primary.get("mechanism") or {}).get("memory_policy") or {}
+        tried = policy.get("ladder_tried")
+        if (not isinstance(tried, list) or policy.get("cap_used") is not None
+                or not any(isinstance(t, dict) and t.get("fits_memory") is True
+                           and t.get("fits_time") is False and t.get("fits") is False for t in tried)
+                or any(not isinstance(t, dict) or t.get("fits") is not False for t in tried)):
             return primary
     problem = context.bound_problem(bound)
     from ..algorithms.structural import conditional_bounds
