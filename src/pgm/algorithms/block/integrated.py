@@ -2447,6 +2447,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         if len(pub)==Kq:
                             chooser.complete(draws)
                         elif decision_due:
+                            forecast_started=tnow()
                             from pgm.planning.table_sizes import remaining_sampling, ideal_sampling_forecast
                             variances,means=cert.variance(); active=variances[np.isfinite(variances)]
                             finite=last_width[np.isfinite(last_width)]
@@ -2462,6 +2463,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                             ideal_forecast=ideal_sampling_forecast(absolute_deviation=absolute_deviation,
                                 epsilon=float(eps),alpha=alpha,batch=batch_used,
                                 batch_seconds=batch_cost_max,check_seconds=check_cost_max)
+                            chooser.log['planning_s']+=max(0.,tnow()-forecast_started)
                             next_instruction=chooser.consider(draws=draws,batch=batch_used,
                                 batch_seconds=batch_cost_max,check_seconds=check_cost_max,
                                 forecast=forecast,ideal_forecast=ideal_forecast)
