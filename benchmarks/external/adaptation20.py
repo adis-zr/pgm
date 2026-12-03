@@ -183,7 +183,7 @@ def run(a):
         command = reader.command(config, task, 'MAIN_AUTOMATIC' if arm in PGM else arm,
                                  job['replicate'], folder, seed=job['seed'])
         receipts = folder/'RECEIPTS.jsonl'
-        sup = [sys.executable, config['supervisor'], '--ledger', str(receipts), '--scope','flow19-cell',
+        sup = [sys.executable, config['supervisor'], '--ledger', str(receipts), '--scope','flow20-cell',
                '--job',job['id'],'--timeout',str(task.get('outer_seconds',20)), '--mem-gib','3',
                '--interval','.01','--cwd',root['path'],'--stdout',str(folder/'stdout.log'),
                '--stderr',str(folder/'stderr.log'),'--',*command]

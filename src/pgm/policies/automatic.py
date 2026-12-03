@@ -124,9 +124,10 @@ def record():
                   exact_contraction_admission="preliminary native and projected-stream prices use the same compute-share allocation as dispatch; frozen compute deadline readmitted at native launch and execution; unchanged work rate excludes startup and return costs",
                   native_order_refinement="bounded weighted-min-fill competition inside shared planning before admission; execution consumes the selected order unchanged; incumbent retained on optional refusal",
                   source_dag_fallback="original source only, after NO_ADMITTED_NATIVE_PLAN and only where prior dispatch already selected structural first; no fallback after native execution begins; positive normalization delta is deterministic approximation",
-                  support_scout=dict(max_seconds=SUPPORT_SCOUT_SECONDS,
+                  support_scout=dict(optional_max_seconds=SUPPORT_SCOUT_SECONDS,
                                      remaining_fraction=SUPPORT_SCOUT_FRACTION,
                                      eligibility="evidence-compatible positive support omits a free state or is a bijective pair",
+                                     required_construction="without an admitted incumbent, use the allocated compute deadline",
                                      scope="scheduling heuristic; reduced execution requires independent plan admission"),
                   compression_precedence="after the incumbent block attempt, using the remaining request allowance")
     return result

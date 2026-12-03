@@ -405,8 +405,8 @@ def _run(model, targets, b, state, twice_epsilon, max_passes):
     for pass_index in range(max_passes):
         b.allocate(256 + len(state["active"]) * 72)
         previous = dict(state["active"])
-        # Helpers closer than the remaining radius are sufficient; updating all
-        # constructed helpers is conservative and bounded by the same admission.
+        # Only helpers within the remaining dependency radius can influence
+        # the requested final boxes. The shared plan supplies those updates.
         changed = False
         b.allocate(64 + len(program.initial) * 80)
         for v in program.sweeps[pass_index]:
