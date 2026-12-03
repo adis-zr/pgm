@@ -21,10 +21,11 @@ def test_reuse_plan_is_bound_and_retained_during_new_construction():
     c=TableChooser(scopes=scopes,cards=cards,maximum=4096,ladder=(1024,),delta=F(1,1000),
         problem='query',base_bytes=0,usable_bytes=1<<30,recovery_bytes=1<<20,batch_bytes=0,
         compile_program=lambda sc,ca,cap,dl:I.mb_plan(sc,ca,cap),clock=lambda:0.,deadline=100.)
-    c.first();c.retain_recovery(plan);c.ready(.01,.01,1024)
+    c.first();c.retain_recovery(plan);c.ready(.01,.8,1024,reusable_preparation_s=.79)
     nxt=c.consider(draws=1024,batch=1024,batch_seconds=.01,check_seconds=.001,forecast={'remaining_s':10.})
     assert nxt is not None
     assert nxt.record['retained_recovery_bytes']==plan.retained_bytes
+    assert nxt.record['observations']['next_preparation_forecast_s']<.1
     with pytest.raises(ValueError):nxt.verify('query')
     nxt.verify('query',plan.retained_bytes)
     expected=plan.retained_bytes+nxt.memory['metadata_bytes']+nxt.memory['forward_bytes']+nxt.memory['peak_step_bytes']

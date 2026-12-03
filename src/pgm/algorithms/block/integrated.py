@@ -2377,7 +2377,8 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     schedule.observe_check(cost)
                     return width
                 if chooser is not None:
-                    chooser.ready(ph['mb_construct'], max(0.,tnow()-stage_start-ph['mb_construct']),batch_used)
+                    chooser.ready(ph['mb_construct'], max(0.,tnow()-stage_start-ph['mb_construct']),batch_used,
+                        reusable_preparation_s=ph.get('query_tables',0.) if recovery_packet is not None else 0.)
                     stage_record['fresh_certificate_start_draws']=cert.t
                     stage_record['rng_state_at_start']=hashlib.sha256(repr(rng.bit_generator.state).encode()).hexdigest()
                 while tnow() < deadline and len(pub) < Kq:

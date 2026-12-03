@@ -138,8 +138,10 @@ class TableChooser:
         self.retained_recovery=plan.retained_bytes;self.lookahead=None
         self.log['retained_recovery']=plan.record()
 
-    def ready(self,construction_s,preparation_s,batch):
-        self.stages[-1].update(construction_s=construction_s,preparation_s=preparation_s)
+    def ready(self,construction_s,preparation_s,batch,*,reusable_preparation_s=0.):
+        self.stages[-1].update(construction_s=construction_s,preparation_s=preparation_s,
+            revision_preparation_s=max(0.,preparation_s-reusable_preparation_s),
+            reusable_preparation_s=reusable_preparation_s)
         self.next_check=batch
 
     def consider(self, *, draws, batch, batch_seconds, check_seconds, forecast):
@@ -158,7 +160,7 @@ class TableChooser:
         scale=max(w['entries']/max(1,old['entries']),w['groups']/max(1,old['groups']))
         build=stage['construction_s']*scale
         prep_scale=max(1.,(p['log_bytes']+p['sampler_row_bytes'])/max(1,self.current.memory['log_bytes']+self.current.memory['sampler_row_bytes']))
-        prep=stage['preparation_s']*prep_scale
+        prep=stage['revision_preparation_s']*prep_scale
         pilot=batch_seconds+check_seconds
         remaining=forecast.get('remaining_s');available=max(0.,self.deadline-self.clock())
         facts=dict(after_draws=draws,current_cap=self.current.cap,next_cap=self.caps[index],
