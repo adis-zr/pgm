@@ -209,6 +209,26 @@ class ReverseLifetime:
     retained_forward_bytes: int
 
 
+@dataclass(frozen=True)
+class SamplerMaterialization:
+    steps: frozenset
+    until: float
+    fallback: str = 'direct_same_law'
+
+
+def plan_sampler_materialization(program, started, deadline):
+    """Bound an optional representation using the shared construction reserve.
+
+    The fixed log-table sampler already defines the checked proposal. Complete
+    row tables execute the identical law; an unfinished optional row is dropped
+    and the recorded direct-law continuation remains available. Orders, groups,
+    uniforms, truncation and risk allocations do not change on this edge.
+    """
+    from ..runtime.deadlines import publication_reserve
+    steps = frozenset(program.sampler_rows) if program is not None else frozenset()
+    return SamplerMaterialization(steps, min(deadline, started + publication_reserve(deadline-started)))
+
+
 def plan_reverse_lifetime(releasing_peak, forward_bytes, byte_cap, *, fallback_possible):
     """Keep reusable forward messages through an optional reverse transaction.
 

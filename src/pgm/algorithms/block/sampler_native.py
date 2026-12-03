@@ -123,9 +123,18 @@ class SamplerTape:
         offsets = [0]; cpositions = []; cstrides = []
         ip = lambda a: a.ctypes.data_as(C.POINTER(C.c_int64))
         dp = lambda a: a.ctypes.data_as(C.POINTER(C.c_double))
-        selected = frozenset(program.sampler_rows) if program is not None else frozenset()
+        from ...planning.elimination import plan_sampler_materialization
+        materialization = plan_sampler_materialization(program, clock(), deadline)
+        self.materialization = dict(requested_steps=sorted(materialization.steps), compiled_steps=[],
+                                    continuation=materialization.fallback, optional_refusal=None)
+        building_rows = True
         for si, (v, tabs) in enumerate(prep):
-            if si in selected:
+            if clock() >= deadline: raise TimeoutError('sampling tape construction')
+            if building_rows and si in materialization.steps:
+                if clock() >= materialization.until:
+                    building_rows = False
+                    self.materialization['optional_refusal'] = 'CONSTRUCTION_ALLOWANCE'
+            if building_rows and si in materialization.steps:
                 op = program.steps[si]
                 if op.variable != v: raise ValueError('conditional row plan order changed')
                 context = tuple(u for u in op.groups[0].union if u != v)
@@ -133,7 +142,6 @@ class SamplerTape:
                 cc = np.array([cards[u] for u in context], dtype=np.int64)
                 stride = 1; cs = []
                 for u in reversed(context): cs.append(stride); stride *= cards[u]
-                cpositions.extend(cp.tolist()); cstrides.extend(reversed(cs))
                 n = cards[v]; rows = op.groups[0].volume // n
                 cdf = np.empty((rows, n + 1)); lq = np.empty((rows, n))
                 start, stop = steps[si:si + 2]
@@ -141,10 +149,19 @@ class SamplerTape:
                 code = self.lib.pgm_compile_rows(n, rows, len(pos), stop - start, ptrs,
                     ip(self.arrays[3][start:stop]), ip(self.arrays[4][start:stop]),
                     ip(self.arrays[5][start:stop + 1]), ip(self.arrays[6]), ip(self.arrays[7]),
-                    len(context), ip(cp), ip(cc), max(0., deadline - clock()), dp(cdf), dp(lq))
-                if code == 1 or clock() >= deadline: raise TimeoutError('conditional row construction')
-                if code: raise ArithmeticError('conditional row construction refused: %s' % code)
-                self.row_cdfs[si] = cdf; self.row_logq[si] = lq
+                    len(context), ip(cp), ip(cc), max(0., materialization.until - clock()), dp(cdf), dp(lq))
+                if clock() >= deadline: raise TimeoutError('conditional row construction')
+                if code == 1:
+                    # This is the continuation recorded by the shared planner,
+                    # not a different proposal or an executor-selected order.
+                    cdf = lq = None; building_rows = False
+                    self.materialization['optional_refusal'] = 'CONSTRUCTION_ALLOWANCE'
+                elif code:
+                    raise ArithmeticError('conditional row construction refused: %s' % code)
+                else:
+                    cpositions.extend(cp.tolist()); cstrides.extend(reversed(cs))
+                    self.row_cdfs[si] = cdf; self.row_logq[si] = lq
+                    self.materialization['compiled_steps'].append(si)
             offsets.append(len(cpositions))
         self.row_context = [np.asarray(a, dtype=np.int64) for a in (offsets, cpositions, cstrides)]
         self.row_pointers = [(C.POINTER(C.c_double) * len(prep))(*(dp(t) if t is not None else C.POINTER(C.c_double)() for t in tables))

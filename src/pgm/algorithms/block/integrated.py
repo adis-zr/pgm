@@ -167,10 +167,16 @@ def mb_plan(scopes, cards, cap, deadline=inf):
     return dict(program.memory, program=program, metadata_bytes=program.metadata_bytes)
 
 
-def _measure_elimination_rate(deadline):
-    """Paid, bounded host probe of the same FT kernel, never a soundness gate."""
+def _measure_elimination_rate(deadline, *, entries=1 << 20):
+    """Paid FT probe at the admitted plan's working-set size, not a bound.
+
+    A fixed cache-resident probe cannot price a larger memory-resident product.
+    The caller admits the probe workspace before choosing this entry count.
+    """
+    if type(entries) is not int or entries < 2048 or entries % 4:
+        raise ValueError('invalid elimination probe size')
     samples = []
-    for size in (1024, 1 << 20):
+    for size in (1024, entries):
         if tnow() >= deadline: raise Deadline('mb_cost_probe')
         cards_ = [4, size // 4]
         table = np.ones((4, size // 4), dtype=float)
@@ -183,7 +189,8 @@ def _measure_elimination_rate(deadline):
     slope = max(0., (samples[1][1] - samples[0][1]) / (samples[1][0] - samples[0][0]))
     intercept = max(0., samples[0][1] - slope * samples[0][0])
     return dict(seconds_per_entry=slope, seconds_per_group=intercept,
-                observations=samples, meaning='paid host forecast; not a bound')
+                observations=samples, probe_entries=entries,
+                meaning='paid host forecast; not a bound')
 
 
 def memory_plan(scopes, cards, mb_cap, base_bytes, deadline=inf, construction_deadline=None):
@@ -203,7 +210,17 @@ def memory_plan(scopes, cards, mb_cap, base_bytes, deadline=inf, construction_de
         pac_peak = base_bytes + pl['metadata_bytes'] + pl['log_bytes'] + pl['sampler_row_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET
         fits_memory = construct_peak <= USABLE_BYTES and pac_peak <= USABLE_BYTES
         if fits_memory and cutoff < inf and pl['peak_step_bytes'] >= (1 << 24) and rate is None:
-            rate = _measure_elimination_rate(deadline)
+            # peak_step_bytes is 16 * largest product volume. Probe that
+            # footprint, capped by separately admitted scratch (32 B/entry
+            # covers input, product, reduction, rescaling and range masks).
+            largest_product = pl['peak_step_bytes'] // 16
+            probe_cap = max(0, USABLE_BYTES-base_bytes) // 32
+            probe_entries = 4 * (min(max(1 << 20, largest_product), probe_cap) // 4)
+            if probe_entries >= 2048:
+                rate = _measure_elimination_rate(deadline, entries=probe_entries)
+                rate.update(largest_product_entries=largest_product,
+                            admitted_probe_bytes=32 * probe_entries,
+                            probe_covers_largest_product=probe_entries >= largest_product)
         entries, groups = dense_traffic(pl['program'])
         forecast = None if rate is None else rate['seconds_per_entry'] * entries + rate['seconds_per_group'] * groups
         fits_time = forecast is None or forecast <= max(0., cutoff - tnow())

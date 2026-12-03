@@ -454,6 +454,7 @@ class Stream:
         if batch_used * cert_per_draw + fixed_ws + max_bps > IG.BATCH_BUDGET: raise StreamRefused('MEMORY_POLICY', 'even one draw per batch exceeds the batch budget')
         self.batch_used = batch_used; self.chunk = max(1, min(batch_used, (IG.BATCH_BUDGET - batch_used * cert_per_draw - fixed_ws) // max(1, max_bps)))
         t0 = tnow(); self.sampler_bytes = prepare_sampler_polled(mbp, deadline, self.plan['log_bytes']); self.mbp.bind_sampler(self.pos, deadline); self.ph['sampler_prep'] = tnow() - t0        # RF2: polled per step, admitted against the accepted memory plan before allocation
+        self.mech['sampler_materialization'] = dict(self.mbp.sampler_tape.materialization)
         wid = IG.numerical_widening(blocks, mbp, self.qrhos, len(self.S), max(cards), self.E_tot); self.eps_num = IG.fup(wid['eps_num']); rho_X = IG.fup(wid['rho_X']); rho_cap = IG.fup(wid['rho_cap'])
         if wid['delta_log_total'] > F(1, 4): raise StreamRefused('NUMERIC_RANGE', 'log-domain error budget %s too large' % float(wid['delta_log_total']))
         self.mech.update(eps_num=self.eps_num, rho_X=rho_X, rho_cap=rho_cap, E_tot=self.E_tot, batch_used=batch_used, shared_chunk=self.chunk, widening=dict(law=IG.fup(wid['law']), trunc_log2=float(IG.lg(wid['trunc'])) if wid['trunc'] > 0 else None))
@@ -772,6 +773,7 @@ class LiftedStream(Stream):
         cert_per_draw = Kq * 8 * 7 + 8 * self.n_par * 3; batch_used = o['batch']
         while batch_used > 1 and batch_used * cert_per_draw > IG.BATCH_BUDGET: batch_used //= 2
         self.batch_used = batch_used; t0 = tnow(); self.sampler_bytes = prepare_sampler_polled(mbp, deadline, self.plan['log_bytes']); self.mbp.bind_sampler(self.pos, deadline); self.ph['sampler_prep'] = tnow() - t0      # RF2
+        self.mech['sampler_materialization'] = dict(self.mbp.sampler_tape.materialization)
         self.E_tot = self.E_fine - mbp.E_U
         if abs(self.E_tot) >= 1 << 50: raise StreamRefused('NUMERIC_RANGE', 'exponent sum too large for an exact float')
         # the constant scale_F / scale_C x K_hi in the LOG domain (F1 / compact kappa): three log2 terms (two integers, one compact significand) each within 1 ulp; their magnitudes enter the widening as part (k)
