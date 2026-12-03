@@ -6,10 +6,10 @@ task, seed, accuracy and all CLI/API/worker return boundaries stay unchanged.
 import argparse
 import json
 from pathlib import Path
+import subprocess
 import time
 
 from pgm.__main__ import main
-from pgm.runtime import attempts
 
 p=argparse.ArgumentParser()
 p.add_argument('--freeze',type=Path,required=True)
@@ -21,14 +21,14 @@ config=json.loads(a.freeze.read_text())
 index=next(i for i,t in enumerate(config['tasks']) if t['name']=='CSP_12--single2')
 task=config['tasks'][index]
 job=next(j for j in config['jobs'] if j['task']==index and j['replicate']==a.replicate and j['arm']=='CANDIDATE')
-real=attempts.subprocess.Popen
+real=subprocess.Popen
 injections=[]
 def launch(command,*args,**kwargs):
     if '--job' in command and command[command.index('--job')+1]=='0-structural':
         started=time.monotonic();time.sleep(a.delay)
         injections.append(dict(requested_s=a.delay,charged_s=time.monotonic()-started))
     return real(command,*args,**kwargs)
-attempts.subprocess.Popen=launch
+subprocess.Popen=launch
 argv=['--input',task['model'],'--output',str(a.out),'--budget',str(task['pgm_seconds']),
       '--memory-mib','3072','--epsilon',task['epsilon'],'--delta',task['delta'],
       '--mode',task['mode'],'--seed',str(job['seed'])]
