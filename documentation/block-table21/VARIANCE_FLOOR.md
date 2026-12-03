@@ -51,6 +51,14 @@ by this local selector yet. Such exact opportunities remain unknown, not free;
 the established ordinary ladder can still reach them. This is an explicit scope
 limit, not a claim that all exact-versus-sampling choices are now optimized.
 
+Deterministic-only requests use the same table planner, with sampling disallowed.
+It filters split programs before numerical construction and selects the smallest
+admitted unsplit program. A control instruments construction and makes any sample
+draw fail, checking both the physical cap and exact symmetric marginals. Its
+first run exposed that deterministic requests were still bypassing the new
+selector; that dispatch boundary is now included. Legacy explicit controls keep
+their old interface for parity checks.
+
 The displayed inequality is a population theorem. The implementation's pilot
 estimate, Bernstein-style sample forecast and hardware cost extrapolation are
 fallible. Their result is explicitly a cost forecast, not a proof of minimum

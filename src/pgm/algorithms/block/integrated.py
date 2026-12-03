@@ -1521,7 +1521,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     return_deadline = min(legacy_deadline, return_deadline) if return_deadline is not None else legacy_deadline
     deadline = min(return_deadline, compute_deadline) if compute_deadline is not None else return_deadline
     if table_policy not in ('legacy', 'adaptive', 'forced'): raise ValueError('unknown table policy')
-    table_adaptive = table_policy != 'legacy' and delta > 0 and route in ('auto','pac') and proposal == 'mb' and not construct_only
+    table_adaptive = table_policy != 'legacy' and route in ('auto','pac','exact') and proposal == 'mb' and not construct_only
     table_witness = False; recovery_packet = None
     ph = {}; rng = np.random.default_rng(seed); stats = dict(elim_work=0, eliminations=0, query_work=0)
     out = dict(version=VERSION, seed=seed, budget_s=budget, table_cap=table_cap, enum_cap=enum_cap, mb_cap=mb_cap, batch=batch, schedule=schedule, route_requested=route, proposal=proposal, epsilon=str(eps), delta=str(delta), phases_s=ph, mechanism={}, outcome=None, answers=None)
