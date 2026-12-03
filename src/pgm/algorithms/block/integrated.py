@@ -2447,8 +2447,8 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         if len(pub)==Kq:
                             chooser.complete(draws)
                         elif decision_due:
-                            from pgm.planning.table_sizes import remaining_sampling
-                            variances,_=cert.variance(); active=variances[np.isfinite(variances)]
+                            from pgm.planning.table_sizes import remaining_sampling, ideal_sampling_forecast
+                            variances,means=cert.variance(); active=variances[np.isfinite(variances)]
                             finite=last_width[np.isfinite(last_width)]
                             forecast=remaining_sampling(draws=draws,
                                 variance=float(active.max()) if active.size else float('nan'),
@@ -2456,8 +2456,15 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                 alpha=alpha,batch=batch_used,batch_seconds=batch_cost_max,
                                 check_seconds=check_cost_max,
                                 width=float(finite.max()) if finite.size==Kq else None)
+                            live_moments=np.isfinite(means); pilot_mass=float(X.sum())
+                            absolute_deviation=(float((X @ np.abs(f[:,live_moments]-means[live_moments])).max())/pilot_mass
+                                if pilot_mass>0 and live_moments.any() else float('nan'))
+                            ideal_forecast=ideal_sampling_forecast(absolute_deviation=absolute_deviation,
+                                epsilon=float(eps),alpha=alpha,batch=batch_used,
+                                batch_seconds=batch_cost_max,check_seconds=check_cost_max)
                             next_instruction=chooser.consider(draws=draws,batch=batch_used,
-                                batch_seconds=batch_cost_max,check_seconds=check_cost_max,forecast=forecast)
+                                batch_seconds=batch_cost_max,check_seconds=check_cost_max,
+                                forecast=forecast,ideal_forecast=ideal_forecast)
                             if next_instruction is not None:
                                 if witness:
                                     table_witness=True;ans.update(pending)

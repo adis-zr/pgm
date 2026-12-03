@@ -70,6 +70,32 @@ def remaining_sampling(*, draws, variance, mean_weight, epsilon, numerical_error
                 certificate_input=False)
 
 
+def ideal_sampling_forecast(*, absolute_deviation, epsilon, alpha, batch,
+                            batch_seconds, check_seconds):
+    """Optimistic fresh-stage forecast from the current weighted pilot.
+
+    For a fixed response, every importance proposal has normalized residual
+    second moment at least (E_p |f-mu|)^2 (Cauchy--Schwarz). The input here is a
+    pilot estimate, not that population quantity. Neither it nor this runtime
+    forecast is a certified lower bound. Use ideal cap ratio one, zero numerical
+    error and current measured draw/check cost; no old draws count in the target.
+    """
+    if (not math.isfinite(absolute_deviation) or not 0<=absolute_deviation<=1
+            or not epsilon>0 or not 0<alpha<1):
+        return dict(status='unknown', fresh_s=None)
+    scale=absolute_deviation/epsilon
+    target=math.log(2/alpha)*(2*scale*scale+3/epsilon)
+    if not math.isfinite(target):return dict(status='unknown',fresh_s=None)
+    batches=max(1,math.ceil(target/batch))
+    seconds=batches*(batch_seconds+check_seconds)
+    if not math.isfinite(seconds):return dict(status='unknown',fresh_s=None)
+    return dict(status='pilot forecast',fresh_s=seconds,target_draws=math.ceil(target),
+        absolute_deviation=absolute_deviation,ideal_normalizer_ratio=1,
+        variance_floor_estimate=absolute_deviation*absolute_deviation,
+        draw_cost='current measured batch and check cost',certificate_input=False,
+        limitation='estimated population moment and runtime; not a certified lower bound')
+
+
 class TableChooser:
     def __init__(self, *, scopes, cards, maximum, ladder, delta, problem,
                  base_bytes, usable_bytes, recovery_bytes, batch_bytes,
@@ -144,7 +170,8 @@ class TableChooser:
             reusable_preparation_s=reusable_preparation_s)
         self.next_check=batch
 
-    def consider(self, *, draws, batch, batch_seconds, check_seconds, forecast):
+    def consider(self, *, draws, batch, batch_seconds, check_seconds, forecast,
+                 ideal_forecast=None):
         self.stages[-1]['draws']=draws
         if self.next_check is None or draws<self.next_check:return None
         self.next_check=max(draws+batch,2*draws)
@@ -167,11 +194,17 @@ class TableChooser:
                    next_build_forecast_s=build,next_preparation_forecast_s=prep,
                    next_pilot_check_forecast_s=pilot,current_remaining=forecast,available_s=available,
                    already_paid_construction_s=stage['construction_s'],
-                   next_variance='unknown',risk_slot=index)
+                   next_variance='unknown',risk_slot=index,
+                   ideal_sampling_forecast=ideal_forecast)
         if remaining is not None and build>=remaining:
             self.decision('vetoed','build_cannot_repay_forecast',**facts);return None
         if build+prep+pilot>=available or (remaining is not None and build+prep+pilot>=remaining):
             self.decision('vetoed','complete_experiment_does_not_fit',**facts);return None
+        ideal=(ideal_forecast or {}).get('fresh_s')
+        # An unsplit next table may return an exact answer with no sampling.
+        # The pilot forecast cannot veto that opportunity on sampling grounds.
+        if p['splits'] and remaining is not None and ideal is not None and build+prep+ideal>=remaining:
+            self.decision('vetoed','ideal_sampling_does_not_repay_forecast',**facts);return None
         return self.bind(index,p,w,'priced_experiment','possible payback; new variance unknown',**facts)
 
     def complete(self,draws):
