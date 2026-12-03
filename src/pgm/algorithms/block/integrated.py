@@ -617,6 +617,19 @@ class SharedBlock:
              deadline=inf, plan_byte_cap=None, program_deadline=None):
         from pgm.planning.recovery_resources import shared_layout
         from pgm.planning.computation import PlanRefused
+        cap=(1<<20) if plan_byte_cap is None else plan_byte_cap
+        if type(cap) is not int or cap<0:
+            raise ValueError('invalid shared recovery layout cap')
+        charge=128+8*(len(fac_fts)+len(interior_order))
+        for f in fac_fts:
+            if tnow() >= deadline: raise Deadline('shared_computation_plan')
+            charge+=256+8*len(f.scope)
+            if charge>cap:
+                error=RangeRefused('shared source scopes exceed admitted metadata: MEMORY')
+                error.plan_record=dict(status='FALLBACK',kind='MEMORY',metadata_bytes=0,
+                    reason='shared source scopes exceed admitted metadata',construction_count=1,
+                    global_forward_retained=True)
+                raise error
         bset = set(blk.scope)
         scopes = [dict(iv=tuple(u for u in f.scope if u not in bset)) for f in fac_fts]
         program, record = _recovery_program(scopes, cards, interior_order, target_variables, (),
@@ -630,6 +643,7 @@ class SharedBlock:
         try:
             layout = shared_layout(program, [f.R for f in fac_fts], cards, poll=poll)
         except PlanRefused as error:
+            if error.kind != 'ARITHMETIC': raise
             raise RangeRefused(str(error)) from error
         return layout, record
 

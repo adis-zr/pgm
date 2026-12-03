@@ -26,7 +26,7 @@ from . import policies
 from .policies import experimental as _experimental
 from .registry import method as resolve_method
 from .runtime.deadlines import PUBLICATION_RESERVE_SECONDS, publication_reserve
-from .runtime.envelope import AttemptEnvelope, StructuralAllocation
+from .runtime.envelope import AttemptEnvelope
 from .planning.setup import SetupAllocation
 
 # Compatibility names of the frozen experimental portfolio (tests and the review reference them here).

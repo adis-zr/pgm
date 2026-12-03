@@ -138,7 +138,9 @@ def _controller_worker(tmp_path, monkeypatch, *, fraction=1., failure=None):
 
     def numerical(model, *, deadline, **kwargs):
         calls.append(deadline)
-        assert deadline == windows[-1].compute_deadline
+        from pgm.planning.setup import SetupAllocation
+        selected=SetupAllocation.create(windows[-1].selected_at,windows[-1].attempt_return,fraction)
+        assert deadline == selected.begin_compute(clock[0])['compute_deadline_monotonic']
         assert kwargs['publication_deadline'] == windows[-1].worker_return
         clock[0] = deadline + (.001 if failure in ('proof', 'completed_after_compute') else -.02)
         if failure == 'proof':
@@ -217,10 +219,10 @@ def test_real_controller_runtime_worker_structural_return_uses_frozen_distinct_b
     assert record['accepted'] is True
     assert record['native_launch_admission']['identity_admitted'] is True
     assert record['execution_window'] == window.packet()
-    assert calls == [window.compute_deadline]
+    assert calls == [record['compute_stage']['compute_deadline_monotonic']]
     assert staged[0]['compute_deadline_monotonic'] == window.compute_deadline
     assert staged[0]['deadline_monotonic'] == window.worker_return
-    assert staged[0]['wall_s']+100. > window.compute_deadline
+    assert staged[0]['wall_s']+100. > calls[0]
     assert staged[0]['wall_s']+100. < window.worker_return < window.attempt_return
     assert all(F(row['point']) == F(1, 2) for row in result['answers'])
     json.dumps(result, allow_nan=False)
@@ -342,7 +344,7 @@ def test_early_empty_native_refusal_leaves_downstream_fraction_risk_and_absolute
     monkeypatch.setattr(switchboard, 'run_attempt', run)
     result = switchboard.solve(InferenceRequest(bound.path, budget=2., memory_mib=256)).to_dict()
     assert result['published'] == 2 and len(seen) == 2
-    assert seen[0][1] < seen[1][1] == pytest.approx(101.85)
+    assert seen[0][1] == seen[1][1] == pytest.approx(101.85)
     assert seen[1][0]['allowance_fraction'] == 1.
     assert seen[1][0]['execution_window']['compute_deadline'] is None
     assert F(result['attempts'][1]['delta']) == F(result['delta'])/2

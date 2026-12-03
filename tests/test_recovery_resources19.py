@@ -55,6 +55,29 @@ def test_mutated_layout_is_rejected(field,value):
         l.bind([(0,1),(1,2)],[0,0],[2,3,2],[0,1],{0,1})
 
 
+def test_changed_program_with_stale_fingerprint_is_rejected():
+    l=layout(); l=replace(l,program=replace(l.program,roots=()))
+    with pytest.raises(PlanRefused,match='changed'):
+        l.bind([(0,1),(1,2)],[0,0],[2,3,2],[0,1],{0,1})
+
+
+def test_signed_factor_range_is_preserved_in_the_common_layout():
+    l=layout(ranges=(-1,0))
+    assert l.source_ranges==(-1,0)
+    l.bind([(0,1),(1,2)],[-1,0],[2,3,2],[0,1],{0,1})
+
+
+def test_batch_uses_only_admitted_representations_and_cannot_exceed_byte_cap():
+    l=layout(); cert=5*56+16
+    cap=cert+l.fixed_workspace_bytes+l.bytes_per_sample
+    p=plan_recovery_resources([(0,256,l,None)],coordinates=5,separator_variables=1,
+        retained_cap=1<<24,batch_cap=cap)
+    batch,chunk,per,fixed=p.batch_layout(1024,[(0,l)],coordinates=5,separator_variables=1)
+    assert batch==chunk==1 and batch*cert+fixed+chunk*per==cap
+    with pytest.raises(PlanRefused,match='unadmitted'):
+        p.batch_layout(1,[(1,l)],coordinates=5,separator_variables=1)
+
+
 def test_supplied_layout_prevents_symbolic_rebuild_and_keeps_rational_answers(monkeypatch):
     cards=[2,3,2]
     fs=[I.FT((0,1),np.array([[1.,2.,1.],[2.,1.,3.]]),0,F(0)),

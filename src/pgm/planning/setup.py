@@ -54,12 +54,11 @@ class SetupAllocation:
             raise ValueError('worker compute stage differs from selected setup allocation')
 
     def record(self):
-        legacy = StructuralAllocation.create(self.envelope.selected_at,
-            self.envelope.attempt_return, self.fraction).record()
         wall = self.envelope.attempt_return-self.envelope.selected_at
-        legacy.update(schema='pgm.setup-allocation/1', planned_compute_s=self.compute_seconds,
-            allocated_wall_s=wall, additional_wall_s=wall-legacy['legacy_wall_allowance_s'],
+        return dict(schema='pgm.setup-allocation/1', fraction=self.fraction,
+            planned_compute_s=self.compute_seconds, allocated_wall_s=wall,
+            legacy_wall_allowance_s=wall*self.fraction,
+            additional_wall_s=wall*(1-self.fraction),
             downstream_remaining_if_exhausted_s=0.0,
             setup_cost='paid actual elapsed before numerical admission; no fixed startup forecast',
             outer_envelope=self.envelope.packet())
-        return legacy

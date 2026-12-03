@@ -350,7 +350,8 @@ def run_attempt(choice, request, deadline, directory, number):
             scout = native.get('support_scout') is True and finite_time(scout_seconds) and scout_seconds > 0
             dag = native.get('source_dag_fallback') is True
             record['native_launch_admission'] = dict(identity_admitted=fit,
-                remaining_compute_s=compute_deadline-now, compute_deadline_s=compute_deadline,
+                remaining_compute_s=available, compute_deadline_s=compute_deadline,
+                hard_compute_remaining_s=compute_deadline-now, setup_cost_pending=setup is not None,
                 support_scout_eligible=scout, source_dag_eligible=dag,
                 meaning='scheduling forecast; worker independently checks the model and actual remaining time')
             if not (fit or scout or dag):

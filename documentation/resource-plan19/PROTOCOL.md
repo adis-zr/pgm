@@ -29,3 +29,14 @@ Run numerical timings serially with source, native identities, seeds and order
 frozen. Prepare archives after timing. Publish exact tested code, regression
 receipts, benchmark comparisons and branch-update instructions in the bundle
 packet. A remaining failure must be reported rather than called closed.
+
+Final scored schedule, declared before execution: retain the prior external
+inventory's 121 tasks, two paired replicates and seeds, alternating arm order
+(484 PGM cells). Replay the two target tasks separately with the same two
+replicates, plus qualified libDAI JT/BP once per target. Use two original seeds
+for each causal control: the original recovery soft cutoff at the first
+memory-infeasible shared continuation; and structural launch delays of zero and
+0.15 seconds. These delays are injected stress conditions, not fitted overhead
+estimates. All controls include charged injection time, with unchanged request
+or component deadlines. Run the existing 90-run query-adaptivity probe. Report
+every scored run and all failed development qualification records.

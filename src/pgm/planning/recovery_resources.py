@@ -26,7 +26,7 @@ class SharedRecoveryLayout:
     fingerprint: str
 
     def identity(self):
-        return (self.program.fingerprint, self.source_ranges, str(self.arithmetic.dtype),
+        return (self.program, self.source_ranges, str(self.arithmetic.dtype),
             self.arithmetic.range_bits, self.arithmetic.itemsize, self.arithmetic.wider,
             self.nmul, self.nsum, self.max_union, self.bytes_per_sample,
             self.fixed_workspace_bytes, self.columns)
@@ -44,7 +44,9 @@ class SharedRecoveryLayout:
 def shared_layout(program, ranges, cards, *, poll=lambda: None):
     """Price a previously compiled tape without copying or evaluating factors."""
     ranges = tuple(ranges)
-    if len(ranges) != program.source_count or any(type(r) is not int or r < 0 for r in ranges):
+    # FT permits signed log-range bounds for unnormalized positive mantissas.
+    # Preserve that representation and the executor's existing preflight sum.
+    if len(ranges) != program.source_count or any(type(r) is not int for r in ranges):
         raise PlanRefused('INVALID_PLAN', 'invalid shared source ranges')
     arithmetic = recovery_arithmetic(ranges, cards, program.order)
     cols = tuple((x,a) for x in program.targets for a in range(cards[x]))
@@ -70,7 +72,7 @@ def shared_layout(program, ranges, cards, *, poll=lambda: None):
         reverse=max(reverse,nfac+msg_total+crossing+(2*k+5)*volume+cards[v])
     per_sample=arithmetic.itemsize*(max(forward,reverse)+len(cols)+6*len(ranges)+16)
     fixed=(16<<10)+(1<<10)*(len(ranges)+6*len(steps)+len(cols))
-    identity=(program.fingerprint,ranges,str(arithmetic.dtype),arithmetic.range_bits,
+    identity=(program,ranges,str(arithmetic.dtype),arithmetic.range_bits,
               arithmetic.itemsize,arithmetic.wider,nmul,nsum,mu,per_sample,fixed,cols)
     return SharedRecoveryLayout(program,ranges,arithmetic,nmul,nsum,mu,per_sample,fixed,cols,
         sha256(repr(identity).encode()).hexdigest())

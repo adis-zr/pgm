@@ -245,7 +245,8 @@ def test_policy_controller_runtime_worker_match_and_setup_consumes_frozen_envelo
     assert record['execution_window'] == window.packet()
     assert calls == [(.02, min(.02+prices[0], window.compute_deadline), window.worker_return)]
     assert stage['paid_setup_s'] == .02
-    assert record['native_launch_admission']['remaining_compute_s'] == window.compute_deadline-.02
+    assert record['native_launch_admission']['remaining_compute_s'] == min(prices[0],window.compute_deadline-.02)
+    assert record['native_launch_admission']['hard_compute_remaining_s'] == window.compute_deadline-.02
     assert record['accepted'] and record['delta'] == '0'
     assert staged[0]['compute_deadline_monotonic'] == window.compute_deadline
     assert staged[0]['deadline_monotonic'] == window.worker_return

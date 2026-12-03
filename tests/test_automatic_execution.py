@@ -65,7 +65,7 @@ def test_automatic_refusal_preserves_real_block_fallback_and_risk(tmp_path, monk
                    delta=delta).to_dict()
     check_answer(result, truth)
     assert [a["backend"] for a in result["attempts"]] == ["structural", "block"]
-    assert calls[0][1] < calls[1][1]
+    assert calls[0][1] == calls[1][1]  # both bounded by the original request
     assert result["attempts"][1]["accepted"]
     assert F(result["attempts"][1]["delta"]) == delta / 2
     assert sum(F(x) for x in result["risk_allocations"].values()) == delta
