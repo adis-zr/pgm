@@ -485,6 +485,45 @@ def run_attempt(choice, request, deadline, directory, number):
                           reason='final cleanup did not establish a natural completed observation')
     else:
         record["cleanup_final"] = dict(unresolved=[], note="no supervisor process was started")
+    # Phase records are diagnostic even when no checked answer exists.
+    from .progress import recover as recover_checkpoint
+    phase_path=Path(str(output)+'.phase.json')
+    if phase_path.exists():
+        try:
+            journal=_read_staged_output(phase_path,16384)
+            if journal.get('attempt_nonce')==nonce:
+                record['last_worker_phase']=journal
+        except (OSError,ValueError,AttributeError):
+            record['phase_journal_refused']=True
+    # The worker may be killed after publishing a checked prefix. Recover only
+    # within the unchanged return reserve, after both cleanup boundaries, and
+    # never use a checkpoint to conceal an explicit certificate defect.
+    if (candidate is None or record.get('outcome')=='DEADLINE') and process is not None:
+        checkpoint_path=Path(str(output)+'.checkpoint.commit.json')
+        reason=(record.get('supervisor_receipt') or {}).get('outcome')
+        if (checkpoint_path.exists() and record.get('outcome') in {'DEADLINE','BACKEND_EXIT'}
+                and reason in {'TIMEOUT_KILL','COMPLETED'} and time.monotonic()<=deadline
+                and not ('completion_reconciliation' in record and not record['completion_reconciliation']['validated'])
+                and (reason=='TIMEOUT_KILL' or (candidate is not None and candidate.get('outcome')=='DEADLINE'))
+                and clean_observation_cleanup(record.get('cleanup_final'))):
+            try:
+                staged,ack=recover_checkpoint(output,read=_read_staged_output,
+                    expected=expected_completion,records=records,process_pid=process.pid,
+                    process_create_time=supervisor_create_time,attempt_start=start,work_deadline=work_deadline,
+                    cleanup=record['cleanup'],problem=choice.get('_query_problem'),
+                    limit=request.memory_mib*(1<<18))
+                if setup is not None:
+                    setup.check_stage(staged.get('compute_stage'),ack['payload_ready_monotonic'])
+            except (OSError,ValueError,TypeError,KeyError) as error:
+                record['checkpoint_recovery']=dict(validated=False,reason=str(error))
+            else:
+                candidate=staged
+                record.update(outcome=staged['outcome'],published=staged['published'],guarantee=staged['guarantee'],
+                    mechanism=staged.get('mechanism'),worker_problem=staged['query_problem']['fingerprint'],
+                    worker_delta=staged['delta'],worker_commit=staged['worker_commit'],
+                    worker_publication_projection=staged.get('publication_projection'),
+                    checkpoint_recovery=dict(validated=True,**ack,
+                        meaning='earlier checked rows survived a later deadline; final computation did not complete'))
     if stderr.exists():
         with stderr.open("rb") as f:
             f.seek(max(0, stderr.stat().st_size-1200))

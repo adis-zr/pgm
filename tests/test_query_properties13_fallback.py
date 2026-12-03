@@ -61,14 +61,11 @@ def test_typed_local_limit_reaches_original_model_certificate_via_block_adapter(
     ({"policy": "accepted"}, local_refusal()),
     ({}, dict(outcome="DEADLINE", published=0, answers=[])),
     ({}, dict(outcome="LOCAL_CONSTRUCTION_LIMIT", published=0, answers=[])),
-    ({}, dict(local_refusal(), published=1)),
     ({"mode": "exact"}, forecast_refusal()),
     ({"policy": "accepted"}, forecast_refusal()),
     ({}, dict(outcome="CONSTRUCTION_FORECAST_REFUSED", published=0, answers=[])),
-    ({}, dict(forecast_refusal(), published=1)),
     ({"mode": "exact"}, exact_unavailable()),
     ({"policy": "accepted"}, exact_unavailable()),
-    ({}, dict(exact_unavailable(), published=1)),
 ])
 def test_global_or_untyped_refusal_and_existing_answers_do_not_start_optional_work(monkeypatch, changes, primary):
     bound, context = fixture(**changes)

@@ -1512,8 +1512,10 @@ def _recovery_inventory(live, fns, conv, trace_var, step_of, wanted):
 
 
 # ---------------------------------------------------------------- the integrated solve
-def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None, query_problem=None, recovery_policy='common-core-1', table_policy='legacy', forced_mb_cap=None, forced_full_risk=False):
+def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None, query_problem=None, recovery_policy='common-core-1', table_policy='legacy', forced_mb_cap=None, forced_full_risk=False, on_local_refusal=None):
+    from pgm.runtime.progress import phase, checkpoint
     global BLOCK_CARDS
+    phase('block.recognition')
     t_start = tnow(); legacy_deadline = t_start + budget
     anytime_return = compute_deadline is not None or return_deadline is not None
     if any(d is not None and not math.isfinite(d) for d in (compute_deadline, return_deadline)):
@@ -1522,7 +1524,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     deadline = min(return_deadline, compute_deadline) if compute_deadline is not None else return_deadline
     if table_policy not in ('legacy', 'adaptive', 'forced'): raise ValueError('unknown table policy')
     table_adaptive = table_policy != 'legacy' and route in ('auto','pac','exact') and proposal == 'mb' and not construct_only
-    table_witness = False; recovery_packet = None
+    table_witness = False; recovery_packet = None; continuation_rows = {}; continuation_records = []
     ph = {}; rng = np.random.default_rng(seed); stats = dict(elim_work=0, eliminations=0, query_work=0)
     out = dict(version=VERSION, seed=seed, budget_s=budget, table_cap=table_cap, enum_cap=enum_cap, mb_cap=mb_cap, batch=batch, schedule=schedule, route_requested=route, proposal=proposal, epsilon=str(eps), delta=str(delta), phases_s=ph, mechanism={}, outcome=None, answers=None)
     if anytime_return:
@@ -1598,6 +1600,13 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     def wanted(x): return target_variables is None or x in target_variables
     def publish(j, lo, hi, point, g):
         if not table_adaptive or j not in ans: ans[j] = dict(lo=lo, hi=hi, point=point, guarantee=g)
+    def checkpoint_rows(witness):
+        if not witness:return
+        current=dict(ans);current.update(pending)
+        if closure is not None:
+            current,_=SC.decode_rows(closure,cards_orig,ev_orig,queries_orig,qix,current,[],True)
+        rows=[dict(var=queries_orig[j][0],state=queries_orig[j][1],**row) for j,row in current.items()]
+        checkpoint(dict(answers=rows,binding=binding,positive_mass_witness=True,outcome='PARTIAL'))
     def finish_(oc, witness=None):
         if table_witness: witness = True
         out['outcome'] = oc
@@ -1608,6 +1617,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             t1 = tnow(); ans_o, failed_o = SC.decode_rows(closure, cards_orig, ev_orig, queries_orig, qix, ans, failed, witness); ph['decode_original_queries'] = tnow() - t1
             if 'Z' in out: out['Z_reduced'] = out['Z']; out['Z'] = str(F(out['Z']) * closure['scalar'])
             out['effective_published'] = len(ans); res = BR.finish(out, t_start, queries_orig, ans_o, failed_o)
+        if continuation_rows:
+            res['answers'] = [continuation_rows.get((r.get('var', r.get('variable')), r['state']), r)
+                              for r in res['answers']]
+            res['published'] = sum(r['guarantee'] != 'NOT_PUBLISHED' for r in res['answers'])
+            res['mechanism']['local_continuations'] = continuation_records
+            res['positive_mass_witness'] = True
         res['K'] = K_orig
         gs = {r['guarantee'] for r in res.get('answers') or []}
         if gs and gs <= {'EXACT', 'DETERMINISTIC'}: res['guarantee'] = 'DETERMINISTIC' if 'DETERMINISTIC' in gs else 'EXACT'
@@ -1766,6 +1781,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         ar_plan = None
     recovery_attempts = []; blockQ = []; Q = None
     try:
+        phase('block.integerize')
         t0 = tnow(); fns, const, scale, mult, factorless = BR.integerize(model); ph['integerize'] = tnow() - t0
         if const == 0: return finish_('ZERO_EVIDENCE')
         for x in factorless:
@@ -1785,6 +1801,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 remaining_outer_s=max(0.0, deadline - now),
                 scope='block construction; no numerical answer committed')
             return finish_('LOCAL_CONSTRUCTION_LIMIT')
+        phase('block.contraction')
         try: live = BR.contract(fns, cards, table_cap, cdead, stats, trace, order)
         except Deadline as e: return local_construction_limit(e, 'contract', 'contract')
         finally: ph['contract'] = tnow() - t0
@@ -1827,6 +1844,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             for j, q in enumerate(sq): r = F(int(sep.num[j]), Z); publish(qmap[q], r, r, r, 'EXACT')
             out['Z'] = str(F(Z * const * mult, scale)); return finish_('EXACT' if len(ans) + len(pending) == K else 'PARTIAL_EXACT', witness=True)
         # ---- float representation of the blocks and the elimination trace (needed by both routes)
+        phase('block.float_conversion')
         t0 = tnow()
         try:
             cache = {}
@@ -1846,6 +1864,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         table_problem=(query_problem.fingerprint if query_problem is not None else
                        hashlib.sha256(repr((binding,requested_queries,str(eps),seed)).encode()).hexdigest())
         chooser=None
+        phase('block.table_planning')
         if table_adaptive:
             chooser=TableChooser(scopes=[b.scope for b in blocks],cards=cards,maximum=mb_cap,
                 ladder=CAP_LADDER,delta=delta,problem=table_problem,base_bytes=base_bytes,
@@ -1863,20 +1882,23 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 return finish_('MEMORY_POLICY_REFUSED' if chooser.sampling_permitted else 'EXACT_ROUTE_UNAVAILABLE')
         else:instruction=None
         common_phases=dict(ph);stage_phase_totals={}
-        def execute_table_stage(instruction):
+        outer_deadline=deadline
+        def execute_table_stage(instruction, stage_deadline, challenger=False):
             nonlocal failed, table_witness, recovery_packet
             global BLOCK_CARDS
+            deadline=stage_deadline;stage_pause=None
+            retained_incumbent=(instruction.record.get('retained_incumbent_bytes',0) if instruction is not None else 0)
             retained_recovery=(recovery_packet['plan'].retained_bytes if recovery_packet is not None else 0)
             base_bytes=prepared_base_bytes+retained_recovery;stage_delta=delta;stage_start=tnow()
             stage_record=chooser.stages[-1] if chooser is not None else None
             if chooser is not None:ph.clear();ph.update(common_phases)
             recovery_attempts=[];blockQ=[];Q=None;artifact=None
             try:
-                USABLE = USABLE_BYTES
+                USABLE = USABLE_BYTES-retained_incumbent
                 if instruction is None:
                     cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes, deadline, cdead)
                 else:
-                    instruction.verify(table_problem,retained_recovery)
+                    instruction.verify(table_problem,retained_recovery,retained_incumbent)
                     cap_used,plan=instruction.cap,instruction.memory
                     tried=[dict(cap=cap_used,fits=True,fits_memory=True,fits_time=None,
                                 forecast_s=None,reason='shared table instruction')]
@@ -1896,6 +1918,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 base_bytes += plan['metadata_bytes'] + plan['sampler_row_bytes']
                 out['mechanism']['memory_policy'].update(planned_forward_bytes=plan['forward_bytes'], planned_log_bytes=plan['log_bytes'], planned_peak_step_bytes=plan['peak_step_bytes'], planned_splits=plan['splits'])
                 # ---- mini-bucket construction (forward only; no sampler tables, no PAC query tables yet)
+                phase('block.table_build')
                 t0 = tnow()
                 try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])
                 except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
@@ -1919,6 +1942,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     out['mechanism']['exact_route'] = dict(status='MEMORY_POLICY_SKIPPED: estimated peak %d MiB > usable %d MiB' % (exact_peak >> 20, USABLE >> 20))
                     if route == 'exact': return finish_('EXACT_ROUTE_MEMORY_POLICY_SKIPPED')
                 if mbp.splits == 0 and route in ('auto', 'exact') and exact_peak <= USABLE:
+                    phase('block.exact_recovery')
                     t0 = tnow(); exact_note = None
                     try:
                         Zft = ft_scalar_product(mbp.scalars); unresolved = 0
@@ -2061,6 +2085,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 # PAC accounting below charges them through bytes_used instead.
                 base_bytes-=retained_recovery
                 from pgm.planning.computation import PlanRefused
+                phase('block.query_recovery')
                 if recovery_packet is not None:
                     t_reuse=tnow();reuse=recovery_packet['plan']
                     reuse.verify(table_problem,binding,cards,S,recovery_packet['qcols'])
@@ -2300,6 +2325,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     if error.kind != 'MEMORY': raise
                     out['refusal'] = str(error); return finish_('MEMORY_POLICY_REFUSED')
                 out['mechanism'].update(batch_requested=batch, batch_used=batch_used, shared_max_union=max_union, shared_bytes_per_sample_max=max_bps, shared_fixed_workspace_bytes=fixed_ws, shared_chunk=chunk, batch_budget_bytes=BATCH_BUDGET)
+                phase('block.sampler_preparation')
                 t0 = tnow(); mbp.prepare_sampler(release_forward=True); (mbp.bind_sampler(pos, deadline) if isinstance(mbp, MBFloat) else None); ph['sampler_prep'] = tnow() - t0
                 if proposal == 'wmb':                                             # QUARANTINED candidate (controls only; the frozen panel runs proposal=mb): weighted mini-buckets on the SAME partition and order, selection by CERTIFIED caps
                     t0 = tnow(); wrec = dict(requested='wmb')
@@ -2364,7 +2390,8 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     for u in bscope[i]: idx += Sb[:, pos[u]] * bstr[i][u]
                     return idx
                 def check_publish(schedule=sampling_schedule):
-                    nonlocal t_cert, checked_draws, check_cost_max
+                    nonlocal t_cert, checked_draws, check_cost_max, table_witness
+                    phase('block.certificate')
                     t0 = tnow(); omitted = len(pub)
                     # First-passing rows are immutable. Later inversions of those same
                     # coordinates cannot affect publication or any live accumulator.
@@ -2379,6 +2406,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                             if cert.t: cert.retire(j)
                     unpub = np.array([j for j in range(Kq) if j not in pub], dtype=int); w = width[unpub] if unpub.size else np.zeros(0); wf = w[np.isfinite(w)]
                     trace_rows.append(dict(t=round(tnow() - t_start, 2), draws=draws, zero_draws=zero_draws, X_mean=(sumX / max(1, draws)), published=len(pub), remaining=int(unpub.size), max_remaining_width=(float(wf.max()) if wf.size else 0.0), median_remaining_width=(float(np.median(wf)) if wf.size else 0.0), empty_sets=int((~np.isfinite(w)).sum())))
+                    if witness and len(pub)>omitted:
+                        table_witness=True
+                        for j,q in enumerate(sq):
+                            if j in pub:
+                                l,h,g=pub[j];publish(qmap[q],l,h,(l+h)/2,g)
+                        phase('block.checkpoint');checkpoint_rows(True)
                     cost = tnow() - t0; t_cert += cost; check_cost_max = max(check_cost_max, cost); checked_draws = draws
                     schedule.observe_check(cost)
                     return width
@@ -2387,6 +2420,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         reusable_preparation_s=ph.get('query_tables',0.) if recovery_packet is not None else 0.)
                     stage_record['fresh_certificate_start_draws']=cert.t
                     stage_record['rng_state_at_start']=hashlib.sha256(repr(rng.bit_generator.state).encode()).hexdigest()
+                pilot_ready=False
                 while tnow() < deadline and len(pub) < Kq:
                   # Predictable scheduling only: no change to draws, lambda updates or
                   # the certificate. Keep enough of the compute window for one check
@@ -2395,6 +2429,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                   if not next_batch:
                     stop_reason = 'next batch and certificate do not fit measured compute window'; break
                   try:
+                    phase('block.sampling')
                     t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, next_batch, pos, deadline=deadline); B = Sb.shape[0]
                     if dense_tape is not None:
                         try:
@@ -2448,11 +2483,28 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     if decision_due or tnow() >= next_chk:
                         last_width = check_publish(); next_chk = tnow() + check_s
                     if chooser is not None:
+                        if not pilot_ready and checked_draws == draws and witness:
+                            pilot_ready=True
+                            if challenger:
+                                # A usable replacement has a complete checked pilot.
+                                # The driver commits it before releasing the incumbent.
+                                yield ('ready', None)
+                                deadline=outer_deadline;USABLE=USABLE_BYTES
+                            stage_record['usable_pilot_draws']=draws
                         stage_record.update(draws=draws,stream_s=t_loop,certificate_s=t_cert,
                             published=len(pub),elapsed_s=tnow()-stage_start)
                         if len(pub)==Kq:
                             chooser.complete(draws)
-                        elif decision_due:
+                        elif decision_due and pilot_ready:
+                            # Conservative live ownership, excluding common source and
+                            # reusable response payload. Scratch is deliberately charged
+                            # at its admitted ceiling while the old frame is suspended.
+                            retained=(plan['metadata_bytes']+plan['log_bytes']+plan['sampler_row_bytes']
+                                +sum(x.nbytes for x in bLM)+BATCH_BUDGET+cache_allow
+                                +4096+512*Kq+(dense_tape.metadata_bytes if dense_tape is not None else 0)
+                                +(bytes_used if recovery_packet is None else 0))
+                            chooser.pilot(retained_bytes=int(retained),sampling_s=t_loop+t_cert)
+                            phase('block.forecast')
                             forecast_started=tnow()
                             from pgm.planning.table_sizes import remaining_sampling, ideal_sampling_forecast
                             variances,means=cert.variance(); active=variances[np.isfinite(variances)]
@@ -2470,10 +2522,15 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                 epsilon=float(eps),alpha=alpha,batch=batch_used,
                                 batch_seconds=batch_cost_max,check_seconds=check_cost_max,
                                 certificate_work_factor=forecast.get('certificate_work_factor',1.))
-                            chooser.log['planning_s']+=max(0.,tnow()-forecast_started)
-                            next_instruction=chooser.consider(draws=draws,batch=batch_used,
-                                batch_seconds=batch_cost_max,check_seconds=check_cost_max,
-                                forecast=forecast,ideal_forecast=ideal_forecast)
+                            forecast_s=max(0.,tnow()-forecast_started)
+                            chooser.log['planning_s']+=forecast_s;chooser.charge(forecast_s)
+                            try:
+                                next_instruction=chooser.consider(draws=draws,batch=batch_used,
+                                    batch_seconds=batch_cost_max,check_seconds=check_cost_max,
+                                    forecast=forecast,ideal_forecast=ideal_forecast)
+                            except Deadline as error:
+                                chooser.decision('vetoed','planning_window_expired',reason=str(error))
+                                next_instruction=None
                             if next_instruction is not None:
                                 if witness:
                                     table_witness=True;ans.update(pending)
@@ -2481,9 +2538,16 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                         if j in pub:
                                             lo_,hi_,g=pub[j];publish(qmap[q],lo_,hi_,(lo_+hi_)/2,g)
                                 ph.update(stream=t_loop,certificate=t_cert)
-                                stage_record.update(end_reason='upgrade',discarded_samples=draws,
+                                stage_record.update(end_reason='suspended',
+                                    rng_state_at_suspend=hashlib.sha256(repr(rng.bit_generator.state).encode()).hexdigest(),
                                     rng_state_at_end=hashlib.sha256(repr(rng.bit_generator.state).encode()).hexdigest())
-                                return next_instruction
+                                stage_pause=tnow()
+                                yield ('upgrade',next_instruction)
+                                stage_start+=tnow()-stage_pause;stage_pause=None
+                                stage_record['resumed_certificate_draws']=cert.t
+                                # This is the same certificate and risk slot. Challenger
+                                # draws advanced the RNG but never entered these sums.
+                                next_chk=tnow()+check_s
                   except (BatchCut, Deadline) as e: abandoned += 1; out['deadline_phase'] = 'shared_responses (%s): the batch in flight at the deadline was abandoned; %d completed batches retained' % (str(e) or 'between blocks', draws // max(1, batch_used)); break
                   except RangeRefused as e: abandoned += 1; stream_refusal = str(e); break                   # typed numerical refusal of THIS batch; the certificate holds only completed batches, whose publications stand
                 # Reusing an inversion at the same complete draw prefix changes no
@@ -2545,9 +2609,18 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 if stream_refusal: out['refusal'] = 'shared recovery refused a batch: ' + stream_refusal; return finish_('NUMERIC_RANGE_REFUSED', witness=witness)
                 if range_refused: return finish_('NUMERIC_RANGE_REFUSED', witness=witness)
                 return finish_('COMPLETE' if len(ans) == K else 'DEADLINE_PARTIAL', witness=witness)
+            except Deadline as error:
+                out['deadline_phase']=str(error)
+                return finish_('DEADLINE')
+            except RangeRefused as error:
+                out['refusal']=str(error)
+                return finish_('NUMERIC_RANGE_REFUSED')
+            except MemoryError as error:
+                out['refusal']=str(error)
+                return finish_('MEMORY_POLICY_REFUSED')
             finally:
                 if stage_record is not None:
-                    stage_record['elapsed_s']=tnow()-stage_start
+                    stage_record['elapsed_s']=tnow()-stage_start-(tnow()-stage_pause if stage_pause is not None else 0.)
                     stage_record.setdefault('end_reason',out.get('outcome') or 'interrupted')
                     stage_phases={k:v for k,v in ph.items() if k not in common_phases or v!=common_phases[k]}
                     stage_record['phases_s']=stage_phases
@@ -2558,10 +2631,72 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     chooser.log['phase_accounting']='phases_s sums every stage; shared preprocessing counted once'
                 blockQ.clear();Q=None;artifact=None
                 for attempt in recovery_attempts:attempt.close()
-        while True:
-            result=execute_table_stage(instruction)
-            if isinstance(result,TableInstruction):instruction=result
-            else:return result
+        from copy import deepcopy
+        def save_context():
+            # Numerical arrays remain in the generator. Only diagnostic state
+            # is copied; the planner ledger is one shared append-only object.
+            mechanism=out['mechanism']; ledger=mechanism.pop('table_adaptation',None)
+            try: state=deepcopy(out)
+            finally:
+                if ledger is not None:mechanism['table_adaptation']=ledger
+            return state,dict(ph),list(failed)
+        def restore_context(state):
+            nonlocal_failed=state[2]
+            out.clear();out.update(state[0]);ph.clear();ph.update(state[1]);out['phases_s']=ph
+            failed[:]=nonlocal_failed
+            if chooser is not None:out['mechanism']['table_adaptation']=chooser.log
+        active=execute_table_stage(instruction,outer_deadline); incumbent=None; transaction_start=None
+        try:
+            while True:
+                try:
+                    event,value=next(active)
+                    completed=False
+                except StopIteration as stop:
+                    value=stop.value;event='finished';completed=True
+                if incumbent is not None and (event=='ready' or completed):
+                    old,old_state=incumbent
+                    usable=(event=='ready' or (value.get('positive_mass_witness') is True and
+                        all(qix[q] in ans for q in queries if wanted(q[0]))))
+                    if completed and value.get('outcome') in ('CERTIFICATE_DEFECT','ZERO_EVIDENCE'):
+                        # An explicit contradiction cannot be concealed by recovery.
+                        return value
+                    challenger_state=save_context()
+                    chooser.resolve_upgrade(usable=usable,seconds=tnow()-transaction_start,
+                        reason=None if usable else value.get('outcome'))
+                    if usable:
+                        restore_context(old_state);old.close();restore_context(challenger_state)
+                        incumbent=None
+                        if completed:return value
+                    else:
+                        failed_result=deepcopy(value)
+                        restore_context(old_state);active=old;incumbent=None
+                        if on_local_refusal is not None and tnow()<outer_deadline:
+                            # The independent deterministic continuation may add rows
+                            # before the incumbent resumes. It spends no PAC risk.
+                            continued=on_local_refusal(failed_result)
+                            from pgm.validation.publication import normalize_result
+                            checked=normalize_result(continued,queries_orig,binding,eps)
+                            if checked['published']:
+                                for row in checked['answers']:
+                                    if row['guarantee']!='NOT_PUBLISHED':
+                                        continuation_rows.setdefault((row['var'],row['state']),row)
+                                continuation_records.append(deepcopy(continued.get('mechanism',{}).get('conditional_bounds',{})))
+                                table_witness=True
+                                demanded={(v,a) for v,a in queries_orig if target_orig is None or v in target_orig}
+                                if demanded<=continuation_rows.keys():return finish_('COMPLETE',witness=True)
+                    continue
+                if completed:return value
+                if event=='ready':continue
+                if event!='upgrade':raise AssertionError('unknown table executor event')
+                incumbent=(active,save_context());transaction_start=tnow()
+                cutoff=min(outer_deadline,transaction_start+chooser.exploration_left())
+                active=execute_table_stage(value,cutoff,challenger=True)
+        finally:
+            if incumbent is not None:
+                current=save_context();restore_context(incumbent[1]);incumbent[0].close();restore_context(current)
+            active.close()
+            if chooser is not None:
+                ph.clear();ph.update(common_phases);ph.update(stage_phase_totals);out['phases_s']=ph
     except Deadline as e:
         out['deadline_phase'] = str(e); return finish_('DEADLINE')
     except AssertionError as e:

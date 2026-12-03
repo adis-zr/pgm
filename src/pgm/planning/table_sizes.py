@@ -26,12 +26,13 @@ class TableInstruction:
     memory: dict
     record: dict
 
-    def verify(self, problem, retained_recovery_bytes=0):
+    def verify(self, problem, retained_recovery_bytes=0, retained_incumbent_bytes=0):
         identity={k:v for k,v in self.record.items() if k!='fingerprint'}
         if (fingerprint(identity)!=self.record['fingerprint'] or identity['problem']!=problem
                 or identity['program']!=self.program.fingerprint or identity['cap']!=self.cap
                 or identity['delta']!=str(self.risk) or identity['slot']!=self.index
                 or identity.get('retained_recovery_bytes',0)!=retained_recovery_bytes
+                or identity.get('retained_incumbent_bytes',0)!=retained_incumbent_bytes
                 or self.program.cap!=self.cap or self.memory.get('program') is not self.program
                 or self.memory.get('metadata_bytes')!=self.program.metadata_bytes
                 or any(self.memory.get(k)!=v for k,v in self.program.memory.items())):
@@ -119,6 +120,8 @@ class TableChooser:
         self.exact_tile_bytes=exact_tile_bytes;self.exact_headroom_bytes=exact_headroom_bytes
         self.no_future_exact=False
         self.sampling_permitted=sampling_permitted
+        self.retained_incumbent=0; self.pending=None
+        self.exploration=None; self.incumbent_sampling_s=0.
         self.log=dict(schema='pgm.block-table-chooser/1',problem=problem,caps=list(self.caps),
             risk=dict(frozen_before_first_draw=True,slots=[str(x) for x in self.risks],
                       allocated_total=str(Fraction(delta) if full_risk else sum(self.risks)),
@@ -129,6 +132,56 @@ class TableChooser:
             limitation='cost forecasts, not certified runtime or hindsight optimality')
         self.log['sampling_permitted']=sampling_permitted
 
+    def pilot(self, *, retained_bytes, sampling_s):
+        """Freeze one exploration account after the first usable pilot.
+
+        A paused incumbent's certificate, sampler, response scratch and cache
+        remain owned. The shared source/recovery packet is charged separately.
+        """
+        if type(retained_bytes) is not int or retained_bytes < 0:
+            raise ValueError('invalid incumbent memory charge')
+        self.retained_incumbent=retained_bytes; self.lookahead=None
+        self.incumbent_sampling_s=max(0., sampling_s)
+        if self.exploration is None:
+            now=self.clock()
+            self.exploration=dict(frozen_monotonic=now, fraction='1/4',
+                limit_s=max(0., self.deadline-now)/4, spent_s=0., held_sampling_s=0.,
+                guard_overshoot_s=0., includes='future planning, challenger build/preparation/pilot/check, discarded incumbent sampling',
+                bound='one cooperative guard overshoot beyond the fixed account; no runtime or regret theorem')
+            self.log['exploration']=self.exploration
+
+    def charge(self, seconds):
+        if self.exploration is not None:
+            self.exploration['spent_s']+=max(0., seconds)
+            self.exploration['guard_overshoot_s']=max(0., self.exploration['spent_s']-self.exploration['limit_s'])
+
+    def exploration_left(self):
+        if self.exploration is None:return math.inf
+        return max(0., self.exploration['limit_s']-self.exploration['spent_s']-self.incumbent_sampling_s)
+
+    def resolve_upgrade(self, *, usable, seconds, reason=None):
+        if self.pending is None:raise ValueError('no pending table transaction')
+        old,work,next_check,old_stage,old_bytes=self.pending
+        new_stage=self.stages[-1]
+        self.charge(seconds)
+        if usable:
+            self.charge(self.incumbent_sampling_s)
+            old_stage.update(end_reason='upgrade', discarded_samples=old_stage['draws'])
+            new_stage['transaction']='committed'
+        else:
+            self.rejected.add(self.current.index)
+            new_stage.update(transaction='aborted', refusal=reason)
+            self.current,self.current_work,self.next_check=old,work,next_check
+            self.retained_incumbent=old_bytes
+            old_stage.setdefault('resumptions',[]).append(dict(after_slot=new_stage['instruction']['slot'],
+                draws=old_stage['draws'], delta=old.record['delta'], reason=reason))
+            old_stage['end_reason']='resumed'
+        if self.exploration is not None:self.exploration['held_sampling_s']=0.
+        self.pending=None;self.lookahead=None
+
+    def current_stage(self):
+        return next(s for s in reversed(self.stages) if s['instruction']['fingerprint']==self.current.record['fingerprint'])
+
     def decision(self,kind,action,**facts):
         self.log['counts'][kind]+=1
         self.log['decisions'].append(dict(kind=kind,action=action,**facts))
@@ -136,15 +189,18 @@ class TableChooser:
     def prepare(self,index):
         if self.lookahead is not None and self.lookahead[0]==index:return self.lookahead[1:]
         self.lookahead=None
-        start=self.clock();p=self.compile(self.scopes,self.cards,self.caps[index],self.deadline)
-        self.log['planning_s']+=max(0.,self.clock()-start)
-        construct=self.base+self.retained_recovery+p['metadata_bytes']+p['forward_bytes']+p['peak_step_bytes']
-        pac=self.base+p['metadata_bytes']+p['log_bytes']+p['sampler_row_bytes']+self.recovery+self.batch_bytes
+        start=self.clock()
+        try:
+            p=self.compile(self.scopes,self.cards,self.caps[index],min(self.deadline,start+self.exploration_left()))
+        finally:
+            elapsed=max(0.,self.clock()-start);self.log['planning_s']+=elapsed;self.charge(elapsed)
+        construct=self.base+self.retained_recovery+self.retained_incumbent+p['metadata_bytes']+p['forward_bytes']+p['peak_step_bytes']
+        pac=self.base+self.retained_incumbent+p['metadata_bytes']+p['log_bytes']+p['sampler_row_bytes']+self.recovery+self.batch_bytes
         entries,groups=dense_traffic(p['program'])
         # Reserve the compiler's bounded 64 MiB metadata workspace while the
         # current stage remains live. At most one future program is retained.
         work=dict(construct_peak=construct,pac_peak=pac,entries=entries,groups=groups,
-                  lookahead_metadata_allowance=64<<20,
+                  lookahead_metadata_allowance=64<<20,retained_incumbent_bytes=self.retained_incumbent,
                   fits_memory=max(construct,pac)+(64<<20)<=self.usable)
         self.lookahead=(index,p,work)
         return p,work
@@ -153,10 +209,15 @@ class TableChooser:
         identity=dict(schema='pgm.block-table-stage/1',slot=index,cap=self.caps[index],
             delta=str(self.risks[index]),problem=self.problem,program=p['program'].fingerprint,
             retained_recovery_bytes=self.retained_recovery,
+            retained_incumbent_bytes=self.retained_incumbent,
             parent=self.current.record['fingerprint'] if self.current else None,
             reason=reason,decision_kind=kind,observations=facts)
         record=dict(identity,fingerprint=fingerprint(identity))
         instruction=TableInstruction(index,self.caps[index],self.risks[index],p['program'],p,record)
+        if self.current is not None:
+            if self.pending is not None:raise ValueError('nested table transaction')
+            self.pending=(self.current,self.current_work,self.next_check,self.current_stage(),self.retained_incumbent)
+            if self.exploration is not None:self.exploration['held_sampling_s']=self.incumbent_sampling_s
         self.current=instruction;self.current_work=work;self.next_check=None;self.lookahead=None
         self.stages.append(dict(instruction=record,work=work,draws=0,construction_s=None,preparation_s=None))
         self.decision(kind,'select',cap=instruction.cap,fingerprint=record['fingerprint'],**facts)
@@ -181,7 +242,7 @@ class TableChooser:
         self.log['retained_recovery']=plan.record()
 
     def ready(self,construction_s,preparation_s,batch,*,reusable_preparation_s=0.):
-        self.stages[-1].update(construction_s=construction_s,preparation_s=preparation_s,
+        self.current_stage().update(construction_s=construction_s,preparation_s=preparation_s,
             revision_preparation_s=max(0.,preparation_s-reusable_preparation_s),
             reusable_preparation_s=reusable_preparation_s)
         self.next_check=batch
@@ -195,7 +256,7 @@ class TableChooser:
         remains live; skipped confidence slots are neither spent nor refunded.
         """
         if self.exact_targets is None or self.no_future_exact:return None
-        old=self.current_work;stage=self.stages[-1];self.lookahead=None
+        old=self.current_work;stage=self.current_stage();self.lookahead=None
         block_bytes=8*sum(math.prod(self.cards[v] for v in scope) for scope in self.scopes)
         found=False
         for index in range(first_index,len(self.caps)):
@@ -213,7 +274,7 @@ class TableChooser:
             groups=2*w['groups']+len(self.exact_targets)
             seconds=stage['construction_s']*max(entries/max(1,old['entries']),groups/max(1,old['groups']))
             seconds+=stage['revision_preparation_s']
-            peak=(self.base+self.retained_recovery+p['metadata_bytes']+p['sampler_row_bytes']
+            peak=(self.base+self.retained_recovery+self.retained_incumbent+p['metadata_bytes']+p['sampler_row_bytes']
                 +p['reverse_live_bytes']+p['forward_bytes']+self.exact_tile_bytes
                 +block_bytes+self.exact_headroom_bytes)
             available=max(0.,self.deadline-self.clock())
@@ -221,8 +282,8 @@ class TableChooser:
                 separator_targets=len(self.exact_targets),peak_bytes=peak,forecast_s=seconds,
                 available_s=available,includes='forward, full reverse, separator recovery, measured preparation; publication has the existing owned reserve',
                 unknown='numerical success; seconds are a forecast')
-            self.log['planning_s']+=max(0.,self.clock()-priced_at)
-            if w['fits_memory'] and peak<=self.usable and seconds<min(remaining,available):
+            elapsed=max(0.,self.clock()-priced_at);self.log['planning_s']+=elapsed;self.charge(elapsed)
+            if w['fits_memory'] and peak<=self.usable and seconds<min(remaining,available,self.exploration_left()):
                 build=stage['construction_s']*max(w['entries']/max(1,old['entries']),w['groups']/max(1,old['groups']))
                 return self.bind(index,p,w,'priced_experiment','later unsplit program may remove sampling',
                     **dict(facts,next_cap=self.caps[index],risk_slot=index,
@@ -236,16 +297,19 @@ class TableChooser:
 
     def consider(self, *, draws, batch, batch_seconds, check_seconds, forecast,
                  ideal_forecast=None):
-        self.stages[-1]['draws']=draws
+        self.current_stage()['draws']=draws
         if self.next_check is None or draws<self.next_check:return None
         self.next_check=max(draws+batch,2*draws)
         if self.forced is not None:return None
+        if self.exploration_left()<=0:
+            self.decision('vetoed','exploration_budget_exhausted',cap=self.current.cap,
+                exploration=dict(self.exploration or {}));return None
         indices=[i for i in range(self.current.index+1,len(self.caps)) if i not in self.rejected]
         if not indices:return None
         index=indices[0];p,w=self.prepare(index)
         if not w['fits_memory']:
             self.rejected.add(index);self.decision('vetoed','upgrade_memory',cap=self.caps[index],**w);return None
-        old=self.current_work;stage=self.stages[-1]
+        old=self.current_work;stage=self.current_stage()
         # Every coefficient comes from the current completed construction.
         # Scaling by both traffic and group work retains fixed group overhead.
         scale=max(w['entries']/max(1,old['entries']),w['groups']/max(1,old['groups']))
@@ -260,6 +324,8 @@ class TableChooser:
                    already_paid_construction_s=stage['construction_s'],
                    next_variance='unknown',risk_slot=index,
                    ideal_sampling_forecast=ideal_forecast)
+        if build+prep+pilot>=self.exploration_left():
+            self.decision('vetoed','exploration_budget',**facts,exploration_remaining_s=self.exploration_left());return None
         if remaining is not None and build>=remaining:
             self.decision('vetoed','build_cannot_repay_forecast',**facts);return None
         if build+prep+pilot>=available or (remaining is not None and build+prep+pilot>=remaining):
@@ -276,5 +342,5 @@ class TableChooser:
         return self.bind(index,p,w,'priced_experiment','possible payback; new variance unknown',**facts)
 
     def complete(self,draws):
-        self.stages[-1]['draws']=draws
+        self.current_stage()['draws']=draws
         self.decision('cost_decided','sufficient_certificate',cap=self.current.cap,draws=draws)

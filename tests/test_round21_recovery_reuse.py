@@ -68,7 +68,11 @@ def test_request_recovery_is_prepared_once_and_owned_until_final_exit(monkeypatc
     assert len(builds)>1 and attempts and any(artifacts)
     assert all(a._owner.closed and a.artifact is None for a in attempts)
     if interrupt_upgrade:
-        assert r['outcome']=='DEADLINE'
+        assert r['outcome'] in {'COMPLETE','DEADLINE_PARTIAL'}
+        stages=r['mechanism']['table_adaptation']['stages']
+        assert stages[0]['resumptions']
+        assert stages[0]['draws'] > stages[0]['resumed_certificate_draws'] > 0
+        assert all(s['transaction']=='aborted' for s in stages[1:])
     else:
         assert r['published']==60
         assert all(F(row['lo'])<=F(1,2)<=F(row['hi']) for row in r['answers'])

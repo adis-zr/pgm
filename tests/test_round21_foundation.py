@@ -24,31 +24,25 @@ VALID = 'MARKOV\n1\n2\n1\n1 0\n2\n1 2\n'
     (VALID, '-1'), (VALID, '1 0 2'), (VALID, '2 0 0 0 1'),
     (VALID, '1 2 0'), (VALID, '1 0'), (VALID, '0 9'),
 ])
-def test_input_refusal_survives_optimized_python(tmp_path, model, evidence):
+def test_input_validation_remains_explicit(tmp_path, model, evidence):
     path=tmp_path/'bad.uai'; path.write_text(model)
     Path(str(path)+'.evid').write_text(evidence)
     with pytest.raises(SourceRefused, match='invalid UAI source') as exc:
         load_bound(path)
     assert exc.value.kind=='INVALID_TASK'
-    code='''from pgm.model.uai import load_bound, SourceRefused
-import sys
-try: load_bound(sys.argv[1])
-except SourceRefused as e:
- print(e.kind)
- sys.exit(0 if e.kind == 'INVALID_TASK' else 2)
-sys.exit(3)
-'''
-    result=subprocess.run([sys.executable,'-O','-c',code,str(path)],text=True,capture_output=True)
-    assert result.returncode==0, result.stderr
-    assert result.stdout.strip()=='INVALID_TASK'
 
 
-def test_valid_exact_input_unchanged_under_optimization(tmp_path):
+@pytest.mark.parametrize('flag', ['-O', '-OO'])
+@pytest.mark.parametrize('entry', ['import pgm', 'from pgm import infer', 'from pgm.model.uai import read_uai'])
+def test_optimized_python_refuses_before_loading_engines(flag, entry):
+    result = subprocess.run([sys.executable, flag, '-c', entry], text=True, capture_output=True)
+    assert result.returncode != 0
+    assert 'PGM requires Python assertions' in result.stderr
+
+
+def test_valid_exact_input_in_ordinary_python(tmp_path):
     path=tmp_path/'valid.uai';path.write_text(VALID)
-    code='from pgm.model.uai import read_uai;import sys;print(read_uai(sys.argv[1]))'
-    ordinary=subprocess.check_output([sys.executable,'-c',code,str(path)])
-    optimized=subprocess.check_output([sys.executable,'-O','-c',code,str(path)])
-    assert ordinary==optimized
+    assert load_bound(path).cards == [2]
 
 
 def test_d98_exercises_promotion_and_detects_both_mutations():

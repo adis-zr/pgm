@@ -250,7 +250,7 @@ def test_late_parent_observation_preserves_same_checked_rows_and_mass_as_ordinar
     'stamp_nan', 'stamp_infinite', 'missing_stamp', 'close_after_W', 'close_missing',
     'close_boolean', 'close_nan', 'close_infinite', 'wrong_receipt_nonce',
     'wrong_receipt_job', 'wrong_supervisor_birth', 'wrong_command', 'wrong_owner', 'wrong_memory_contract',
-    'missing_start', 'missing_spawn', 'duplicate_receipt', 'signal', 'killed', 'nonzero',
+    'missing_start', 'missing_spawn', 'duplicate_receipt', 'signal', 'nonzero',
     'descendant', 'nested_killed', 'nested_missing_receipt', 'receipt_memory',
     'missing_mass', 'invalid_exact', 'outside_inventory',
     'wrong_published_count', 'wrong_K', 'wrong_result_binding', 'wrong_result_problem',
@@ -338,3 +338,10 @@ def test_staged_output_refuses_nonregular_or_redirected_path_without_blocking(tm
     monkeypatch.setattr(attempts.os, 'open', guarded_open)
     with pytest.raises((OSError, ValueError)):
         attempts._read_staged_output(path, 1024)
+
+
+def test_deadline_kill_preserves_previously_checked_checkpoint(tmp_path,monkeypatch):
+    result,record,*_= _run(tmp_path,monkeypatch,failure='killed')
+    assert result is not None and record['accepted']
+    assert record['checkpoint_recovery']['validated']
+    assert result['published']==1 and result['answers'][0]['lo']=='1/3'

@@ -25,8 +25,7 @@ def _compact(lo, hi):
 def after_block_refusal(primary, bound, context, compute_deadline):
     if (context.policy != "automatic" or context.mode == "exact"
             or primary.get("outcome") not in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT",
-                                             "CONSTRUCTION_FORECAST_REFUSED", "EXACT_ROUTE_UNAVAILABLE"}
-            or primary.get("published", 0) != 0):
+                                             "CONSTRUCTION_FORECAST_REFUSED", "EXACT_ROUTE_UNAVAILABLE"}):
         return primary
     if primary.get("outcome") == "LOCAL_CONSTRUCTION_LIMIT":
         local = (primary.get("mechanism") or {}).get("local_construction_limit") or {}
@@ -50,6 +49,11 @@ def after_block_refusal(primary, bound, context, compute_deadline):
     from ..validation.publication import normalize_result, merge_row
     import psutil
 
+    # Validate before doing optional work. A malformed primary is a defect,
+    # never a reason to hide its rows behind a different computation.
+    prior = normalize_result(primary, bound.inventory, bound.binding, context.epsilon)
+    selected = {(row["var"], row["state"]): row for row in prior["answers"]
+                if row["guarantee"] != "NOT_PUBLISHED"}
     started = time.monotonic()
     window = WorkWindow.create(started,compute_deadline)
     allowance = max(0.,window.work_end-started)
@@ -60,7 +64,8 @@ def after_block_refusal(primary, bound, context, compute_deadline):
     record = dict(primary_outcome=primary["outcome"], primary_refusal=primary.get("refusal"),
                   primary_route=(primary.get("mechanism") or {}).get("route"),
                   max_passes=passes, allowance_s=allowance, produced_coordinates=0,
-                  execution_window=window.record())
+                  execution_window=window.record(), confidence_spent="0",
+                  primary_published=prior['published'], publication_policy="first checked row stands")
     result = dict(primary)
     result["mechanism"] = dict(primary.get("mechanism") or {})
     result["mechanism"]["conditional_bounds"] = record
@@ -69,20 +74,37 @@ def after_block_refusal(primary, bound, context, compute_deadline):
         return result
     available = min(MAX_MEMORY_BYTES, max(0, context.memory_bytes -
                     psutil.Process().memory_info().rss - PROCESS_RESERVE_BYTES))
+    from ..runtime.progress import phase, checkpoint
+    checkpoint(prior)
+    incremental=dict(selected)
+    def on_bounds(variable, intervals):
+        if variable in bound.evidence:return
+        changed=False
+        for state,interval in enumerate(intervals):
+            key=(variable,state)
+            if key in incremental or interval is None:continue
+            lo,hi,point=_compact(*interval)
+            if hi-lo>2*context.epsilon:continue
+            incremental[key]=dict(var=variable,state=state,lo=str(lo),hi=str(hi),point=str(point),
+                guarantee='EXACT' if lo==hi else 'DETERMINISTIC')
+            changed=True
+        if changed:
+            phase('conditional.checkpoint')
+            checkpoint(dict(answers=list(incremental.values()),positive_mass_witness=True,
+                binding=bound.binding,outcome='PARTIAL'))
+        phase('conditional.propagation')
+    phase('conditional.preparation')
     bounds = conditional_bounds.solve(bound.model, queries=problem.queries,
         deadline=started + allowance, memory_bytes=available,
-        epsilon=context.epsilon, max_passes=passes, arithmetic=rational_arithmetic())
+        epsilon=context.epsilon, max_passes=passes, arithmetic=rational_arithmetic(),on_bounds=on_bounds)
     record.update({key: value for key, value in bounds.items() if key != "bounds"})
     record["wall_s"] = time.monotonic() - started
+    if bounds.get('status') in {'CONFLICT','INVALID_MODEL'}:
+        from ..validation.publication import AdapterRefused
+        raise AdapterRefused('CERTIFICATE_DEFECT','conditional continuation contradicted its validated source or bounds')
     if bounds.get("positive_mass_witness") is not True:
         return result
-    # Validate any primary partial rows before combining independent enclosures.
-    prior = normalize_result(primary, bound.inventory, bound.binding, context.epsilon)
-    if prior["published"]:
-        record.update(status="PRIMARY_PUBLICATION_RETAINED", reason="optional fallback requires zero primary rows")
-        return result
-    selected = {(row["var"], row["state"]): row for row in prior["answers"]
-                if row["guarantee"] != "NOT_PUBLISHED"}
+    phase('conditional.assembly')
     new_rows = []
     for variable, intervals in sorted(bounds.get("bounds", {}).items()):
         # Evidence rows are owned by the common controller, after it sees the
@@ -107,10 +129,16 @@ def after_block_refusal(primary, bound, context, compute_deadline):
         binding=bound.binding, outcome="PARTIAL"), bound.inventory, bound.binding, context.epsilon)
     for row in local["answers"]:
         if row["guarantee"] != "NOT_PUBLISHED":
-            merge_row(selected, (row["var"], row["state"]), row)
-    record["produced_coordinates"] = local["published"]
+            key = (row['var'], row['state'])
+            # Still detect conflicting certificates; do not replace a previously
+            # published row even with a better label or narrower interval.
+            if key in selected:
+                merge_row(dict(selected), key, row)
+            else:
+                selected[key] = row
+    record["produced_coordinates"] = len(selected) - prior['published']
     record["primary_published"] = prior["published"]
-    if local["published"]:
+    if record['produced_coordinates']:
         result["mechanism"] = dict(route="conditional_bounds",
             primary_mechanism=dict(primary.get("mechanism") or {}),
             conditional_bounds=record, inference_kind="deterministic_conditional_enclosure")
@@ -119,6 +147,7 @@ def after_block_refusal(primary, bound, context, compute_deadline):
     phases = dict(result.get("phases_s") or {})
     phases["conditional_bounds"] = time.monotonic() - started
     result["phases_s"] = phases
+    checkpoint(result)
     return result
 
 

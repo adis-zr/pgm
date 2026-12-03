@@ -370,6 +370,8 @@ def _commit(m, v, box, state, b):
     state["bounds"][v] = row
     state["output_charges"][v] = charge
     state["output_live"] += charge - prior
+    if state.get('on_bounds') is not None:
+        state['on_bounds'](v,row)
 
 
 def _run(model, targets, b, state, twice_epsilon, max_passes):
@@ -426,7 +428,7 @@ def _run(model, targets, b, state, twice_epsilon, max_passes):
 
 def solve(model, queries=None, *, deadline=None, memory_bytes=64 << 20,
           epsilon=F(1, 200), max_passes=1, max_bits=MAX_BITS,
-          max_entries=MAX_ENTRIES, arithmetic=None):
+          max_entries=MAX_ENTRIES, arithmetic=None, on_bounds=None):
     """Return exact original-variable boxes and a global positive-mass witness.
 
     queries is None or original (variable,state) pairs. Whole state rows are
@@ -434,7 +436,7 @@ def solve(model, queries=None, *, deadline=None, memory_bytes=64 << 20,
     the caller still owns the absolute request publication deadline and points.
     """
     b = _Budget(deadline, memory_bytes, max_bits, max_entries, arithmetic=arithmetic)
-    state = dict(bounds={}, active={}, output_charges={}, output_live=0, positive_mass_witness=False,
+    state = dict(bounds={}, active={}, output_charges={}, output_live=0, positive_mass_witness=False,on_bounds=on_bounds,
                  stats=dict(initial_variables=0, conditional_neighbor_updates=0,
                             completed_passes=0, positive_cartesian_witness=False))
     kind, reason = "BOUNDS", None
@@ -474,6 +476,7 @@ def solve(model, queries=None, *, deadline=None, memory_bytes=64 << 20,
     # _run has unwound: its source copies and temporary arenas are no longer
     # owned. Keep only returned rows; helpers and earlier boxes are released.
     state.pop("active", None)
+    state.pop('on_bounds', None)
     state.pop("requested", None)
     output_bytes = state.pop("output_live")
     charged_rows = state.pop("output_charges")

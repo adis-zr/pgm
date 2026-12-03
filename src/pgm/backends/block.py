@@ -29,6 +29,9 @@ def run(bound, context: AdapterContext) -> dict:
     budget = remaining(context.deadline)
     compute_deadline = context.deadline - publication_reserve(budget)
     route = "exact" if context.mode in ("exact", "deterministic") else route_by_mode.get(context.mode, "exact")
+    from .conditional import after_block_refusal
+    def continuation(primary):
+        return after_block_refusal(primary, bound, context, compute_deadline)
     result = integrated.solve(str(bound.path), budget, seed=context.seed,
                             eps=context.epsilon, delta=context.delta, schedule=cfg.get("schedule", "targeted"),
                             route=route, proposal=cfg.get("proposal", "mb"),
@@ -37,10 +40,10 @@ def run(bound, context: AdapterContext) -> dict:
                             crosscheck=bool(cfg.get("crosscheck", True)), model=bound.model, binding=bound.binding,
                             compute_deadline=compute_deadline, return_deadline=context.deadline,
                             requested_queries=problem.queries, query_problem=problem,
-                            table_policy=("adaptive" if context.policy=="automatic" else "legacy"))
+                            table_policy=("adaptive" if context.policy=="automatic" else "legacy"),
+                            on_local_refusal=continuation if context.policy=='automatic' else None)
 
-    if (context.policy == "automatic" and context.mode != "exact"
-            and result.get("published", 0) == 0):
+    if context.policy == "automatic" and context.mode != "exact":
         # The shared fallback boundary owns typed applicability. Duplicating
         # its outcome list here can silently suppress a newly priced refusal.
         from .conditional import after_block_refusal

@@ -29,7 +29,7 @@ def clean_observation_cleanup(record):
 
 
 def validate_completion(staged, *, expected, records, process_pid, process_create_time,
-                        attempt_start, work_deadline, cleanup, problem):
+                        attempt_start, work_deadline, cleanup, problem, checkpoint=False):
     """Validate the launch chain, worker stamp and requested rows before A.
 
     The caller samples its unchanged A after this work and final cleanup.
@@ -80,26 +80,51 @@ def validate_completion(staged, *, expected, records, process_pid, process_creat
              'nonfinite or boolean worker-return timestamp')
     _require(start.get('deadline_monotonic') == receipt.get('deadline_monotonic') == work_deadline
              and stamp.get('worker_return_monotonic') == work_deadline, 'frozen worker return bound mismatch')
-    _require(receipt.get('outcome') == receipt.get('outcome_before_cleanup') == 'COMPLETED'
-             and type(receipt.get('returncode')) is int and receipt['returncode'] == 0
-             and receipt.get('natural_completion') is True, 'supervisor did not attest natural completion')
-    _require(receipt.get('group_empty_at_receipt') is True
-             and receipt.get('cleanup_unresolved') is False
-             and receipt.get('nested_groups_live_at_receipt') == 0
-             and receipt.get('nested_groups_killed') == 0
-             and receipt.get('nested_receipts_written_by_parent') == 0
-             and receipt.get('descendants_after_leader_exit') == 0
-             and receipt.get('signals_sent') == 0 and receipt.get('pending_signal') is None
-             and receipt.get('mem_overshoot_bytes') == 0
-             and receipt.get('error') is None and receipt.get('written_by_parent') is None,
-             'completion involved kill, signal, memory, survivor or unresolved work')
-    _require(all(type(receipt.get(k)) is int for k in ('nested_groups_live_at_receipt', 'nested_groups_killed',
-                 'nested_receipts_written_by_parent', 'descendants_after_leader_exit', 'signals_sent', 'mem_overshoot_bytes')),
-             'malformed completion counters')
-    times = (attempt_start, start.get('start_monotonic'), stamp.get('worker_started_monotonic'),
-             stamp.get('publication_monotonic'), receipt.get('owned_work_closed_monotonic'), work_deadline)
-    _require(all(finite_time(t) for t in times) and all(a <= b for a, b in zip(times, times[1:])),
-             'publication or owned-work closure was not inside the original worker envelope')
+    if checkpoint:
+        # A killed worker may have made an earlier checked publication. Only a
+        # deadline stop or ordinary completion is eligible, never a memory kill,
+        # external signal, backend error or unresolved cleanup.
+        _require(receipt.get('outcome') == receipt.get('outcome_before_cleanup')
+                 and receipt.get('outcome') in {'TIMEOUT_KILL', 'COMPLETED'},
+                 'checkpoint requires a deadline stop or ordinary completion')
+        _require(receipt.get('group_empty_at_receipt') is True
+                 and receipt.get('cleanup_unresolved') is False
+                 and receipt.get('nested_groups_live_at_receipt') == 0
+                 and receipt.get('mem_overshoot_bytes') == 0
+                 and receipt.get('error') is None and receipt.get('written_by_parent') is None,
+                 'checkpoint ownership or resource closure failed')
+        if receipt['outcome']=='COMPLETED':
+            _require(receipt.get('natural_completion') is True and receipt.get('returncode')==0
+                     and receipt.get('signals_sent')==0 and receipt.get('pending_signal') is None
+                     and receipt.get('nested_groups_killed')==0
+                     and receipt.get('nested_receipts_written_by_parent')==0
+                     and receipt.get('descendants_after_leader_exit')==0,
+                     'checkpoint completion was not natural')
+        times=(attempt_start,start.get('start_monotonic'),stamp.get('worker_started_monotonic'),
+               stamp.get('publication_monotonic'),work_deadline)
+        _require(all(finite_time(t) for t in times) and all(a<=b for a,b in zip(times,times[1:])),
+                 'checkpoint was not committed inside the original worker envelope')
+    else:
+        _require(receipt.get('outcome') == receipt.get('outcome_before_cleanup') == 'COMPLETED'
+                 and type(receipt.get('returncode')) is int and receipt['returncode'] == 0
+                 and receipt.get('natural_completion') is True, 'supervisor did not attest natural completion')
+        _require(receipt.get('group_empty_at_receipt') is True
+                 and receipt.get('cleanup_unresolved') is False
+                 and receipt.get('nested_groups_live_at_receipt') == 0
+                 and receipt.get('nested_groups_killed') == 0
+                 and receipt.get('nested_receipts_written_by_parent') == 0
+                 and receipt.get('descendants_after_leader_exit') == 0
+                 and receipt.get('signals_sent') == 0 and receipt.get('pending_signal') is None
+                 and receipt.get('mem_overshoot_bytes') == 0
+                 and receipt.get('error') is None and receipt.get('written_by_parent') is None,
+                 'completion involved kill, signal, memory, survivor or unresolved work')
+        _require(all(type(receipt.get(k)) is int for k in ('nested_groups_live_at_receipt', 'nested_groups_killed',
+                     'nested_receipts_written_by_parent', 'descendants_after_leader_exit', 'signals_sent', 'mem_overshoot_bytes')),
+                 'malformed completion counters')
+        times = (attempt_start, start.get('start_monotonic'), stamp.get('worker_started_monotonic'),
+                 stamp.get('publication_monotonic'), receipt.get('owned_work_closed_monotonic'), work_deadline)
+        _require(all(finite_time(t) for t in times) and all(a <= b for a, b in zip(times, times[1:])),
+                 'publication or owned-work closure was not inside the original worker envelope')
     _require(spawn.get('start_monotonic') == receipt.get('start_monotonic') == start['start_monotonic'],
              'supervisor start timestamp mismatch')
     _require(staged.get('hard_deadline_respected') is True, 'worker selected late-suppressed output')

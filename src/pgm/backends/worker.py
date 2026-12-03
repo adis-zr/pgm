@@ -33,6 +33,7 @@ from ..planning.problem import QueryProblem
 from ..planning.execution import PlannedAttempt
 from ..planning import PlanningRefused
 from .. import policies
+from ..runtime.progress import WorkerProgress, _active, phase, checkpoint
 
 F = Fraction
 BACKENDS = {name: backend(name).run for name in selectable_backends()}
@@ -47,6 +48,7 @@ def _record_stage(timings, name, cpu_timings=None):
     A refused stage records its actual consumed time as well.
     """
     started = time.perf_counter(); cpu_started = time.process_time()
+    phase(name)
     try:
         yield
     finally:
@@ -101,6 +103,8 @@ def run(args) -> dict:
     compute_stage = None
     setup = None
     nonce = getattr(args, 'attempt_nonce', None)
+    progress = WorkerProgress(args.output, nonce, started, args.deadline) if nonce is not None else None
+    progress_token = _active.set(progress)
     worker_pid, worker_create_time, request_delta = os.getpid(), None, None
     result = {"backend": args.backend, "outcome": "REFUSED", "answers": [], "mechanism": {}}
     try:
@@ -181,6 +185,19 @@ def run(args) -> dict:
                                  memory_bytes=args.memory_bytes, mode=args.mode, structural_route=args.structural_route,
                                  configuration=configuration, policy=args.policy, queries=problem.queries,
                                  problem=problem, request_delta=request_delta, compute_deadline=numerical_deadline)
+        if progress is not None:
+            commit_context=dict(schema=COMMIT_SCHEMA,attempt_nonce=nonce,
+                worker_started_monotonic=started,worker_return_monotonic=args.deadline,
+                worker_pid=worker_pid,worker_create_time=worker_create_time,binding=binding,
+                query_problem=problem.fingerprint,backend=args.backend,policy=args.policy,mode=args.mode,
+                epsilon=str(args.epsilon),delta=str(args.delta),request_delta=str(request_delta),
+                seed=args.seed,memory_mib=args.memory_mib,structural_route=args.structural_route,
+                compute_deadline_monotonic=compute_deadline)
+            metadata=dict(backend=args.backend,binding=binding,epsilon=str(args.epsilon),delta=str(args.delta),
+                seed=args.seed,memory_mib=args.memory_mib,deadline_monotonic=args.deadline,
+                policy=args.policy,mode=args.mode,compute_deadline_monotonic=compute_deadline,
+                compute_stage=compute_stage)
+            progress.bind(bound,problem,commit_context,metadata)
         context.remaining()
         if numerical_deadline is not None:
             remaining(numerical_deadline)
@@ -188,17 +205,20 @@ def run(args) -> dict:
         # adapter record and retain backend output in the worker's stderr log.
         with _record_stage(timings, "adapter_s", cpu_timings), redirect_stdout(sys.stderr):
             result = BACKENDS[args.backend](bound, context)
+        checkpoint(result)
         with _record_stage(timings, "normalization_s", cpu_timings):
             result = normalize_result(result, inventory, binding, args.epsilon,
                                       publication_inventory=emission_inventory if problem.queries is not None else None)
         if execution_plan is not None:
             result['execution_plan_fingerprint'] = execution_plan.fingerprint
     except SourceRefused as e:
+        if progress is not None:progress.invalidate()
         if e.bound is not None:
             inventory, binding = e.bound.inventory, e.bound.binding; result["binding"] = binding
             emission_inventory = inventory
         result = suppressed(result, emission_inventory, e.kind, e.reason)
     except (AdapterRefused, PlanningRefused) as e:
+        if progress is not None and e.kind != 'DEADLINE':progress.invalidate()
         result = suppressed(result, emission_inventory, e.kind, getattr(e, "reason", str(e)))
     except Exception as e:
         kind = getattr(e, "kind", None)
@@ -211,6 +231,7 @@ def run(args) -> dict:
         elif isinstance(e, (ValueError, AssertionError, StopIteration, OSError)) and not kind:
             kind = "INVALID_TASK" if not binding else "BACKEND_REFUSED"
         kind = kind or "BACKEND_REFUSED"
+        if progress is not None and kind != 'DEADLINE':progress.invalidate()
         result = suppressed(result, emission_inventory, str(kind), str(e)[:500])
         if kind == "ZERO_EVIDENCE":
             result["positive_mass_witness"] = False
@@ -236,8 +257,14 @@ def run(args) -> dict:
                       compute_deadline_monotonic=compute_deadline if finite_time(compute_deadline) else None)
     # Malformed direct callers have no usable future return bound. They can
     # stage only a refusal under the entry timestamp, never a NaN/Infinity field.
-    return write_result(args.output, result, emission_inventory,
-                        args.deadline if finite_time(args.deadline) else started, started, commit=commit)
+    try:
+        if result.get('outcome') in {'CERTIFICATE_DEFECT','INVALID_TASK','BINDING','ZERO_EVIDENCE'} and progress is not None:
+            progress.invalidate()
+        phase('publication')
+        return write_result(args.output, result, emission_inventory,
+                            args.deadline if finite_time(args.deadline) else started, started, commit=commit)
+    finally:
+        _active.reset(progress_token)
 
 
 def main(argv=None):
