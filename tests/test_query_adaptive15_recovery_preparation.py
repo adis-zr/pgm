@@ -79,7 +79,7 @@ def test_both_actual_sort_keys_keep_stable_order_with_linear_rank_reads(implemen
             self.count += 1
             return super().__getitem__(key)
     old_nodes, new_nodes = [interior_sorts(source) for _, source in implementations]
-    assert len(old_nodes) == len(new_nodes) == 2
+    assert len(old_nodes) == 2 and len(new_nodes) == 1
     original = list(interior)
     for old_node, new_node in zip(old_nodes, new_nodes):
         old, new = Reads(ranks), Reads(ranks)
@@ -89,6 +89,15 @@ def test_both_actual_sort_keys_keep_stable_order_with_linear_rank_reads(implemen
         assert old.count == 2 * len(interior) ** 2
         assert new.count == len(interior)
         assert interior == original
+    # PAC ordering now belongs to the shared inventory, consumed by both
+    # executors. Exercise the real planner with the same stable-rank control.
+    from types import SimpleNamespace
+    from pgm.planning.recovery_resources import recovery_inventory
+    new = Reads(ranks)
+    items = recovery_inventory([SimpleNamespace(M=SimpleNamespace(size=1))],
+        [SimpleNamespace(interior=interior)], {v:2 for v in interior},new)
+    assert list(items[0].targets) == expression(old_nodes[1],interior=interior,step_of=Reads(ranks))
+    assert new.count == len(interior)
 
 
 def snapshot_expression(source):

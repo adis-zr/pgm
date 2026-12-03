@@ -8,8 +8,6 @@ worker/controller publication boundaries.
 from fractions import Fraction as F
 import time
 
-MAX_SECONDS = 2.0
-REMAINING_SHARE = 0.25
 MAX_MEMORY_BYTES = 64 << 20
 PROCESS_RESERVE_BYTES = 16 << 20
 MAX_PASSES = 1
@@ -47,18 +45,22 @@ def after_block_refusal(primary, bound, context, compute_deadline):
             return primary
     problem = context.bound_problem(bound)
     from ..algorithms.structural import conditional_bounds
+    from ..planning.arithmetic import rational_arithmetic
+    from ..planning.lifecycle import WorkWindow
     from ..validation.publication import normalize_result, merge_row
     import psutil
 
     started = time.monotonic()
-    allowance = min(MAX_SECONDS, max(0.0, compute_deadline - started) * REMAINING_SHARE)
+    window = WorkWindow.create(started,compute_deadline)
+    allowance = max(0.,window.work_end-started)
     configuration = (context.configuration or {}).get("conditional_bounds") or {}
     passes = configuration.get("max_passes", MAX_PASSES)
     if type(passes) is not int or not 0 <= passes <= MAX_PASSES:
         raise ValueError("conditional bound pass allowance outside the frozen policy")
     record = dict(primary_outcome=primary["outcome"], primary_refusal=primary.get("refusal"),
                   primary_route=(primary.get("mechanism") or {}).get("route"),
-                  max_passes=passes, allowance_s=allowance, produced_coordinates=0)
+                  max_passes=passes, allowance_s=allowance, produced_coordinates=0,
+                  execution_window=window.record())
     result = dict(primary)
     result["mechanism"] = dict(primary.get("mechanism") or {})
     result["mechanism"]["conditional_bounds"] = record
@@ -69,7 +71,7 @@ def after_block_refusal(primary, bound, context, compute_deadline):
                     psutil.Process().memory_info().rss - PROCESS_RESERVE_BYTES))
     bounds = conditional_bounds.solve(bound.model, queries=problem.queries,
         deadline=started + allowance, memory_bytes=available,
-        epsilon=context.epsilon, max_passes=passes)
+        epsilon=context.epsilon, max_passes=passes, arithmetic=rational_arithmetic())
     record.update({key: value for key, value in bounds.items() if key != "bounds"})
     record["wall_s"] = time.monotonic() - started
     if bounds.get("positive_mass_witness") is not True:

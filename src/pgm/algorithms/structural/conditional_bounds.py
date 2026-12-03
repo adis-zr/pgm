@@ -45,13 +45,14 @@ def _fraction_bytes(x):
 
 
 class _Budget:
-    def __init__(self, deadline, memory_bytes, max_bits, max_entries):
+    def __init__(self, deadline, memory_bytes, max_bits, max_entries, arithmetic=None):
         self.deadline = deadline
         self.cap = memory_bytes
         self.max_bits = max_bits
         self.max_entries = max_entries
         self.live = self.peak = self.entries = self.peak_entries = 0
         self.operations = self.polls = 0
+        self.rational = None if arithmetic is None else arithmetic.value
 
     def poll(self):
         self.polls += 1
@@ -105,12 +106,12 @@ class _Budget:
         self.peak = max(self.peak, self.live + scratch)
         self.operations += 1
 
-    def add(self, a, b): self._admit(a, b, "add"); return a + b
-    def sub(self, a, b): self._admit(a, b, "sub"); return a - b
-    def mul(self, a, b): self._admit(a, b, "mul"); return a * b
+    def add(self, a, b): self._admit(a, b, "add"); return a + b if self.rational is None else self.rational(a) + self.rational(b)
+    def sub(self, a, b): self._admit(a, b, "sub"); return a - b if self.rational is None else self.rational(a) - self.rational(b)
+    def mul(self, a, b): self._admit(a, b, "mul"); return a * b if self.rational is None else self.rational(a) * self.rational(b)
     def div(self, a, b):
         if not b: raise Refused("INVALID_MODEL", "zero rational divisor")
-        self._admit(a, b, "div"); return a / b
+        self._admit(a, b, "div"); return a / b if self.rational is None else self.rational(a) / self.rational(b)
     def cmp(self, a, b):
         self._admit(a, b, "cmp")
         return -1 if a < b else 1 if a > b else 0
@@ -380,24 +381,18 @@ def _run(model, targets, b, state, twice_epsilon, max_passes):
     b.allocate(512 + len(cards) * 256)
     requested = set(targets)
     state["requested"] = requested
-    work = requested - set(ev)
-    # At most one-hop helper marginals are needed for one propagation pass.
-    for _ in range(max_passes):
-        b.allocate(64 + len(cards) * 64)
-        extra = set()
-        for v in work:
-            b.poll(); extra.update(adj[v])
-        work |= extra
-    b.allocate(256 + len(work) * 96)
+    from ...planning.conditional import compile_conditional
+    program = compile_conditional(domains,adj,ev,targets,max_passes,poll=b.poll,reserve=b.allocate)
+    program.bind(domains,adj,ev,targets,max_passes)
+    state['stats']['computation_plan'] = program.record()
     for v in targets:
         if v in ev:
             _commit(m, v, ([ONE], [ONE]), state, b)
-    def cost(v): return len(domains[v]) ** 2 * sum(len(domains[u]) for u in adj[v])
     def done():
         return all(v in ev or (v in state["active"] and _narrow_enough(state["active"][v], twice_epsilon, b)) for v in targets)
     if done(): return
-    b.allocate(64 + len(work) * 80)
-    for v in sorted(work, key=lambda v: (v not in requested, cost(v), v)):
+    b.allocate(64 + len(program.initial) * 80)
+    for v in program.initial:
         b.poll()
         box = _initial(m, v, b)
         b.allocate(128 + len(domains[v]) * 16)
@@ -413,8 +408,8 @@ def _run(model, targets, b, state, twice_epsilon, max_passes):
         # Helpers closer than the remaining radius are sufficient; updating all
         # constructed helpers is conservative and bounded by the same admission.
         changed = False
-        b.allocate(64 + len(work) * 80)
-        for v in sorted(work, key=lambda v: (v not in requested, cost(v), v)):
+        b.allocate(64 + len(program.initial) * 80)
+        for v in program.sweeps[pass_index]:
             if v not in previous: continue
             if _narrow_enough(previous[v], twice_epsilon, b): continue
             b.poll()
@@ -431,14 +426,14 @@ def _run(model, targets, b, state, twice_epsilon, max_passes):
 
 def solve(model, queries=None, *, deadline=None, memory_bytes=64 << 20,
           epsilon=F(1, 200), max_passes=1, max_bits=MAX_BITS,
-          max_entries=MAX_ENTRIES):
+          max_entries=MAX_ENTRIES, arithmetic=None):
     """Return exact original-variable boxes and a global positive-mass witness.
 
     queries is None or original (variable,state) pairs. Whole state rows are
     computed for selected variables. Local expiry retains completed valid boxes;
     the caller still owns the absolute request publication deadline and points.
     """
-    b = _Budget(deadline, memory_bytes, max_bits, max_entries)
+    b = _Budget(deadline, memory_bytes, max_bits, max_entries, arithmetic=arithmetic)
     state = dict(bounds={}, active={}, output_charges={}, output_live=0, positive_mass_witness=False,
                  stats=dict(initial_variables=0, conditional_neighbor_updates=0,
                             completed_passes=0, positive_cartesian_witness=False))
@@ -491,4 +486,5 @@ def solve(model, queries=None, *, deadline=None, memory_bytes=64 << 20,
                           clock_polls=b.polls, requested_passes=max_passes,
                           admission_scope="conservative owned workspace estimates; borrowed source excluded; not measured RSS")
     state.update(version=VERSION, status=kind, refusal=reason)
+    state['stats']['rational_arithmetic'] = 'fractions.Fraction' if arithmetic is None else arithmetic.name
     return state

@@ -215,7 +215,9 @@ def test_refusal_during_helper_update_never_returns_helper_rows(monkeypatch):
             raise cb.Refused("BITS", "injected helper update refusal")
         return box
     monkeypatch.setattr(cb, "_conditional_update", update_then_refuse_helper)
-    out = cb.solve(m, [(0, 0)], epsilon=F(1, 10**12))
+    # A helper refinement is needed with two passes. The final query-only
+    # pass deliberately omits helpers whose updates cannot reach the output.
+    out = cb.solve(m, [(0, 0)], max_passes=2, epsilon=F(1, 10**12))
     assert out["status"] == "BITS" and any(v != 0 for v in seen)
     check_result(m, out, {0})
 

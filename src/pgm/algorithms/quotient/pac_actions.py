@@ -308,7 +308,7 @@ class Stream:
             if gb == 0: continue
             bl = BR.Block(0, b, self.cards)
             for x in b.interior:
-                r = BR.recover_query_table(bl, x, self.cards, o['table_cap'] * self.cards[x], self.trace_c, self.step_of, self.cdead, self.stats)
+                r = BR.recover_query_table(bl, x, self.cards, o['table_cap'] * self.cards[x], self.trace_c, self.step_of, dense_deadline, self.stats)
                 if r is None: self.failed.append(x); continue
                 for v in range(self.cards[x]): val = F(int(r[v]), gb); self.pending_rows[self.qix[(x, v)]] = _row(val, val, val, 'EXACT')
         if not self.live_blocks:
@@ -414,16 +414,48 @@ class Stream:
         if not hasattr(self, 'rec_i'):
             E_z = sum(b.e for b in blocks); self.E_tot = E_z - mbp.E_U
             if abs(self.E_tot) >= 1 << 50: raise StreamRefused('NUMERIC_RANGE', 'exponent sum too large for an exact float')
-            self.rec_i = 0; self.rec_order = sorted(range(len(blocks)), key=lambda i: blocks[i].M.size * sum(cards[x] for x in live[i].interior)); self.bytes_used = 0; self.blockQ = []; self.qcols = []; self.qrhos = []; self.shared_blocks = 0; self.dense_blocks = 0; self.skipped = []; self.window_to_shared = 0
+            from pgm.planning.recovery_resources import recovery_inventory, plan_recovery_resources
+            from pgm.planning.computation import PlanRefused
+            items = recovery_inventory(blocks, live, cards, self.step_of)
+            self.rec_order = tuple(item.index for item in items)
+            self.rec_targets = {item.index:item.targets for item in items}
+            self.rec_layouts = {}; options = []; prepared = 4096+256*len(items)
+            coordinates = len(self.sep_q)
+            for item in items:
+                if not item.targets: continue
+                i = item.index; coordinates += sum(cards[v] for v in item.targets)
+                layout = None; refusal = None
+                try:
+                    layout,_ = IG.SharedBlock.plan(live[i],self.blockfac[i],self.iorder[i],cards,
+                        deadline=deadline,plan_byte_cap=max(0,IG.RECOVERY_BYTE_BUDGET-prepared))
+                except IG.RangeRefused as error: refusal = str(error)
+                if layout is not None:
+                    self.rec_layouts[i] = layout; prepared += layout.program.metadata_bytes
+                options.append((i,item.dense_bytes,layout,refusal))
+            try:
+                self.recovery_resources = plan_recovery_resources(options,coordinates=coordinates,
+                    separator_variables=len(self.S),retained_cap=IG.RECOVERY_BYTE_BUDGET,batch_cap=IG.BATCH_BUDGET)
+            except PlanRefused as error:
+                if error.kind != 'MEMORY': raise
+                raise StreamRefused('MEMORY_POLICY',str(error)) from error
+            self.rec_choices = {c.index:c for c in self.recovery_resources.continuations}
+            self.mandatory_remaining = self.recovery_resources.required_dense_bytes
+            self.mech['recovery_resource_plan'] = self.recovery_resources.record()
+            self.rec_i = 0; self.bytes_used = self.recovery_resources.metadata_bytes
+            self.blockQ = []; self.qcols = []; self.qrhos = []; self.shared_blocks = 0; self.dense_blocks = 0; self.skipped = []; self.window_to_shared = 0
         while self.rec_i < len(self.rec_order):
             if tnow() >= deadline: raise Deadline('recovery between blocks')                 # caught by prepare(): closes (resumption between blocks would be natural; kept atomic per stage for this round)
             i = self.rec_order[self.rec_i]; b = blocks[i]; interior = list(live[i].interior)
             if not interior: self.blockQ.append((i, None, [], None)); self.rec_i += 1; continue
             need = b.M.size * sum(cards[x] for x in interior) * 8; done = False
-            if self.bytes_used + need <= IG.RECOVERY_BYTE_BUDGET:
+            choice = self.rec_choices[i]
+            required = need if choice.dense_required else 0
+            recovery_cap = IG.RECOVERY_BYTE_BUDGET-(self.mandatory_remaining-required)
+            dense_deadline = choice.construction_deadline(self.cdead,deadline)
+            if self.bytes_used + need <= recovery_cap:
                 Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
-                for x in sorted(interior, key=lambda x: len([u for u in interior if self.step_of[u] > self.step_of[x]])):
-                    if tnow() >= self.cdead: okb = False; break
+                for x in self.rec_targets[i]:
+                    if tnow() >= dense_deadline: okb = False; break
                     try: r = IG.recover_query_table_float(b, x, cards, self.trace_ft, self.trace_var, self.step_of, self.cdead, self.stats)
                     except Deadline: okb = False; break
                     if r is None: okb = False; break
@@ -433,11 +465,14 @@ class Stream:
                         if not np.all(np.isfinite(col)) or (pos_.size and float(pos_.min()) < ldexp(1.0, -1000)): raise StreamRefused('NUMERIC_RANGE', 'query-table alignment leaves the normal range')
                         Q[:, c0] = col; cols.append((x, v)); rhos.append(r.rho); c0 += 1
                     del r
-                if okb: self.blockQ.append((i, Q, rhos, None)); self.qcols += cols; self.qrhos += rhos; self.bytes_used += need; self.dense_blocks += 1; done = True
+                if okb: self.blockQ.append((i, Q, rhos, None)); self.qcols += cols; self.qrhos += rhos; self.bytes_used += need; self.dense_blocks += 1; self.mandatory_remaining -= required; done = True
                 else: del Q
             if not done:
-                if tnow() >= self.cdead: self.window_to_shared += 1
-                try: sb = IG.SharedBlock(live[i], self.blockfac[i], self.iorder[i], cards, self.pos)
+                if not choice.shared_admitted:
+                    raise StreamRefused('LOCAL_CONSTRUCTION_LIMIT','required dense recovery did not complete; no admitted shared continuation')
+                if tnow() >= dense_deadline: self.window_to_shared += 1
+                try: sb = IG.SharedBlock(live[i], self.blockfac[i], self.iorder[i], cards, self.pos,
+                    deadline=deadline,plan_byte_cap=max(0,recovery_cap-self.bytes_used),layout=self.rec_layouts[i])
                 except IG.RangeRefused as e: self.skipped += interior; self.range_refused.append('block %d: %s' % (i, str(e)[:160])); self.rec_i += 1; continue
                 self.blockQ.append((i, None, [sb.rho_f] * len(sb.cols), sb)); self.qcols += sb.cols; self.qrhos += [sb.rho_f] * len(sb.cols); self.shared_blocks += 1
             self.rec_i += 1
@@ -448,11 +483,15 @@ class Stream:
         """batch size under the memory policy, sampler tables, widening, the Certificate with THIS stream's risk (lines 1311-1351)"""
         o = self.opts; cards = self.cards; mbp = self.mbp; blocks = self.blocks; Kq = self.Kq
         if Kq == 0: raise StreamRefused('NO_COLUMNS', 'no certifiable coordinate (every interior block refused)')
-        max_union = max([sb.max_union for _, _, _, sb in self.blockQ if sb is not None] + [1]); max_bps = max([sb.bytes_per_sample for _, _, _, sb in self.blockQ if sb is not None] + [0]); fixed_ws = max([sb.fixed_workspace_bytes for _, _, _, sb in self.blockQ if sb is not None] + [0])
-        cert_per_draw = Kq * 8 * 7 + 16 * len(self.S); batch_used = o['batch']
-        while batch_used > 1 and batch_used * cert_per_draw + fixed_ws + min(batch_used, 1) * max_bps > IG.BATCH_BUDGET: batch_used //= 2
-        if batch_used * cert_per_draw + fixed_ws + max_bps > IG.BATCH_BUDGET: raise StreamRefused('MEMORY_POLICY', 'even one draw per batch exceeds the batch budget')
-        self.batch_used = batch_used; self.chunk = max(1, min(batch_used, (IG.BATCH_BUDGET - batch_used * cert_per_draw - fixed_ws) // max(1, max_bps)))
+        from pgm.planning.computation import PlanRefused
+        try:
+            batch_used,self.chunk,max_bps,fixed_ws = self.recovery_resources.batch_layout(o['batch'],
+                [(i,sb.layout) for i,_,_,sb in self.blockQ if sb is not None],
+                coordinates=Kq,separator_variables=len(self.S))
+        except PlanRefused as error:
+            if error.kind != 'MEMORY': raise
+            raise StreamRefused('MEMORY_POLICY',str(error)) from error
+        self.batch_used = batch_used; cert_per_draw = Kq*8*7+16*len(self.S)
         t0 = tnow(); self.sampler_bytes = prepare_sampler_polled(mbp, deadline, self.plan['log_bytes']); self.mbp.bind_sampler(self.pos, deadline); self.ph['sampler_prep'] = tnow() - t0        # RF2: polled per step, admitted against the accepted memory plan before allocation
         self.mech['sampler_materialization'] = dict(self.mbp.sampler_tape.materialization)
         wid = IG.numerical_widening(blocks, mbp, self.qrhos, len(self.S), max(cards), self.E_tot); self.eps_num = IG.fup(wid['eps_num']); rho_X = IG.fup(wid['rho_X']); rho_cap = IG.fup(wid['rho_cap'])
@@ -467,13 +506,17 @@ class Stream:
             strides = {}; s_ = 1
             for u in reversed(b.scope): strides[u] = s_; s_ *= cards[u]
             self.bstr.append(strides); self.bscope.append(b.scope); self.bMflat.append(b.M.reshape(-1))
-        from pgm.planning.responses import compile_indicators
+        from pgm.planning.responses import compile_indicators, compile_dense_responses
         self.indicator_plan = compile_indicators(self.sep_q, cards, self.pos)
         self.dense_tape = None
         if not self.shared_blocks:
             from pgm.algorithms.block.sampler_native import DenseResponseTape
+            response_plan = compile_dense_responses(self.bMflat, self.bscope, self.bstr,
+                self.pos, self.blockQ, self.indicator_plan, self.Kq,
+                byte_cap=max(0, IG.USABLE_BYTES-self.base_bytes-self.plan['log_bytes']-self.bytes_used-IG.BATCH_BUDGET))
             self.dense_tape = DenseResponseTape(self.bLM, self.bMflat, self.bscope,
-                self.bstr, self.pos, self.blockQ, self.indicator_plan, self.Kq)
+                self.bstr, self.pos, self.blockQ, self.indicator_plan, self.Kq, program=response_plan)
+            self.mech['response_plan'] = response_plan.record()
             self.base_bytes += self.dense_tape.metadata_bytes
             if self.base_bytes + self.plan['log_bytes'] + self.bytes_used + IG.BATCH_BUDGET > IG.USABLE_BYTES:
                 raise StreamRefused('MEMORY_POLICY', 'dense response tape metadata exceeds memory allowance')

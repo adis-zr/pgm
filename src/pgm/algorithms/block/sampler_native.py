@@ -69,7 +69,7 @@ def library(deadline):
         _library.pgm_excluded.restype = C.c_int
         _library.pgm_certificate_sets.argtypes = [C.c_int64, C.POINTER(dp)] + [C.c_double]*3 + [C.POINTER(C.c_uint8), dp, dp, ip]
         _library.pgm_certificate_sets.restype = C.c_int
-        _library.pgm_dense_responses.argtypes = [C.c_int64]*4 + [ip, dp, C.POINTER(C.c_uint8)] + [ip]*3 + [C.POINTER(dp)]*3 + [ip]*3 + [C.c_int64, ip] + [C.c_double]*4 + [dp, dp, C.POINTER(C.c_uint8), dp]
+        _library.pgm_dense_responses.argtypes = [C.c_int64]*4 + [ip, dp, C.POINTER(C.c_uint8)] + [ip]*3 + [C.POINTER(dp)]*3 + [ip]*3 + [C.c_int64, ip, ip, C.POINTER(C.c_uint8)] + [C.c_double]*4 + [dp, dp, C.POINTER(C.c_uint8), dp]
         _library.pgm_dense_responses.restype = C.c_int
     return _library
 
@@ -208,23 +208,25 @@ def certificate_sets(arrays, acc, eps, log_term, omit):
 
 class DenseResponseTape:
     """Lower fixed source lookups and response columns without choosing work."""
-    def __init__(self, logs, masses, scopes, strides, positions, blockQ, indicators, width):
+    def __init__(self, logs, masses, scopes, strides, positions, blockQ, indicators, width, *, program=None):
+        from ...planning.responses import compile_dense_responses
+        # Standalone compatibility calls enter the same planner. Production
+        # callers pass the admitted plan before allocating this native tape.
+        if program is None:
+            program = compile_dense_responses(masses, scopes, strides, positions, blockQ, indicators, width)
+        program.bind(masses, scopes, strides, positions, blockQ)
+        if width != program.width or indicators != program.indicators or len(logs) != len(masses):
+            raise ValueError('dense response instruction changed')
+        self.program = program
         if any(sb is not None for _, _, _, sb in blockQ):
             raise ValueError('dense response tape cannot contain shared execution')
         self.width = width; self.nv = len(positions)
         self.logs = logs; self.masses = masses
         self.responses = [None] * len(logs)
-        starts = [0] * len(logs); counts = [0] * len(logs); column = indicators.width
         for i, Q, _, _ in blockQ:
             if Q is not None:
-                self.responses[i] = Q; starts[i] = column; counts[i] = Q.shape[1]; column += Q.shape[1]
-        if column != width: raise ValueError('response tape column coverage mismatch')
-        offsets = [0]; pos = []; st = []
-        for scope, stride in zip(scopes, strides):
-            for v in scope: pos.append(positions[v]); st.append(stride[v])
-            offsets.append(len(pos))
-        self.arrays = [np.asarray(x, dtype=np.int64) for x in
-            (offsets, pos, st, [a.size for a in masses], starts, counts, indicators.groups)]
+                self.responses[i] = Q
+        self.arrays = [np.asarray(x, dtype=np.int64) for x in program.arrays]
         self.indicators = len(indicators.groups)
         dp = lambda a: a.ctypes.data_as(C.POINTER(C.c_double)) if a is not None else C.POINTER(C.c_double)()
         self.pointers = []
@@ -232,9 +234,10 @@ class DenseResponseTape:
             if any(a is not None and (a.dtype != np.float64 or not a.flags.c_contiguous) for a in arrays):
                 raise ValueError('dense response tape requires contiguous binary64 sources')
             self.pointers.append((C.POINTER(C.c_double) * len(arrays))(*(dp(a) for a in arrays)))
-        self.metadata_bytes = 4096 + sum(a.nbytes for a in self.arrays) + 256 * len(logs)
+        self.metadata_bytes = program.metadata_bytes
+        self.live_blocks = np.ones(len(logs), dtype=np.uint8)
 
-    def execute(self, states, logq, dead, logcap, exponent, tolerance, *, remaining=float('inf')):
+    def execute(self, states, logq, dead, logcap, exponent, tolerance, *, remaining=float('inf'), has_live=None):
         B = states.shape[0]
         if (states.dtype != np.int64 or states.shape != (B, self.nv) or not states.flags.c_contiguous
                 or logq.dtype != np.float64 or logq.shape != (B,) or not logq.flags.c_contiguous
@@ -244,9 +247,15 @@ class DenseResponseTape:
         ip = lambda a: a.ctypes.data_as(C.POINTER(C.c_int64))
         dp = lambda a: a.ctypes.data_as(C.POINTER(C.c_double))
         bp = lambda a: a.ctypes.data_as(C.POINTER(C.c_uint8))
+        if has_live is not None:
+            for i,(start,count) in enumerate(zip(self.program.arrays[4],self.program.arrays[5])):
+                self.live_blocks[i] = not count or has_live(start,count)
+        else:
+            self.live_blocks.fill(1)
         code = library(float('inf')).pgm_dense_responses(B, self.nv, self.width, len(self.logs),
             ip(states), dp(logq), bp(dead), *(ip(a) for a in self.arrays[:3]), *self.pointers,
             *(ip(a) for a in self.arrays[3:6]), self.indicators, ip(self.arrays[6]),
+            ip(self.arrays[7]), bp(self.live_blocks),
             logcap, float(exponent), tolerance, remaining, dp(X), dp(f), bp(zeros), C.byref(mx))
         if code == 1: raise TimeoutError('dense response tape execution')
         if code == 4: raise AssertionError('importance weight exceeds the mini-bucket cap: %r > %r' % (mx.value, tolerance))

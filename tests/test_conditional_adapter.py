@@ -66,7 +66,8 @@ def test_allowance_memory_and_frozen_ablation(monkeypatch):
     bound, context = inputs(deadline=110., memory_bytes=56 << 20,
                             configuration={"conditional_bounds": {"max_passes": 0}})
     result = conditional.after_range_refusal(refused(), bound, context, 104.)
-    assert seen["deadline"] == 101.
+    assert seen["deadline"] == 103.85
+    assert result["mechanism"]["conditional_bounds"]["execution_window"]["output_cleanup_allowance_s"] == .15
     assert seen["memory_bytes"] == 8 << 20
     assert seen["max_passes"] == 0
     assert result["outcome"] == "NUMERIC_RANGE_REFUSED"

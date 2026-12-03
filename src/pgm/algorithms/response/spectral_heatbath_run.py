@@ -62,12 +62,12 @@ class Options:
         assert not kw, kw
 
 
-def solve_response(model, binding, budget, admission_stop, seed, epsilon, delta, policy='revised', response=True, input_path=None, rate_model=None, exact_chain=False, plan_rho=None, requested_queries=None, *, interaction_builder='legacy'):
+def solve_response(model, binding, budget, admission_stop, seed, epsilon, delta, policy='revised', response=True, input_path=None, rate_model=None, exact_chain=False, plan_rho=None, requested_queries=None, *, interaction_builder='legacy', adaptive_plan=False):
     """The CALLABLE solver (consolidation step 1): the same request on an already validated model + binding, nothing written, no argv.
     Returns the result record (the in-memory mirror of the chosen payload: rows suppressed when the hard sample is late)."""
     a = Options(input=(input_path or '<model>'), output=None, budget=float(budget), admission_stop=float(admission_stop), seed=int(seed), epsilon=str(epsilon), delta=str(delta), policy=policy, dev_stream=None, rate_model=rate_model, exact_chain=bool(exact_chain), plan_rho=plan_rho, response=bool(response))
     return run_request(a, model=model, binding=binding, requested_queries=requested_queries,
-                       interaction_builder=interaction_builder)
+                       interaction_builder=interaction_builder, adaptive_plan=adaptive_plan)
 
 
 def main(argv=None):
@@ -79,7 +79,7 @@ def main(argv=None):
     return out
 
 
-def run_request(a, model=None, binding=None, requested_queries=None, *, interaction_builder='legacy'):
+def run_request(a, model=None, binding=None, requested_queries=None, *, interaction_builder='legacy', adaptive_plan=False):
     """one request under the options `a` (CLI namespace or Options); `a.output` None = return the record without writing; a supplied (model, binding) skips the parse (the parse / infer seam)"""
     interaction_builder = SW._interaction_selection(interaction_builder)
     t_start = tnow(); hard = t_start + a.budget; work = t_start + a.admission_stop; eps = F(a.epsilon); delta = F(a.delta); ph = {}; policy = a.policy; response = bool(a.response)
@@ -208,13 +208,24 @@ def run_request(a, model=None, binding=None, requested_queries=None, *, interact
                 else: lo = mid + 1
             mech['forecast']['completion_N'] = lo; mech['forecast']['completion_seconds_at_rate'] = lo / r_meas; ph['dev_stream'] = secs; return finish('DEV_STREAM', note='development throughput stream (no publication)')
         # ---- production: the predetermined plan, burn-in, the recorded window
-        avail = a.admission_stop - (tnow() - t_start) - PROFILE['reserve_s'] - tail - (t_burn / rate); N_floor = int(max(0.0, avail) * rate)
-        if policy == 'fixed':
-            J = PROFILE['fixed']['checkpoints_J']; plan = MC.checkpoint_plan(N_floor, J) if N_floor > 0 else []; risks = MC.checkpoint_risks('fixed', delta_sample, len(plan)) if plan else []
-            mech['checkpoint_plan'] = dict(policy='fixed', N_max=N_floor, plan=plan, delta_j=[str(d) for d in risks], beta=str(beta), delta_sample=str(delta_sample), rate_steps_per_s=rate, rule=PROFILE['fixed']['checkpoint_rule'], risk_rule=PROFILE['fixed']['delta_j_rule'], risk_sum=str(sum(risks, F(0))))
+        if adaptive_plan:
+            from pgm.planning.markov import plan_checkpoints
+            planned = plan_checkpoints(policy=policy,available_seconds=work-tnow(),rate=rate,
+                burn_in=t_burn,paid_seconds=tnow()-t_start,return_seconds=PROFILE['reserve_s'],
+                certificate_seconds=tail,epsilon=eps,coordinates=out['K'],gap=g,
+                delta_sample=delta_sample,beta=beta,rho=F(a.plan_rho or PROFILE['revised']['rho_N']),
+                limit=PROFILE['revised']['J_max'],fixed_count=PROFILE['fixed']['checkpoints_J'],
+                poll=lambda:wclock.poll('checkpoint planning'))
+            plan,risks=list(planned.checkpoints),list(planned.risks)
+            mech['checkpoint_plan']=planned.record
         else:
-            rho = F(a.plan_rho) if a.plan_rho else F(PROFILE['revised']['rho_N']); J_max = PROFILE['revised']['J_max']; N1 = -(-N_floor // 8) if N_floor > 0 else 0; plan = MC.checkpoint_plan_revised(N1, rho, J_max) if N1 > 0 else []; risks = MC.checkpoint_risks('revised', delta_sample, len(plan)) if plan else []
-            mech['checkpoint_plan'] = dict(policy='revised', N_floor=N_floor, N_1=N1, rho_N=str(rho), J_max=J_max, plan=plan, delta_j=[str(d) for d in risks], beta=str(beta), delta_sample=str(delta_sample), rate_steps_per_s=rate, rule=PROFILE['revised']['checkpoint_rule'], risk_rule=PROFILE['revised']['delta_j_rule'], risk_sum=str(sum(risks, F(0))), N1_rule=PROFILE['revised']['N1_rule'], response_tail_s=tail)
+            avail = a.admission_stop - (tnow() - t_start) - PROFILE['reserve_s'] - tail - (t_burn / rate); N_floor = int(max(0.0, avail) * rate)
+            if policy == 'fixed':
+                J = PROFILE['fixed']['checkpoints_J']; plan = MC.checkpoint_plan(N_floor, J) if N_floor > 0 else []; risks = MC.checkpoint_risks('fixed', delta_sample, len(plan)) if plan else []
+                mech['checkpoint_plan'] = dict(policy='fixed', N_max=N_floor, plan=plan, delta_j=[str(d) for d in risks], beta=str(beta), delta_sample=str(delta_sample), rate_steps_per_s=rate, rule=PROFILE['fixed']['checkpoint_rule'], risk_rule=PROFILE['fixed']['delta_j_rule'], risk_sum=str(sum(risks, F(0))))
+            else:
+                rho = F(a.plan_rho) if a.plan_rho else F(PROFILE['revised']['rho_N']); J_max = PROFILE['revised']['J_max']; N1 = -(-N_floor // 8) if N_floor > 0 else 0; plan = MC.checkpoint_plan_revised(N1, rho, J_max) if N1 > 0 else []; risks = MC.checkpoint_risks('revised', delta_sample, len(plan)) if plan else []
+                mech['checkpoint_plan'] = dict(policy='revised', N_floor=N_floor, N_1=N1, rho_N=str(rho), J_max=J_max, plan=plan, delta_j=[str(d) for d in risks], beta=str(beta), delta_sample=str(delta_sample), rate_steps_per_s=rate, rule=PROFILE['revised']['checkpoint_rule'], risk_rule=PROFILE['revised']['delta_j_rule'], risk_sum=str(sum(risks, F(0))), N1_rule=PROFILE['revised']['N1_rule'], response_tail_s=tail)
         assert sum(risks, F(0)) + beta <= delta, 'risk allocation exceeds delta'
         if not plan: mech['refusal'] = dict(kind='ALLOWANCE', reason='no sampling time remains after the witness and the burn-in forecast (%d steps at %.0f steps / s)' % (t_burn, rate)); return finish('REFUSED')
         t1 = tnow(); chain.run(t_burn, batch=batch, tag='burn-in'); ph['burn_in'] = tnow() - t1; chain.set_recording()
@@ -233,7 +244,7 @@ def run_request(a, model=None, binding=None, requested_queries=None, *, interact
             t2 = tnow(); occ = chain.flush(); N = chain.steps() - t_rec0; assert N == Nj, (N, Nj)
             r = MC.radius_upper(N, out['K'], risks[j], g); pub, enc, st = MC.rows_from_counts(occ, N, r, eps, M.orig_of, M.fixed_rows)
             snap = dict(index=j + 1, N=N, delta_j=str(risks[j]), radius=float(r), max_width=st['max_width'], published_rows=len(pub), variables_published=st['variables_published'], enclosures=len(enc), completed=True, seconds=tnow() - t1, checkpoint_overhead_s=tnow() - t2, counters=chain.counters()); cps.append(snap); last = (occ, N, r, pub, enc, st, j)
-            if target_orig is not None and all((x, v) in pub or (x, v) in M.fixed_rows for x, v in inventory if x in target_orig):
+            if (adaptive_plan or target_orig is not None) and all((x, v) in pub or (x, v) in M.fixed_rows for x, v in inventory if target_orig is None or x in target_orig):
                 stop_reason = 'selected full-state variables certified at a declared raw checkpoint'; break
         ph['sampling'] = tnow() - t1; mech['checkpoints'] = cps; mech['checkpoints_declared'] = len(plan); mech['checkpoints_completed'] = len(cps); mech['sampling_stop'] = stop_reason; c = chain.counters(); chain.clock = wclock
         mech['transitions'] = dict(total=chain.steps(), burn_in=t_burn, recorded=(chain.steps() - t_rec0), native_resolved=c.get('resolved'), exact_fallbacks=c.get('exact_fallbacks'), null_moves=c.get('null_moves'), poll_returns=c.get('poll_returns'), steps_per_second=((chain.steps()) / max(1e-9, (ph.get('burn_in', 0) + ph['sampling']))))

@@ -194,42 +194,10 @@ def _measure_elimination_rate(deadline, *, entries=1 << 20):
 
 
 def memory_plan(scopes, cards, mb_cap, base_bytes, deadline=inf, construction_deadline=None):
-    """Price one tape against memory and the owned construction window.
-
-    The cap ladder is unchanged. Large constructions additionally use a paid
-    host probe; a finite resource forecast can decline a cap before allocation.
-    Numerical deadlines, checks and confidence contracts remain authoritative.
-    """
-    from pgm.planning.elimination import dense_traffic
-    tried = []; rate = None
-    cutoff = deadline if construction_deadline is None else min(deadline, construction_deadline)
-    caps = [mb_cap] + [c for c in CAP_LADDER if c < mb_cap]
-    for cap_try in caps:
-        pl = mb_plan(scopes, cards, cap_try, deadline)
-        construct_peak = base_bytes + pl['metadata_bytes'] + pl['forward_bytes'] + pl['peak_step_bytes']
-        pac_peak = base_bytes + pl['metadata_bytes'] + pl['log_bytes'] + pl['sampler_row_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET
-        fits_memory = construct_peak <= USABLE_BYTES and pac_peak <= USABLE_BYTES
-        if fits_memory and cutoff < inf and pl['peak_step_bytes'] >= (1 << 24) and rate is None:
-            # peak_step_bytes is 16 * largest product volume. Probe that
-            # footprint, capped by separately admitted scratch (32 B/entry
-            # covers input, product, reduction, rescaling and range masks).
-            largest_product = pl['peak_step_bytes'] // 16
-            probe_cap = max(0, USABLE_BYTES-base_bytes) // 32
-            probe_entries = 4 * (min(max(1 << 20, largest_product), probe_cap) // 4)
-            if probe_entries >= 2048:
-                rate = _measure_elimination_rate(deadline, entries=probe_entries)
-                rate.update(largest_product_entries=largest_product,
-                            admitted_probe_bytes=32 * probe_entries,
-                            probe_covers_largest_product=probe_entries >= largest_product)
-        entries, groups = dense_traffic(pl['program'])
-        forecast = None if rate is None else rate['seconds_per_entry'] * entries + rate['seconds_per_group'] * groups
-        fits_time = forecast is None or forecast <= max(0., cutoff - tnow())
-        tried.append(dict(cap=cap_try, construct_peak=construct_peak, pac_peak=pac_peak,
-            splits=pl['splits'], fits=fits_memory and fits_time, fits_memory=fits_memory,
-            fits_time=fits_time, forecast_s=forecast, dense_entry_traffic=entries,
-            calibration=rate))
-        if tried[-1]['fits']: return cap_try, pl, tried
-    return None, None, tried
+    from pgm.planning.construction import plan_mini_bucket_resources
+    return plan_mini_bucket_resources(scopes,cards,mb_cap,base_bytes,deadline,construction_deadline,
+        usable_bytes=USABLE_BYTES,recovery_bytes=RECOVERY_BYTE_BUDGET,batch_bytes=BATCH_BUDGET,
+        cap_ladder=CAP_LADDER,compile_program=mb_plan,measure_rate=_measure_elimination_rate,clock=tnow)
 
 
 class MBFloat:
@@ -2051,7 +2019,10 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             unrecorded_local_refusals=0, last_local_refusal=None,
             no_interior_blocks=0, dense_ineligible_blocks=0, planning_window_bypassed_blocks=0, blocks=[])
         if adaptive: out['mechanism']['recovery_lowering'] = recovery_decisions
-        order_blocks = sorted(range(len(blocks)), key=lambda i: blocks[i].M.size * sum(cards[x] for x in live[i].interior if wanted(x)))         # cheapest required dense tables first
+        from pgm.planning.recovery_resources import recovery_inventory
+        recovery_items = recovery_inventory(blocks, live, cards, step_of, target_variables)
+        order_blocks = tuple(item.index for item in recovery_items)
+        recovery_targets = {item.index:item.targets for item in recovery_items}
         # Prepare and admit continuations before optional numerical recovery.
         from pgm.planning.recovery_resources import plan_recovery_resources
         from pgm.planning.computation import PlanRefused
@@ -2173,7 +2144,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                     Q = None
                 else:
                     Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
-                for x in sorted(interior, key=step_of.__getitem__, reverse=True) if Q is not None else ():
+                for x in recovery_targets[i] if Q is not None else ():
                     if tnow() >= dense_deadline: okb = False; break
                     try: r = recover_query_table_float(b, x, cards, trace_ft, trace_var, step_of, dense_deadline, stats)
                     except Deadline: okb = False; break
@@ -2257,9 +2228,27 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             for u in reversed(b.scope): strides[u] = s_; s_ *= cards[u]
             bstr.append(strides); bscope.append(b.scope); bMflat.append(b.M.reshape(-1))
         sep_pos = np.array([pos[x] for (x, v) in sep_q], dtype=np.int64); sep_val = np.array([v for (x, v) in sep_q], dtype=np.int64)
+        dense_tape = None
+        if not shared_blocks:
+            from pgm.planning.responses import compile_indicators, compile_dense_responses
+            from .sampler_native import DenseResponseTape
+            indicators = compile_indicators(sep_q, cards, pos)
+            try:
+                response_plan = compile_dense_responses(bMflat, bscope, bstr, pos, blockQ,
+                    indicators, Kq, conditional=conditional_dense,
+                    byte_cap=max(0, USABLE-base_bytes-plan['log_bytes']-bytes_used-BATCH_BUDGET))
+            except PlanRefused as error:
+                if error.kind != 'MEMORY': raise
+                out['refusal'] = str(error); return finish_('MEMORY_POLICY_REFUSED')
+            dense_tape = DenseResponseTape(bLM, bMflat, bscope, bstr, pos, blockQ,
+                indicators, Kq, program=response_plan)
+            base_bytes += dense_tape.metadata_bytes
+            out['mechanism']['response_plan'] = response_plan.record()
         witness = False; draws = 0; zero_draws = 0; pub = {}; trace_rows = []; t_loop = 0.0; t_cert = 0.0; next_chk = tnow() + check_s; sumX = 0.0; maxlogX = -inf; sumX2 = 0.0; maxX = 0.0
         last_width = np.full(Kq, inf); abandoned = 0; shared_rows = dict(draws=0, active=0, unique=0, chunks=0, cache_hits=0, cache_misses=0); t_shared = 0.0; stream_refusal = None
         checked_draws = None; batch_cost_max = 0.0; check_cost_max = 0.0; stop_reason = 'compute deadline'
+        from pgm.planning.sampling import BatchSchedule
+        sampling_schedule = BatchSchedule(batch_used)
         inversion_counts = dict(evaluated=0, skipped_already_published=0)
         pac_peak_planned = base_bytes + plan['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET; cache_allow = (max(0, min(RESPONSE_CACHE_BUDGET, USABLE - pac_peak_planned)) if shared_blocks else 0)   # optional: from the capacity the mandatory plan leaves
         rcache = dict(entries={}, bytes=0, budget=cache_allow); out['mechanism']['response_cache_budget_bytes'] = cache_allow
@@ -2273,7 +2262,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             idx = np.zeros(Sb.shape[0], dtype=np.int64)
             for u in bscope[i]: idx += Sb[:, pos[u]] * bstr[i][u]
             return idx
-        def check_publish():
+        def check_publish(schedule=sampling_schedule):
             nonlocal t_cert, checked_draws, check_cost_max
             t0 = tnow(); omitted = len(pub)
             # First-passing rows are immutable. Later inversions of those same
@@ -2290,52 +2279,65 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             unpub = np.array([j for j in range(Kq) if j not in pub], dtype=int); w = width[unpub] if unpub.size else np.zeros(0); wf = w[np.isfinite(w)]
             trace_rows.append(dict(t=round(tnow() - t_start, 2), draws=draws, zero_draws=zero_draws, X_mean=(sumX / max(1, draws)), published=len(pub), remaining=int(unpub.size), max_remaining_width=(float(wf.max()) if wf.size else 0.0), median_remaining_width=(float(np.median(wf)) if wf.size else 0.0), empty_sets=int((~np.isfinite(w)).sum())))
             cost = tnow() - t0; t_cert += cost; check_cost_max = max(check_cost_max, cost); checked_draws = draws
+            schedule.observe_check(cost)
             return width
         while tnow() < deadline and len(pub) < Kq:
           # Predictable scheduling only: no change to draws, lambda updates or
           # the certificate. Keep enough of the compute window for one check
           # rather than starting a batch whose measured work already will not fit.
-          if anytime_return and draws and deadline-tnow() <= batch_cost_max+check_cost_max:
-            stop_reason = 'next batch and certificate do not fit measured compute window'; break
+          next_batch = sampling_schedule.next_batch(deadline-tnow()) if anytime_return else batch_used
+          if not next_batch:
+            stop_reason = 'no draw and certificate fit the measured remaining window'; break
           try:
-            t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, batch_used, pos, deadline=deadline); B = Sb.shape[0]
-            logz = np.zeros(B); gv = []
-            for i in range(len(blocks)):
-                idx = flat_index(Sb, i); logz += bLM[i][idx]; gv.append(bMflat[i][idx])
-            zero = ~np.isfinite(logz) | zero_row; logX = np.where(zero, -2000.0, (logz - logq - logU_capf) + float(E_tot)); mx = float(logX[~zero].max()) if (~zero).any() else -inf
-            assert mx <= cap_tol, 'importance weight exceeds the mini-bucket cap beyond its proved error bound (certificate defect): log2 X = %r > %r' % (mx, cap_tol)
-            X = np.where(zero, 0.0, np.minimum(1.0, np.exp2(logX))); maxlogX = max(maxlogX, mx)
-            if (X > 0).any(): witness = True
-            f = np.zeros((B, Kq))
-            if len(sep_q): f[:, :len(sep_q)] = (Sb[:, sep_pos] == sep_val[None, :]).astype(float)
-            col = len(sep_q)
-            for i, Q, rhos, sb in blockQ:
-                if Q is None and sb is None: continue
-                Kb = Q.shape[1] if Q is not None else len(sb.cols)
-                if not cert.has_live(col, Kb):
-                    # Only response numerators become dead. Every block already
-                    # contributed to logz, gv, X and the global mass witness.
-                    # Keep partial blocks and full cache payloads unchanged.
-                    skipped_block_responses['dense' if Q is not None else 'shared'] += 1
-                    col += Kb
-                    continue
-                if Q is not None:
-                    idx = flat_index(Sb, i); g = gv[i]
-                    if i in conditional_dense:
-                        f[:, col:col + Kb] = Q[idx]; col += Kb
+            t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, next_batch, pos, deadline=deadline); B = Sb.shape[0]
+            if dense_tape is not None:
+                try:
+                    X, f, zero, mx = dense_tape.execute(Sb, logq, zero_row, logU_capf,
+                        E_tot, cap_tol, remaining=max(0., deadline-tnow()), has_live=cert.has_live)
+                except TimeoutError as error: raise Deadline(str(error)) from error
+                except ArithmeticError as error: raise RangeRefused(str(error)) from error
+                maxlogX = max(maxlogX, mx)
+                if (X > 0).any(): witness = True
+                skipped_block_responses['dense'] += int((dense_tape.live_blocks == 0).sum())
+            else:
+                logz = np.zeros(B); gv = []
+                for i in range(len(blocks)):
+                    idx = flat_index(Sb, i); logz += bLM[i][idx]; gv.append(bMflat[i][idx])
+                zero = ~np.isfinite(logz) | zero_row; logX = np.where(zero, -2000.0, (logz - logq - logU_capf) + float(E_tot)); mx = float(logX[~zero].max()) if (~zero).any() else -inf
+                assert mx <= cap_tol, 'importance weight exceeds the mini-bucket cap beyond its proved error bound (certificate defect): log2 X = %r > %r' % (mx, cap_tol)
+                X = np.where(zero, 0.0, np.minimum(1.0, np.exp2(logX))); maxlogX = max(maxlogX, mx)
+                if (X > 0).any(): witness = True
+                f = np.zeros((B, Kq))
+                if len(sep_q): f[:, :len(sep_q)] = (Sb[:, sep_pos] == sep_val[None, :]).astype(float)
+                col = len(sep_q)
+                for i, Q, rhos, sb in blockQ:
+                    if Q is None and sb is None: continue
+                    Kb = Q.shape[1] if Q is not None else len(sb.cols)
+                    if not cert.has_live(col, Kb):
+                        # Only response numerators become dead. Every block already
+                        # contributed to logz, gv, X and the global mass witness.
+                        # Keep partial blocks and full cache payloads unchanged.
+                        skipped_block_responses['dense' if Q is not None else 'shared'] += 1
+                        col += Kb
+                        continue
+                    if Q is not None:
+                        idx = flat_index(Sb, i); g = gv[i]
+                        if i in conditional_dense:
+                            f[:, col:col + Kb] = Q[idx]; col += Kb
+                        else:
+                            with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
+                            f[:, col:col + Kb] = np.clip(ratio, 0.0, 1.0); col += Kb
                     else:
-                        with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
-                        f[:, col:col + Kb] = np.clip(ratio, 0.0, 1.0); col += Kb
-                else:
-                    # shared path: responses only for ACTIVE rows (X > 0): every certificate term involving the response carries X f or X^2 f, so any bounded response (0 here) stands on
-                    # zero-weight rows; among the active rows each DISTINCT boundary assignment is evaluated once and scattered back (the Rao-Blackwellized response is unchanged);
-                    # every original draw, including the zero-weight ones, still enters the certificate with the batch's predictable parameters
-                    if tnow() >= deadline: raise BatchCut()
-                    act = np.nonzero(X > 0)[0]; ts = tnow()
-                    fb, stt = evaluate_shared(sb, Sb, act, chunk, deadline, rcache); f[act, col:col + Kb] = fb[act]
-                    shared_rows['unique'] += stt['unique']; shared_rows['chunks'] += stt['chunks']; shared_rows['cache_hits'] += stt['hits']; shared_rows['cache_misses'] += stt['misses']
-                    shared_rows['draws'] += B; shared_rows['active'] += int(act.size); t_shared += tnow() - ts; col += Kb
+                        # shared path: responses only for ACTIVE rows (X > 0): every certificate term involving the response carries X f or X^2 f, so any bounded response (0 here) stands on
+                        # zero-weight rows; among the active rows each DISTINCT boundary assignment is evaluated once and scattered back (the Rao-Blackwellized response is unchanged);
+                        # every original draw, including the zero-weight ones, still enters the certificate with the batch's predictable parameters
+                        if tnow() >= deadline: raise BatchCut()
+                        act = np.nonzero(X > 0)[0]; ts = tnow()
+                        fb, stt = evaluate_shared(sb, Sb, act, chunk, deadline, rcache); f[act, col:col + Kb] = fb[act]
+                        shared_rows['unique'] += stt['unique']; shared_rows['chunks'] += stt['chunks']; shared_rows['cache_hits'] += stt['hits']; shared_rows['cache_misses'] += stt['misses']
+                        shared_rows['draws'] += B; shared_rows['active'] += int(act.size); t_shared += tnow() - ts; col += Kb
             cert.update_batch(X, f); zcert.update_batch(X); draws += B; zero_draws += int(zero.sum()); sumX += float(X.sum()); sumX2 += float((X * X).sum()); maxX = max(maxX, float(X.max())); batch_cost = tnow() - t0; t_loop += batch_cost; batch_cost_max = max(batch_cost_max, batch_cost)
+            sampling_schedule.observe_batch(B,batch_cost)
             if tnow() >= next_chk: last_width = check_publish(); next_chk = tnow() + check_s
           except (BatchCut, Deadline) as e: abandoned += 1; out['deadline_phase'] = 'shared_responses (%s): the batch in flight at the deadline was abandoned; %d completed batches retained' % (str(e) or 'between blocks', draws // max(1, batch_used)); break
           except RangeRefused as e: abandoned += 1; stream_refusal = str(e); break                   # typed numerical refusal of THIS batch; the certificate holds only completed batches, whose publications stand
@@ -2351,6 +2353,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 candidate_radius_unavailable_reason=('not every coordinate has a finite current-prefix inversion at the last completed check' if finite_width.size != Kq else None),
                 candidate_radius_note='current-prefix confidence-sequence radius only when every coordinate was inverted at the last completed check; retired coordinates are omitted, never replaced with historical intervals')
         if anytime_return:
+            out['mechanism']['sampling_plan'] = sampling_schedule.record()
             out['mechanism']['anytime_return'].update(stop_reason=('all coordinates certified' if len(pub) == Kq else stop_reason),
                 largest_completed_batch_s=batch_cost_max, largest_certificate_check_s=check_cost_max,
                 redundant_final_check_skipped=bool(reuse_final_check), completed_draws=draws,

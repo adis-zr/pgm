@@ -118,9 +118,14 @@ def solve(model, *, deadline, cap_bytes, configuration, query_variables=None, pu
         selected_forecast = None
 
     if scout and scout_seconds > 0:
+        from ...planning.structural import support_construction_window
         scout_started = time.monotonic()
-        scout_deadline = min(deadline, scout_started + scout_seconds)
+        scout_deadline = support_construction_window(now=scout_started,deadline=deadline,
+            scout_seconds=scout_seconds,incumbent_admitted=trace['identity_admitted'])
         info = trace["scout"]
+        info.update(construction_mode='optional_improvement' if trace['identity_admitted'] else 'first_usable_plan',
+                    construction_deadline_monotonic=scout_deadline,
+                    reserved_fallback='admitted identity' if trace['identity_admitted'] else None)
         proposed = rm = candidate = None
         try:
             estimate = _scout_bytes(model, scout_deadline)

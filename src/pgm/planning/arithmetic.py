@@ -4,6 +4,23 @@ import numpy as np
 
 
 @dataclass(frozen=True, slots=True)
+class RationalArithmetic:
+    name: str
+    value: object
+    exact: bool = True
+
+
+def rational_arithmetic():
+    """Select installed exact integer arithmetic with no floating conversion.
+
+    Both representations admit the same prospective numerator/denominator
+    bit growth. Fractions remain the independent reference implementation.
+    """
+    from gmpy2 import mpq
+    return RationalArithmetic('gmpy2.mpq', mpq)
+
+
+@dataclass(frozen=True, slots=True)
 class RecoveryArithmetic:
     dtype: object
     range_bits: int

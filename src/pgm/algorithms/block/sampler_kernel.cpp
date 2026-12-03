@@ -242,6 +242,7 @@ extern "C" int pgm_dense_responses(int64_t batch, int64_t nv, int64_t width,
     const double* const* responses, const int64_t* sizes,
     const int64_t* starts, const int64_t* counts,
     int64_t indicators, const int64_t* indicator_groups,
+    const int64_t* conditional, const uint8_t* live_blocks,
     double logcap, double exponent, double tolerance, double remaining,
     double* X, double* f, uint8_t* zeros, double* maxlog) {
     if (std::fegetround() != FE_TONEAREST) return 2;
@@ -256,10 +257,11 @@ extern "C" int pgm_dense_responses(int64_t batch, int64_t nv, int64_t width,
                 ix += states[row * nv + positions[j]] * strides[j];
             if (ix < 0 || ix >= sizes[i]) return 3;
             logz += logs[i][ix];
-            if (counts[i] && masses[i][ix] > 0) {
+            if (counts[i] && live_blocks[i] && (conditional[i] || masses[i][ix] > 0)) {
                 const double g = masses[i][ix];
                 for (int64_t j = 0; j < counts[i]; ++j) {
-                    const double value = responses[i][ix * counts[i] + j] / g;
+                    const double value = conditional[i] ? responses[i][ix * counts[i] + j]
+                                                        : responses[i][ix * counts[i] + j] / g;
                     if (!std::isfinite(value)) return 3;
                     f[row * width + starts[i] + j] = std::min(1.0, std::max(0.0, value));
                 }

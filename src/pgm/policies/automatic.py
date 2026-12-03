@@ -16,7 +16,7 @@ from ..runtime.envelope import StructuralAllocation, native_forecast_fits
 from ..runtime.deadlines import PUBLICATION_RESERVE_SECONDS
 
 NAME = "automatic"
-VERSION = "structural-portfolio-11"
+VERSION = "structural-portfolio-12"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -107,7 +107,9 @@ def record():
                   conditional_range_fallback=dict(trigger="block NUMERIC_RANGE_REFUSED or typed LOCAL_CONSTRUCTION_LIMIT with zero published coordinates and remaining compute time; automatic and non-exact requests only",
                     adapter_revision="query-properties13",
                     method="exact conditional odds envelopes and one-neighbor box-simplex expectation bounds",
-                    max_seconds=2.0, remaining_share=0.25, max_memory_bytes=64 << 20, max_passes=1,
+                    allocation="complete finite query dependency plan within remaining compute and return owners",
+                    arithmetic="exact native rationals, same bit-growth admission and Fraction reference",
+                    max_memory_bytes=64 << 20, max_passes=1,
                     risk="deterministic; existing prospective PAC allocations unchanged"),
                   query_adaptation="global forward normalization retained; reverse ancestor closure and recovery target requested variables; confidence allocation fixed before observations; no implicit contract relaxation",
                   query_cost="native units ceil((full forward volume + selected reverse volume)/2); unchanged full memory estimate; scheduling forecast only",

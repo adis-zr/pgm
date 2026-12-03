@@ -13,6 +13,27 @@ from .computation import PlanRefused
 
 
 @dataclass(frozen=True, slots=True)
+class RecoveryWorkItem:
+    index: int
+    targets: tuple
+    dense_bytes: int
+
+
+def recovery_inventory(blocks, live, cards, ranks, targets=None):
+    """One physical recovery order for block and quotient PAC construction.
+
+    Boundaries/global weights are not removed when a block has no demand.
+    Ties retain source order. Recovery targets follow the bound reverse trace.
+    """
+    items=[]
+    for i,(block,component) in enumerate(zip(blocks,live)):
+        selected=tuple(sorted((v for v in component.interior if targets is None or v in targets),
+                              key=ranks.__getitem__,reverse=True))
+        items.append(RecoveryWorkItem(i,selected,block.M.size*sum(cards[v] for v in selected)*8))
+    return tuple(sorted(items,key=lambda item:item.dense_bytes))
+
+
+@dataclass(frozen=True, slots=True)
 class SharedRecoveryLayout:
     program: object
     source_ranges: tuple
@@ -88,7 +109,8 @@ class RecoveryContinuation:
     shared_refusal: str | None
 
     def construction_deadline(self, soft, hard):
-        return hard if self.dense_required else min(soft,hard)
+        from .lifecycle import construction_deadline
+        return construction_deadline(soft,hard,fallback_admitted=not self.dense_required)
 
 
 @dataclass(frozen=True, slots=True)

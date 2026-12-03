@@ -30,4 +30,5 @@ def run(bound, context: AdapterContext) -> dict:
                                  seed=context.seed, epsilon=context.epsilon, delta=context.delta,
                                  policy="revised", response=True, input_path=str(bound.path),
                                  requested_queries=problem.queries,
-                                 interaction_builder="adaptive" if context.policy == "automatic" else "legacy")
+                                 interaction_builder="adaptive" if context.policy == "automatic" else "legacy",
+                                 adaptive_plan=context.policy == "automatic")
