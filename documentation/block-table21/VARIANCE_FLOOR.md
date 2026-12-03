@@ -36,6 +36,21 @@ planner vetoes the experiment. An unsplit next table is exempt because it may
 finish through exact recovery without sampling. Unknown pilot quantities do
 not cause a veto. No new confidence allocation or sample reuse is introduced.
 
+The subsequent forced-arm comparison found a 19.95--25.50x tight-accuracy loss:
+the veto correctly ruled out a better sampling proposal but hid a later unsplit
+table that could eliminate sampling. Before accepting that veto, the planner
+now inspects later caps for a fully inventoried exact opportunity. At most one
+future program is retained. For separator-only queries without an additional
+crosscheck, it inventories forward work, full reverse work, separator recovery,
+live memory (including retained responses and fallback forward tables) and
+measured preparation. It can select that later table directly, leaving skipped
+confidence slots unused. Numerical success and seconds remain forecasts.
+
+Interior exact recovery and additional crosscheck work are not fully inventoried
+by this local selector yet. Such exact opportunities remain unknown, not free;
+the established ordinary ladder can still reach them. This is an explicit scope
+limit, not a claim that all exact-versus-sampling choices are now optimized.
+
 The displayed inequality is a population theorem. The implementation's pilot
 estimate, Bernstein-style sample forecast and hardware cost extrapolation are
 fallible. Their result is explicitly a cost forecast, not a proof of minimum

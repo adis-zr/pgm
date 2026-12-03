@@ -103,7 +103,8 @@ def ideal_sampling_forecast(*, absolute_deviation, epsilon, alpha, batch,
 class TableChooser:
     def __init__(self, *, scopes, cards, maximum, ladder, delta, problem,
                  base_bytes, usable_bytes, recovery_bytes, batch_bytes,
-                 compile_program, clock, deadline, forced_cap=None, full_risk=False):
+                 compile_program, clock, deadline, forced_cap=None, full_risk=False,
+                 exact_targets=None, exact_tile_bytes=0, exact_headroom_bytes=0):
         self.caps=tuple(sorted(set([maximum]+[c for c in ladder if c<maximum])))
         if forced_cap is not None and forced_cap not in self.caps:raise ValueError('forced cap outside frozen ladder')
         if full_risk and forced_cap is None:raise ValueError('full stage risk requires one forced arm')
@@ -113,6 +114,9 @@ class TableChooser:
         self.compile=compile_program;self.clock=clock;self.deadline=deadline
         self.forced=forced_cap;self.current=None;self.next_check=None;self.current_work=None
         self.rejected=set();self.stages=[];self.lookahead=None;self.retained_recovery=0
+        self.exact_targets=exact_targets
+        self.exact_tile_bytes=exact_tile_bytes;self.exact_headroom_bytes=exact_headroom_bytes
+        self.no_future_exact=False
         self.log=dict(schema='pgm.block-table-chooser/1',problem=problem,caps=list(self.caps),
             risk=dict(frozen_before_first_draw=True,slots=[str(x) for x in self.risks],
                       allocated_total=str(Fraction(delta) if full_risk else sum(self.risks)),
@@ -174,6 +178,47 @@ class TableChooser:
             reusable_preparation_s=reusable_preparation_s)
         self.next_check=batch
 
+    def future_exact(self, first_index, remaining, facts):
+        """A proposal-only veto must not hide a later affordable exact program.
+
+        Only separator-only questions without an additional crosscheck expose
+        a fully inventoried exact recovery here. Interior/crosscheck work is
+        deliberately unknown, not priced as free. At most one future program
+        remains live; skipped confidence slots are neither spent nor refunded.
+        """
+        if self.exact_targets is None or self.no_future_exact:return None
+        old=self.current_work;stage=self.stages[-1];self.lookahead=None
+        block_bytes=8*sum(math.prod(self.cards[v] for v in scope) for scope in self.scopes)
+        found=False
+        for index in range(first_index,len(self.caps)):
+            p=w=None;self.lookahead=None
+            p,w=self.prepare(index)
+            if p['splits']:continue
+            found=True
+            # Full reverse is an upper work inventory even for a smaller query.
+            reverse_entries=sum((2*len(g.inputs)+4)*g.volume
+                for step in p['program'].steps for g in step.groups)
+            separator_entries=sum(2*min(math.prod(self.cards[u] for u in sc)
+                for sc in self.scopes if v in sc)+48*self.cards[v] for v in self.exact_targets)
+            entries=w['entries']+reverse_entries+separator_entries
+            groups=2*w['groups']+len(self.exact_targets)
+            seconds=stage['construction_s']*max(entries/max(1,old['entries']),groups/max(1,old['groups']))
+            seconds+=stage['revision_preparation_s']
+            peak=(self.base+self.retained_recovery+p['metadata_bytes']+p['sampler_row_bytes']
+                +p['reverse_live_bytes']+p['forward_bytes']+self.exact_tile_bytes
+                +block_bytes+self.exact_headroom_bytes)
+            available=max(0.,self.deadline-self.clock())
+            detail=dict(cap=self.caps[index],forward_reverse_entries=entries,groups=groups,
+                separator_targets=len(self.exact_targets),peak_bytes=peak,forecast_s=seconds,
+                available_s=available,includes='forward, full reverse, separator recovery, measured preparation; publication has the existing owned reserve',
+                unknown='numerical success; seconds are a forecast')
+            if w['fits_memory'] and peak<=self.usable and seconds<min(remaining,available):
+                return self.bind(index,p,w,'priced_experiment','later unsplit program may remove sampling',
+                    **dict(facts,next_cap=self.caps[index],risk_slot=index,exact_recovery_forecast=detail))
+            self.decision('vetoed','future_exact_unaffordable',**detail)
+        self.no_future_exact=not found
+        return None
+
     def consider(self, *, draws, batch, batch_seconds, check_seconds, forecast,
                  ideal_forecast=None):
         self.stages[-1]['draws']=draws
@@ -208,7 +253,11 @@ class TableChooser:
         # An unsplit next table may return an exact answer with no sampling.
         # The pilot forecast cannot veto that opportunity on sampling grounds.
         if p['splits'] and remaining is not None and ideal is not None and build+prep+ideal>=remaining:
-            self.decision('vetoed','ideal_sampling_does_not_repay_forecast',**facts);return None
+            self.decision('vetoed','ideal_sampling_does_not_repay_forecast',**facts)
+            # Drop the immediate program before compiling a farther one: the
+            # current execution has reserved only one future metadata workspace.
+            p=w=None;self.lookahead=None
+            return self.future_exact(index+1,remaining,facts)
         return self.bind(index,p,w,'priced_experiment','possible payback; new variance unknown',**facts)
 
     def complete(self,draws):

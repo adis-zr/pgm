@@ -1851,7 +1851,11 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 ladder=CAP_LADDER,delta=delta,problem=table_problem,base_bytes=base_bytes,
                 usable_bytes=USABLE_BYTES,recovery_bytes=RECOVERY_BYTE_BUDGET,batch_bytes=BATCH_BUDGET,
                 compile_program=mb_plan,clock=tnow,deadline=deadline,
-                forced_cap=forced_mb_cap if table_policy=='forced' else None,full_risk=forced_full_risk)
+                forced_cap=forced_mb_cap if table_policy=='forced' else None,full_risk=forced_full_risk,
+                exact_targets=(tuple(sorted({v for v,_ in sep_q}))
+                    if route in ('auto','exact') and not crosscheck
+                    and all(q[0] in pos for q in queries if wanted(q[0])) else None),
+                exact_tile_bytes=TILE_BUDGET,exact_headroom_bytes=64<<20)
             out['mechanism']['table_adaptation']=chooser.log
             instruction=chooser.first()
             if instruction is None:return finish_('MEMORY_POLICY_REFUSED')
