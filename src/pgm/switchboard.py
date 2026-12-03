@@ -27,6 +27,7 @@ from .policies import experimental as _experimental
 from .registry import method as resolve_method
 from .runtime.deadlines import PUBLICATION_RESERVE_SECONDS, publication_reserve
 from .runtime.envelope import AttemptEnvelope, StructuralAllocation
+from .planning.setup import SetupAllocation
 
 # Compatibility names of the frozen experimental portfolio (tests and the review reference them here).
 POLICY_VERSION = _experimental.VERSION
@@ -106,7 +107,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                     break
                 allocation = None
                 if request.policy == "automatic" and choice["backend"] == "structural":
-                    allocation = StructuralAllocation.create(now, work_deadline, choice["allowance_fraction"])
+                    allocation = SetupAllocation.create(now, work_deadline, choice["allowance_fraction"])
                     envelope = allocation.envelope
                     attempt_deadline = envelope.attempt_return
                 else:
@@ -134,7 +135,8 @@ def solve(request: InferenceRequest) -> InferenceResult:
                 phase_start = time.perf_counter()
                 try:
                     result, record = run_attempt(dict(choice, expected_binding=binding, expected_problem=problem.fingerprint,
-                                                     execution_window=envelope.packet(), _query_problem=problem),
+                                                     execution_window=envelope.packet(), _query_problem=problem,
+                                                     setup_allocation=allocation.packet() if allocation is not None else None),
                                                  request, attempt_deadline, Path(temporary), number)
                 finally:
                     phases["attempts_s"] += time.perf_counter() - phase_start

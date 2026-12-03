@@ -240,9 +240,11 @@ def test_policy_controller_runtime_worker_match_and_setup_consumes_frozen_envelo
     assert result['positive_mass_witness'] and result['hard_deadline_respected']
     assert len(prices) == len(commands) == len(windows) == len(staged) == len(calls) == 1
     window, record = windows[0], result['attempts'][0]
-    assert prices[0] == window.compute_deadline-window.selected_at
+    stage = record['compute_stage']
+    assert prices[0] == stage['planned_compute_s']
     assert record['execution_window'] == window.packet()
-    assert calls == [(.02, window.compute_deadline, window.worker_return)]
+    assert calls == [(.02, min(.02+prices[0], window.compute_deadline), window.worker_return)]
+    assert stage['paid_setup_s'] == .02
     assert record['native_launch_admission']['remaining_compute_s'] == window.compute_deadline-.02
     assert record['accepted'] and record['delta'] == '0'
     assert staged[0]['compute_deadline_monotonic'] == window.compute_deadline
@@ -260,7 +262,7 @@ def test_policy_controller_runtime_worker_match_and_setup_consumes_frozen_envelo
 
 def test_expired_preparation_launches_nothing_and_does_not_rebase(tmp_path, monkeypatch):
     result, prices, commands, windows, staged, calls = _real_controller_pipeline(
-        tmp_path, monkeypatch, fraction=.25, setup=.5)
+        tmp_path, monkeypatch, fraction=.25, setup=2.)
     assert len(windows) == len(prices) == 1 and commands == staged == calls == []
     assert result['published'] == 0 and result['attempts'][0]['outcome'] == 'DEADLINE'
     assert result['attempts'][0]['execution_window'] == windows[0].packet()
@@ -316,11 +318,13 @@ def test_consumed_extra_wall_has_a_visible_downstream_cost_not_a_coverage_promis
     old, legacy = _portfolio(tmp_path, monkeypatch, policy='experimental', consume=True)
     assert current['published'] == 0 and old['published'] == 2
     allocation = current['return_boundaries']['optional_admissions'][0]['compute_share_allocation']
-    assert windows[1].selected_at == windows[0].attempt_return > legacy[1].selected_at
-    assert windows[1].worker_return-windows[1].selected_at < 1.23
+    # A pathological setup consuming the full request now has explicit worst
+    # case cost: no downstream attempt. No completion-preservation claim is
+    # inferred from this scheduling rule.
+    assert len(windows) == 1 and windows[0].attempt_return > legacy[1].selected_at
     assert legacy[1].worker_return-legacy[1].selected_at > 1.23
     assert allocation['additional_wall_s'] == pytest.approx(windows[0].attempt_return-legacy[0].attempt_return)
-    assert allocation['downstream_remaining_if_exhausted_s'] == pytest.approx(windows[1].attempt_return-windows[1].selected_at)
+    assert allocation['downstream_remaining_if_exhausted_s'] == 0
     assert old['return_boundaries']['optional_admissions'][0]['compute_share_allocation'] is None
 
 

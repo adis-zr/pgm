@@ -22,6 +22,7 @@ import psutil
 from .. import policies
 from .envelope import AttemptEnvelope, finite_time, native_forecast_fits
 from .completion import CompletionRefused, clean_observation_cleanup, validate_completion
+from ..planning.setup import SetupAllocation
 
 
 def ledger_records(path, *, tolerate_partial=False):
@@ -275,6 +276,11 @@ def run_attempt(choice, request, deadline, directory, number):
         envelope = (AttemptEnvelope.from_packet(choice['execution_window'], deadline=deadline,
                     now=start, structural=backend == 'structural') if 'execution_window' in choice else
                     AttemptEnvelope.create(start, deadline, structural=backend == 'structural'))
+        setup = None
+        if choice.get('setup_allocation') is not None:
+            if backend != 'structural':
+                raise ValueError('setup allocation requires a structural attempt')
+            setup = SetupAllocation.from_packet(choice['setup_allocation'], envelope=envelope, now=start)
     except ValueError as error:
         return None, dict(backend=backend, outcome='INVALID_PLAN', accepted=False,
                           reason=str(error), wall_s=time.monotonic()-start,
@@ -300,6 +306,8 @@ def run_attempt(choice, request, deadline, directory, number):
               '--attempt-nonce', nonce]
     if compute_deadline is not None:
         worker += ['--compute-deadline', repr(compute_deadline)]
+    if setup is not None:
+        worker += ['--setup-allocation', json.dumps(setup.packet(), sort_keys=True)]
     if choice.get('_execution_plan'):
         worker += ['--execution-plan', choice['_execution_plan']]
     elif choice.get("configuration"):
@@ -335,7 +343,8 @@ def run_attempt(choice, request, deadline, directory, number):
             return False
         native = (choice.get('configuration') or {}).get('native_exact')
         if compute_deadline is not None and policy.NAME == 'automatic' and isinstance(native, dict):
-            fit = native_forecast_fits(native.get('identity'), allowance=compute_deadline-now,
+            available = min(compute_deadline-now, setup.compute_seconds) if setup is not None else compute_deadline-now
+            fit = native_forecast_fits(native.get('identity'), allowance=available,
                 memory_bytes=request.memory_mib << 20, rows_per_second=policy.NATIVE_ROWS_PER_SECOND)
             scout_seconds = native.get('scout_seconds', 0)
             scout = native.get('support_scout') is True and finite_time(scout_seconds) and scout_seconds > 0
@@ -428,6 +437,8 @@ def run_attempt(choice, request, deadline, directory, number):
             staged = _read_staged_output(output, request.memory_mib * (1 << 18))
             if not isinstance(staged, dict):
                 raise ValueError('worker payload must be an object')
+            if setup is not None and (staged.get('published', 0) or staged.get('positive_mass_witness')):
+                setup.check_stage(staged.get('compute_stage'), ended)
             if reconsider:
                 try:
                     validate_completion(staged, expected=expected_completion, records=records,
@@ -450,6 +461,8 @@ def run_attempt(choice, request, deadline, directory, number):
                               worker_delta=staged.get("delta"), worker_commit=_diagnostic_copy(staged.get('worker_commit')),
                               worker_publication_projection=staged.get("publication_projection"),
                               worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"))
+                if setup is not None:
+                    record['compute_stage'] = _diagnostic_copy(staged.get('compute_stage'))
                 phases = _engine_phases_diagnostic(staged.get('phases_s'))
                 if phases is not None:
                     record['worker_engine_phases_s'] = phases

@@ -25,7 +25,8 @@ from ..model.uai import SourceRefused, load_bound, read_uai
 from ..validation.publication import (AdapterRefused, DETERMINISTIC_LABELS, PAC_LABELS, WALL_TOKEN, normalize_result,
                                       suppressed, write_result, empty_rows as _empty_rows)
 from .base import AdapterContext, remaining
-from ..runtime.envelope import finite_time, structural_compute_deadline
+from ..runtime.envelope import AttemptEnvelope, finite_time, structural_compute_deadline
+from ..planning.setup import SetupAllocation
 from ..runtime.completion import SCHEMA as COMMIT_SCHEMA
 from ..registry import backend, selectable_backends
 from ..planning.problem import QueryProblem
@@ -96,6 +97,8 @@ def run(args) -> dict:
     inventory, emission_inventory, binding, problem = [], [], {}, None
     timings = {}
     compute_deadline = None
+    compute_stage = None
+    setup = None
     nonce = getattr(args, 'attempt_nonce', None)
     worker_pid, worker_create_time, request_delta = os.getpid(), None, None
     result = {"backend": args.backend, "outcome": "REFUSED", "answers": [], "mechanism": {}}
@@ -119,6 +122,15 @@ def run(args) -> dict:
                 raise AdapterRefused('INVALID_TASK', 'structural compute deadline must be finite and no later than worker return')
         elif compute_deadline is not None:
             raise AdapterRefused('INVALID_TASK', 'explicit compute deadline is supported only for structural')
+        if getattr(args, 'setup_allocation', None) is not None:
+            if args.backend != 'structural':
+                raise AdapterRefused('INVALID_TASK', 'setup allocation requires a structural attempt')
+            packet = json.loads(args.setup_allocation) if isinstance(args.setup_allocation, str) else args.setup_allocation
+            ep = packet['envelope']
+            envelope = AttemptEnvelope.from_packet(ep, deadline=ep['attempt_return'], now=started, structural=True)
+            if envelope.worker_return != args.deadline or envelope.compute_deadline != compute_deadline:
+                raise AdapterRefused('INVALID_TASK', 'setup allocation differs from hard worker envelope')
+            setup = SetupAllocation.from_packet(packet, envelope=envelope, now=started)
         with _record_stage(timings, "source_parse_s"):
             bound = load_bound(args.input, expected_binding=args.expected_binding, memory_bytes=args.memory_bytes)
         inventory, binding = bound.inventory, bound.binding
@@ -160,13 +172,17 @@ def run(args) -> dict:
             # a replacement for the model-wide mass obligation.
             emission_inventory = tuple((v, a) for v, a in problem.requested_coordinates
                                        if v not in bound.evidence)
+        numerical_deadline = compute_deadline
+        if setup is not None:
+            compute_stage = setup.begin_compute(time.monotonic())
+            numerical_deadline = compute_stage['compute_deadline_monotonic']
         context = AdapterContext(deadline=args.deadline, epsilon=args.epsilon, delta=args.delta, seed=args.seed,
                                  memory_bytes=args.memory_bytes, mode=args.mode, structural_route=args.structural_route,
                                  configuration=configuration, policy=args.policy, queries=problem.queries,
-                                 problem=problem, request_delta=request_delta, compute_deadline=compute_deadline)
+                                 problem=problem, request_delta=request_delta, compute_deadline=numerical_deadline)
         context.remaining()
-        if compute_deadline is not None:
-            remaining(compute_deadline)
+        if numerical_deadline is not None:
+            remaining(numerical_deadline)
         # Existing runners print diagnostics; keep stdout available for one
         # adapter record and retain backend output in the worker's stderr log.
         with _record_stage(timings, "adapter_s"), redirect_stdout(sys.stderr):
@@ -205,6 +221,8 @@ def run(args) -> dict:
                   compute_deadline_monotonic=compute_deadline if finite_time(compute_deadline) else None,
                   configuration=getattr(args, "configuration", None), runtime_timings=timings)
     result["query_problem"] = problem.compact_record() if problem is not None else None
+    if setup is not None:
+        result['compute_stage'] = compute_stage
     commit = None
     if type(nonce) is str and len(nonce) == 32 and all(c in '0123456789abcdef' for c in nonce):
         commit = dict(schema=COMMIT_SCHEMA, attempt_nonce=nonce,
@@ -229,6 +247,8 @@ def main(argv=None):
     ap.add_argument("--deadline", type=float, required=True)
     ap.add_argument('--compute-deadline', type=float, default=None,
                     help='frozen structural compute cutoff; --deadline still owns worker publication')
+    ap.add_argument('--setup-allocation', default=None,
+                    help='selected numerical allowance after paid setup, capped by the frozen hard compute cutoff')
     ap.add_argument("--epsilon", type=F, default=F(1, 200))
     ap.add_argument("--delta", type=F, default=F(1, 10**6))
     ap.add_argument("--seed", type=int, default=1)

@@ -314,7 +314,9 @@ def cutoff_run(monkeypatch, implementation, cutoff, *, fail_dense=False):
 @pytest.mark.parametrize('cutoff', [104.5, 105., 105.5, 109.])
 def test_preallocation_guard_omits_only_unusable_dense_table_and_keeps_hard_deadline(monkeypatch, implementations, cutoff):
     old, new = [cutoff_run(monkeypatch, impl, cutoff) for impl in implementations]
-    for key in ('batches', 'replays', 'shared', 'inventories'): assert old[key] == new[key]
+    for key in ('batches', 'replays', 'inventories'): assert old[key] == new[key]
+    if cutoff < 109.: assert old['shared'] == new['shared']
+    else: assert old['shared'] and not new['shared']  # admission precedes allocation
     assert old['result']['answers'] == new['result']['answers']
     assert old['result']['outcome'] == new['result']['outcome']
     assert old['result']['positive_mass_witness'] == new['result']['positive_mass_witness']
@@ -331,11 +333,12 @@ def test_preallocation_guard_omits_only_unusable_dense_table_and_keeps_hard_dead
         # The new guard replaces the old first-target expired-window read.
         assert new['clock_reads'] >= old['clock_reads']  # mandatory planning also polls
         assert not new['allocations'] and not new['replays']
-        assert new['shared'] and new['shared'][0][1] == {3}
+        if cutoff < 109.: assert new['shared'] and new['shared'][0][1] == {3}
     if cutoff >= 109.:
         assert new['result']['outcome'] == 'DEADLINE'
         assert new['result']['published'] == 0 and not new['samples']
-        assert new['result']['deadline_phase'] == old['result']['deadline_phase'] == 'shared_plan_entry'
+        assert old['result']['deadline_phase'] == 'shared_plan_entry'
+        assert new['result']['deadline_phase'] == 'shared_computation_plan'
     else:
         assert len(new['batches']) == 1 and new['result']['positive_mass_witness'] is True
 
@@ -390,9 +393,11 @@ def test_binding_fault_and_retained_byte_refusal_remain_typed(monkeypatch, imple
             wiring_run(monkeypatch, impl, fault='binding')
     old, new = [wiring_run(monkeypatch, impl, recovery_cap=65536) for impl in implementations]
     assert old['result']['outcome'] == 'DEADLINE_PARTIAL'
-    assert new['result']['outcome'] == 'QUERY_RECOVERY_UNAVAILABLE'
+    assert new['result']['outcome'] == 'DEADLINE_PARTIAL'
     assert new['result']['published'] == 0
-    assert old['dense_allocations'] == new['dense_allocations'] == []
-    record = new['result']['mechanism']['recovery_lowering']['blocks'][0]
-    assert record['refusal_kind'] == 'MEMORY' and record['executed'] is None
+    assert old['dense_allocations'] == []
+    assert len(new['dense_allocations']) == 1
+    record = new['result']['mechanism']['recovery_resource_plan']['decisions'][0]
+    assert record['dense_required'] and not record['shared_admitted']
+    assert 'MEMORY' in record['shared_refusal']
     assert new['result']['mechanism']['recovery_bytes_retained'] <= 65536

@@ -233,14 +233,17 @@ def test_global_expiry_does_not_start_fallback_or_publish_partial_table(monkeypa
 
 def test_diagnostic_retention_cannot_overfill_a_previous_dense_allowance(monkeypatch):
     new = run(monkeypatch, recovery_cap=65536)
-    m = new['result']['mechanism']; record = m['recovery_lowering']['blocks'][0]
-    assert record['status'] == 'LOCAL_REFUSAL' and record['refusal_kind'] == 'MEMORY'
-    assert record['executed'] is None  # the diagnostic leaves no mandatory tape allowance
-    assert new['result']['outcome'] == 'QUERY_RECOVERY_UNAVAILABLE'
-    assert record['fallback'] == 'retained output allowance exhausted'
+    m = new['result']['mechanism']
+    # The tape cannot fit, so the common resource plan now reserves dense
+    # recovery before optional diagnostics can consume its allowance.
+    decision = m['recovery_resource_plan']['decisions'][0]
+    assert decision['dense_required'] and not decision['shared_admitted']
+    assert 'MEMORY' in decision['shared_refusal']
+    assert not m['recovery_lowering']['blocks']
+    assert new['result']['outcome'] == 'DEADLINE_PARTIAL'
     assert m['recovery_bytes_retained'] <= m['recovery_byte_budget'] == 65536
-    assert m['conditional_dense_blocks'] == m['dense_blocks'] == 0
-    assert m['shared_blocks'] == 0 and not new['batches']
+    assert m['conditional_dense_blocks'] == 0 and m['dense_blocks'] == 1
+    assert m['shared_blocks'] == 0 and len(new['batches']) == 2
 
 
 def test_exhausted_process_memory_is_terminal_not_an_optional_plan_miss(monkeypatch):
