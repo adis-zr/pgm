@@ -135,3 +135,11 @@ def test_unaffordable_experiment_keeps_admitted_current_table():
                       forecast={'remaining_s':None,'status':'unknown'}) is None
     assert c.current is first and len(c.stages)==1
     assert c.log['decisions'][-1]['action']=='complete_experiment_does_not_fit'
+
+
+def test_exact_subset_completion_is_counted():
+    result=execute(4,table_policy='forced',forced_mb_cap=4096,requested_queries=((1,0),))
+    assert result['published']==2
+    log=result['mechanism']['table_adaptation']
+    assert log['counts']['cost_decided']==1
+    assert log['decisions'][-1]['action']=='sufficient_certificate'

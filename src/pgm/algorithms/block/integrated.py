@@ -2021,7 +2021,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                             ans.update(pending)
                             for j, (L, H) in compact.items(): publish(j, L, H, (L + H) / 2, 'DETERMINISTIC')
                             failed += unrec; out['positive_mass_witness'] = True
-                            if chooser is not None and len(ans)==K:chooser.complete(0)
+                            if chooser is not None and all(qix[q] in ans for q in queries if wanted(q[0])):chooser.complete(0)
                             return finish_('COMPLETE' if len(ans) == K else 'DEADLINE_PARTIAL', witness=True)
                     except RangeRefused as e: out['mechanism']['exact_route'] = dict(status='REFUSED: ' + str(e)); ph['exact_route'] = tnow() - t0
                     if route == 'exact': return finish_('EXACT_ROUTE_UNAVAILABLE' if exact_note is None else 'EXACT_ROUTE_' + exact_note)
