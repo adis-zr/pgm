@@ -1,0 +1,528 @@
+{
+  "latency_outliers": [
+    {
+      "cohort": "all_marginal",
+      "task": "fs-07",
+      "replicate": 1,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 210,
+      "candidate_published": 210,
+      "baseline_wall_s": 8.063712030998431,
+      "candidate_wall_s": 13.278541523002787,
+      "ratio": 1.6467033386060372,
+      "baseline_job": "0077-BASELINE-r1",
+      "candidate_job": "0077-CANDIDATE-r1"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "Pedigree_12",
+      "replicate": 2,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 696,
+      "candidate_published": 696,
+      "baseline_wall_s": 0.7452459759952035,
+      "candidate_wall_s": 1.2245975859987084,
+      "ratio": 1.6432126109280596,
+      "baseline_job": "0044-BASELINE-r2",
+      "candidate_job": "0044-CANDIDATE-r2"
+    },
+    {
+      "cohort": "query",
+      "task": "WATER--small8",
+      "replicate": 2,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 19,
+      "candidate_published": 19,
+      "baseline_wall_s": 0.4179446390044177,
+      "candidate_wall_s": 0.661167808000755,
+      "ratio": 1.5819506850852714,
+      "baseline_job": "0062-BASELINE-r2",
+      "candidate_job": "0062-CANDIDATE-r2"
+    },
+    {
+      "cohort": "query",
+      "task": "blockmap_10_01-0009--single8_deterministic",
+      "replicate": 2,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 2,
+      "candidate_published": 2,
+      "baseline_wall_s": 2.094491221003409,
+      "candidate_wall_s": 3.1569305720040575,
+      "ratio": 1.5072541437971103,
+      "baseline_job": "0025-BASELINE-r2",
+      "candidate_job": "0025-CANDIDATE-r2"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "ANDES",
+      "replicate": 2,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 446,
+      "candidate_published": 446,
+      "baseline_wall_s": 0.8720443679994787,
+      "candidate_wall_s": 1.2853622329930658,
+      "ratio": 1.4739642616370114,
+      "baseline_job": "0052-BASELINE-r2",
+      "candidate_job": "0052-CANDIDATE-r2"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "BN_12",
+      "replicate": 2,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 158,
+      "candidate_published": 158,
+      "baseline_wall_s": 14.070549477997702,
+      "candidate_wall_s": 18.84742068200285,
+      "ratio": 1.3394942899333677,
+      "baseline_job": "0038-BASELINE-r2",
+      "candidate_job": "0038-CANDIDATE-r2"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "ObjectDetection_30",
+      "replicate": 2,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 660,
+      "candidate_published": 660,
+      "baseline_wall_s": 11.430779155998607,
+      "candidate_wall_s": 15.07921812999848,
+      "ratio": 1.3191767528887353,
+      "baseline_job": "0084-BASELINE-r2",
+      "candidate_job": "0084-CANDIDATE-r2"
+    },
+    {
+      "cohort": "query",
+      "task": "Pedigree_13--small8",
+      "replicate": 1,
+      "baseline_complete": true,
+      "candidate_complete": true,
+      "baseline_published": 10,
+      "candidate_published": 10,
+      "baseline_wall_s": 0.6278016509968438,
+      "candidate_wall_s": 0.7884579610035871,
+      "ratio": 1.2559029746921628,
+      "baseline_job": "0088-BASELINE-r1",
+      "candidate_job": "0088-CANDIDATE-r1"
+    }
+  ],
+  "partial_coordinate_declines": [
+    {
+      "cohort": "all_marginal",
+      "task": "1jer",
+      "replicate": 1,
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "baseline_published": 431,
+      "candidate_published": 402,
+      "baseline_wall_s": 10.893650799996976,
+      "candidate_wall_s": 12.90509174700128,
+      "ratio": 1.1846434206432301,
+      "baseline_job": "0053-BASELINE-r1",
+      "candidate_job": "0053-CANDIDATE-r1"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "1aie",
+      "replicate": 1,
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "baseline_published": 164,
+      "candidate_published": 150,
+      "baseline_wall_s": 6.97017322100146,
+      "candidate_wall_s": 9.002190630002588,
+      "ratio": 1.2915304031295183,
+      "baseline_job": "0110-BASELINE-r1",
+      "candidate_job": "0110-CANDIDATE-r1"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "ObjectDetection_24",
+      "replicate": 2,
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "baseline_published": 1258,
+      "candidate_published": 1249,
+      "baseline_wall_s": 19.389872143001412,
+      "candidate_wall_s": 19.210444407995965,
+      "ratio": 0.9907463167532948,
+      "baseline_job": "0107-BASELINE-r2",
+      "candidate_job": "0107-CANDIDATE-r2"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "1aie",
+      "replicate": 2,
+      "baseline_complete": false,
+      "candidate_complete": false,
+      "baseline_published": 181,
+      "candidate_published": 164,
+      "baseline_wall_s": 7.274498594997567,
+      "candidate_wall_s": 7.029894487001002,
+      "ratio": 0.9663751247179054,
+      "baseline_job": "0110-BASELINE-r2",
+      "candidate_job": "0110-CANDIDATE-r2"
+    }
+  ],
+  "completion_gains": [
+    {
+      "cohort": "query",
+      "task": "DBN_16--all8",
+      "replicate": 1,
+      "baseline_complete": false,
+      "candidate_complete": true,
+      "baseline_published": 0,
+      "candidate_published": 88,
+      "baseline_wall_s": 7.338890541999717,
+      "candidate_wall_s": 4.4530987449979875,
+      "ratio": 0.6067809186570314,
+      "baseline_job": "0076-BASELINE-r1",
+      "candidate_job": "0076-CANDIDATE-r1"
+    },
+    {
+      "cohort": "all_marginal",
+      "task": "CSP_11",
+      "replicate": 2,
+      "baseline_complete": false,
+      "candidate_complete": true,
+      "baseline_published": 180,
+      "candidate_published": 202,
+      "baseline_wall_s": 19.335513841004285,
+      "candidate_wall_s": 14.119079804993817,
+      "ratio": 0.7302148740961762,
+      "baseline_job": "0021-BASELINE-r2",
+      "candidate_job": "0021-CANDIDATE-r2"
+    }
+  ],
+  "completion_losses": [],
+  "controls": [
+    {
+      "file": "causal-final/causal-setup-baseline-d0-r1.json",
+      "outcome": "COMPLETE",
+      "published": 4,
+      "K": 4,
+      "wall_s": 0.32459516399831045,
+      "injections": null
+    },
+    {
+      "file": "causal-final/causal-setup-baseline-d0-r2.json",
+      "outcome": "COMPLETE",
+      "published": 4,
+      "K": 4,
+      "wall_s": 0.3286991709974245,
+      "injections": null
+    },
+    {
+      "file": "causal-final/causal-setup-baseline-d150-r1.json",
+      "outcome": "DEADLINE",
+      "published": 0,
+      "K": 4,
+      "wall_s": 1.1887588350000442,
+      "injections": null
+    },
+    {
+      "file": "causal-final/causal-setup-baseline-d150-r2.json",
+      "outcome": "BACKEND_EXIT",
+      "published": 0,
+      "K": 4,
+      "wall_s": 1.2678252969999448,
+      "injections": null
+    },
+    {
+      "file": "causal-final/causal-setup-candidate-d0-r1.json",
+      "outcome": "COMPLETE",
+      "published": 4,
+      "K": 4,
+      "wall_s": 0.37095649800176034,
+      "injections": null
+    },
+    {
+      "file": "causal-final/causal-setup-candidate-d0-r2.json",
+      "outcome": "COMPLETE",
+      "published": 4,
+      "K": 4,
+      "wall_s": 0.3308121560039581,
+      "injections": null
+    },
+    {
+      "file": "causal-final/causal-setup-candidate-d150-r1.json",
+      "outcome": "COMPLETE",
+      "published": 4,
+      "K": 4,
+      "wall_s": 0.4621838180028135,
+      "injections": null
+    },
+    {
+      "file": "causal-final/causal-setup-candidate-d150-r2.json",
+      "outcome": "COMPLETE",
+      "published": 4,
+      "K": 4,
+      "wall_s": 0.48204055899987,
+      "injections": null
+    },
+    {
+      "file": "causal-final/recovery-baseline-r1.json",
+      "outcome": "MEMORY_POLICY_REFUSED",
+      "published": 0,
+      "K": 258,
+      "wall_s": 8.026935622001474,
+      "injections": [
+        {
+          "kind": "existing_soft_construction_cut",
+          "delay_s": 3.425501098994573,
+          "cutoff": 51385.24453538,
+          "hard_deadline": 51393.24453538
+        }
+      ]
+    },
+    {
+      "file": "causal-final/recovery-baseline-r2.json",
+      "outcome": "MEMORY_POLICY_REFUSED",
+      "published": 0,
+      "K": 258,
+      "wall_s": 8.016565537000133,
+      "injections": [
+        {
+          "kind": "existing_soft_construction_cut",
+          "delay_s": 3.240851381000539,
+          "cutoff": 51888.975806958,
+          "hard_deadline": 51896.975806958
+        }
+      ]
+    },
+    {
+      "file": "causal-final/recovery-candidate-r1.json",
+      "outcome": "DEADLINE_PARTIAL",
+      "published": 257,
+      "K": 258,
+      "wall_s": 16.00387698200211,
+      "injections": [
+        {
+          "kind": "existing_soft_construction_cut",
+          "delay_s": 3.172230623997166,
+          "cutoff": 51393.920776234,
+          "hard_deadline": 51401.920776234
+        }
+      ]
+    },
+    {
+      "file": "causal-final/recovery-candidate-r2.json",
+      "outcome": "COMPLETE",
+      "published": 258,
+      "K": 258,
+      "wall_s": 14.81905825099966,
+      "injections": [
+        {
+          "kind": "existing_soft_construction_cut",
+          "delay_s": 3.6129992569985916,
+          "cutoff": 51873.687323306,
+          "hard_deadline": 51881.687323306
+        }
+      ]
+    }
+  ],
+  "full_completion_stress_gate": "FAIL retained: candidate recovery r1 publishes 257/258 under the injected soft-cut delay; memory admission and complete recovery inventory pass",
+  "deferred_dense": {
+    "prior_case": "generic_n32_c4_clique_half_all",
+    "prior_replicate": 1,
+    "prior_baseline_complete": 64,
+    "prior_candidate_complete": 63,
+    "prior_cells_per_arm": 96,
+    "additional_observation": "qualification1 D23 returned 48/64 in 8s; qualification2 and separate before/after traces returned 64/64. The original miss is retained and its cause is not asserted."
+  },
+  "external_summary": {
+    "expected_cells": 484,
+    "recorded_cells": 484,
+    "groups": {
+      "all_marginal/BASELINE": {
+        "cells": 122,
+        "complete": 103,
+        "certified_complete": 103,
+        "converged_complete": 103,
+        "wall_s": 765.4254092120245,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "all_marginal/CANDIDATE": {
+        "cells": 122,
+        "complete": 104,
+        "certified_complete": 104,
+        "converged_complete": 104,
+        "wall_s": 774.394422332989,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "query/BASELINE": {
+        "cells": 120,
+        "complete": 91,
+        "certified_complete": 91,
+        "converged_complete": 91,
+        "wall_s": 323.511139250033,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "query/CANDIDATE": {
+        "cells": 120,
+        "complete": 92,
+        "certified_complete": 92,
+        "converged_complete": 92,
+        "wall_s": 316.04620019200956,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      }
+    },
+    "paired_gains": [
+      [
+        "query",
+        "DBN_16--all8",
+        1
+      ],
+      [
+        "all_marginal",
+        "CSP_11",
+        2
+      ]
+    ],
+    "paired_losses": [],
+    "common_complete_pairs": 194,
+    "median_candidate_baseline_wall_ratio": 1.0053871854706502,
+    "faults": []
+  },
+  "target_summary": {
+    "expected_cells": 12,
+    "recorded_cells": 12,
+    "groups": {
+      "all_marginal/BASELINE": {
+        "cells": 2,
+        "complete": 2,
+        "certified_complete": 2,
+        "converged_complete": 2,
+        "wall_s": 28.19223678099661,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "all_marginal/CANDIDATE": {
+        "cells": 2,
+        "complete": 2,
+        "certified_complete": 2,
+        "converged_complete": 2,
+        "wall_s": 26.376855673996033,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "all_marginal/LIBDAI_BP": {
+        "cells": 1,
+        "complete": 1,
+        "certified_complete": 0,
+        "converged_complete": 1,
+        "wall_s": 0.15347534800093854,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "all_marginal/LIBDAI_JT": {
+        "cells": 1,
+        "complete": 0,
+        "certified_complete": 0,
+        "converged_complete": 0,
+        "wall_s": 20.023616017002496,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "query/BASELINE": {
+        "cells": 2,
+        "complete": 1,
+        "certified_complete": 1,
+        "converged_complete": 1,
+        "wall_s": 1.7078367049980443,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "query/CANDIDATE": {
+        "cells": 2,
+        "complete": 2,
+        "certified_complete": 2,
+        "converged_complete": 2,
+        "wall_s": 1.220128012006171,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "query/LIBDAI_BP": {
+        "cells": 1,
+        "complete": 1,
+        "certified_complete": 0,
+        "converged_complete": 1,
+        "wall_s": 0.04663978499593213,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      },
+      "query/LIBDAI_JT": {
+        "cells": 1,
+        "complete": 1,
+        "certified_complete": 0,
+        "converged_complete": 1,
+        "wall_s": 0.2529864190000808,
+        "contract_fault_cells": 0,
+        "oracle_coordinates": 0,
+        "oracle_interval_violations": 0,
+        "oracle_errors_over_epsilon": 0,
+        "oracle_max_abs_error": 0
+      }
+    },
+    "paired_gains": [
+      [
+        "query",
+        "CSP_12--single2",
+        2
+      ]
+    ],
+    "paired_losses": [],
+    "common_complete_pairs": 3,
+    "median_candidate_baseline_wall_ratio": 0.973021067816908,
+    "faults": []
+  },
+  "baseline": "278fe4b01c813a8da02442fb3bee8bfeb45f949c",
+  "candidate": "040adc5db7b720f744bf6fd6a92e3f6bb19bece1",
+  "qualification_closure": "PASS (composed; original metadata failure retained)",
+  "production_tree": "65d3500c865f0050c35e9b22ab975dbac34e8437",
+  "scope": "CSP recovery feasibility and setup accounting repaired; dense deferred; stress partial and performance limitations retained; no main merge"
+}
