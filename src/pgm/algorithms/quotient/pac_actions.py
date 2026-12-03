@@ -308,7 +308,7 @@ class Stream:
             if gb == 0: continue
             bl = BR.Block(0, b, self.cards)
             for x in b.interior:
-                r = BR.recover_query_table(bl, x, self.cards, o['table_cap'] * self.cards[x], self.trace_c, self.step_of, dense_deadline, self.stats)
+                r = BR.recover_query_table(bl, x, self.cards, o['table_cap'] * self.cards[x], self.trace_c, self.step_of, self.cdead, self.stats)
                 if r is None: self.failed.append(x); continue
                 for v in range(self.cards[x]): val = F(int(r[v]), gb); self.pending_rows[self.qix[(x, v)]] = _row(val, val, val, 'EXACT')
         if not self.live_blocks:
@@ -412,6 +412,7 @@ class Stream:
         """PAC recovery representation per block (lines 1275-1310); resumable BETWEEN blocks (self.rec_i)"""
         o = self.opts; cards = self.cards; mbp = self.mbp; blocks = self.blocks; live = self.live_blocks
         if not hasattr(self, 'rec_i'):
+            self.blockQ = []; self.qcols = []; self.qrhos = []; self.shared_blocks = 0; self.dense_blocks = 0; self.skipped = []; self.window_to_shared = 0
             E_z = sum(b.e for b in blocks); self.E_tot = E_z - mbp.E_U
             if abs(self.E_tot) >= 1 << 50: raise StreamRefused('NUMERIC_RANGE', 'exponent sum too large for an exact float')
             from pgm.planning.recovery_resources import recovery_inventory, plan_recovery_resources
@@ -442,7 +443,6 @@ class Stream:
             self.mandatory_remaining = self.recovery_resources.required_dense_bytes
             self.mech['recovery_resource_plan'] = self.recovery_resources.record()
             self.rec_i = 0; self.bytes_used = self.recovery_resources.metadata_bytes
-            self.blockQ = []; self.qcols = []; self.qrhos = []; self.shared_blocks = 0; self.dense_blocks = 0; self.skipped = []; self.window_to_shared = 0
         while self.rec_i < len(self.rec_order):
             if tnow() >= deadline: raise Deadline('recovery between blocks')                 # caught by prepare(): closes (resumption between blocks would be natural; kept atomic per stage for this round)
             i = self.rec_order[self.rec_i]; b = blocks[i]; interior = list(live[i].interior)
@@ -456,7 +456,7 @@ class Stream:
                 Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
                 for x in self.rec_targets[i]:
                     if tnow() >= dense_deadline: okb = False; break
-                    try: r = IG.recover_query_table_float(b, x, cards, self.trace_ft, self.trace_var, self.step_of, self.cdead, self.stats)
+                    try: r = IG.recover_query_table_float(b, x, cards, self.trace_ft, self.trace_var, self.step_of, dense_deadline, self.stats)
                     except Deadline: okb = False; break
                     if r is None: okb = False; break
                     scale_ = ldexp(1.0, r.e - b.e)

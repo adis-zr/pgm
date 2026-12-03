@@ -11,6 +11,7 @@ from research.paths import repo_root as _repo_root, runs_root as _runs_root, rec
 import sys, os, json, time, math, argparse, traceback
 RECORDS = os.environ.get('PGM_RECORDS_ROOT', str(_records_root() or (_repo_root() / "research" / "records")))   # consolidation step 1: the private records root is a parameter (controls depending on it are reported BLOCKED when it is absent; control logic unchanged)
 from fractions import Fraction as F
+from contextlib import contextmanager
 HERE = os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 import pgm.algorithms.block.integrated as IG, pgm.algorithms.block.blockres as BR, pgm.algorithms.structural.core as CORE, pgm.algorithms.quotient.coarse_envelope as CE, pgm.algorithms.quotient.pac_actions as PA, pgm.algorithms.quotient.lifted_decoder as LD
@@ -71,11 +72,26 @@ def D2_suspend_resume_between_batches():
     wA = A.check(); wB = B.check()
     rec('D2_suspend_resume_between_batches', B.stage == 'READY' and A.draws == B.draws and A.sumX == B.sumX and np.array_equal(A.cert.A, B.cert.A) and np.array_equal(A.cert.Q, B.cert.Q) and np.allclose(wA, wB, equal_nan=True) and yields >= 1, yields=yields, draws=(A.draws, B.draws), stagesB=[x['stage'] for x in B.measurements if x['kind'] == 'pac_stage'])
 
+@contextmanager
+def force_admitted_shared_recovery():
+    """Expire optional dense construction after contraction, retaining metadata.
+
+    A zero total recovery budget now correctly rejects the mandatory plan
+    before execution. This fixture instead exercises the admitted fallback.
+    """
+    original = PA.Stream._recovery
+    def cut(self, deadline):
+        self.cdead = PA.tnow()
+        return original(self, deadline)
+    PA.Stream._recovery = cut
+    try: yield
+    finally: PA.Stream._recovery = original
+
+
 def D3_pending_batch_resumes_same_draws():
     """a yield INSIDE a batch (shared responses) retains the generated draws; the resumed batch commits the same draws (no fresh draws under the old certificate); an abandoned pending batch closes the stream"""
     name = 'dg_n12_c4_reg6_two'; model, binding = load(name); opts3 = dict(OPTS, table_cap=1 << 13)
-    old = IG.RECOVERY_BYTE_BUDGET; IG.RECOVERY_BYTE_BUDGET = 0                      # force the SHARED response path (the dense budget is zero) on a model whose contraction leaves interior variables
-    try:
+    with force_admitted_shared_recovery():
         st, A = run_stream(model, binding, 11, 30.0, DELTA, opts3, n_batches=3, exact_route=False)
         assert A.shared_blocks > 0, 'fixture has no interior blocks (shared_blocks 0, Kq %d, sep %d)' % (A.Kq, len(A.sep_q))
         st2 = PA.RequestState(model, binding, EPS, DELTA); t0 = PA.tnow(); PA.structural_routes(st2, t0 + 30, flags=dict(evidence_expansion=False, layered_contraction=False, ancestral_response=False, support_closure=True))
@@ -88,7 +104,6 @@ def D3_pending_batch_resumes_same_draws():
         # abandon path: a new pending batch, then abandon -> CLOSED, committed prefix intact
         r3 = B.batch(PA.tnow() - 1.0, hard=PA.tnow() + 30); B.abandon('control'); closed = B.stage == 'CLOSED' and B.batches == 3 and B.draws == A.draws
         rec('D3_pending_batch_resumes_same_draws', same and closed and (B.shared_blocks > 0), pending=pend, resumed=committed, closed=closed, shared_blocks=B.shared_blocks, draws=(A.draws, B.draws), r3=r3)
-    finally: IG.RECOVERY_BYTE_BUDGET = old
 
 def D4_exact_route_in_stream():
     """an unsplit construction takes the accepted exact reverse route inside the stream (deterministic rows, zero risk) and matches the accepted engine's rows"""
@@ -301,12 +316,11 @@ def D11_expiry_and_memory_injections():
     # (a) expiry inside preparation: the work cutoff passes during preparation -> the stream closes typed, the planner returns DEADLINE / PARTIAL, nothing invalid
     t0 = PA.tnow(); P = UPlanner(model, binding, 3.85, admission_stop_s=0.12, t_start=t0, seed=1, pac=True, lifted=False); out = P.run(); res['prep_expiry'] = dict(outcome=out['outcome'], streams=[(S.stage, (S.closed_reason or '')[:60]) for S in P.streams], published=out['published'])
     # (b) a hard cut inside a shared-response batch closes the stream with its committed prefix (Stream.batch with hard = now - 1 after READY)
-    model_r, binding_r = load('dg_n12_c4_reg6_two'); st = PA.RequestState(model_r, binding_r, EPS, DELTA); t0 = PA.tnow(); PA.structural_routes(st, t0 + 30, flags=dict(evidence_expansion=False, layered_contraction=False, ancestral_response=False)); old = IG.RECOVERY_BYTE_BUDGET; IG.RECOVERY_BYTE_BUDGET = 0
-    try:
+    model_r, binding_r = load('dg_n12_c4_reg6_two'); st = PA.RequestState(model_r, binding_r, EPS, DELTA); t0 = PA.tnow(); PA.structural_routes(st, t0 + 30, flags=dict(evidence_expansion=False, layered_contraction=False, ancestral_response=False))
+    with force_admitted_shared_recovery():
         S = PA.Stream(1, 'original', st.model, st.queries, 1, EPS, DELTA, dict(PAC_OPTS, exact_route=False, table_cap=1 << 13)); S.prepare(t0 + 30, cdead=t0 + 15); assert S.stage == 'READY' and S.shared_blocks > 0, (S.stage, S.closed_reason, getattr(S, 'shared_blocks', None))
         for _ in range(2): assert S.batch(PA.tnow() + 30) == 'COMMITTED'
         r = S.batch(PA.tnow() + 30, hard=PA.tnow() - 1.0); res['batch_hard_cut'] = dict(result=r, batches=S.batches, closed=(S.closed_reason or '')[:80], pending=(S.pending is not None))
-    finally: IG.RECOVERY_BYTE_BUDGET = old
     # (c) final assembly / output expiry: the inherited authoritative sample (fin) and write_result -> nothing published; exercised by forcing hard = now before fin
     P2 = UPlanner(model, binding, 3.85, admission_stop_s=3.5, t_start=PA.tnow(), seed=1, pac=False, lifted=False); P2.M = CE.canonicalize(model, P2.hclock, P2.budget); P2.orig_to_canon = {}; P2.out['mechanism']['positive_mass_witness'] = True; P2.hard = PA.tnow() - 1.0
     rows = {(P2.M.orig_of[0], a): dict(lo=F(1, 4), hi=F(1, 4), point=F(1, 4), guarantee='EXACT') for a in range(4)}; o2 = P2.fin('COMPLETE', rows); res['final_assembly_expiry'] = dict(outcome=o2['outcome'], published=o2['published'], suppressed=o2['mechanism'].get('suppressed_late_rows'))

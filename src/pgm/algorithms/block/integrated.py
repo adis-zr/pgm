@@ -2099,7 +2099,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                         margin = eps - recovery_widening['eps_num']
                         if margin <= 0:
                             raise RP.RecoveryRefused('ARITHMETIC', 'global numerical envelope exhausts requested epsilon')
-                        dense_order = sorted(interior, key=step_of.__getitem__, reverse=True)
+                        dense_order = recovery_targets[i]
                         attempt = RP.attempt_conditional(block=b, factors=blockfac[i], order=iorder[i], cards=cards,
                             targets=interior, output_target_order=dense_order,
                             trace_ft=trace_ft, trace_var=trace_var, step_of=step_of, source_binding=binding,
@@ -2287,7 +2287,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
           # rather than starting a batch whose measured work already will not fit.
           next_batch = sampling_schedule.next_batch(deadline-tnow()) if anytime_return else batch_used
           if not next_batch:
-            stop_reason = 'no draw and certificate fit the measured remaining window'; break
+            stop_reason = 'next batch and certificate do not fit measured compute window'; break
           try:
             t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, next_batch, pos, deadline=deadline); B = Sb.shape[0]
             if dense_tape is not None:

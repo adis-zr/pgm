@@ -28,6 +28,7 @@ from .registry import method as resolve_method
 from .runtime.deadlines import PUBLICATION_RESERVE_SECONDS, publication_reserve
 from .runtime.envelope import AttemptEnvelope
 from .planning.setup import SetupAllocation
+from .planning.lifecycle import plan_attempt
 
 # Compatibility names of the frozen experimental portfolio (tests and the review reference them here).
 POLICY_VERSION = _experimental.VERSION
@@ -105,29 +106,14 @@ def solve(request: InferenceRequest) -> InferenceResult:
                 now = time.monotonic()
                 if now >= work_deadline:
                     break
-                allocation = None
-                if request.policy == "automatic" and choice["backend"] == "structural":
-                    allocation = SetupAllocation.create(now, work_deadline, choice["allowance_fraction"])
-                    envelope = allocation.envelope
-                    attempt_deadline = envelope.attempt_return
-                else:
-                    attempt_deadline = now + (work_deadline-now) * choice["allowance_fraction"]
-                    envelope = AttemptEnvelope.create(now, attempt_deadline, structural=choice["backend"] == "structural")
-                allowance = attempt_deadline - now
-                reserve = publication_reserve(allowance)
-                useful_window = allowance - reserve
-                floor = publication_reserve(request.budget)
-                incumbent = witness and bool(chosen)
-                admitted = not incumbent or useful_window > floor
-                admissions.append(dict(choice=choice_index, backend=choice["backend"],
-                                       remaining_s=work_deadline-now, allowance_s=allowance,
-                                       return_reserve_s=reserve, useful_window_s=useful_window,
-                                       structural_compute_window_s=(max(0.0, envelope.compute_deadline-now) if envelope.compute_deadline is not None else None),
-                                       compute_share_allocation=allocation.record() if allocation is not None else None,
-                                       incumbent_floor_s=floor, retained_incumbent=incumbent,
-                                       admitted=admitted,
-                                       reason="admitted" if admitted else "insufficient_optional_work_window"))
-                if not admitted:
+                attempt_plan = plan_attempt(now=now, deadline=work_deadline, backend=choice['backend'],
+                    fraction=choice['allowance_fraction'], automatic=request.policy=='automatic',
+                    request_budget=request.budget, request_start=start,
+                    incumbent=witness and bool(chosen), choice_index=choice_index)
+                envelope,allocation = attempt_plan.envelope,attempt_plan.setup
+                attempt_deadline = envelope.attempt_return
+                admissions.append(attempt_plan.record)
+                if not attempt_plan.admitted:
                     skipped_choices[choice_index] = "insufficient_optional_work_window"
                     continue
                 number = len(attempts)

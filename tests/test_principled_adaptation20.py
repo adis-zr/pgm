@@ -127,15 +127,35 @@ def test_only_an_admitted_continuation_permits_an_optional_construction_cut():
     assert support_construction_window(now=10.,deadline=12.,scout_seconds=.1,incumbent_admitted=False)==12.
     w=WorkWindow.create(10.,12.)
     assert 10.<=w.work_end<w.return_end==12.
-    assert w.work_end-10.+w.return_allowance==2.
+    assert w.work_end-10.+w.return_allowance==pytest.approx(2.)
 
 
 def test_predictable_batch_plan_uses_measured_work_and_keeps_check_cost():
     from pgm.planning.sampling import BatchSchedule
     p=BatchSchedule(1024)
     assert p.next_batch(10.)==1024
-    p.observe_batch(1000,1.);p.observe_check(.25)
-    assert p.next_batch(.75)==500
+    p.observe_batch(1024,1.);p.observe_check(.25)
+    assert p.next_batch(.75)==0
+    assert p.next_batch(1.25)==0
+    assert p.next_batch(1.26)==1024
     assert p.next_batch(.25)==0
     assert p.next_batch(10.)==1024
     assert p.record()['completed_batches']==1
+
+
+@pytest.mark.parametrize('backend',['structural','block','quotient','response'])
+def test_complete_attempt_never_refunds_paid_setup_or_restarts_return_deadline(backend):
+    from pgm.planning.lifecycle import plan_attempt
+    def plan(now):
+        return plan_attempt(now=now,deadline=12.,backend=backend,fraction=.25,automatic=True,
+            request_budget=2.,request_start=10.,incumbent=True,choice_index=0)
+    first,last=plan(10.),plan(11.99)
+    assert first.admitted and not last.admitted
+    assert last.envelope.attempt_return<=12.
+    assert last.record['complete_cost']['already_paid_s']==pytest.approx(1.99)
+    assert last.record['complete_cost']['completion_guarantee'] is False
+    assert 'startup' in last.record['complete_cost']['unknown_seconds']
+    if last.setup is not None:
+        begun=last.setup.begin_compute(11.995)
+        assert begun['paid_setup_s']==pytest.approx(.005)
+        assert begun['compute_deadline_monotonic']<=last.envelope.compute_deadline

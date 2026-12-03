@@ -120,9 +120,10 @@ def test_first_complete_reduced_forecast_uses_attempt_deadline_and_checked_decod
     result = _solve(model, query_variables=(1, 2))
     trace = result['stats']['native_exact']
     scout = trace['scout']
-    assert reductions == [dict(deadline=100.5, byte_ceiling=CAP-(1 << 20))]
+    assert reductions == [dict(deadline=DEADLINE, byte_ceiling=CAP-(1 << 20))]
     assert len(forecasts) == len(executions) == 1
-    assert forecasts[0]['deadline'] == DEADLINE > 100.6 > reductions[0]['deadline']
+    assert forecasts[0]['deadline'] == reductions[0]['deadline'] == DEADLINE
+    assert scout['construction_mode'] == 'first_usable_plan'
     assert forecasts[0]['memory_bytes'] == CAP-(3 << 20)
     assert forecasts[0]['query_variables'] == (0,)
     assert trace['identity_admitted'] is False and trace['executor_started'] is True
@@ -190,7 +191,7 @@ def test_incomplete_reduction_is_not_extended_or_retried(monkeypatch, clock):
     monkeypatch.setattr(N.cex_executor, 'execute', _forbidden)
     result = _solve(_model())
     trace = result['stats']['native_exact']
-    assert calls == [100.5]
+    assert calls == [DEADLINE]
     assert result['status'] == N.NO_ADMITTED_NATIVE_PLAN and result['intervals'] is None
     assert trace['scout']['kind'] == 'DEADLINE' and trace['executor_started'] is False
     assert 'reduction' not in trace['scout']
