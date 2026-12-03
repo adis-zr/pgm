@@ -1,0 +1,35 @@
+{
+  "purpose": "Historical reports and archive identities; raw archives are separate deliverables",
+  "files": [
+    {
+      "path": "documentation/round-evidence/round20/REPORT.md",
+      "sha256": "511ef24ee43ba202b961b36953e3a29fb6b531d7f18040749bfe40e34a2d06a0",
+      "bytes": 16822
+    },
+    {
+      "path": "documentation/round-evidence/round20/BUNDLE_IDENTITY.json",
+      "sha256": "c655d398fbe0bad59500215a2d13c5153d987d7021911db177b5143554560cdd",
+      "bytes": 852
+    },
+    {
+      "path": "documentation/round-evidence/round20/EVIDENCE_IDENTITY.json",
+      "sha256": "da1db0ab6662a948528337c6882b0ae14e4b5658c0c6d9c4eabc4bf815a87824",
+      "bytes": 233
+    },
+    {
+      "path": "documentation/round-evidence/round21/REPORT.md",
+      "sha256": "b192c7763efe1f55d8a120337b74885dddef5f7071ab69a84bf9fd1c28978611",
+      "bytes": 22585
+    },
+    {
+      "path": "documentation/round-evidence/round21/BUNDLE_IDENTITY.json",
+      "sha256": "893425404684b15c0a1f5a0f4d11cd455ea3f719e9761213e43f948070df4c50",
+      "bytes": 885
+    },
+    {
+      "path": "documentation/round-evidence/round21/EVIDENCE_IDENTITY.json",
+      "sha256": "d3898004cd46f715dc01842ec28ce3f825b67de6c2feedca8f9627193375327a",
+      "bytes": 234
+    }
+  ]
+}

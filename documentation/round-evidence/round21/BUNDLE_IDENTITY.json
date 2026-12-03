@@ -1,0 +1,13 @@
+{
+  "baseline": "2d342c14d8647468c0e8dc066b05e517afc94bff",
+  "tip": "5eae49a057b9b362c3aff9100d47359fa6d52b98",
+  "tree": "b331dc73adffff011aa21d0f0d9d3efaa52b2a04",
+  "bundle_ref": "refs/heads/research/block-table-beneficiary21",
+  "bundle": "PGM_block_table21_5eae49a.bundle",
+  "bytes": 59959,
+  "sha256": "24b8da2696c9716378e9f0373cddf062aa9872214cadd996ba04993e7d812734",
+  "commits": 16,
+  "independent_import_verified": true,
+  "independent_store_started_at": "baseline-only shallow object store; new tip absent before import",
+  "verification": "The bundle contains this ref:\n5eae49a057b9b362c3aff9100d47359fa6d52b98 refs/heads/research/block-table-beneficiary21\nThe bundle requires this ref:\n2d342c14d8647468c0e8dc066b05e517afc94bff \nThe bundle uses this hash algorithm: sha1\n/workspace/scratch/662f3b608041/flow21/delivery/PGM_block_table21_5eae49a.bundle is okay\n"
+}

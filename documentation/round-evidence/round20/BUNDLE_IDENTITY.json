@@ -1,0 +1,13 @@
+{
+  "baseline": "a18e514dbfdf5ea2efcc7ddbd4d240fd8301d79c",
+  "tip": "2d342c14d8647468c0e8dc066b05e517afc94bff",
+  "tree": "10e5873ca1a0b4399674888e06432ae533f9a7e0",
+  "bundle": "PGM_principled_adaptation20_2d342c1.bundle",
+  "bytes": 44647,
+  "sha256": "438c508754319ba5e4f83a943ca7edcb167cdef5bf3585c157a56f23ad06f2dd",
+  "bundle_ref": "refs/heads/research/principled-adaptation20",
+  "commits": 5,
+  "verified_import_sha": "2d342c14d8647468c0e8dc066b05e517afc94bff",
+  "verify_stdout": "The bundle contains this ref:\n2d342c14d8647468c0e8dc066b05e517afc94bff refs/heads/research/principled-adaptation20\nThe bundle requires this ref:\na18e514dbfdf5ea2efcc7ddbd4d240fd8301d79c \nThe bundle uses this hash algorithm: sha1\n",
+  "verify_stderr": "/workspace/scratch/662f3b608041/flow20/delivery/PGM_principled_adaptation20_2d342c1.bundle is okay\n"
+}
