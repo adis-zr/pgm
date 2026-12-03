@@ -26,11 +26,12 @@ class TableInstruction:
     memory: dict
     record: dict
 
-    def verify(self, problem):
+    def verify(self, problem, retained_recovery_bytes=0):
         identity={k:v for k,v in self.record.items() if k!='fingerprint'}
         if (fingerprint(identity)!=self.record['fingerprint'] or identity['problem']!=problem
                 or identity['program']!=self.program.fingerprint or identity['cap']!=self.cap
                 or identity['delta']!=str(self.risk) or identity['slot']!=self.index
+                or identity.get('retained_recovery_bytes',0)!=retained_recovery_bytes
                 or self.program.cap!=self.cap or self.memory.get('program') is not self.program
                 or self.memory.get('metadata_bytes')!=self.program.metadata_bytes
                 or any(self.memory.get(k)!=v for k,v in self.program.memory.items())):
@@ -81,7 +82,7 @@ class TableChooser:
         self.base=base_bytes;self.usable=usable_bytes;self.recovery=recovery_bytes;self.batch_bytes=batch_bytes
         self.compile=compile_program;self.clock=clock;self.deadline=deadline
         self.forced=forced_cap;self.current=None;self.next_check=None;self.current_work=None
-        self.rejected=set();self.stages=[];self.lookahead=None
+        self.rejected=set();self.stages=[];self.lookahead=None;self.retained_recovery=0
         self.log=dict(schema='pgm.block-table-chooser/1',problem=problem,caps=list(self.caps),
             risk=dict(frozen_before_first_draw=True,slots=[str(x) for x in self.risks],
                       allocated_total=str(Fraction(delta) if full_risk else sum(self.risks)),
@@ -99,7 +100,7 @@ class TableChooser:
         if self.lookahead is not None and self.lookahead[0]==index:return self.lookahead[1:]
         start=self.clock();p=self.compile(self.scopes,self.cards,self.caps[index],self.deadline)
         self.log['planning_s']+=max(0.,self.clock()-start)
-        construct=self.base+p['metadata_bytes']+p['forward_bytes']+p['peak_step_bytes']
+        construct=self.base+self.retained_recovery+p['metadata_bytes']+p['forward_bytes']+p['peak_step_bytes']
         pac=self.base+p['metadata_bytes']+p['log_bytes']+p['sampler_row_bytes']+self.recovery+self.batch_bytes
         entries,groups=dense_traffic(p['program'])
         # Reserve the compiler's bounded 64 MiB metadata workspace while the
@@ -113,6 +114,7 @@ class TableChooser:
     def bind(self,index,p,work,kind,reason,**facts):
         identity=dict(schema='pgm.block-table-stage/1',slot=index,cap=self.caps[index],
             delta=str(self.risks[index]),problem=self.problem,program=p['program'].fingerprint,
+            retained_recovery_bytes=self.retained_recovery,
             parent=self.current.record['fingerprint'] if self.current else None,
             reason=reason,decision_kind=kind,observations=facts)
         record=dict(identity,fingerprint=fingerprint(identity))
@@ -130,6 +132,11 @@ class TableChooser:
                 return self.bind(index,p,w,'default_order','forced table' if self.forced is not None else 'small admitted construction; no cost observations yet')
             self.rejected.add(index);self.decision('vetoed','memory',cap=self.caps[index],**w)
         return None
+
+    def retain_recovery(self, plan):
+        if not 0<=plan.retained_bytes<=self.recovery:raise ValueError('unadmitted retained recovery')
+        self.retained_recovery=plan.retained_bytes;self.lookahead=None
+        self.log['retained_recovery']=plan.record()
 
     def ready(self,construction_s,preparation_s,batch):
         self.stages[-1].update(construction_s=construction_s,preparation_s=preparation_s)

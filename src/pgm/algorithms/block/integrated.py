@@ -1522,7 +1522,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     deadline = min(return_deadline, compute_deadline) if compute_deadline is not None else return_deadline
     if table_policy not in ('legacy', 'adaptive', 'forced'): raise ValueError('unknown table policy')
     table_adaptive = table_policy != 'legacy' and delta > 0 and route in ('auto','pac') and proposal == 'mb' and not construct_only
-    table_witness = False
+    table_witness = False; recovery_packet = None
     ph = {}; rng = np.random.default_rng(seed); stats = dict(elim_work=0, eliminations=0, query_work=0)
     out = dict(version=VERSION, seed=seed, budget_s=budget, table_cap=table_cap, enum_cap=enum_cap, mb_cap=mb_cap, batch=batch, schedule=schedule, route_requested=route, proposal=proposal, epsilon=str(eps), delta=str(delta), phases_s=ph, mechanism={}, outcome=None, answers=None)
     if anytime_return:
@@ -1858,9 +1858,10 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         else:instruction=None
         common_phases=dict(ph);stage_phase_totals={}
         def execute_table_stage(instruction):
-            nonlocal failed, table_witness
+            nonlocal failed, table_witness, recovery_packet
             global BLOCK_CARDS
-            base_bytes=prepared_base_bytes;stage_delta=delta;stage_start=tnow()
+            retained_recovery=(recovery_packet['plan'].retained_bytes if recovery_packet is not None else 0)
+            base_bytes=prepared_base_bytes+retained_recovery;stage_delta=delta;stage_start=tnow()
             stage_record=chooser.stages[-1] if chooser is not None else None
             if chooser is not None:ph.clear();ph.update(common_phases)
             recovery_attempts=[];blockQ=[];Q=None;artifact=None
@@ -1869,7 +1870,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 if instruction is None:
                     cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes, deadline, cdead)
                 else:
-                    instruction.verify(table_problem)
+                    instruction.verify(table_problem,retained_recovery)
                     cap_used,plan=instruction.cap,instruction.memory
                     tried=[dict(cap=cap_used,fits=True,fits_memory=True,fits_time=None,
                                 forecast_s=None,reason='shared table instruction')]
@@ -2049,181 +2050,235 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 E_z = sum(b.e for b in blocks); E_tot = E_z - mbp.E_U
                 if abs(E_tot) >= 1 << 50: out['refusal'] = 'exponent sum %d too large for an exact float' % E_tot; return finish_('NUMERIC_RANGE_REFUSED')
                 # ---- PAC preparation (only now): recovery representation per block by the memory policy, then the sampler tables (forward messages released)
-                t0 = tnow(); recovered = 0; skipped = []; bytes_used = 0; program_bytes = 0; blockQ = []; qcols = []; qrhos = []; shared_blocks = 0; dense_blocks = 0; range_refused = []; window_to_shared = 0
-                conditional_dense = set(); adaptive = query_problem is not None and recovery_policy == 'common-core-1'
-                recovery_plan_deadline = min(cdead, t0 + _recovery_construction_allowance(cdead - t0))
-                recovery_reduction = None; recovery_widening = None; recovery_live = None
-                recovery_decisions = dict(policy='recovery-common-core-1' if adaptive else 'legacy',
-                    bound_query_fingerprint=query_problem.fingerprint if query_problem is not None else None,
-                    optional_planning_deadline=recovery_plan_deadline, planning_window_restarts=0,
-                    unrecorded_local_refusals=0, last_local_refusal=None,
-                    no_interior_blocks=0, dense_ineligible_blocks=0, planning_window_bypassed_blocks=0, blocks=[])
-                if adaptive: out['mechanism']['recovery_lowering'] = recovery_decisions
-                from pgm.planning.recovery_resources import recovery_inventory
-                recovery_items = recovery_inventory(blocks, live, cards, step_of, target_variables)
-                order_blocks = tuple(item.index for item in recovery_items)
-                recovery_targets = {item.index:item.targets for item in recovery_items}
-                # Prepare and admit continuations before optional numerical recovery.
-                from pgm.planning.recovery_resources import plan_recovery_resources
+                # Retained responses are independent of the mini-bucket proposal.
+                # Construction/exact admission counted them in base_bytes above;
+                # PAC accounting below charges them through bytes_used instead.
+                base_bytes-=retained_recovery
                 from pgm.planning.computation import PlanRefused
-                recovery_layouts = {}; recovery_options = []; prepared_bytes = 4096 + 256 * len(blocks)
-                planned_Kq = len(sep_q)
-                for i in order_blocks:
-                    interior = [x for x in live[i].interior if wanted(x)]
-                    if not interior: continue
-                    columns = sum(cards[x] for x in interior); planned_Kq += columns
-                    need = blocks[i].M.size * columns * 8
-                    layout = None; refusal = None
+                if recovery_packet is not None:
+                    t_reuse=tnow();reuse=recovery_packet['plan']
+                    reuse.verify(table_problem,binding,cards,S,recovery_packet['qcols'])
+                    blockQ=list(recovery_packet['blockQ'])
+                    qcols=list(recovery_packet['qcols'])
+                    qrhos=list(recovery_packet['qrhos'])
+                    conditional_dense=recovery_packet['conditional_dense']
+                    resource_plan=recovery_packet['resource_plan']
+                    bytes_used=recovery_packet['bytes_used']
+                    program_bytes=recovery_packet['program_bytes']
+                    dense_blocks=recovery_packet['dense_blocks']
+                    shared_blocks=recovery_packet['shared_blocks']
+                    recovered=recovery_packet['recovered']
+                    range_refused=list(recovery_packet['range_refused'])
+                    window_to_shared=recovery_packet['window_to_shared']
+                    ph['query_response_reuse']=tnow()-t_reuse
+                    out['mechanism']['recovery_reuse']['uses']+=1
+                    stage_record['recovery_reused']=True
+                else:
+                    t0 = tnow(); recovered = 0; skipped = []; bytes_used = 0; program_bytes = 0; blockQ = []; qcols = []; qrhos = []; shared_blocks = 0; dense_blocks = 0; range_refused = []; window_to_shared = 0
+                    conditional_dense = set(); adaptive = query_problem is not None and recovery_policy == 'common-core-1'
+                    recovery_plan_deadline = min(cdead, t0 + _recovery_construction_allowance(cdead - t0))
+                    recovery_reduction = None; recovery_widening = None; recovery_live = None
+                    recovery_decisions = dict(policy='recovery-common-core-1' if adaptive else 'legacy',
+                        bound_query_fingerprint=query_problem.fingerprint if query_problem is not None else None,
+                        optional_planning_deadline=recovery_plan_deadline, planning_window_restarts=0,
+                        unrecorded_local_refusals=0, last_local_refusal=None,
+                        no_interior_blocks=0, dense_ineligible_blocks=0, planning_window_bypassed_blocks=0, blocks=[])
+                    if adaptive: out['mechanism']['recovery_lowering'] = recovery_decisions
+                    from pgm.planning.recovery_resources import recovery_inventory
+                    recovery_items = recovery_inventory(blocks, live, cards, step_of, target_variables)
+                    order_blocks = tuple(item.index for item in recovery_items)
+                    recovery_targets = {item.index:item.targets for item in recovery_items}
+                    # Prepare and admit continuations before optional numerical recovery.
+                    from pgm.planning.recovery_resources import plan_recovery_resources
+                    from pgm.planning.computation import PlanRefused
+                    recovery_layouts = {}; recovery_options = []; prepared_bytes = 4096 + 256 * len(blocks)
+                    planned_Kq = len(sep_q)
+                    for i in order_blocks:
+                        interior = [x for x in live[i].interior if wanted(x)]
+                        if not interior: continue
+                        columns = sum(cards[x] for x in interior); planned_Kq += columns
+                        need = blocks[i].M.size * columns * 8
+                        layout = None; refusal = None
+                        try:
+                            layout, _ = SharedBlock.plan(live[i], blockfac[i], iorder[i], cards, target_variables,
+                                deadline=deadline, plan_byte_cap=max(0, RECOVERY_BYTE_BUDGET - prepared_bytes))
+                        except RangeRefused as error:
+                            refusal = str(error)
+                        if layout is not None:
+                            prepared_bytes += layout.program.metadata_bytes
+                            recovery_layouts[i] = layout
+                        recovery_options.append((i, need, layout, refusal))
                     try:
-                        layout, _ = SharedBlock.plan(live[i], blockfac[i], iorder[i], cards, target_variables,
-                            deadline=deadline, plan_byte_cap=max(0, RECOVERY_BYTE_BUDGET - prepared_bytes))
-                    except RangeRefused as error:
-                        refusal = str(error)
-                    if layout is not None:
-                        prepared_bytes += layout.program.metadata_bytes
-                        recovery_layouts[i] = layout
-                    recovery_options.append((i, need, layout, refusal))
-                try:
-                    resource_plan = plan_recovery_resources(recovery_options, coordinates=planned_Kq,
-                        separator_variables=len(S), retained_cap=RECOVERY_BYTE_BUDGET, batch_cap=BATCH_BUDGET)
-                except PlanRefused as error:
-                    out['refusal'] = str(error)
-                    if error.kind != 'MEMORY': raise
-                    return finish_('MEMORY_POLICY_REFUSED')
-                continuation = {c.index:c for c in resource_plan.continuations}
-                bytes_used = resource_plan.metadata_bytes
-                mandatory_remaining = resource_plan.required_dense_bytes
-                out['mechanism']['recovery_resource_plan'] = resource_plan.record()
+                        resource_plan = plan_recovery_resources(recovery_options, coordinates=planned_Kq,
+                            separator_variables=len(S), retained_cap=RECOVERY_BYTE_BUDGET, batch_cap=BATCH_BUDGET)
+                    except PlanRefused as error:
+                        out['refusal'] = str(error)
+                        if error.kind != 'MEMORY': raise
+                        return finish_('MEMORY_POLICY_REFUSED')
+                    continuation = {c.index:c for c in resource_plan.continuations}
+                    bytes_used = resource_plan.metadata_bytes
+                    mandatory_remaining = resource_plan.required_dense_bytes
+                    out['mechanism']['recovery_resource_plan'] = resource_plan.record()
 
-                for i in order_blocks:
-                    b = blocks[i]; interior = [x for x in live[i].interior if wanted(x)]
-                    recovery_record = None; legacy_work_before = stats['query_work']
-                    if not interior:
-                        recovery_decisions['no_interior_blocks'] += 1
-                        blockQ.append((i, None, [], None)); continue
-                    need = b.M.size * sum(cards[x] for x in interior) * 8
-                    recovery_choice = continuation[i]
-                    required_here = need if recovery_choice.dense_required else 0
-                    reserved_later = mandatory_remaining - required_here
-                    recovery_cap = RECOVERY_BYTE_BUDGET - reserved_later
-                    dense_deadline = recovery_choice.construction_deadline(cdead, deadline)
-                    if adaptive and bytes_used + need > recovery_cap:
-                        recovery_decisions['dense_ineligible_blocks'] += 1
-                    elif adaptive and tnow() >= recovery_plan_deadline:
-                        recovery_decisions['planning_window_bypassed_blocks'] += 1
-                    if bytes_used + need <= recovery_cap:                                      # DENSE precomputed responses (fast lookups) when they fit the budget
-                        if adaptive and not recovery_choice.dense_required and tnow() < recovery_plan_deadline:
-                            from pgm.algorithms.quotient import coarse_envelope as CE
-                            # Forward messages and original/reduced source objects are
-                            # still live here. Admission uses both this conservative
-                            # construction inventory and fresh process RSS.
-                            try:
-                                if recovery_live is None:
-                                    recovery_live = RP.construction_live_bytes(
-                                        source_models=[model_orig] if model is model_orig else [model_orig, model],
-                                        integer_factors=fns + live, integer_trace=trace,
-                                        float_cache=cache, forward=mbp.fwd, scalars=mbp.scalars, deadline=recovery_plan_deadline)
-                                live_base = PROCESS_HEADROOM_BYTES + recovery_live['total']
-                                rss_now = SE.rss_bytes_now()
-                                if rss_now >= USABLE:
-                                    out['refusal'] = 'current process RSS exhausts recovery construction memory ceiling'
-                                    return finish_('MEMORY_POLICY_REFUSED')
-                                headroom = max(0, min(USABLE - live_base - bytes_used - reserved_later, USABLE - rss_now - reserved_later))
-                                optional_budget = CE.Budget(headroom)
-                                if recovery_reduction is None:
-                                    recovery_reduction = RP.reduction_fingerprint(cards, closure, binding, recovery_plan_deadline)
-                                if recovery_widening is None:
-                                    recovery_widening = numerical_widening(blocks, mbp, [], len(S), max(cards), E_tot)
-                                if recovery_widening['delta_log_total'] > F(1, 4):
-                                    raise RP.RecoveryRefused('ARITHMETIC', 'global log-domain envelope is not admitted')
-                                margin = eps - recovery_widening['eps_num']
-                                if margin <= 0:
-                                    raise RP.RecoveryRefused('ARITHMETIC', 'global numerical envelope exhausts requested epsilon')
-                                dense_order = recovery_targets[i]
-                                attempt = RP.attempt_conditional(block=b, factors=blockfac[i], order=iorder[i], cards=cards,
-                                    targets=interior, output_target_order=dense_order,
-                                    trace_ft=trace_ft, trace_var=trace_var, step_of=step_of, source_binding=binding,
-                                    query_fingerprint=query_problem.fingerprint, reduction_fingerprint=recovery_reduction,
-                                    budget=optional_budget, deadline=recovery_plan_deadline, execution_deadline=cdead,
-                                    outer_deadline=deadline, retained_byte_cap=recovery_cap - bytes_used,
-                                    max_response_error=min(F(1), margin + b.rho + 4 * UF),
-                                    numerical_base=recovery_widening['eps_num'], previous_rho=max(qrhos, default=F(0)), epsilon=eps)
-                                recovery_attempts.append(attempt)
-                                recovery_record = attempt.record
-                                attempt.record.update(block_index=i, construction_live_base_bytes=live_base,
-                                                      construction_live_inventory=dict(recovery_live))
-                                recovery_decisions['blocks'].append(attempt.record)
-                                bytes_used += attempt.retained_bytes
-                                if attempt.artifact is not None:
-                                    artifact = attempt.artifact
-                                    Q = artifact.values(source_binding=binding, query_fingerprint=query_problem.fingerprint,
-                                        demand_fingerprint=artifact.demand.fingerprint, representation=RP.CONDITIONAL)
-                                    blockQ.append((i, Q, artifact.rhos, None)); qcols += list(artifact.demand.columns)
-                                    qrhos += list(artifact.rhos); conditional_dense.add(i); dense_blocks += 1
-                                    recovered += len(interior)
-                                    mandatory_remaining -= required_here
-                                    continue
-                            except (RP.RecoveryRefused, CE.Refused, RangeRefused) as error:
-                                now = tnow()
-                                if now >= deadline: raise Deadline('adaptive recovery at global compute deadline') from error
-                                if isinstance(error, RP.RecoveryRefused):
-                                    if error.kind == 'DEADLINE':
-                                        if now < recovery_plan_deadline: raise
-                                    elif error.kind not in ('MEMORY', 'ARITHMETIC', 'UNSUPPORTED', 'INCOMPARABLE'): raise
-                                elif isinstance(error, CE.Refused) and error.kind != 'MEMORY': raise
-                                recovery_decisions['unrecorded_local_refusals'] += 1
-                                recovery_decisions['last_local_refusal'] = dict(
-                                    kind=getattr(error, 'kind', type(error).__name__), reason=str(error)[:240])
-                            # Optional metadata can exhaust a formerly fitting output
-                            # allowance. Preserve the ordinary shared fallback then.
-                            if bytes_used + need > recovery_cap and recovery_decisions['blocks']:
-                                recovery_decisions['blocks'][-1]['fallback'] = 'retained output allowance exhausted'
-                        # Only a viable shared continuation makes this dense build
-                        # optional. Indispensable dense work uses the hard compute cut.
-                        if bytes_used + need > recovery_cap or tnow() >= dense_deadline:
-                            Q = None
+                    for i in order_blocks:
+                        b = blocks[i]; interior = [x for x in live[i].interior if wanted(x)]
+                        recovery_record = None; legacy_work_before = stats['query_work']
+                        if not interior:
+                            recovery_decisions['no_interior_blocks'] += 1
+                            blockQ.append((i, None, [], None)); continue
+                        need = b.M.size * sum(cards[x] for x in interior) * 8
+                        recovery_choice = continuation[i]
+                        required_here = need if recovery_choice.dense_required else 0
+                        reserved_later = mandatory_remaining - required_here
+                        recovery_cap = RECOVERY_BYTE_BUDGET - reserved_later
+                        dense_deadline = recovery_choice.construction_deadline(cdead, deadline)
+                        if adaptive and bytes_used + need > recovery_cap:
+                            recovery_decisions['dense_ineligible_blocks'] += 1
+                        elif adaptive and tnow() >= recovery_plan_deadline:
+                            recovery_decisions['planning_window_bypassed_blocks'] += 1
+                        if bytes_used + need <= recovery_cap:                                      # DENSE precomputed responses (fast lookups) when they fit the budget
+                            if adaptive and not recovery_choice.dense_required and tnow() < recovery_plan_deadline:
+                                from pgm.algorithms.quotient import coarse_envelope as CE
+                                # Forward messages and original/reduced source objects are
+                                # still live here. Admission uses both this conservative
+                                # construction inventory and fresh process RSS.
+                                try:
+                                    if recovery_live is None:
+                                        recovery_live = RP.construction_live_bytes(
+                                            source_models=[model_orig] if model is model_orig else [model_orig, model],
+                                            integer_factors=fns + live, integer_trace=trace,
+                                            float_cache=cache, forward=mbp.fwd, scalars=mbp.scalars, deadline=recovery_plan_deadline)
+                                    live_base = PROCESS_HEADROOM_BYTES + recovery_live['total']
+                                    rss_now = SE.rss_bytes_now()
+                                    if rss_now >= USABLE:
+                                        out['refusal'] = 'current process RSS exhausts recovery construction memory ceiling'
+                                        return finish_('MEMORY_POLICY_REFUSED')
+                                    headroom = max(0, min(USABLE - live_base - bytes_used - reserved_later, USABLE - rss_now - reserved_later))
+                                    optional_budget = CE.Budget(headroom)
+                                    if recovery_reduction is None:
+                                        recovery_reduction = RP.reduction_fingerprint(cards, closure, binding, recovery_plan_deadline)
+                                    if recovery_widening is None:
+                                        recovery_widening = numerical_widening(blocks, mbp, [], len(S), max(cards), E_tot)
+                                    if recovery_widening['delta_log_total'] > F(1, 4):
+                                        raise RP.RecoveryRefused('ARITHMETIC', 'global log-domain envelope is not admitted')
+                                    margin = eps - recovery_widening['eps_num']
+                                    if margin <= 0:
+                                        raise RP.RecoveryRefused('ARITHMETIC', 'global numerical envelope exhausts requested epsilon')
+                                    dense_order = recovery_targets[i]
+                                    attempt = RP.attempt_conditional(block=b, factors=blockfac[i], order=iorder[i], cards=cards,
+                                        targets=interior, output_target_order=dense_order,
+                                        trace_ft=trace_ft, trace_var=trace_var, step_of=step_of, source_binding=binding,
+                                        query_fingerprint=query_problem.fingerprint, reduction_fingerprint=recovery_reduction,
+                                        budget=optional_budget, deadline=recovery_plan_deadline, execution_deadline=cdead,
+                                        outer_deadline=deadline, retained_byte_cap=recovery_cap - bytes_used,
+                                        max_response_error=min(F(1), margin + b.rho + 4 * UF),
+                                        numerical_base=recovery_widening['eps_num'], previous_rho=max(qrhos, default=F(0)), epsilon=eps)
+                                    recovery_attempts.append(attempt)
+                                    recovery_record = attempt.record
+                                    attempt.record.update(block_index=i, construction_live_base_bytes=live_base,
+                                                          construction_live_inventory=dict(recovery_live))
+                                    recovery_decisions['blocks'].append(attempt.record)
+                                    bytes_used += attempt.retained_bytes
+                                    if attempt.artifact is not None:
+                                        artifact = attempt.artifact
+                                        Q = artifact.values(source_binding=binding, query_fingerprint=query_problem.fingerprint,
+                                            demand_fingerprint=artifact.demand.fingerprint, representation=RP.CONDITIONAL)
+                                        blockQ.append((i, Q, artifact.rhos, None)); qcols += list(artifact.demand.columns)
+                                        qrhos += list(artifact.rhos); conditional_dense.add(i); dense_blocks += 1
+                                        recovered += len(interior)
+                                        mandatory_remaining -= required_here
+                                        continue
+                                except (RP.RecoveryRefused, CE.Refused, RangeRefused) as error:
+                                    now = tnow()
+                                    if now >= deadline: raise Deadline('adaptive recovery at global compute deadline') from error
+                                    if isinstance(error, RP.RecoveryRefused):
+                                        if error.kind == 'DEADLINE':
+                                            if now < recovery_plan_deadline: raise
+                                        elif error.kind not in ('MEMORY', 'ARITHMETIC', 'UNSUPPORTED', 'INCOMPARABLE'): raise
+                                    elif isinstance(error, CE.Refused) and error.kind != 'MEMORY': raise
+                                    recovery_decisions['unrecorded_local_refusals'] += 1
+                                    recovery_decisions['last_local_refusal'] = dict(
+                                        kind=getattr(error, 'kind', type(error).__name__), reason=str(error)[:240])
+                                # Optional metadata can exhaust a formerly fitting output
+                                # allowance. Preserve the ordinary shared fallback then.
+                                if bytes_used + need > recovery_cap and recovery_decisions['blocks']:
+                                    recovery_decisions['blocks'][-1]['fallback'] = 'retained output allowance exhausted'
+                            # Only a viable shared continuation makes this dense build
+                            # optional. Indispensable dense work uses the hard compute cut.
+                            if bytes_used + need > recovery_cap or tnow() >= dense_deadline:
+                                Q = None
+                            else:
+                                Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
+                            for x in recovery_targets[i] if Q is not None else ():
+                                if tnow() >= dense_deadline: okb = False; break
+                                try: r = recover_query_table_float(b, x, cards, trace_ft, trace_var, step_of, dense_deadline, stats)
+                                except Deadline: okb = False; break
+                                except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
+                                if r is None: okb = False; break
+                                scale_ = ldexp(1.0, r.e - b.e)
+                                for v in range(cards[x]):
+                                    col = r.M[..., v].reshape(-1) * scale_; pos_ = col[col > 0]
+                                    if not np.all(np.isfinite(col)) or (pos_.size and float(pos_.min()) < ldexp(1.0, -1000)): out['refusal'] = 'query-table alignment leaves the normal range'; return finish_('NUMERIC_RANGE_REFUSED')
+                                    Q[:, c0] = col; cols.append((x, v)); rhos.append(r.rho); c0 += 1
+                                del r; recovered += 1
+                            if Q is not None and okb:
+                                blockQ.append((i, Q, rhos, None)); qcols += cols; qrhos += rhos; bytes_used += need; dense_blocks += 1
+                                if recovery_record is not None:
+                                    recovery_record.update(executed=RP.ALIGNED, incumbent_completed=True,
+                                        incumbent_completed_targets=len(interior), incumbent_query_work=stats['query_work'] - legacy_work_before)
+                                mandatory_remaining -= required_here
+                                continue
+                            del Q                                                                           # dense did not complete (deadline / range): fall back to the shared path for this block
+                        if not recovery_choice.shared_admitted:
+                            out['refusal'] = 'required dense recovery did not complete; no admitted shared continuation'
+                            return finish_('LOCAL_CONSTRUCTION_LIMIT' if tnow() < deadline else 'DEADLINE')
+                        if tnow() >= dense_deadline: window_to_shared += 1                                       # round 15: the optional dense precomputation has consumed its window; the block keeps ALL its queries through the shared representation (construction is a scopes-only simulation)
+                        try: sb = SharedBlock(live[i], blockfac[i], iorder[i], cards, pos, target_variables=target_variables,
+                                              deadline=deadline, plan_byte_cap=max(0, recovery_cap - bytes_used), layout=recovery_layouts[i])
+                        except RangeRefused as e: skipped += interior; range_refused.append('block %d: %s' % (i, str(e)[:160])); continue
+                        program_bytes += sb.program_metadata_bytes  # metadata was reserved before construction
+                        sb.computation_plan.update(executor='block_pac', block_index=i)
+                        _record_computation_plan(out['mechanism'], sb.computation_plan)
+                        out['mechanism'].update(recovery_program_bytes_retained=program_bytes, recovery_bytes_retained=bytes_used)
+                        blockQ.append((i, None, [sb.rho_f] * len(sb.cols), sb)); qcols += sb.cols; qrhos += [sb.rho_f] * len(sb.cols); shared_blocks += 1; recovered += len(interior)
+                        if recovery_record is not None:
+                            recovery_record.update(executed='on_demand_shared', incumbent_completed=False,
+                                                   on_demand_prepared=True)
+                    failed += skipped; ph['query_tables'] = tnow() - t0
+                    if range_refused: out['mechanism']['shared_blocks_range_refused'] = range_refused; out['refusal'] = 'shared recovery refused %d block(s) by the range preflight: %s' % (len(range_refused), range_refused[0])
+                    out['mechanism'].update(interior_queries_recovered=recovered, interior_queries_failed=0, interior_queries_skipped_window=len(skipped), interior_queries_resource_skipped=0, blocks_window_to_shared=window_to_shared, recovery_bytes_retained=bytes_used, recovery_program_bytes_retained=program_bytes, recovery_byte_budget=RECOVERY_BYTE_BUDGET, query_work=stats['query_work'],
+                                            response_representation=('dense' if shared_blocks == 0 else ('shared' if dense_blocks == 0 else 'mixed')), dense_blocks=dense_blocks, shared_blocks=shared_blocks,
+                                            conditional_dense_blocks=len(conditional_dense))
+                    if chooser is not None and not skipped and not range_refused:
+                        from pgm.planning.recovery_resources import plan_recovery_reuse
+                        try:
+                            reuse=plan_recovery_reuse(table_problem,binding,cards,S,qcols,
+                                payload_bytes=bytes_used,byte_cap=RECOVERY_BYTE_BUDGET)
+                        except PlanRefused as error:
+                            if error.kind!='MEMORY':raise
+                            out['mechanism']['recovery_reuse']={'status':'not retained','reason':str(error)}
                         else:
-                            Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
-                        for x in recovery_targets[i] if Q is not None else ():
-                            if tnow() >= dense_deadline: okb = False; break
-                            try: r = recover_query_table_float(b, x, cards, trace_ft, trace_var, step_of, dense_deadline, stats)
-                            except Deadline: okb = False; break
-                            except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
-                            if r is None: okb = False; break
-                            scale_ = ldexp(1.0, r.e - b.e)
-                            for v in range(cards[x]):
-                                col = r.M[..., v].reshape(-1) * scale_; pos_ = col[col > 0]
-                                if not np.all(np.isfinite(col)) or (pos_.size and float(pos_.min()) < ldexp(1.0, -1000)): out['refusal'] = 'query-table alignment leaves the normal range'; return finish_('NUMERIC_RANGE_REFUSED')
-                                Q[:, c0] = col; cols.append((x, v)); rhos.append(r.rho); c0 += 1
-                            del r; recovered += 1
-                        if Q is not None and okb:
-                            blockQ.append((i, Q, rhos, None)); qcols += cols; qrhos += rhos; bytes_used += need; dense_blocks += 1
-                            if recovery_record is not None:
-                                recovery_record.update(executed=RP.ALIGNED, incumbent_completed=True,
-                                    incumbent_completed_targets=len(interior), incumbent_query_work=stats['query_work'] - legacy_work_before)
-                            mandatory_remaining -= required_here
-                            continue
-                        del Q                                                                           # dense did not complete (deadline / range): fall back to the shared path for this block
-                    if not recovery_choice.shared_admitted:
-                        out['refusal'] = 'required dense recovery did not complete; no admitted shared continuation'
-                        return finish_('LOCAL_CONSTRUCTION_LIMIT' if tnow() < deadline else 'DEADLINE')
-                    if tnow() >= dense_deadline: window_to_shared += 1                                       # round 15: the optional dense precomputation has consumed its window; the block keeps ALL its queries through the shared representation (construction is a scopes-only simulation)
-                    try: sb = SharedBlock(live[i], blockfac[i], iorder[i], cards, pos, target_variables=target_variables,
-                                          deadline=deadline, plan_byte_cap=max(0, recovery_cap - bytes_used), layout=recovery_layouts[i])
-                    except RangeRefused as e: skipped += interior; range_refused.append('block %d: %s' % (i, str(e)[:160])); continue
-                    program_bytes += sb.program_metadata_bytes  # metadata was reserved before construction
-                    sb.computation_plan.update(executor='block_pac', block_index=i)
-                    _record_computation_plan(out['mechanism'], sb.computation_plan)
-                    out['mechanism'].update(recovery_program_bytes_retained=program_bytes, recovery_bytes_retained=bytes_used)
-                    blockQ.append((i, None, [sb.rho_f] * len(sb.cols), sb)); qcols += sb.cols; qrhos += [sb.rho_f] * len(sb.cols); shared_blocks += 1; recovered += len(interior)
-                    if recovery_record is not None:
-                        recovery_record.update(executed='on_demand_shared', incumbent_completed=False,
-                                               on_demand_prepared=True)
-                failed += skipped; ph['query_tables'] = tnow() - t0
-                if range_refused: out['mechanism']['shared_blocks_range_refused'] = range_refused; out['refusal'] = 'shared recovery refused %d block(s) by the range preflight: %s' % (len(range_refused), range_refused[0])
-                out['mechanism'].update(interior_queries_recovered=recovered, interior_queries_failed=0, interior_queries_skipped_window=len(skipped), interior_queries_resource_skipped=0, blocks_window_to_shared=window_to_shared, recovery_bytes_retained=bytes_used, recovery_program_bytes_retained=program_bytes, recovery_byte_budget=RECOVERY_BYTE_BUDGET, query_work=stats['query_work'],
-                                        response_representation=('dense' if shared_blocks == 0 else ('shared' if dense_blocks == 0 else 'mixed')), dense_blocks=dense_blocks, shared_blocks=shared_blocks,
-                                        conditional_dense_blocks=len(conditional_dense))
+                            bytes_used=reuse.retained_bytes
+                            recovery_packet=dict(plan=reuse,owners=tuple(recovery_attempts),
+                                blockQ=tuple(blockQ),
+                                qcols=tuple(qcols),
+                                qrhos=tuple(qrhos),
+                                conditional_dense=frozenset(conditional_dense),
+                                resource_plan=resource_plan,
+                                bytes_used=bytes_used,
+                                program_bytes=program_bytes,
+                                dense_blocks=dense_blocks,
+                                shared_blocks=shared_blocks,
+                                recovered=recovered,
+                                range_refused=tuple(range_refused),
+                                window_to_shared=window_to_shared,
+                            )
+                            # Ownership extends to the solve boundary. Stage cleanup
+                            # drops its views, but cannot release these reservations.
+                            recovery_attempts=[]
+                            chooser.retain_recovery(reuse)
+                            out['mechanism']['recovery_reuse']=dict(reuse.record(),uses=1,status='retained')
+                            stage_record['recovery_reused']=False
                 sq = sep_q + qcols; Kq = len(sq); qmap = {q: qix[q] for q in sq}
                 out['mechanism'].update(Kq=Kq, interior_query_cols=len(qcols))
                 if target_orig is not None:
@@ -2501,6 +2556,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         blockQ.clear(); Q = None; artifact = None
         for attempt in recovery_attempts:
             attempt.close()
+        if recovery_packet is not None:
+            owners=recovery_packet['owners'];recovery_packet.clear()
+            for owner in owners:owner.close()
 
 
 def main():

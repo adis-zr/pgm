@@ -184,3 +184,37 @@ def plan_recovery_resources(options, *, coordinates, separator_variables, retain
     if metadata+required>retained_cap:
         raise PlanRefused('MEMORY','mandatory dense recovery and plan metadata exceed retained allowance')
     return RecoveryResourcePlan(tuple(decisions),metadata,required,cert,batch_cap)
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryReusePlan:
+    """One request's cap-independent responses, retained across table revisions.
+
+    The response values and their error enclosures depend on the original blocks
+    and question, not the proposal. The executor must recompute proposal/global
+    numerical widening and create a fresh statistical certificate on every use.
+    """
+    identity: tuple
+    retained_bytes: int
+    fingerprint: str
+
+    def verify(self, problem, binding, cards, separator, columns):
+        identity=(problem,tuple(sorted((k,str(v)) for k,v in binding.items())),
+                  tuple(cards),tuple(separator),tuple(columns),self.retained_bytes)
+        if identity!=self.identity or sha256(repr(identity).encode()).hexdigest()!=self.fingerprint:
+            raise PlanRefused('INVALID_PLAN','retained query responses changed binding')
+
+    def record(self):
+        return dict(schema='pgm.recovery-reuse/1',problem=self.identity[0],
+                    retained_bytes=self.retained_bytes,fingerprint=self.fingerprint,
+                    scope='one request; numerical response enclosures only; no samples or certificate state')
+
+
+def plan_recovery_reuse(problem, binding, cards, separator, columns, *, payload_bytes, byte_cap):
+    metadata=4096+256*len(columns)+512*len(cards)
+    retained=payload_bytes+metadata
+    if payload_bytes<0 or retained>byte_cap:
+        raise PlanRefused('MEMORY','retained query-response bundle exceeds allowance')
+    identity=(problem,tuple(sorted((k,str(v)) for k,v in binding.items())),
+              tuple(cards),tuple(separator),tuple(columns),retained)
+    return RecoveryReusePlan(identity,retained,sha256(repr(identity).encode()).hexdigest())
