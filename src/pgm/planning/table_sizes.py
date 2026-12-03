@@ -135,6 +135,7 @@ class TableChooser:
 
     def prepare(self,index):
         if self.lookahead is not None and self.lookahead[0]==index:return self.lookahead[1:]
+        self.lookahead=None
         start=self.clock();p=self.compile(self.scopes,self.cards,self.caps[index],self.deadline)
         self.log['planning_s']+=max(0.,self.clock()-start)
         construct=self.base+self.retained_recovery+p['metadata_bytes']+p['forward_bytes']+p['peak_step_bytes']
@@ -164,6 +165,7 @@ class TableChooser:
     def first(self):
         indices=[self.caps.index(self.forced)] if self.forced is not None else range(len(self.caps))
         for index in indices:
+            p=w=None;self.lookahead=None
             p,w=self.prepare(index)
             if w['fits_memory']:
                 if not self.sampling_permitted and p['splits']:
