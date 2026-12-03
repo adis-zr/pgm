@@ -10,8 +10,12 @@ with the compiler's 64 MiB metadata allowance reserved while the current route i
 live. Arithmetic and legacy qualification interfaces retain their implementations.
 
 The initial smallest memory-admitted cap is a **default order**, not an empirical
-claim that its wall time is minimal. Fully priced exact-versus-pilot selection is
-not introduced; an unsplit chosen table still uses the existing exact path.
+claim that its wall time is minimal. Deterministic-only requests filter split
+programs before construction. After a pilot, a sampling veto may trigger a
+priced later exact opportunity where separator recovery and the remaining work
+are fully inventoried; interior recovery and additional crosschecks remain
+unpriced by that comparison. An unsplit chosen table uses the existing exact
+path. See VARIANCE_FLOOR.md for the within-round amendments and their limits.
 Each completed pilot is checked for sufficiency. Remaining sampling is forecast
 from measured weighted residual variance, normalizer weight, whole-batch and
 certificate costs, with a bounded-range term and observed width extrapolation.
@@ -27,6 +31,11 @@ it fits available time. Failed forecasts can still consume the remaining hard
 window; this is not an unconditional regret guarantee. No optional fraction of
 the window refuses an admitted first table without a beneficiary. Hard memory,
 validity and deadline guards remain in force. Cross-method scheduling is unchanged.
+The shared fallback boundary recognizes an unavailable exact table as a typed
+local refusal. For automatic deterministic requests it retains the existing
+affordable conditional-bound beneficiary, under the same time, memory,
+positive-mass and publication checks. Exact-only requests still disallow that
+approximate deterministic enclosure; no PAC risk is spent by this fallback.
 
 Before the first draw, divide the block allowance equally among the finite cap
 slots. There is no refund. Every switched table starts a fresh confidence sequence

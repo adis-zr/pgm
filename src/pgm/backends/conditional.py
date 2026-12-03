@@ -25,7 +25,7 @@ def _compact(lo, hi):
 def after_block_refusal(primary, bound, context, compute_deadline):
     if (context.policy != "automatic" or context.mode == "exact"
             or primary.get("outcome") not in {"NUMERIC_RANGE_REFUSED", "LOCAL_CONSTRUCTION_LIMIT",
-                                             "CONSTRUCTION_FORECAST_REFUSED"}
+                                             "CONSTRUCTION_FORECAST_REFUSED", "EXACT_ROUTE_UNAVAILABLE"}
             or primary.get("published", 0) != 0):
         return primary
     if primary.get("outcome") == "LOCAL_CONSTRUCTION_LIMIT":
