@@ -104,7 +104,8 @@ class TableChooser:
     def __init__(self, *, scopes, cards, maximum, ladder, delta, problem,
                  base_bytes, usable_bytes, recovery_bytes, batch_bytes,
                  compile_program, clock, deadline, forced_cap=None, full_risk=False,
-                 exact_targets=None, exact_tile_bytes=0, exact_headroom_bytes=0):
+                 exact_targets=None, exact_tile_bytes=0, exact_headroom_bytes=0,
+                 sampling_permitted=True):
         self.caps=tuple(sorted(set([maximum]+[c for c in ladder if c<maximum])))
         if forced_cap is not None and forced_cap not in self.caps:raise ValueError('forced cap outside frozen ladder')
         if full_risk and forced_cap is None:raise ValueError('full stage risk requires one forced arm')
@@ -117,6 +118,7 @@ class TableChooser:
         self.exact_targets=exact_targets
         self.exact_tile_bytes=exact_tile_bytes;self.exact_headroom_bytes=exact_headroom_bytes
         self.no_future_exact=False
+        self.sampling_permitted=sampling_permitted
         self.log=dict(schema='pgm.block-table-chooser/1',problem=problem,caps=list(self.caps),
             risk=dict(frozen_before_first_draw=True,slots=[str(x) for x in self.risks],
                       allocated_total=str(Fraction(delta) if full_risk else sum(self.risks)),
@@ -125,6 +127,7 @@ class TableChooser:
             decisions=[],counts={k:0 for k in ('cost_decided','vetoed','priced_experiment','default_order')},
             stages=self.stages,planning_s=0.,
             limitation='cost forecasts, not certified runtime or hindsight optimality')
+        self.log['sampling_permitted']=sampling_permitted
 
     def decision(self,kind,action,**facts):
         self.log['counts'][kind]+=1
@@ -163,6 +166,9 @@ class TableChooser:
         for index in indices:
             p,w=self.prepare(index)
             if w['fits_memory']:
+                if not self.sampling_permitted and p['splits']:
+                    self.decision('vetoed','sampling_not_permitted',cap=self.caps[index],splits=p['splits'])
+                    continue
                 return self.bind(index,p,w,'default_order','forced table' if self.forced is not None else 'small admitted construction; no cost observations yet')
             self.rejected.add(index);self.decision('vetoed','memory',cap=self.caps[index],**w)
         return None

@@ -1855,10 +1855,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 exact_targets=(tuple(sorted({v for v,_ in sep_q}))
                     if route in ('auto','exact') and not crosscheck
                     and all(q[0] in pos for q in queries if wanted(q[0])) else None),
-                exact_tile_bytes=TILE_BUDGET,exact_headroom_bytes=64<<20)
+                exact_tile_bytes=TILE_BUDGET,exact_headroom_bytes=64<<20,
+                sampling_permitted=route!='exact' and delta>0)
             out['mechanism']['table_adaptation']=chooser.log
             instruction=chooser.first()
-            if instruction is None:return finish_('MEMORY_POLICY_REFUSED')
+            if instruction is None:
+                return finish_('MEMORY_POLICY_REFUSED' if chooser.sampling_permitted else 'EXACT_ROUTE_UNAVAILABLE')
         else:instruction=None
         common_phases=dict(ph);stage_phase_totals={}
         def execute_table_stage(instruction):

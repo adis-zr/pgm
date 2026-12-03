@@ -44,3 +44,21 @@ def test_tight_question_can_cross_a_sampling_plateau_to_exact():
     for row in result['answers']:
         truth=(F(2,3) if row['state']==0 else F(1,3)) if row['var']==0 else F(1,2)
         assert F(row['lo'])<=truth<=F(row['hi'])
+
+
+def test_no_sampling_contract_filters_split_tables_before_build(monkeypatch):
+    n=12;model=dict(cards=[2]*n,evidence={},factors=[
+        dict(scope=(i,j),values=list(map(F,[1,4,4,1]))) for i in range(n) for j in range(i+1,n)])
+    built=[];original=I.MBFloat.__init__
+    def build(self,*args,**kwargs):
+        built.append(kwargs['program'].cap)
+        return original(self,*args,**kwargs)
+    def sample(*args,**kwargs):raise AssertionError('sampling is not permitted')
+    monkeypatch.setattr(I.MBFloat,'__init__',build);monkeypatch.setattr(I.MBFloat,'sample_batch',sample)
+    result=I.solve('memory',3,seed=21,model=model,binding={'test':'deterministic-contract'},
+        table_cap=1,enum_cap=0,mb_cap=4096,eps=F(1,20),delta=F(0),route='exact',
+        support_closure=False,evidence_expansion=False,layered_contraction=False,
+        ancestral_response=False,crosscheck=False,table_policy='adaptive')
+    assert result['published']==24 and built==[4096]
+    assert all(F(r['lo'])<=F(1,2)<=F(r['hi']) for r in result['answers'])
+    assert any(d['action']=='sampling_not_permitted' for d in result['mechanism']['table_adaptation']['decisions'])
