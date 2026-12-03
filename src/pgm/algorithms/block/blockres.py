@@ -26,10 +26,12 @@ BYTE_CAP = 192 << 20          # bound on the bytes of ONE intermediate product t
 
 
 class Fn:
-    __slots__ = ('scope', 'arr', 'facs', 'interior', 'bits')
+    __slots__ = ('scope', 'arr', 'facs', 'interior', 'bits', 'nonnegative')
     def __init__(self, scope, arr, facs, interior):
         self.scope = tuple(scope); self.arr = arr; self.facs = frozenset(facs); self.interior = list(interior)
-        self.bits = max((int(v).bit_length() for v in np.asarray(arr, dtype=object).reshape(-1).tolist()), default=1)
+        values = np.asarray(arr, dtype=object).reshape(-1).tolist()
+        self.bits = max((int(v).bit_length() for v in values), default=1)
+        self.nonnegative = all(isinstance(v, (int, np.integer)) and v >= 0 for v in values)
 
 
 def _align(fn, union, cards): return fn.arr.reshape([cards[v] if v in fn.scope else 1 for v in union])
@@ -43,8 +45,30 @@ def _product(fns, cards, *, union=None):
     return union, P
 
 
-def _eliminate(bucket, v, cards, *, union=None):
-    union, P = _product(bucket, cards, union=union); ax = union.index(v); res = P.sum(axis=ax); scope = tuple(u for u in union if u != v)
+def _eliminate(bucket, v, cards, *, union=None, program=None):
+    if program is not None and program.arithmetic == 'uint64':
+        from pgm.planning.computation import PlanRefused
+        bound = sum(f.bits for f in bucket) + cards[v].bit_length()
+        if (union != program.union or v != program.variable or bound != program.output_bits_bound
+                or bound > 64 or not all(f.nonnegative for f in bucket)):
+            raise PlanRefused('INVALID_PLAN', 'integer execution does not bind to its width proof')
+        P = None
+        for f in bucket:
+            try: a = np.asarray(_align(f, union, cards), dtype=np.uint64)
+            except (OverflowError, ValueError) as error:
+                raise PlanRefused('INVALID_PLAN', 'integer source exceeds its unsigned binding') from error
+            if int(a.max(initial=0)).bit_length() > f.bits:
+                raise PlanRefused('INVALID_PLAN', 'integer source exceeds its recorded width')
+            if not np.array_equal(np.asarray(_align(f, union, cards), dtype=object), a.astype(object)):
+                raise PlanRefused('INVALID_PLAN', 'integer conversion changes a source value')
+            P = a if P is None else P * a
+        raw = P.sum(axis=union.index(v), dtype=np.uint64)
+        res = np.array(int(raw), dtype=object) if np.ndim(raw) == 0 else raw.astype(object)
+        scope = tuple(u for u in union if u != v)
+    else:
+        if program is not None and program.arithmetic != 'python_int':
+            raise ValueError('unknown planned integer arithmetic')
+        union, P = _product(bucket, cards, union=union); ax = union.index(v); res = P.sum(axis=ax); scope = tuple(u for u in union if u != v)
     if not scope: res = np.array(res, dtype=object).reshape(())
     return Fn(scope, res, frozenset().union(*(f.facs for f in bucket)), [u for f in bucket for u in f.interior] + [v])
 
@@ -71,12 +95,12 @@ def contract(fns, cards, table_cap, deadline, stats, trace, order):
     def poll():
         if tnow() >= deadline: raise Deadline('contract')
     planner = ContractionPlanner([f.scope for f in fns], [f.bits for f in fns],
-        cards, table_cap, BYTE_CAP, poll=poll)
+        cards, table_cap, BYTE_CAP, poll=poll, nonnegative=[f.nonnegative for f in fns])
     values = {i: f for i, f in enumerate(fns)}
     while (op := planner.next()) is not None:
         trace.append((op.variable, [values[i] for i in op.snapshot])); order.append(op.variable)
         bucket = [values[i] for i in op.inputs]
-        new = _eliminate(bucket, op.variable, cards, union=op.union)
+        new = _eliminate(bucket, op.variable, cards, union=op.union, program=op)
         planner.commit(op, new.scope, new.bits)
         for i in op.inputs: del values[i]
         values[op.output] = new
