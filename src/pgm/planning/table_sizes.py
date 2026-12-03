@@ -195,6 +195,7 @@ class TableChooser:
             p,w=self.prepare(index)
             if p['splits']:continue
             found=True
+            priced_at=self.clock()
             # Full reverse is an upper work inventory even for a smaller query.
             reverse_entries=sum((2*len(g.inputs)+4)*g.volume
                 for step in p['program'].steps for g in step.groups)
@@ -212,9 +213,15 @@ class TableChooser:
                 separator_targets=len(self.exact_targets),peak_bytes=peak,forecast_s=seconds,
                 available_s=available,includes='forward, full reverse, separator recovery, measured preparation; publication has the existing owned reserve',
                 unknown='numerical success; seconds are a forecast')
+            self.log['planning_s']+=max(0.,self.clock()-priced_at)
             if w['fits_memory'] and peak<=self.usable and seconds<min(remaining,available):
+                build=stage['construction_s']*max(w['entries']/max(1,old['entries']),w['groups']/max(1,old['groups']))
                 return self.bind(index,p,w,'priced_experiment','later unsplit program may remove sampling',
-                    **dict(facts,next_cap=self.caps[index],risk_slot=index,exact_recovery_forecast=detail))
+                    **dict(facts,next_cap=self.caps[index],risk_slot=index,
+                        next_build_forecast_s=build,next_preparation_forecast_s=max(0.,seconds-build),
+                        next_pilot_check_forecast_s=0.,available_s=available,
+                        next_variance='no sampling if numerical exact recovery succeeds',
+                        replaced_sampling_candidate=facts,exact_recovery_forecast=detail))
             self.decision('vetoed','future_exact_unaffordable',**detail)
         self.no_future_exact=not found
         return None
