@@ -39,18 +39,19 @@ BACKENDS = {name: backend(name).run for name in selectable_backends()}
 
 
 @contextmanager
-def _record_stage(timings, name):
+def _record_stage(timings, name, cpu_timings=None):
     """Diagnostic elapsed time only; all stages precede the publication clock.
 
     perf_counter is separate from the hard-deadline monotonic reads so timing
     instrumentation cannot alter the clock-read protocol used by controls.
     A refused stage records its actual consumed time as well.
     """
-    started = time.perf_counter()
+    started = time.perf_counter(); cpu_started = time.process_time()
     try:
         yield
     finally:
         timings[name] = time.perf_counter() - started
+        if cpu_timings is not None: cpu_timings[name] = time.process_time() - cpu_started
 
 
 def read_inventory(path: Path, memory_bytes: int):
@@ -95,7 +96,7 @@ def run(args) -> dict:
     started = time.monotonic()
     execution_plan = None
     inventory, emission_inventory, binding, problem = [], [], {}, None
-    timings = {}
+    timings = {}; cpu_timings = dict(entry_process_s=time.process_time())
     compute_deadline = None
     compute_stage = None
     setup = None
@@ -131,7 +132,7 @@ def run(args) -> dict:
             if envelope.worker_return != args.deadline or envelope.compute_deadline != compute_deadline:
                 raise AdapterRefused('INVALID_TASK', 'setup allocation differs from hard worker envelope')
             setup = SetupAllocation.from_packet(packet, envelope=envelope, now=started)
-        with _record_stage(timings, "source_parse_s"):
+        with _record_stage(timings, "source_parse_s", cpu_timings):
             bound = load_bound(args.input, expected_binding=args.expected_binding, memory_bytes=args.memory_bytes)
         inventory, binding = bound.inventory, bound.binding
         emission_inventory = inventory
@@ -151,7 +152,7 @@ def run(args) -> dict:
             # Direct internal adapter probes predate public policy allocation;
             # their explicit delta is their whole local contract.
             request_delta = args.delta
-        with _record_stage(timings, "query_problem_s"):
+        with _record_stage(timings, "query_problem_s", cpu_timings):
             problem = QueryProblem.from_bound(bound, queries=queries, epsilon=args.epsilon,
                                              request_delta=request_delta, mode=args.mode, seed=args.seed,
                                              memory_bytes=args.memory_bytes, deadline=compute_deadline if compute_deadline is not None else args.deadline)
@@ -185,9 +186,9 @@ def run(args) -> dict:
             remaining(numerical_deadline)
         # Existing runners print diagnostics; keep stdout available for one
         # adapter record and retain backend output in the worker's stderr log.
-        with _record_stage(timings, "adapter_s"), redirect_stdout(sys.stderr):
+        with _record_stage(timings, "adapter_s", cpu_timings), redirect_stdout(sys.stderr):
             result = BACKENDS[args.backend](bound, context)
-        with _record_stage(timings, "normalization_s"):
+        with _record_stage(timings, "normalization_s", cpu_timings):
             result = normalize_result(result, inventory, binding, args.epsilon,
                                       publication_inventory=emission_inventory if problem.queries is not None else None)
         if execution_plan is not None:
@@ -219,7 +220,7 @@ def run(args) -> dict:
                   epsilon=str(args.epsilon), delta=str(args.delta), seed=args.seed,
                   memory_mib=args.memory_mib, deadline_monotonic=args.deadline if finite_time(args.deadline) else None, policy=getattr(args, "policy", None), mode=args.mode,
                   compute_deadline_monotonic=compute_deadline if finite_time(compute_deadline) else None,
-                  configuration=getattr(args, "configuration", None), runtime_timings=timings)
+                  configuration=getattr(args, "configuration", None), runtime_timings=timings, runtime_cpu_timings=cpu_timings)
     result["query_problem"] = problem.compact_record() if problem is not None else None
     if setup is not None:
         result['compute_stage'] = compute_stage

@@ -1,0 +1,163 @@
+"""Measured mini-bucket table selection; forecasts never certify answers.
+
+The finite cap/risk inventory is fixed before sampling. Each instruction binds
+one physical elimination program and one fresh confidence sequence. Executing
+workers report observations; only this planner selects a different table.
+"""
+from dataclasses import dataclass
+from fractions import Fraction
+from hashlib import sha256
+import json
+import math
+
+from .elimination import dense_traffic
+
+
+def fingerprint(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class TableInstruction:
+    index: int
+    cap: int
+    risk: Fraction
+    program: object
+    memory: dict
+    record: dict
+
+    def verify(self, problem):
+        identity={k:v for k,v in self.record.items() if k!='fingerprint'}
+        if (fingerprint(identity)!=self.record['fingerprint'] or identity['problem']!=problem
+                or identity['program']!=self.program.fingerprint or identity['cap']!=self.cap
+                or identity['delta']!=str(self.risk) or identity['slot']!=self.index
+                or self.program.cap!=self.cap or self.memory.get('program') is not self.program
+                or self.memory.get('metadata_bytes')!=self.program.metadata_bytes
+                or any(self.memory.get(k)!=v for k,v in self.program.memory.items())):
+            raise ValueError('table instruction identity mismatch')
+
+
+def remaining_sampling(*, draws, variance, mean_weight, epsilon, numerical_error,
+                       alpha, batch, batch_seconds, check_seconds, width=None):
+    """Variance/range planning estimate for bounded weighted-ratio observations.
+
+    This plug-in forecast is neither a confidence bound nor a proof of difficulty.
+    A zero/invalid normalizer observation remains unknown. The linear range term
+    prevents an observed zero variance from implying zero future sampling.
+    """
+    gap=epsilon-numerical_error
+    if (draws<=0 or not math.isfinite(mean_weight) or mean_weight<=0 or gap<=0
+            or not 0<alpha<1 or not math.isfinite(variance) or variance<0):
+        return dict(status='unknown', remaining_s=None, reason='uninformative moments or numerical floor')
+    logterm=math.log(2/alpha)
+    target=logterm*(2*variance/(mean_weight*mean_weight*gap*gap)+3/(mean_weight*gap))
+    if width is not None and math.isfinite(width) and width>2*epsilon:
+        target=max(target,draws*(width/(2*epsilon))**2)
+    if not math.isfinite(target):return dict(status='unknown', remaining_s=None, reason='unbounded forecast')
+    batches=max(1,math.ceil(max(0,target-draws)/batch))
+    return dict(status='forecast', remaining_s=batches*(batch_seconds+check_seconds),
+                target_draws=math.ceil(target), remaining_batches=batches,
+                mean_weight=mean_weight,residual_variance=variance,
+                includes='measured whole batches and checks; variance and bounded-range terms',
+                certificate_input=False)
+
+
+class TableChooser:
+    def __init__(self, *, scopes, cards, maximum, ladder, delta, problem,
+                 base_bytes, usable_bytes, recovery_bytes, batch_bytes,
+                 compile_program, clock, deadline, forced_cap=None, full_risk=False):
+        self.caps=tuple(sorted(set([maximum]+[c for c in ladder if c<maximum])))
+        if forced_cap is not None and forced_cap not in self.caps:raise ValueError('forced cap outside frozen ladder')
+        if full_risk and forced_cap is None:raise ValueError('full stage risk requires one forced arm')
+        self.risks=tuple((Fraction(delta) if cap==forced_cap else Fraction(0)) if full_risk else Fraction(delta)/len(self.caps) for cap in self.caps)
+        self.scopes=scopes;self.cards=cards;self.problem=problem
+        self.base=base_bytes;self.usable=usable_bytes;self.recovery=recovery_bytes;self.batch_bytes=batch_bytes
+        self.compile=compile_program;self.clock=clock;self.deadline=deadline
+        self.forced=forced_cap;self.current=None;self.next_check=None;self.current_work=None
+        self.rejected=set();self.stages=[];self.lookahead=None
+        self.log=dict(schema='pgm.block-table-chooser/1',problem=problem,caps=list(self.caps),
+            risk=dict(frozen_before_first_draw=True,slots=[str(x) for x in self.risks],
+                      allocated_total=str(Fraction(delta) if full_risk else sum(self.risks)),
+                      request_block_delta=str(delta),forced_full_risk=full_risk,
+                      samples='fresh per stage; no prefix reuse or outcome-dependent risk refunds'),
+            decisions=[],counts={k:0 for k in ('cost_decided','vetoed','priced_experiment','default_order')},
+            stages=self.stages,planning_s=0.,
+            limitation='cost forecasts, not certified runtime or hindsight optimality')
+
+    def decision(self,kind,action,**facts):
+        self.log['counts'][kind]+=1
+        self.log['decisions'].append(dict(kind=kind,action=action,**facts))
+
+    def prepare(self,index):
+        if self.lookahead is not None and self.lookahead[0]==index:return self.lookahead[1:]
+        start=self.clock();p=self.compile(self.scopes,self.cards,self.caps[index],self.deadline)
+        self.log['planning_s']+=max(0.,self.clock()-start)
+        construct=self.base+p['metadata_bytes']+p['forward_bytes']+p['peak_step_bytes']
+        pac=self.base+p['metadata_bytes']+p['log_bytes']+p['sampler_row_bytes']+self.recovery+self.batch_bytes
+        entries,groups=dense_traffic(p['program'])
+        # Reserve the compiler's bounded 64 MiB metadata workspace while the
+        # current stage remains live. At most one future program is retained.
+        work=dict(construct_peak=construct,pac_peak=pac,entries=entries,groups=groups,
+                  lookahead_metadata_allowance=64<<20,
+                  fits_memory=max(construct,pac)+(64<<20)<=self.usable)
+        self.lookahead=(index,p,work)
+        return p,work
+
+    def bind(self,index,p,work,kind,reason,**facts):
+        identity=dict(schema='pgm.block-table-stage/1',slot=index,cap=self.caps[index],
+            delta=str(self.risks[index]),problem=self.problem,program=p['program'].fingerprint,
+            parent=self.current.record['fingerprint'] if self.current else None,
+            reason=reason,decision_kind=kind,observations=facts)
+        record=dict(identity,fingerprint=fingerprint(identity))
+        instruction=TableInstruction(index,self.caps[index],self.risks[index],p['program'],p,record)
+        self.current=instruction;self.current_work=work;self.next_check=None;self.lookahead=None
+        self.stages.append(dict(instruction=record,work=work,draws=0,construction_s=None,preparation_s=None))
+        self.decision(kind,'select',cap=instruction.cap,fingerprint=record['fingerprint'],**facts)
+        return instruction
+
+    def first(self):
+        indices=[self.caps.index(self.forced)] if self.forced is not None else range(len(self.caps))
+        for index in indices:
+            p,w=self.prepare(index)
+            if w['fits_memory']:
+                return self.bind(index,p,w,'default_order','forced table' if self.forced is not None else 'small admitted construction; no cost observations yet')
+            self.rejected.add(index);self.decision('vetoed','memory',cap=self.caps[index],**w)
+        return None
+
+    def ready(self,construction_s,preparation_s,batch):
+        self.stages[-1].update(construction_s=construction_s,preparation_s=preparation_s)
+        self.next_check=batch
+
+    def consider(self, *, draws, batch, batch_seconds, check_seconds, forecast):
+        self.stages[-1]['draws']=draws
+        if self.next_check is None or draws<self.next_check:return None
+        self.next_check=max(draws+batch,2*draws)
+        if self.forced is not None:return None
+        indices=[i for i in range(self.current.index+1,len(self.caps)) if i not in self.rejected]
+        if not indices:return None
+        index=indices[0];p,w=self.prepare(index)
+        if not w['fits_memory']:
+            self.rejected.add(index);self.decision('vetoed','upgrade_memory',cap=self.caps[index],**w);return None
+        old=self.current_work;stage=self.stages[-1]
+        # Every coefficient comes from the current completed construction.
+        # Scaling by both traffic and group work retains fixed group overhead.
+        scale=max(w['entries']/max(1,old['entries']),w['groups']/max(1,old['groups']))
+        build=stage['construction_s']*scale
+        prep_scale=max(1.,(p['log_bytes']+p['sampler_row_bytes'])/max(1,self.current.memory['log_bytes']+self.current.memory['sampler_row_bytes']))
+        prep=stage['preparation_s']*prep_scale
+        pilot=batch_seconds+check_seconds
+        remaining=forecast.get('remaining_s');available=max(0.,self.deadline-self.clock())
+        facts=dict(after_draws=draws,current_cap=self.current.cap,next_cap=self.caps[index],
+                   next_build_forecast_s=build,next_preparation_forecast_s=prep,
+                   next_pilot_check_forecast_s=pilot,current_remaining=forecast,available_s=available,
+                   already_paid_construction_s=stage['construction_s'],
+                   next_variance='unknown',risk_slot=index)
+        if remaining is not None and build>=remaining:
+            self.decision('vetoed','build_cannot_repay_forecast',**facts);return None
+        if build+prep+pilot>=available or (remaining is not None and build+prep+pilot>=remaining):
+            self.decision('vetoed','complete_experiment_does_not_fit',**facts);return None
+        return self.bind(index,p,w,'priced_experiment','possible payback; new variance unknown',**facts)
+
+    def complete(self,draws):
+        self.stages[-1]['draws']=draws
+        self.decision('cost_decided','sufficient_certificate',cap=self.current.cap,draws=draws)

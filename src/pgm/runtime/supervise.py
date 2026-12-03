@@ -150,6 +150,7 @@ def main():
         if launching:
             return
         stop("SUPERVISOR_SIGNAL_%d" % signum); raise KeyboardInterrupt()
+    entry_process_cpu_s = time.process_time()
     launch_setup_started = time.perf_counter()
     launch_setup_s = None
     launching = True
@@ -265,7 +266,8 @@ def main():
                            "wall_s": wall, "returncode": rc, "outcome": outcome, "outcome_before_cleanup": outcome_before_cleanup, "cleanup_unresolved": cleanup_unresolved, "descendants_after_leader_exit": survivors, "survivor_details": survivor_details, "survivor_detect_utc": survivor_detect_utc, "survivor_leader_returncode": survivor_leader_rc, "survivor_detect_wall_s": survivor_leader_exit_to_detect_s, "group_empty_at_receipt": group_empty, "nested_groups_registered": nested["registered"], "nested_groups_killed": nested["killed"], "nested_groups_live_at_receipt": nested["live_at_receipt"], "nested_receipts_written_by_parent": nested["receipts_written_by_parent"], "nested_live": nested_live, "owner_dir": own_dir, "launch_error": (error if outcome_before_cleanup == "LAUNCH_FAILED" else None), "error": error, "pending_signal": pending_signal,
                            "peak_tree_rss_bytes": peak, "rss_samples": samples, "sampling_interval_s": a.interval, "mem_cap_gib": a.mem_gib, "mem_overshoot_bytes": overshoot, "timeout_s": a.timeout, "deadline_monotonic": a.deadline_monotonic, "pid": (proc.pid if proc is not None else None), "pgid": pgid,
                            "leader_create_time": leader_create_time, "signals_sent": signals_sent,
-                           "launch_setup_s": launch_setup_s,
+                           "launch_setup_s": launch_setup_s, "entry_process_cpu_s": entry_process_cpu_s,
+                           "total_process_cpu_s": time.process_time(),
                            "journal_sync": "fdatasync" if hasattr(os, 'fdatasync') else "fsync",
                            "natural_completion": natural_completion, "owned_work_closed_monotonic": owned_work_closed,
                            **completion_identity,

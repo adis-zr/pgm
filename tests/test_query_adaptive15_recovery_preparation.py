@@ -107,13 +107,18 @@ def snapshot_expression(source):
     return nodes[0]
 
 
-def test_snapshot_preparation_adds_no_solve_closure_cell_or_generator(implementations):
-    code = [next(value for value in compile(source, '<cell control>', 'exec').co_consts
-                 if isinstance(value, CodeType) and value.co_name == 'solve')
-            for _, source in implementations]
-    assert set(code[1].co_cellvars) <= set(code[0].co_cellvars)
+def test_snapshot_preparation_still_adds_no_per_snapshot_closure_or_generator(implementations):
+    # Round 21 makes execution a nested stage so a worker can consume successive
+    # plans. Whole-solve closure-set identity is no longer the invariant. The
+    # snapshot operation itself must still borrow without a per-snapshot closure.
     node = snapshot_expression(implementations[1][1])
-    assert not any(isinstance(child, (ast.GeneratorExp, ast.ListComp)) for child in ast.walk(node))
+    assert not any(isinstance(child, (ast.GeneratorExp, ast.ListComp, ast.Lambda))
+                   for child in ast.walk(node))
+    call=node.args[0]
+    assert isinstance(call,ast.Call) and isinstance(call.func,ast.Name) and call.func.id=='tuple'
+    mapped=call.args[0]
+    assert isinstance(mapped,ast.Call) and isinstance(mapped.func,ast.Name) and mapped.func.id=='map'
+    assert [arg.id for arg in mapped.args]==['conv','snap']
 
 
 def test_actual_snapshot_construction_reuses_inner_containers_but_revalidates_values(monkeypatch, implementations):
@@ -186,7 +191,8 @@ def allocations(monkeypatch, module, source, *, refuse=False):
     line = dense_allocation_line(source)
     def zeros(*args, **kwargs):
         caller = inspect.currentframe().f_back
-        if caller.f_code is module.solve.__code__ and caller.f_lineno == line:
+        if (caller.f_code.co_filename == module.solve.__code__.co_filename
+                and caller.f_code.co_name in ('solve','execute_table_stage') and caller.f_lineno == line):
             calls.append(args[0])
             if refuse: raise MemoryError('controlled dense Q allocation')
         return original(*args, **kwargs)

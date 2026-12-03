@@ -31,20 +31,40 @@ def read_uai(path):
     """Exact UAI model + binding (the retained reader, byte-for-byte semantics of newarm core.read_uai)."""
     raw = Path(path).read_bytes(); epath = Path(str(path) + '.evid')
     eb = epath.read_bytes() if epath.exists() else b'0'
-    ts = iter(raw.decode().split()); kind = next(ts); assert kind in ('MARKOV', 'BAYES')
-    n = int(next(ts)); cards = [int(next(ts)) for _ in range(n)]; assert all(d > 0 for d in cards)
-    scopes = [tuple(int(next(ts)) for _ in range(int(next(ts)))) for _ in range(int(next(ts)))]
+    ts = iter(raw.decode().split())
+    def token(stream, label):
+        try: return next(stream)
+        except StopIteration as error: raise ValueError('missing ' + label) from error
+    def count(stream, label):
+        value = int(token(stream, label))
+        if value < 0: raise ValueError(label + ' must be nonnegative')
+        return value
+    kind = token(ts, 'model kind')
+    if kind not in ('MARKOV', 'BAYES'): raise ValueError('invalid UAI model kind')
+    n = count(ts, 'variable count')
+    cards = [int(token(ts, 'cardinality')) for _ in range(n)]
+    if any(d <= 0 for d in cards): raise ValueError('cardinalities must be positive')
+    scopes = []
+    for _ in range(count(ts, 'factor count')):
+        scope = tuple(int(token(ts, 'scope variable')) for _ in range(count(ts, 'scope size')))
+        if len(scope) != len(set(scope)) or any(v < 0 or v >= n for v in scope):
+            raise ValueError('scope variables must be distinct and in range')
+        scopes.append(scope)
     factors = []
-    for s in scopes:
-        assert len(s) == len(set(s)) and all(0 <= v < n for v in s)
-        k = int(next(ts)); assert k == math.prod(cards[v] for v in s)
-        vs = [F(next(ts)) for _ in range(k)]; assert all(v >= 0 for v in vs)
-        factors.append(dict(scope=s, values=vs))
-    assert next(ts, None) is None
-    es = iter(map(int, eb.split())); k = next(es); evidence = {}
-    for _ in range(k):
-        v, a = next(es), next(es); assert 0 <= v < n and 0 <= a < cards[v] and v not in evidence; evidence[v] = a
-    assert next(es, None) is None
+    for scope in scopes:
+        k = count(ts, 'table size')
+        if k != math.prod(cards[v] for v in scope): raise ValueError('table size does not match scope')
+        values = [F(token(ts, 'factor value')) for _ in range(k)]
+        if any(v < 0 for v in values): raise ValueError('factor values must be nonnegative')
+        factors.append(dict(scope=scope, values=values))
+    if next(ts, None) is not None: raise ValueError('trailing model tokens')
+    es = iter(eb.split()); evidence = {}
+    for _ in range(count(es, 'evidence count')):
+        v, a = int(token(es, 'evidence variable')), int(token(es, 'evidence state'))
+        if not 0 <= v < n or not 0 <= a < cards[v] or v in evidence:
+            raise ValueError('invalid or duplicate evidence assignment')
+        evidence[v] = a
+    if next(es, None) is not None: raise ValueError('trailing evidence tokens')
     return dict(cards=cards, factors=factors, evidence=evidence), dict(model_sha256=hashlib.sha256(raw).hexdigest(), evidence_sha256=hashlib.sha256(eb).hexdigest())
 
 

@@ -1512,7 +1512,7 @@ def _recovery_inventory(live, fns, conv, trace_var, step_of, wanted):
 
 
 # ---------------------------------------------------------------- the integrated solve
-def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None, query_problem=None, recovery_policy='common-core-1'):
+def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F(1, 200), delta=F(1, 10 ** 6), mb_cap=1 << 24, construct_share=0.5, batch=1024, check_s=0.5, force_approx=False, schedule='baseline', route='auto', construct_only=False, crosscheck=True, proposal='mb', opt_s=3.0, support_closure=None, evidence_expansion=None, layered_contraction=None, ancestral_response=None, model=None, binding=None, compute_deadline=None, return_deadline=None, requested_queries=None, query_problem=None, recovery_policy='common-core-1', table_policy='legacy', forced_mb_cap=None, forced_full_risk=False):
     global BLOCK_CARDS
     t_start = tnow(); legacy_deadline = t_start + budget
     anytime_return = compute_deadline is not None or return_deadline is not None
@@ -1520,6 +1520,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         raise ValueError('compute and return deadlines must be finite absolute timestamps')
     return_deadline = min(legacy_deadline, return_deadline) if return_deadline is not None else legacy_deadline
     deadline = min(return_deadline, compute_deadline) if compute_deadline is not None else return_deadline
+    if table_policy not in ('legacy', 'adaptive', 'forced'): raise ValueError('unknown table policy')
+    table_adaptive = table_policy != 'legacy' and delta > 0 and route in ('auto','pac') and proposal == 'mb' and not construct_only
+    table_witness = False
     ph = {}; rng = np.random.default_rng(seed); stats = dict(elim_work=0, eliminations=0, query_work=0)
     out = dict(version=VERSION, seed=seed, budget_s=budget, table_cap=table_cap, enum_cap=enum_cap, mb_cap=mb_cap, batch=batch, schedule=schedule, route_requested=route, proposal=proposal, epsilon=str(eps), delta=str(delta), phases_s=ph, mechanism={}, outcome=None, answers=None)
     if anytime_return:
@@ -1593,8 +1596,10 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             recovery_coordinates=sum(cards[x] for x in target_variables),
             policy='full-state recovery for predeclared target variables; global normalizer and positive-mass witness unchanged')
     def wanted(x): return target_variables is None or x in target_variables
-    def publish(j, lo, hi, point, g): ans[j] = dict(lo=lo, hi=hi, point=point, guarantee=g)
+    def publish(j, lo, hi, point, g):
+        if not table_adaptive or j not in ans: ans[j] = dict(lo=lo, hi=hi, point=point, guarantee=g)
     def finish_(oc, witness=None):
+        if table_witness: witness = True
         out['outcome'] = oc
         if witness: ans.update(pending)
         out['positive_mass_witness'] = witness
@@ -1765,7 +1770,8 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         if const == 0: return finish_('ZERO_EVIDENCE')
         for x in factorless:
             for v in range(cards[x]): pending[qix[(x, v)]] = dict(lo=F(1, cards[x]), hi=F(1, cards[x]), point=F(1, cards[x]), guarantee='EXACT')
-        cdead = min(deadline, t_start + construct_share * budget); t0 = tnow(); trace = []; order = []
+        cdead = deadline if table_adaptive else min(deadline, t_start + construct_share * budget)
+        t0 = tnow(); trace = []; order = []
         def local_construction_limit(exc, phase, source_phase):
             now = tnow()
             # Only these two calls use this local construction cutoff. An
@@ -1835,571 +1841,655 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         ph['float_convert'] = tnow() - t0; pos = {v: i for i, v in enumerate(S)}; sep_q = [(x, v) for (x, v) in queries if x in pos and wanted(x)]
         base_bytes = sum(f.M.nbytes for f in cache.values()) + sum(f.arr.size * 48 for f in fns) + PROCESS_HEADROOM_BYTES          # live FTs + integer factors + process overhead / numpy headroom
         # ---- MEMORY POLICY (one process-wide plan before any large array): usable ceiling 2.5 GiB of the 3 GiB contract
-        USABLE = USABLE_BYTES; cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes, deadline, cdead)
-        out['mechanism'].update(memory_policy=dict(usable_bytes=USABLE, base_bytes=base_bytes, cap_requested=mb_cap, cap_used=cap_used, ladder_tried=tried))
-        if plan is None:
-            # A time forecast is not a memory failure or a global deadline.
-            # Preserve that distinction so another independently checked
-            # computation can use the remaining request window.
-            if tnow() >= deadline:
-                raise Deadline('mb_plan')
-            time_refused = any(t.get('fits_memory') is True and t.get('fits_time') is False
-                               for t in tried)
-            out['refusal'] = ('no mini-bucket cap fits the construction-time forecast' if time_refused
-                              else 'no mini-bucket cap in the ladder fits the memory policy')
-            return finish_('CONSTRUCTION_FORECAST_REFUSED' if time_refused else 'MEMORY_POLICY_REFUSED')
-        base_bytes += plan['metadata_bytes'] + plan['sampler_row_bytes']
-        out['mechanism']['memory_policy'].update(planned_forward_bytes=plan['forward_bytes'], planned_log_bytes=plan['log_bytes'], planned_peak_step_bytes=plan['peak_step_bytes'], planned_splits=plan['splits'])
-        # ---- mini-bucket construction (forward only; no sampler tables, no PAC query tables yet)
-        t0 = tnow()
-        try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])
-        except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
-        ph['mb_construct'] = tnow() - t0
-        out['mechanism'].update(mb_cap=cap_used, mb_logU=mbp.logU, mb_max_table=mbp.max_table, mb_max_range_sum_bits=mbp.max_range_sum, block_max_range_bits=max(b.R for b in blocks), sep_queries=len(sep_q),
-                                mb_splits=mbp.splits, mb_split_steps=mbp.split_steps[:12], mb_unsplit=(mbp.splits == 0), mb_forward_bytes_actual=sum(R.M.nbytes for _, _, R in mbp.fwd))
-        if mbp.logU == -inf: return finish_('ZERO_EVIDENCE')
-        if construct_only: out['outcome'] = 'CONSTRUCT_ONLY'; return BR.finish(out, t_start, queries, {}, failed)
-        blockfac, iorder = _recovery_inventory(live, fns, conv, trace_var, step_of, wanted)
-        fwd_actual = sum(R.M.nbytes for _, _, R in mbp.fwd if R.M is not None); exact_peak = base_bytes + plan['reverse_live_bytes'] + TILE_BUDGET + sum(b.M.nbytes for b in blocks) + (64 << 20)   # simulated reverse live payload (persistent + transient) + one tiled step's scratch + block derivatives + headroom
-        from pgm.planning.elimination import plan_reverse_lifetime
-        reverse_lifetime = plan_reverse_lifetime(exact_peak, fwd_actual, USABLE,
-                                                 fallback_possible=route == 'auto' and delta > 0)
-        exact_peak = reverse_lifetime.peak_bytes
-        out['mechanism']['memory_policy'].update(exact_route_peak_estimate=exact_peak, exact_route_fits=(exact_peak <= USABLE),
-            reverse_release_forward=reverse_lifetime.release_forward,
-            reverse_retained_forward_bytes=reverse_lifetime.retained_forward_bytes)
-        # ---- EXACT ROUTE first (unsplit): needs the forward messages, not the sampler tables or PAC query tables; only when its estimated peak fits the policy
-        if mbp.splits == 0 and route in ('auto', 'exact') and exact_peak > USABLE:
-            out['mechanism']['exact_route'] = dict(status='MEMORY_POLICY_SKIPPED: estimated peak %d MiB > usable %d MiB' % (exact_peak >> 20, USABLE >> 20))
-            if route == 'exact': return finish_('EXACT_ROUTE_MEMORY_POLICY_SKIPPED')
-        if mbp.splits == 0 and route in ('auto', 'exact') and exact_peak <= USABLE:
-            t0 = tnow(); exact_note = None
+        from pgm.planning.table_sizes import TableChooser, TableInstruction
+        prepared_base_bytes=base_bytes
+        table_problem=(query_problem.fingerprint if query_problem is not None else
+                       hashlib.sha256(repr((binding,requested_queries,str(eps),seed)).encode()).hexdigest())
+        chooser=None
+        if table_adaptive:
+            chooser=TableChooser(scopes=[b.scope for b in blocks],cards=cards,maximum=mb_cap,
+                ladder=CAP_LADDER,delta=delta,problem=table_problem,base_bytes=base_bytes,
+                usable_bytes=USABLE_BYTES,recovery_bytes=RECOVERY_BYTE_BUDGET,batch_bytes=BATCH_BUDGET,
+                compile_program=mb_plan,clock=tnow,deadline=deadline,
+                forced_cap=forced_mb_cap if table_policy=='forced' else None,full_risk=forced_full_risk)
+            out['mechanism']['table_adaptation']=chooser.log
+            instruction=chooser.first()
+            if instruction is None:return finish_('MEMORY_POLICY_REFUSED')
+        else:instruction=None
+        common_phases=dict(ph);stage_phase_totals={}
+        def execute_table_stage(instruction):
+            nonlocal failed, table_witness
+            global BLOCK_CARDS
+            base_bytes=prepared_base_bytes;stage_delta=delta;stage_start=tnow()
+            stage_record=chooser.stages[-1] if chooser is not None else None
+            if chooser is not None:ph.clear();ph.update(common_phases)
+            recovery_attempts=[];blockQ=[];Q=None;artifact=None
             try:
-                Zft = ft_scalar_product(mbp.scalars); unresolved = 0
-                if float(Zft.M) == 0.0: return finish_('ZERO_EVIDENCE')
-                if Zft.rho >= 1: raise RangeRefused('normalizer enclosure reaches zero (rho_Z = %s): deterministic ratios unresolved' % float(Zft.rho))
-                separator_blocks = None; macro_record_bytes = 0
-                # A legacy direct caller's binding may be diagnostic text.
-                # Only the shared query contract checked at solve entry admits
-                # optional source-bound macro planning and its metadata charge.
-                if target_variables is None or query_problem is None:
-                    D = backward_derivatives(mbp, cards, deadline, release=reverse_lifetime.release_forward)
-                    Dblk = [D[id(fi)] for fi in mbp.inputs]
+                USABLE = USABLE_BYTES
+                if instruction is None:
+                    cap_used, plan, tried = memory_plan([b.scope for b in blocks], cards, mb_cap, base_bytes, deadline, cdead)
                 else:
-                    D, separator_blocks, macro_record = _macro_backward_for_queries(
-                        mbp, blocks, live, S, target_variables, cards, deadline,
-                        min(1 << 20, max(0, USABLE - exact_peak)), binding,
-                        query_problem, closure, release=reverse_lifetime.release_forward)
-                    Dblk = [D.get(id(fi)) for fi in mbp.inputs]
-                    charge = _computation_record_bytes(macro_record)
-                    if charge <= max(0, USABLE - exact_peak):
-                        out['mechanism']['macro_adjoint'] = macro_record
-                        macro_record_bytes = charge
-                    else:
-                        out['mechanism']['macro_adjoint_record_omitted'] = True
-                    del macro_record
-                pub_exact = {}; ph['exact_backward'] = tnow() - t0
-                for x in S:
-                    if not wanted(x): continue
-                    if tnow() >= deadline: raise Deadline('exact_separator')
-                    bi = (separator_blocks[x] if separator_blocks is not None else
-                          min((i for i, b in enumerate(blocks) if x in b.scope), key=lambda i: blocks[i].M.size)); b = blocks[bi]
-                    if Dblk[bi] is None: raise ValueError('macro demand omitted a requested separator adjoint')
-                    union, P, e, rho = ft_product([b, Dblk[bi]], cards); axes = tuple(ai for ai, u in enumerate(union) if u != x); nsum = prod(cards[union[ai]] for ai in axes) if axes else 1
-                    Nx = P.sum(axis=axes) if axes else P; rho = comb(rho, pow1pu(nsum - 1)); Nx, e = _rescale(np.asarray(Nx, dtype=float).reshape([cards[x]]), e); Nft = FT((x,), Nx, e, rho)
-                    for v in range(cards[x]):
-                        r_ = interval_ratio(Nft, v, Zft)
-                        if r_ is not None and valid_publication(r_[0], r_[1], eps): pub_exact[qix[(x, v)]] = r_
-                        else: unresolved += 1
-                # interior variables: ONE shared forward / backward pass per block seeded by D_b (replaces the per-variable retained elimination)
-                separator_blocks = None
-                unrec = []; exact_program_peak = 0; exact_program_total = 0; exact_record_bytes = macro_record_bytes; exact_metadata_peak = macro_record_bytes
-                for i, b in enumerate(blocks):
-                    interior = [x for x in live[i].interior if wanted(x)]
-                    if not interior: continue
-                    if Dblk[i] is None: raise ValueError('macro demand omitted a requested interior adjoint')
-                    program_record = dict(executor='block_exact', block_index=i)
-                    try:
-                        Ns = block_numerators_exact(blockfac[i], iorder[i], Dblk[i], cards, deadline, target_variables=target_variables,
-                            plan_byte_cap=min(1 << 20, max(0, USABLE - exact_peak - exact_record_bytes)), plan_record=program_record)
-                    except RangeRefused as e: unrec += interior; out['mechanism'].setdefault('exact_block_refusals', []).append(str(e)[:120]); continue
-                    finally:
-                        # Exact recovery owns one tape only for this call. The
-                        # returned numerators do not retain it. Charge the next
-                        # call for compact records that actually remain live,
-                        # rather than accumulating discarded tapes. PAC tapes
-                        # stay attached to SharedBlock and remain cumulative.
-                        program_bytes = program_record.get('metadata_bytes', 0)
-                        exact_program_peak = max(exact_program_peak, program_bytes)
-                        exact_program_total += program_bytes
-                        exact_metadata_peak = max(exact_metadata_peak, exact_record_bytes + program_bytes)
-                        if program_record.get('status') in ('READY', 'FALLBACK'):
-                            exact_record_bytes += _record_computation_plan(out['mechanism'], program_record,
-                                byte_cap=max(0, USABLE - exact_peak - exact_record_bytes))
-                        exact_metadata_peak = max(exact_metadata_peak, exact_record_bytes)
-                        out['mechanism'].update(exact_recovery_program_bytes_reserved=exact_program_peak,
-                            exact_recovery_program_bytes_constructed=exact_program_total,
-                            exact_recovery_retained_record_bytes=exact_record_bytes,
-                            exact_recovery_metadata_peak_bytes=exact_metadata_peak)
-                    for x in live[i].interior:
-                        if not wanted(x): continue
-                        Nft = Ns.get(x)
-                        if Nft is None: unrec.append(x); continue
-                        for v in range(cards[x]):
-                            r_ = interval_ratio(Nft, v, Zft)
-                            if r_ is not None and valid_publication(r_[0], r_[1], eps): pub_exact[qix[(x, v)]] = r_
-                            else: unresolved += 1
-                ph['exact_route'] = tnow() - t0
-                xc = None
-                if crosscheck:
-                    BLOCK_CARDS = cards; t0 = tnow()
-                    if target_variables is None:
-                        xc = executor_crosscheck(live, S, mbp.order, deadline, 3 * 1024 ** 3)
-                    else:
-                        check_variables = [x for x in S if any(qix[(x, v)] in pub_exact for v in range(cards[x]))]
-                        xc = executor_crosscheck(live, S, mbp.order, deadline, 3 * 1024 ** 3,
-                                                query_variables=check_variables)
-                    ph['executor_crosscheck'] = tnow() - t0; dis = 0; cmp_ = 0; need = 0; missing = 0
-                    rows_ = xc.get('rows')
-                    for si, x in enumerate(S):
-                        for v in range(cards[x]):
-                            j = qix[(x, v)]
-                            if j not in pub_exact: continue
-                            need += 1
-                            if not rows_ or rows_[si] is None or len(rows_[si]) <= v: missing += 1; continue
-                            cmp_ += 1; lo, hi = pub_exact[j]; xlo, xhi = rows_[si][v]
-                            if hi < xlo or xhi < lo: dis += 1
-                    xc = dict(xc, required=need, compared=cmp_, missing=missing, disjoint=dis); xc.pop('rows', None)
-                    if xc['status'] != 'CERTIFIED' or missing or cmp_ != need: exact_note = 'CROSSCHECK_FAILED'; out['mechanism']['exact_route'] = dict(status='CROSSCHECK_FAILED: %s (required %d, compared %d, missing %d)' % (xc['status'], need, cmp_, missing), crosscheck=xc)
-                    elif dis: exact_note = 'INVESTIGATE'; out['mechanism']['exact_route'] = dict(status='INVESTIGATE: executor disagrees on %d separator coordinates' % dis, crosscheck=xc)
-                if exact_note is None:
-                    compact = {}; too_wide = 0
-                    for j, (lo, hi) in pub_exact.items():
-                        L, H = compact_outward(lo, hi)
-                        if L <= lo and H >= hi and valid_publication(L, H, eps): compact[j] = (L, H)
-                        else: too_wide += 1
-                    out['mechanism'].update(route='exact', response_representation='shared_block_backward', exact_route=dict(status='OK', published=len(compact), too_wide_after_compaction=too_wide, unresolved_ratios=unresolved, unrecovered_interior=len(unrec), Z_log2=lg(F(float(Zft.M)) * F(2) ** Zft.e), rho_Z=fup(Zft.rho), crosscheck=xc, compaction='dyadic grid 2^-52, outward'))
-                    ans.update(pending)
-                    for j, (L, H) in compact.items(): publish(j, L, H, (L + H) / 2, 'DETERMINISTIC')
-                    failed += unrec; out['positive_mass_witness'] = True
-                    return finish_('COMPLETE' if len(ans) == K else 'DEADLINE_PARTIAL', witness=True)
-            except RangeRefused as e: out['mechanism']['exact_route'] = dict(status='REFUSED: ' + str(e)); ph['exact_route'] = tnow() - t0
-            if route == 'exact': return finish_('EXACT_ROUTE_UNAVAILABLE' if exact_note is None else 'EXACT_ROUTE_' + exact_note)
-            out['mechanism']['exact_route_fallback'] = 'PAC route after the exact route did not publish (%s)' % (exact_note or 'refused')
-            # Optional reverse temporaries have no consumer in the PAC stage.
-            # Its original forward messages are reusable when the shared
-            # lifetime plan reserved them; no numerical work is repeated.
-            D = Dblk = Ns = Nft = separator_blocks = None
-            out['mechanism']['mb_forward_reused_for_pac'] = not any(R.M is None for _, _, R in mbp.fwd)
-            if any(R.M is None for _, _, R in mbp.fwd):                   # the exact route released the forward tables: rebuild the (deterministic) construction for the PAC route
+                    instruction.verify(table_problem)
+                    cap_used,plan=instruction.cap,instruction.memory
+                    tried=[dict(cap=cap_used,fits=True,fits_memory=True,fits_time=None,
+                                forecast_s=None,reason='shared table instruction')]
+                    stage_delta=instruction.risk
+                out['mechanism'].update(memory_policy=dict(usable_bytes=USABLE, base_bytes=base_bytes, cap_requested=mb_cap, cap_used=cap_used, ladder_tried=tried))
+                if plan is None:
+                    # A time forecast is not a memory failure or a global deadline.
+                    # Preserve that distinction so another independently checked
+                    # computation can use the remaining request window.
+                    if tnow() >= deadline:
+                        raise Deadline('mb_plan')
+                    time_refused = any(t.get('fits_memory') is True and t.get('fits_time') is False
+                                       for t in tried)
+                    out['refusal'] = ('no mini-bucket cap fits the construction-time forecast' if time_refused
+                                      else 'no mini-bucket cap in the ladder fits the memory policy')
+                    return finish_('CONSTRUCTION_FORECAST_REFUSED' if time_refused else 'MEMORY_POLICY_REFUSED')
+                base_bytes += plan['metadata_bytes'] + plan['sampler_row_bytes']
+                out['mechanism']['memory_policy'].update(planned_forward_bytes=plan['forward_bytes'], planned_log_bytes=plan['log_bytes'], planned_peak_step_bytes=plan['peak_step_bytes'], planned_splits=plan['splits'])
+                # ---- mini-bucket construction (forward only; no sampler tables, no PAC query tables yet)
                 t0 = tnow()
                 try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])
                 except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
-                ph['mb_rebuild_for_pac'] = tnow() - t0; out['mechanism']['mb_rebuilt_for_pac'] = True
-        # A split construction is not an exact route. The earlier refusal is
-        # inside the unsplit branch; this boundary also covers the split case.
-        # Refuse before recovery, sampler preparation or certificate allocation.
-        if route == 'exact':
-            out['mechanism']['exact_route'] = dict(status='UNAVAILABLE: mini-bucket construction requires splits')
-            return finish_('EXACT_ROUTE_UNAVAILABLE')
-        if delta <= 0:
-            out['refusal'] = 'PAC requires a positive failure allowance'
-            return finish_('PAC_NOT_PERMITTED')
-        out['mechanism']['route'] = 'pac'
-        E_z = sum(b.e for b in blocks); E_tot = E_z - mbp.E_U
-        if abs(E_tot) >= 1 << 50: out['refusal'] = 'exponent sum %d too large for an exact float' % E_tot; return finish_('NUMERIC_RANGE_REFUSED')
-        # ---- PAC preparation (only now): recovery representation per block by the memory policy, then the sampler tables (forward messages released)
-        t0 = tnow(); recovered = 0; skipped = []; bytes_used = 0; program_bytes = 0; blockQ = []; qcols = []; qrhos = []; shared_blocks = 0; dense_blocks = 0; range_refused = []; window_to_shared = 0
-        conditional_dense = set(); adaptive = query_problem is not None and recovery_policy == 'common-core-1'
-        recovery_plan_deadline = min(cdead, t0 + _recovery_construction_allowance(cdead - t0))
-        recovery_reduction = None; recovery_widening = None; recovery_live = None
-        recovery_decisions = dict(policy='recovery-common-core-1' if adaptive else 'legacy',
-            bound_query_fingerprint=query_problem.fingerprint if query_problem is not None else None,
-            optional_planning_deadline=recovery_plan_deadline, planning_window_restarts=0,
-            unrecorded_local_refusals=0, last_local_refusal=None,
-            no_interior_blocks=0, dense_ineligible_blocks=0, planning_window_bypassed_blocks=0, blocks=[])
-        if adaptive: out['mechanism']['recovery_lowering'] = recovery_decisions
-        from pgm.planning.recovery_resources import recovery_inventory
-        recovery_items = recovery_inventory(blocks, live, cards, step_of, target_variables)
-        order_blocks = tuple(item.index for item in recovery_items)
-        recovery_targets = {item.index:item.targets for item in recovery_items}
-        # Prepare and admit continuations before optional numerical recovery.
-        from pgm.planning.recovery_resources import plan_recovery_resources
-        from pgm.planning.computation import PlanRefused
-        recovery_layouts = {}; recovery_options = []; prepared_bytes = 4096 + 256 * len(blocks)
-        planned_Kq = len(sep_q)
-        for i in order_blocks:
-            interior = [x for x in live[i].interior if wanted(x)]
-            if not interior: continue
-            columns = sum(cards[x] for x in interior); planned_Kq += columns
-            need = blocks[i].M.size * columns * 8
-            layout = None; refusal = None
-            try:
-                layout, _ = SharedBlock.plan(live[i], blockfac[i], iorder[i], cards, target_variables,
-                    deadline=deadline, plan_byte_cap=max(0, RECOVERY_BYTE_BUDGET - prepared_bytes))
-            except RangeRefused as error:
-                refusal = str(error)
-            if layout is not None:
-                prepared_bytes += layout.program.metadata_bytes
-                recovery_layouts[i] = layout
-            recovery_options.append((i, need, layout, refusal))
-        try:
-            resource_plan = plan_recovery_resources(recovery_options, coordinates=planned_Kq,
-                separator_variables=len(S), retained_cap=RECOVERY_BYTE_BUDGET, batch_cap=BATCH_BUDGET)
-        except PlanRefused as error:
-            out['refusal'] = str(error)
-            if error.kind != 'MEMORY': raise
-            return finish_('MEMORY_POLICY_REFUSED')
-        continuation = {c.index:c for c in resource_plan.continuations}
-        bytes_used = resource_plan.metadata_bytes
-        mandatory_remaining = resource_plan.required_dense_bytes
-        out['mechanism']['recovery_resource_plan'] = resource_plan.record()
-
-        for i in order_blocks:
-            b = blocks[i]; interior = [x for x in live[i].interior if wanted(x)]
-            recovery_record = None; legacy_work_before = stats['query_work']
-            if not interior:
-                recovery_decisions['no_interior_blocks'] += 1
-                blockQ.append((i, None, [], None)); continue
-            need = b.M.size * sum(cards[x] for x in interior) * 8
-            recovery_choice = continuation[i]
-            required_here = need if recovery_choice.dense_required else 0
-            reserved_later = mandatory_remaining - required_here
-            recovery_cap = RECOVERY_BYTE_BUDGET - reserved_later
-            dense_deadline = recovery_choice.construction_deadline(cdead, deadline)
-            if adaptive and bytes_used + need > recovery_cap:
-                recovery_decisions['dense_ineligible_blocks'] += 1
-            elif adaptive and tnow() >= recovery_plan_deadline:
-                recovery_decisions['planning_window_bypassed_blocks'] += 1
-            if bytes_used + need <= recovery_cap:                                      # DENSE precomputed responses (fast lookups) when they fit the budget
-                if adaptive and not recovery_choice.dense_required and tnow() < recovery_plan_deadline:
-                    from pgm.algorithms.quotient import coarse_envelope as CE
-                    # Forward messages and original/reduced source objects are
-                    # still live here. Admission uses both this conservative
-                    # construction inventory and fresh process RSS.
+                ph['mb_construct'] = tnow() - t0
+                if stage_record is not None:stage_record['construction_s']=ph['mb_construct']
+                out['mechanism'].update(mb_cap=cap_used, mb_logU=mbp.logU, mb_max_table=mbp.max_table, mb_max_range_sum_bits=mbp.max_range_sum, block_max_range_bits=max(b.R for b in blocks), sep_queries=len(sep_q),
+                                        mb_splits=mbp.splits, mb_split_steps=mbp.split_steps[:12], mb_unsplit=(mbp.splits == 0), mb_forward_bytes_actual=sum(R.M.nbytes for _, _, R in mbp.fwd))
+                if mbp.logU == -inf: return finish_('ZERO_EVIDENCE')
+                if construct_only: out['outcome'] = 'CONSTRUCT_ONLY'; return BR.finish(out, t_start, queries, {}, failed)
+                blockfac, iorder = _recovery_inventory(live, fns, conv, trace_var, step_of, wanted)
+                fwd_actual = sum(R.M.nbytes for _, _, R in mbp.fwd if R.M is not None); exact_peak = base_bytes + plan['reverse_live_bytes'] + TILE_BUDGET + sum(b.M.nbytes for b in blocks) + (64 << 20)   # simulated reverse live payload (persistent + transient) + one tiled step's scratch + block derivatives + headroom
+                from pgm.planning.elimination import plan_reverse_lifetime
+                reverse_lifetime = plan_reverse_lifetime(exact_peak, fwd_actual, USABLE,
+                                                         fallback_possible=route == 'auto' and delta > 0)
+                exact_peak = reverse_lifetime.peak_bytes
+                out['mechanism']['memory_policy'].update(exact_route_peak_estimate=exact_peak, exact_route_fits=(exact_peak <= USABLE),
+                    reverse_release_forward=reverse_lifetime.release_forward,
+                    reverse_retained_forward_bytes=reverse_lifetime.retained_forward_bytes)
+                # ---- EXACT ROUTE first (unsplit): needs the forward messages, not the sampler tables or PAC query tables; only when its estimated peak fits the policy
+                if mbp.splits == 0 and route in ('auto', 'exact') and exact_peak > USABLE:
+                    out['mechanism']['exact_route'] = dict(status='MEMORY_POLICY_SKIPPED: estimated peak %d MiB > usable %d MiB' % (exact_peak >> 20, USABLE >> 20))
+                    if route == 'exact': return finish_('EXACT_ROUTE_MEMORY_POLICY_SKIPPED')
+                if mbp.splits == 0 and route in ('auto', 'exact') and exact_peak <= USABLE:
+                    t0 = tnow(); exact_note = None
                     try:
-                        if recovery_live is None:
-                            recovery_live = RP.construction_live_bytes(
-                                source_models=[model_orig] if model is model_orig else [model_orig, model],
-                                integer_factors=fns + live, integer_trace=trace,
-                                float_cache=cache, forward=mbp.fwd, scalars=mbp.scalars, deadline=recovery_plan_deadline)
-                        live_base = PROCESS_HEADROOM_BYTES + recovery_live['total']
-                        rss_now = SE.rss_bytes_now()
-                        if rss_now >= USABLE:
-                            out['refusal'] = 'current process RSS exhausts recovery construction memory ceiling'
-                            return finish_('MEMORY_POLICY_REFUSED')
-                        headroom = max(0, min(USABLE - live_base - bytes_used - reserved_later, USABLE - rss_now - reserved_later))
-                        optional_budget = CE.Budget(headroom)
-                        if recovery_reduction is None:
-                            recovery_reduction = RP.reduction_fingerprint(cards, closure, binding, recovery_plan_deadline)
-                        if recovery_widening is None:
-                            recovery_widening = numerical_widening(blocks, mbp, [], len(S), max(cards), E_tot)
-                        if recovery_widening['delta_log_total'] > F(1, 4):
-                            raise RP.RecoveryRefused('ARITHMETIC', 'global log-domain envelope is not admitted')
-                        margin = eps - recovery_widening['eps_num']
-                        if margin <= 0:
-                            raise RP.RecoveryRefused('ARITHMETIC', 'global numerical envelope exhausts requested epsilon')
-                        dense_order = recovery_targets[i]
-                        attempt = RP.attempt_conditional(block=b, factors=blockfac[i], order=iorder[i], cards=cards,
-                            targets=interior, output_target_order=dense_order,
-                            trace_ft=trace_ft, trace_var=trace_var, step_of=step_of, source_binding=binding,
-                            query_fingerprint=query_problem.fingerprint, reduction_fingerprint=recovery_reduction,
-                            budget=optional_budget, deadline=recovery_plan_deadline, execution_deadline=cdead,
-                            outer_deadline=deadline, retained_byte_cap=recovery_cap - bytes_used,
-                            max_response_error=min(F(1), margin + b.rho + 4 * UF),
-                            numerical_base=recovery_widening['eps_num'], previous_rho=max(qrhos, default=F(0)), epsilon=eps)
-                        recovery_attempts.append(attempt)
-                        recovery_record = attempt.record
-                        attempt.record.update(block_index=i, construction_live_base_bytes=live_base,
-                                              construction_live_inventory=dict(recovery_live))
-                        recovery_decisions['blocks'].append(attempt.record)
-                        bytes_used += attempt.retained_bytes
-                        if attempt.artifact is not None:
-                            artifact = attempt.artifact
-                            Q = artifact.values(source_binding=binding, query_fingerprint=query_problem.fingerprint,
-                                demand_fingerprint=artifact.demand.fingerprint, representation=RP.CONDITIONAL)
-                            blockQ.append((i, Q, artifact.rhos, None)); qcols += list(artifact.demand.columns)
-                            qrhos += list(artifact.rhos); conditional_dense.add(i); dense_blocks += 1
-                            recovered += len(interior)
+                        Zft = ft_scalar_product(mbp.scalars); unresolved = 0
+                        if float(Zft.M) == 0.0: return finish_('ZERO_EVIDENCE')
+                        if Zft.rho >= 1: raise RangeRefused('normalizer enclosure reaches zero (rho_Z = %s): deterministic ratios unresolved' % float(Zft.rho))
+                        separator_blocks = None; macro_record_bytes = 0
+                        # A legacy direct caller's binding may be diagnostic text.
+                        # Only the shared query contract checked at solve entry admits
+                        # optional source-bound macro planning and its metadata charge.
+                        if target_variables is None or query_problem is None:
+                            D = backward_derivatives(mbp, cards, deadline, release=reverse_lifetime.release_forward)
+                            Dblk = [D[id(fi)] for fi in mbp.inputs]
+                        else:
+                            D, separator_blocks, macro_record = _macro_backward_for_queries(
+                                mbp, blocks, live, S, target_variables, cards, deadline,
+                                min(1 << 20, max(0, USABLE - exact_peak)), binding,
+                                query_problem, closure, release=reverse_lifetime.release_forward)
+                            Dblk = [D.get(id(fi)) for fi in mbp.inputs]
+                            charge = _computation_record_bytes(macro_record)
+                            if charge <= max(0, USABLE - exact_peak):
+                                out['mechanism']['macro_adjoint'] = macro_record
+                                macro_record_bytes = charge
+                            else:
+                                out['mechanism']['macro_adjoint_record_omitted'] = True
+                            del macro_record
+                        pub_exact = {}; ph['exact_backward'] = tnow() - t0
+                        for x in S:
+                            if not wanted(x): continue
+                            if tnow() >= deadline: raise Deadline('exact_separator')
+                            bi = (separator_blocks[x] if separator_blocks is not None else
+                                  min((i for i, b in enumerate(blocks) if x in b.scope), key=lambda i: blocks[i].M.size)); b = blocks[bi]
+                            if Dblk[bi] is None: raise ValueError('macro demand omitted a requested separator adjoint')
+                            union, P, e, rho = ft_product([b, Dblk[bi]], cards); axes = tuple(ai for ai, u in enumerate(union) if u != x); nsum = prod(cards[union[ai]] for ai in axes) if axes else 1
+                            Nx = P.sum(axis=axes) if axes else P; rho = comb(rho, pow1pu(nsum - 1)); Nx, e = _rescale(np.asarray(Nx, dtype=float).reshape([cards[x]]), e); Nft = FT((x,), Nx, e, rho)
+                            for v in range(cards[x]):
+                                r_ = interval_ratio(Nft, v, Zft)
+                                if r_ is not None and valid_publication(r_[0], r_[1], eps): pub_exact[qix[(x, v)]] = r_
+                                else: unresolved += 1
+                        # interior variables: ONE shared forward / backward pass per block seeded by D_b (replaces the per-variable retained elimination)
+                        separator_blocks = None
+                        unrec = []; exact_program_peak = 0; exact_program_total = 0; exact_record_bytes = macro_record_bytes; exact_metadata_peak = macro_record_bytes
+                        for i, b in enumerate(blocks):
+                            interior = [x for x in live[i].interior if wanted(x)]
+                            if not interior: continue
+                            if Dblk[i] is None: raise ValueError('macro demand omitted a requested interior adjoint')
+                            program_record = dict(executor='block_exact', block_index=i)
+                            try:
+                                Ns = block_numerators_exact(blockfac[i], iorder[i], Dblk[i], cards, deadline, target_variables=target_variables,
+                                    plan_byte_cap=min(1 << 20, max(0, USABLE - exact_peak - exact_record_bytes)), plan_record=program_record)
+                            except RangeRefused as e: unrec += interior; out['mechanism'].setdefault('exact_block_refusals', []).append(str(e)[:120]); continue
+                            finally:
+                                # Exact recovery owns one tape only for this call. The
+                                # returned numerators do not retain it. Charge the next
+                                # call for compact records that actually remain live,
+                                # rather than accumulating discarded tapes. PAC tapes
+                                # stay attached to SharedBlock and remain cumulative.
+                                program_bytes = program_record.get('metadata_bytes', 0)
+                                exact_program_peak = max(exact_program_peak, program_bytes)
+                                exact_program_total += program_bytes
+                                exact_metadata_peak = max(exact_metadata_peak, exact_record_bytes + program_bytes)
+                                if program_record.get('status') in ('READY', 'FALLBACK'):
+                                    exact_record_bytes += _record_computation_plan(out['mechanism'], program_record,
+                                        byte_cap=max(0, USABLE - exact_peak - exact_record_bytes))
+                                exact_metadata_peak = max(exact_metadata_peak, exact_record_bytes)
+                                out['mechanism'].update(exact_recovery_program_bytes_reserved=exact_program_peak,
+                                    exact_recovery_program_bytes_constructed=exact_program_total,
+                                    exact_recovery_retained_record_bytes=exact_record_bytes,
+                                    exact_recovery_metadata_peak_bytes=exact_metadata_peak)
+                            for x in live[i].interior:
+                                if not wanted(x): continue
+                                Nft = Ns.get(x)
+                                if Nft is None: unrec.append(x); continue
+                                for v in range(cards[x]):
+                                    r_ = interval_ratio(Nft, v, Zft)
+                                    if r_ is not None and valid_publication(r_[0], r_[1], eps): pub_exact[qix[(x, v)]] = r_
+                                    else: unresolved += 1
+                        ph['exact_route'] = tnow() - t0
+                        xc = None
+                        if crosscheck:
+                            BLOCK_CARDS = cards; t0 = tnow()
+                            if target_variables is None:
+                                xc = executor_crosscheck(live, S, mbp.order, deadline, 3 * 1024 ** 3)
+                            else:
+                                check_variables = [x for x in S if any(qix[(x, v)] in pub_exact for v in range(cards[x]))]
+                                xc = executor_crosscheck(live, S, mbp.order, deadline, 3 * 1024 ** 3,
+                                                        query_variables=check_variables)
+                            ph['executor_crosscheck'] = tnow() - t0; dis = 0; cmp_ = 0; need = 0; missing = 0
+                            rows_ = xc.get('rows')
+                            for si, x in enumerate(S):
+                                for v in range(cards[x]):
+                                    j = qix[(x, v)]
+                                    if j not in pub_exact: continue
+                                    need += 1
+                                    if not rows_ or rows_[si] is None or len(rows_[si]) <= v: missing += 1; continue
+                                    cmp_ += 1; lo, hi = pub_exact[j]; xlo, xhi = rows_[si][v]
+                                    if hi < xlo or xhi < lo: dis += 1
+                            xc = dict(xc, required=need, compared=cmp_, missing=missing, disjoint=dis); xc.pop('rows', None)
+                            if xc['status'] != 'CERTIFIED' or missing or cmp_ != need: exact_note = 'CROSSCHECK_FAILED'; out['mechanism']['exact_route'] = dict(status='CROSSCHECK_FAILED: %s (required %d, compared %d, missing %d)' % (xc['status'], need, cmp_, missing), crosscheck=xc)
+                            elif dis: exact_note = 'INVESTIGATE'; out['mechanism']['exact_route'] = dict(status='INVESTIGATE: executor disagrees on %d separator coordinates' % dis, crosscheck=xc)
+                        if exact_note is None:
+                            compact = {}; too_wide = 0
+                            for j, (lo, hi) in pub_exact.items():
+                                L, H = compact_outward(lo, hi)
+                                if L <= lo and H >= hi and valid_publication(L, H, eps): compact[j] = (L, H)
+                                else: too_wide += 1
+                            out['mechanism'].update(route='exact', response_representation='shared_block_backward', exact_route=dict(status='OK', published=len(compact), too_wide_after_compaction=too_wide, unresolved_ratios=unresolved, unrecovered_interior=len(unrec), Z_log2=lg(F(float(Zft.M)) * F(2) ** Zft.e), rho_Z=fup(Zft.rho), crosscheck=xc, compaction='dyadic grid 2^-52, outward'))
+                            ans.update(pending)
+                            for j, (L, H) in compact.items(): publish(j, L, H, (L + H) / 2, 'DETERMINISTIC')
+                            failed += unrec; out['positive_mass_witness'] = True
+                            if chooser is not None and len(ans)==K:chooser.complete(0)
+                            return finish_('COMPLETE' if len(ans) == K else 'DEADLINE_PARTIAL', witness=True)
+                    except RangeRefused as e: out['mechanism']['exact_route'] = dict(status='REFUSED: ' + str(e)); ph['exact_route'] = tnow() - t0
+                    if route == 'exact': return finish_('EXACT_ROUTE_UNAVAILABLE' if exact_note is None else 'EXACT_ROUTE_' + exact_note)
+                    out['mechanism']['exact_route_fallback'] = 'PAC route after the exact route did not publish (%s)' % (exact_note or 'refused')
+                    # Optional reverse temporaries have no consumer in the PAC stage.
+                    # Its original forward messages are reusable when the shared
+                    # lifetime plan reserved them; no numerical work is repeated.
+                    D = Dblk = Ns = Nft = separator_blocks = None
+                    out['mechanism']['mb_forward_reused_for_pac'] = not any(R.M is None for _, _, R in mbp.fwd)
+                    if any(R.M is None for _, _, R in mbp.fwd):                   # the exact route released the forward tables: rebuild the (deterministic) construction for the PAC route
+                        t0 = tnow()
+                        try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])
+                        except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
+                        ph['mb_rebuild_for_pac'] = tnow() - t0; out['mechanism']['mb_rebuilt_for_pac'] = True
+                # A split construction is not an exact route. The earlier refusal is
+                # inside the unsplit branch; this boundary also covers the split case.
+                # Refuse before recovery, sampler preparation or certificate allocation.
+                if route == 'exact':
+                    out['mechanism']['exact_route'] = dict(status='UNAVAILABLE: mini-bucket construction requires splits')
+                    return finish_('EXACT_ROUTE_UNAVAILABLE')
+                if delta <= 0:
+                    out['refusal'] = 'PAC requires a positive failure allowance'
+                    return finish_('PAC_NOT_PERMITTED')
+                out['mechanism']['route'] = 'pac'
+                E_z = sum(b.e for b in blocks); E_tot = E_z - mbp.E_U
+                if abs(E_tot) >= 1 << 50: out['refusal'] = 'exponent sum %d too large for an exact float' % E_tot; return finish_('NUMERIC_RANGE_REFUSED')
+                # ---- PAC preparation (only now): recovery representation per block by the memory policy, then the sampler tables (forward messages released)
+                t0 = tnow(); recovered = 0; skipped = []; bytes_used = 0; program_bytes = 0; blockQ = []; qcols = []; qrhos = []; shared_blocks = 0; dense_blocks = 0; range_refused = []; window_to_shared = 0
+                conditional_dense = set(); adaptive = query_problem is not None and recovery_policy == 'common-core-1'
+                recovery_plan_deadline = min(cdead, t0 + _recovery_construction_allowance(cdead - t0))
+                recovery_reduction = None; recovery_widening = None; recovery_live = None
+                recovery_decisions = dict(policy='recovery-common-core-1' if adaptive else 'legacy',
+                    bound_query_fingerprint=query_problem.fingerprint if query_problem is not None else None,
+                    optional_planning_deadline=recovery_plan_deadline, planning_window_restarts=0,
+                    unrecorded_local_refusals=0, last_local_refusal=None,
+                    no_interior_blocks=0, dense_ineligible_blocks=0, planning_window_bypassed_blocks=0, blocks=[])
+                if adaptive: out['mechanism']['recovery_lowering'] = recovery_decisions
+                from pgm.planning.recovery_resources import recovery_inventory
+                recovery_items = recovery_inventory(blocks, live, cards, step_of, target_variables)
+                order_blocks = tuple(item.index for item in recovery_items)
+                recovery_targets = {item.index:item.targets for item in recovery_items}
+                # Prepare and admit continuations before optional numerical recovery.
+                from pgm.planning.recovery_resources import plan_recovery_resources
+                from pgm.planning.computation import PlanRefused
+                recovery_layouts = {}; recovery_options = []; prepared_bytes = 4096 + 256 * len(blocks)
+                planned_Kq = len(sep_q)
+                for i in order_blocks:
+                    interior = [x for x in live[i].interior if wanted(x)]
+                    if not interior: continue
+                    columns = sum(cards[x] for x in interior); planned_Kq += columns
+                    need = blocks[i].M.size * columns * 8
+                    layout = None; refusal = None
+                    try:
+                        layout, _ = SharedBlock.plan(live[i], blockfac[i], iorder[i], cards, target_variables,
+                            deadline=deadline, plan_byte_cap=max(0, RECOVERY_BYTE_BUDGET - prepared_bytes))
+                    except RangeRefused as error:
+                        refusal = str(error)
+                    if layout is not None:
+                        prepared_bytes += layout.program.metadata_bytes
+                        recovery_layouts[i] = layout
+                    recovery_options.append((i, need, layout, refusal))
+                try:
+                    resource_plan = plan_recovery_resources(recovery_options, coordinates=planned_Kq,
+                        separator_variables=len(S), retained_cap=RECOVERY_BYTE_BUDGET, batch_cap=BATCH_BUDGET)
+                except PlanRefused as error:
+                    out['refusal'] = str(error)
+                    if error.kind != 'MEMORY': raise
+                    return finish_('MEMORY_POLICY_REFUSED')
+                continuation = {c.index:c for c in resource_plan.continuations}
+                bytes_used = resource_plan.metadata_bytes
+                mandatory_remaining = resource_plan.required_dense_bytes
+                out['mechanism']['recovery_resource_plan'] = resource_plan.record()
+
+                for i in order_blocks:
+                    b = blocks[i]; interior = [x for x in live[i].interior if wanted(x)]
+                    recovery_record = None; legacy_work_before = stats['query_work']
+                    if not interior:
+                        recovery_decisions['no_interior_blocks'] += 1
+                        blockQ.append((i, None, [], None)); continue
+                    need = b.M.size * sum(cards[x] for x in interior) * 8
+                    recovery_choice = continuation[i]
+                    required_here = need if recovery_choice.dense_required else 0
+                    reserved_later = mandatory_remaining - required_here
+                    recovery_cap = RECOVERY_BYTE_BUDGET - reserved_later
+                    dense_deadline = recovery_choice.construction_deadline(cdead, deadline)
+                    if adaptive and bytes_used + need > recovery_cap:
+                        recovery_decisions['dense_ineligible_blocks'] += 1
+                    elif adaptive and tnow() >= recovery_plan_deadline:
+                        recovery_decisions['planning_window_bypassed_blocks'] += 1
+                    if bytes_used + need <= recovery_cap:                                      # DENSE precomputed responses (fast lookups) when they fit the budget
+                        if adaptive and not recovery_choice.dense_required and tnow() < recovery_plan_deadline:
+                            from pgm.algorithms.quotient import coarse_envelope as CE
+                            # Forward messages and original/reduced source objects are
+                            # still live here. Admission uses both this conservative
+                            # construction inventory and fresh process RSS.
+                            try:
+                                if recovery_live is None:
+                                    recovery_live = RP.construction_live_bytes(
+                                        source_models=[model_orig] if model is model_orig else [model_orig, model],
+                                        integer_factors=fns + live, integer_trace=trace,
+                                        float_cache=cache, forward=mbp.fwd, scalars=mbp.scalars, deadline=recovery_plan_deadline)
+                                live_base = PROCESS_HEADROOM_BYTES + recovery_live['total']
+                                rss_now = SE.rss_bytes_now()
+                                if rss_now >= USABLE:
+                                    out['refusal'] = 'current process RSS exhausts recovery construction memory ceiling'
+                                    return finish_('MEMORY_POLICY_REFUSED')
+                                headroom = max(0, min(USABLE - live_base - bytes_used - reserved_later, USABLE - rss_now - reserved_later))
+                                optional_budget = CE.Budget(headroom)
+                                if recovery_reduction is None:
+                                    recovery_reduction = RP.reduction_fingerprint(cards, closure, binding, recovery_plan_deadline)
+                                if recovery_widening is None:
+                                    recovery_widening = numerical_widening(blocks, mbp, [], len(S), max(cards), E_tot)
+                                if recovery_widening['delta_log_total'] > F(1, 4):
+                                    raise RP.RecoveryRefused('ARITHMETIC', 'global log-domain envelope is not admitted')
+                                margin = eps - recovery_widening['eps_num']
+                                if margin <= 0:
+                                    raise RP.RecoveryRefused('ARITHMETIC', 'global numerical envelope exhausts requested epsilon')
+                                dense_order = recovery_targets[i]
+                                attempt = RP.attempt_conditional(block=b, factors=blockfac[i], order=iorder[i], cards=cards,
+                                    targets=interior, output_target_order=dense_order,
+                                    trace_ft=trace_ft, trace_var=trace_var, step_of=step_of, source_binding=binding,
+                                    query_fingerprint=query_problem.fingerprint, reduction_fingerprint=recovery_reduction,
+                                    budget=optional_budget, deadline=recovery_plan_deadline, execution_deadline=cdead,
+                                    outer_deadline=deadline, retained_byte_cap=recovery_cap - bytes_used,
+                                    max_response_error=min(F(1), margin + b.rho + 4 * UF),
+                                    numerical_base=recovery_widening['eps_num'], previous_rho=max(qrhos, default=F(0)), epsilon=eps)
+                                recovery_attempts.append(attempt)
+                                recovery_record = attempt.record
+                                attempt.record.update(block_index=i, construction_live_base_bytes=live_base,
+                                                      construction_live_inventory=dict(recovery_live))
+                                recovery_decisions['blocks'].append(attempt.record)
+                                bytes_used += attempt.retained_bytes
+                                if attempt.artifact is not None:
+                                    artifact = attempt.artifact
+                                    Q = artifact.values(source_binding=binding, query_fingerprint=query_problem.fingerprint,
+                                        demand_fingerprint=artifact.demand.fingerprint, representation=RP.CONDITIONAL)
+                                    blockQ.append((i, Q, artifact.rhos, None)); qcols += list(artifact.demand.columns)
+                                    qrhos += list(artifact.rhos); conditional_dense.add(i); dense_blocks += 1
+                                    recovered += len(interior)
+                                    mandatory_remaining -= required_here
+                                    continue
+                            except (RP.RecoveryRefused, CE.Refused, RangeRefused) as error:
+                                now = tnow()
+                                if now >= deadline: raise Deadline('adaptive recovery at global compute deadline') from error
+                                if isinstance(error, RP.RecoveryRefused):
+                                    if error.kind == 'DEADLINE':
+                                        if now < recovery_plan_deadline: raise
+                                    elif error.kind not in ('MEMORY', 'ARITHMETIC', 'UNSUPPORTED', 'INCOMPARABLE'): raise
+                                elif isinstance(error, CE.Refused) and error.kind != 'MEMORY': raise
+                                recovery_decisions['unrecorded_local_refusals'] += 1
+                                recovery_decisions['last_local_refusal'] = dict(
+                                    kind=getattr(error, 'kind', type(error).__name__), reason=str(error)[:240])
+                            # Optional metadata can exhaust a formerly fitting output
+                            # allowance. Preserve the ordinary shared fallback then.
+                            if bytes_used + need > recovery_cap and recovery_decisions['blocks']:
+                                recovery_decisions['blocks'][-1]['fallback'] = 'retained output allowance exhausted'
+                        # Only a viable shared continuation makes this dense build
+                        # optional. Indispensable dense work uses the hard compute cut.
+                        if bytes_used + need > recovery_cap or tnow() >= dense_deadline:
+                            Q = None
+                        else:
+                            Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
+                        for x in recovery_targets[i] if Q is not None else ():
+                            if tnow() >= dense_deadline: okb = False; break
+                            try: r = recover_query_table_float(b, x, cards, trace_ft, trace_var, step_of, dense_deadline, stats)
+                            except Deadline: okb = False; break
+                            except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
+                            if r is None: okb = False; break
+                            scale_ = ldexp(1.0, r.e - b.e)
+                            for v in range(cards[x]):
+                                col = r.M[..., v].reshape(-1) * scale_; pos_ = col[col > 0]
+                                if not np.all(np.isfinite(col)) or (pos_.size and float(pos_.min()) < ldexp(1.0, -1000)): out['refusal'] = 'query-table alignment leaves the normal range'; return finish_('NUMERIC_RANGE_REFUSED')
+                                Q[:, c0] = col; cols.append((x, v)); rhos.append(r.rho); c0 += 1
+                            del r; recovered += 1
+                        if Q is not None and okb:
+                            blockQ.append((i, Q, rhos, None)); qcols += cols; qrhos += rhos; bytes_used += need; dense_blocks += 1
+                            if recovery_record is not None:
+                                recovery_record.update(executed=RP.ALIGNED, incumbent_completed=True,
+                                    incumbent_completed_targets=len(interior), incumbent_query_work=stats['query_work'] - legacy_work_before)
                             mandatory_remaining -= required_here
                             continue
-                    except (RP.RecoveryRefused, CE.Refused, RangeRefused) as error:
-                        now = tnow()
-                        if now >= deadline: raise Deadline('adaptive recovery at global compute deadline') from error
-                        if isinstance(error, RP.RecoveryRefused):
-                            if error.kind == 'DEADLINE':
-                                if now < recovery_plan_deadline: raise
-                            elif error.kind not in ('MEMORY', 'ARITHMETIC', 'UNSUPPORTED', 'INCOMPARABLE'): raise
-                        elif isinstance(error, CE.Refused) and error.kind != 'MEMORY': raise
-                        recovery_decisions['unrecorded_local_refusals'] += 1
-                        recovery_decisions['last_local_refusal'] = dict(
-                            kind=getattr(error, 'kind', type(error).__name__), reason=str(error)[:240])
-                    # Optional metadata can exhaust a formerly fitting output
-                    # allowance. Preserve the ordinary shared fallback then.
-                    if bytes_used + need > recovery_cap and recovery_decisions['blocks']:
-                        recovery_decisions['blocks'][-1]['fallback'] = 'retained output allowance exhausted'
-                # Only a viable shared continuation makes this dense build
-                # optional. Indispensable dense work uses the hard compute cut.
-                if bytes_used + need > recovery_cap or tnow() >= dense_deadline:
-                    Q = None
-                else:
-                    Q = np.zeros((b.M.size, sum(cards[x] for x in interior)), dtype=float); cols = []; rhos = []; c0 = 0; okb = True
-                for x in recovery_targets[i] if Q is not None else ():
-                    if tnow() >= dense_deadline: okb = False; break
-                    try: r = recover_query_table_float(b, x, cards, trace_ft, trace_var, step_of, dense_deadline, stats)
-                    except Deadline: okb = False; break
-                    except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
-                    if r is None: okb = False; break
-                    scale_ = ldexp(1.0, r.e - b.e)
-                    for v in range(cards[x]):
-                        col = r.M[..., v].reshape(-1) * scale_; pos_ = col[col > 0]
-                        if not np.all(np.isfinite(col)) or (pos_.size and float(pos_.min()) < ldexp(1.0, -1000)): out['refusal'] = 'query-table alignment leaves the normal range'; return finish_('NUMERIC_RANGE_REFUSED')
-                        Q[:, c0] = col; cols.append((x, v)); rhos.append(r.rho); c0 += 1
-                    del r; recovered += 1
-                if Q is not None and okb:
-                    blockQ.append((i, Q, rhos, None)); qcols += cols; qrhos += rhos; bytes_used += need; dense_blocks += 1
+                        del Q                                                                           # dense did not complete (deadline / range): fall back to the shared path for this block
+                    if not recovery_choice.shared_admitted:
+                        out['refusal'] = 'required dense recovery did not complete; no admitted shared continuation'
+                        return finish_('LOCAL_CONSTRUCTION_LIMIT' if tnow() < deadline else 'DEADLINE')
+                    if tnow() >= dense_deadline: window_to_shared += 1                                       # round 15: the optional dense precomputation has consumed its window; the block keeps ALL its queries through the shared representation (construction is a scopes-only simulation)
+                    try: sb = SharedBlock(live[i], blockfac[i], iorder[i], cards, pos, target_variables=target_variables,
+                                          deadline=deadline, plan_byte_cap=max(0, recovery_cap - bytes_used), layout=recovery_layouts[i])
+                    except RangeRefused as e: skipped += interior; range_refused.append('block %d: %s' % (i, str(e)[:160])); continue
+                    program_bytes += sb.program_metadata_bytes  # metadata was reserved before construction
+                    sb.computation_plan.update(executor='block_pac', block_index=i)
+                    _record_computation_plan(out['mechanism'], sb.computation_plan)
+                    out['mechanism'].update(recovery_program_bytes_retained=program_bytes, recovery_bytes_retained=bytes_used)
+                    blockQ.append((i, None, [sb.rho_f] * len(sb.cols), sb)); qcols += sb.cols; qrhos += [sb.rho_f] * len(sb.cols); shared_blocks += 1; recovered += len(interior)
                     if recovery_record is not None:
-                        recovery_record.update(executed=RP.ALIGNED, incumbent_completed=True,
-                            incumbent_completed_targets=len(interior), incumbent_query_work=stats['query_work'] - legacy_work_before)
-                    mandatory_remaining -= required_here
-                    continue
-                del Q                                                                           # dense did not complete (deadline / range): fall back to the shared path for this block
-            if not recovery_choice.shared_admitted:
-                out['refusal'] = 'required dense recovery did not complete; no admitted shared continuation'
-                return finish_('LOCAL_CONSTRUCTION_LIMIT' if tnow() < deadline else 'DEADLINE')
-            if tnow() >= dense_deadline: window_to_shared += 1                                       # round 15: the optional dense precomputation has consumed its window; the block keeps ALL its queries through the shared representation (construction is a scopes-only simulation)
-            try: sb = SharedBlock(live[i], blockfac[i], iorder[i], cards, pos, target_variables=target_variables,
-                                  deadline=deadline, plan_byte_cap=max(0, recovery_cap - bytes_used), layout=recovery_layouts[i])
-            except RangeRefused as e: skipped += interior; range_refused.append('block %d: %s' % (i, str(e)[:160])); continue
-            program_bytes += sb.program_metadata_bytes  # metadata was reserved before construction
-            sb.computation_plan.update(executor='block_pac', block_index=i)
-            _record_computation_plan(out['mechanism'], sb.computation_plan)
-            out['mechanism'].update(recovery_program_bytes_retained=program_bytes, recovery_bytes_retained=bytes_used)
-            blockQ.append((i, None, [sb.rho_f] * len(sb.cols), sb)); qcols += sb.cols; qrhos += [sb.rho_f] * len(sb.cols); shared_blocks += 1; recovered += len(interior)
-            if recovery_record is not None:
-                recovery_record.update(executed='on_demand_shared', incumbent_completed=False,
-                                       on_demand_prepared=True)
-        failed += skipped; ph['query_tables'] = tnow() - t0
-        if range_refused: out['mechanism']['shared_blocks_range_refused'] = range_refused; out['refusal'] = 'shared recovery refused %d block(s) by the range preflight: %s' % (len(range_refused), range_refused[0])
-        out['mechanism'].update(interior_queries_recovered=recovered, interior_queries_failed=0, interior_queries_skipped_window=len(skipped), interior_queries_resource_skipped=0, blocks_window_to_shared=window_to_shared, recovery_bytes_retained=bytes_used, recovery_program_bytes_retained=program_bytes, recovery_byte_budget=RECOVERY_BYTE_BUDGET, query_work=stats['query_work'],
-                                response_representation=('dense' if shared_blocks == 0 else ('shared' if dense_blocks == 0 else 'mixed')), dense_blocks=dense_blocks, shared_blocks=shared_blocks,
-                                conditional_dense_blocks=len(conditional_dense))
-        sq = sep_q + qcols; Kq = len(sq); qmap = {q: qix[q] for q in sq}
-        out['mechanism'].update(Kq=Kq, interior_query_cols=len(qcols))
-        if target_orig is not None:
-            out['mechanism']['query_scope'].update(certificate_coordinates=Kq, risk_rule='one simultaneous confidence sequence per recovered full-state coordinate, delta / Kq fixed before sampling')
-            if Kq == 0: return finish_('QUERY_RECOVERY_UNAVAILABLE')
-        # batch size under the memory policy: the shared path's per-batch workspace is B x largest union table; the certificate batch is B x Kq
-        max_union = max([sb.max_union for _, _, _, sb in blockQ if sb is not None] + [1])
-        try:
-            batch_used,chunk,max_bps,fixed_ws = resource_plan.batch_layout(batch,
-                [(i,sb.layout) for i,_,_,sb in blockQ if sb is not None],
-                coordinates=Kq,separator_variables=len(S))
-        except PlanRefused as error:
-            if error.kind != 'MEMORY': raise
-            out['refusal'] = str(error); return finish_('MEMORY_POLICY_REFUSED')
-        out['mechanism'].update(batch_requested=batch, batch_used=batch_used, shared_max_union=max_union, shared_bytes_per_sample_max=max_bps, shared_fixed_workspace_bytes=fixed_ws, shared_chunk=chunk, batch_budget_bytes=BATCH_BUDGET)
-        t0 = tnow(); mbp.prepare_sampler(release_forward=True); (mbp.bind_sampler(pos, deadline) if isinstance(mbp, MBFloat) else None); ph['sampler_prep'] = tnow() - t0
-        if proposal == 'wmb':                                             # QUARANTINED candidate (controls only; the frozen panel runs proposal=mb): weighted mini-buckets on the SAME partition and order, selection by CERTIFIED caps
-            t0 = tnow(); wrec = dict(requested='wmb')
-            try:
-                wmbp = WMBFloat(mbp, blocks, cards, deadline, opt_s=opt_s); wrec.update(construct_s=tnow() - t0, opt_s=wmbp.opt_s, weights=[[str(x) for x in w] for w in wmbp.weights if len(w) > 1][:12], splits=wmbp.splits)
-                if wmbp.logU == -inf: return finish_('ZERO_EVIDENCE')
-                E_w = sum(b.e for b in blocks) - wmbp.E_U
-                wid_m = numerical_widening(blocks, mbp, qrhos, len(S), max(cards), E_tot); wid_w = numerical_widening(blocks, wmbp, qrhos, len(S), max(cards), E_w)
-                if wid_w['delta_log_total'] > F(1, 4): raise RangeRefused('wmb: log-domain error budget %s too large' % float(wid_w['delta_log_total']))
-                cap_m = mbp.logU_f + math.log2(1.0 + fup(wid_m['rho_cap'])); cap_w = wmbp.logU_f + math.log2(1.0 + fup(wid_w['rho_cap'])); dE = wmbp.E_U - mbp.E_U
-                if abs(dE) >= 1 << 50: raise RangeRefused('wmb: exponent difference too large to compare')
-                diff = (cap_w - cap_m) + float(dE)
-                wrec.update(raw_logU_mb=mbp.logU, raw_logU_wmb=wmbp.logU, raw_diff_log2=(wmbp.logU - mbp.logU), rho_cap_mb=fup(wid_m['rho_cap']), rho_cap_wmb=fup(wid_w['rho_cap']), certified_diff_log2=diff, rho_msgs_wmb=fup(wid_w['rho_msgs']))
-                use_wmb = diff < 0; wrec.update(selected=('wmb' if use_wmb else 'mb'), reason=('certified weighted cap smaller' if use_wmb else 'certified weighted cap not smaller'))
-                if use_wmb: mbp = wmbp; E_tot = E_z - mbp.E_U
-            except RangeRefused as e: wrec.update(selected='mb', status='WMB INELIGIBLE: ' + str(e))
-            out['mechanism']['wmb'] = wrec; ph['wmb_construct'] = tnow() - t0
-        wid = numerical_widening(blocks, mbp, qrhos, len(S), max(cards), E_tot); eps_num = fup(wid['eps_num']); rho_X = fup(wid['rho_X']); rho_cap = fup(wid['rho_cap'])
-        if wid['delta_log_total'] > F(1, 4): out['refusal'] = 'log-domain error budget %s too large' % float(wid['delta_log_total']); return finish_('NUMERIC_RANGE_REFUSED')
-        out['mechanism'].update(eps_num=eps_num, eps_num_log2=log2(eps_num), rho_X=rho_X, rho_cap=rho_cap, rho_f=fup(wid['rho_f']), mb_rhoU=fup(mbp.rhoU), E_tot=E_tot, delta_log_total=float(wid['delta_log_total']), max_log_magnitude=float(wid['max_log_mag']))
-        logU_capf = up(mbp.logU_f + up(log2(1.0 + rho_cap)) + 2 ** -40); cap_tol = up(log2(1.0 + 2 * rho_X)) + 2 ** -40
-        alpha = float(delta) / Kq; cert = Certificate(Kq, alpha, eps_num, float(eps), schedule); zcert = ZCertificate(float(delta))
-        bLM = []; bstr = []; bscope = []; bMflat = []
-        for b in blocks:
-            with np.errstate(divide='ignore'): bLM.append(np.where(b.M > 0, np.log2(np.maximum(b.M, 1e-300)), -inf).reshape(-1))
-            strides = {}; s_ = 1
-            for u in reversed(b.scope): strides[u] = s_; s_ *= cards[u]
-            bstr.append(strides); bscope.append(b.scope); bMflat.append(b.M.reshape(-1))
-        sep_pos = np.array([pos[x] for (x, v) in sep_q], dtype=np.int64); sep_val = np.array([v for (x, v) in sep_q], dtype=np.int64)
-        dense_tape = None
-        if not shared_blocks:
-            from pgm.planning.responses import compile_indicators, compile_dense_responses
-            from .sampler_native import DenseResponseTape
-            indicators = compile_indicators(sep_q, cards, pos)
-            try:
-                response_plan = compile_dense_responses(bMflat, bscope, bstr, pos, blockQ,
-                    indicators, Kq, conditional=conditional_dense,
-                    byte_cap=max(0, USABLE-base_bytes-plan['log_bytes']-bytes_used-BATCH_BUDGET))
-            except PlanRefused as error:
-                if error.kind != 'MEMORY': raise
-                out['refusal'] = str(error); return finish_('MEMORY_POLICY_REFUSED')
-            dense_tape = DenseResponseTape(bLM, bMflat, bscope, bstr, pos, blockQ,
-                indicators, Kq, program=response_plan)
-            base_bytes += dense_tape.metadata_bytes
-            out['mechanism']['response_plan'] = response_plan.record()
-        witness = False; draws = 0; zero_draws = 0; pub = {}; trace_rows = []; t_loop = 0.0; t_cert = 0.0; next_chk = tnow() + check_s; sumX = 0.0; maxlogX = -inf; sumX2 = 0.0; maxX = 0.0
-        last_width = np.full(Kq, inf); abandoned = 0; shared_rows = dict(draws=0, active=0, unique=0, chunks=0, cache_hits=0, cache_misses=0); t_shared = 0.0; stream_refusal = None
-        checked_draws = None; batch_cost_max = 0.0; check_cost_max = 0.0; stop_reason = 'compute deadline'
-        from pgm.planning.sampling import BatchSchedule
-        sampling_schedule = BatchSchedule(batch_used)
-        inversion_counts = dict(evaluated=0, skipped_already_published=0)
-        pac_peak_planned = base_bytes + plan['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET; cache_allow = (max(0, min(RESPONSE_CACHE_BUDGET, USABLE - pac_peak_planned)) if shared_blocks else 0)   # optional: from the capacity the mandatory plan leaves
-        rcache = dict(entries={}, bytes=0, budget=cache_allow); out['mechanism']['response_cache_budget_bytes'] = cache_allow
-        # Optional demand bookkeeping uses only headroom remaining AFTER the
-        # unchanged response-cache admission. It never changes batch/chunk sizes.
-        retirement_allow = max(0, USABLE - pac_peak_planned - cache_allow)
-        retirement_enabled = cert.enable_retirement(retirement_allow)
-        skipped_block_responses = dict(dense=0, shared=0)
-        class BatchCut(Exception): pass
-        def flat_index(Sb, i):
-            idx = np.zeros(Sb.shape[0], dtype=np.int64)
-            for u in bscope[i]: idx += Sb[:, pos[u]] * bstr[i][u]
-            return idx
-        def check_publish(schedule=sampling_schedule):
-            nonlocal t_cert, checked_draws, check_cost_max
-            t0 = tnow(); omitted = len(pub)
-            # First-passing rows are immutable. Later inversions of those same
-            # coordinates cannot affect publication or any live accumulator.
-            lo, hi = cert.sets(omit=pub) if pub else cert.sets(); width = hi - lo
-            inversion_counts['evaluated'] += Kq - omitted
-            inversion_counts['skipped_already_published'] += omitted
-            for j in range(Kq):
-                if j in pub or not np.isfinite(width[j]): continue
-                L_, H_ = F(float(lo[j])), F(float(hi[j]))
-                if valid_publication(L_, H_, eps):
-                    pub[j] = (L_, H_, 'PAC_EB')
-                    if cert.t: cert.retire(j)
-            unpub = np.array([j for j in range(Kq) if j not in pub], dtype=int); w = width[unpub] if unpub.size else np.zeros(0); wf = w[np.isfinite(w)]
-            trace_rows.append(dict(t=round(tnow() - t_start, 2), draws=draws, zero_draws=zero_draws, X_mean=(sumX / max(1, draws)), published=len(pub), remaining=int(unpub.size), max_remaining_width=(float(wf.max()) if wf.size else 0.0), median_remaining_width=(float(np.median(wf)) if wf.size else 0.0), empty_sets=int((~np.isfinite(w)).sum())))
-            cost = tnow() - t0; t_cert += cost; check_cost_max = max(check_cost_max, cost); checked_draws = draws
-            schedule.observe_check(cost)
-            return width
-        while tnow() < deadline and len(pub) < Kq:
-          # Predictable scheduling only: no change to draws, lambda updates or
-          # the certificate. Keep enough of the compute window for one check
-          # rather than starting a batch whose measured work already will not fit.
-          next_batch = sampling_schedule.next_batch(deadline-tnow()) if anytime_return else batch_used
-          if not next_batch:
-            stop_reason = 'next batch and certificate do not fit measured compute window'; break
-          try:
-            t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, next_batch, pos, deadline=deadline); B = Sb.shape[0]
-            if dense_tape is not None:
+                        recovery_record.update(executed='on_demand_shared', incumbent_completed=False,
+                                               on_demand_prepared=True)
+                failed += skipped; ph['query_tables'] = tnow() - t0
+                if range_refused: out['mechanism']['shared_blocks_range_refused'] = range_refused; out['refusal'] = 'shared recovery refused %d block(s) by the range preflight: %s' % (len(range_refused), range_refused[0])
+                out['mechanism'].update(interior_queries_recovered=recovered, interior_queries_failed=0, interior_queries_skipped_window=len(skipped), interior_queries_resource_skipped=0, blocks_window_to_shared=window_to_shared, recovery_bytes_retained=bytes_used, recovery_program_bytes_retained=program_bytes, recovery_byte_budget=RECOVERY_BYTE_BUDGET, query_work=stats['query_work'],
+                                        response_representation=('dense' if shared_blocks == 0 else ('shared' if dense_blocks == 0 else 'mixed')), dense_blocks=dense_blocks, shared_blocks=shared_blocks,
+                                        conditional_dense_blocks=len(conditional_dense))
+                sq = sep_q + qcols; Kq = len(sq); qmap = {q: qix[q] for q in sq}
+                out['mechanism'].update(Kq=Kq, interior_query_cols=len(qcols))
+                if target_orig is not None:
+                    out['mechanism']['query_scope'].update(certificate_coordinates=Kq, risk_rule='stage delta / Kq fixed before sampling; fresh certificate per table stage', stage_delta=str(stage_delta))
+                    if Kq == 0: return finish_('QUERY_RECOVERY_UNAVAILABLE')
+                # batch size under the memory policy: the shared path's per-batch workspace is B x largest union table; the certificate batch is B x Kq
+                max_union = max([sb.max_union for _, _, _, sb in blockQ if sb is not None] + [1])
                 try:
-                    X, f, zero, mx = dense_tape.execute(Sb, logq, zero_row, logU_capf,
-                        E_tot, cap_tol, remaining=max(0., deadline-tnow()), has_live=cert.has_live)
-                except TimeoutError as error: raise Deadline(str(error)) from error
-                except ArithmeticError as error: raise RangeRefused(str(error)) from error
-                maxlogX = max(maxlogX, mx)
-                if (X > 0).any(): witness = True
-                skipped_block_responses['dense'] += int((dense_tape.live_blocks == 0).sum())
-            else:
-                logz = np.zeros(B); gv = []
-                for i in range(len(blocks)):
-                    idx = flat_index(Sb, i); logz += bLM[i][idx]; gv.append(bMflat[i][idx])
-                zero = ~np.isfinite(logz) | zero_row; logX = np.where(zero, -2000.0, (logz - logq - logU_capf) + float(E_tot)); mx = float(logX[~zero].max()) if (~zero).any() else -inf
-                assert mx <= cap_tol, 'importance weight exceeds the mini-bucket cap beyond its proved error bound (certificate defect): log2 X = %r > %r' % (mx, cap_tol)
-                X = np.where(zero, 0.0, np.minimum(1.0, np.exp2(logX))); maxlogX = max(maxlogX, mx)
-                if (X > 0).any(): witness = True
-                f = np.zeros((B, Kq))
-                if len(sep_q): f[:, :len(sep_q)] = (Sb[:, sep_pos] == sep_val[None, :]).astype(float)
-                col = len(sep_q)
-                for i, Q, rhos, sb in blockQ:
-                    if Q is None and sb is None: continue
-                    Kb = Q.shape[1] if Q is not None else len(sb.cols)
-                    if not cert.has_live(col, Kb):
-                        # Only response numerators become dead. Every block already
-                        # contributed to logz, gv, X and the global mass witness.
-                        # Keep partial blocks and full cache payloads unchanged.
-                        skipped_block_responses['dense' if Q is not None else 'shared'] += 1
-                        col += Kb
-                        continue
-                    if Q is not None:
-                        idx = flat_index(Sb, i); g = gv[i]
-                        if i in conditional_dense:
-                            f[:, col:col + Kb] = Q[idx]; col += Kb
-                        else:
-                            with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
-                            f[:, col:col + Kb] = np.clip(ratio, 0.0, 1.0); col += Kb
+                    batch_used,chunk,max_bps,fixed_ws = resource_plan.batch_layout(batch,
+                        [(i,sb.layout) for i,_,_,sb in blockQ if sb is not None],
+                        coordinates=Kq,separator_variables=len(S))
+                except PlanRefused as error:
+                    if error.kind != 'MEMORY': raise
+                    out['refusal'] = str(error); return finish_('MEMORY_POLICY_REFUSED')
+                out['mechanism'].update(batch_requested=batch, batch_used=batch_used, shared_max_union=max_union, shared_bytes_per_sample_max=max_bps, shared_fixed_workspace_bytes=fixed_ws, shared_chunk=chunk, batch_budget_bytes=BATCH_BUDGET)
+                t0 = tnow(); mbp.prepare_sampler(release_forward=True); (mbp.bind_sampler(pos, deadline) if isinstance(mbp, MBFloat) else None); ph['sampler_prep'] = tnow() - t0
+                if proposal == 'wmb':                                             # QUARANTINED candidate (controls only; the frozen panel runs proposal=mb): weighted mini-buckets on the SAME partition and order, selection by CERTIFIED caps
+                    t0 = tnow(); wrec = dict(requested='wmb')
+                    try:
+                        wmbp = WMBFloat(mbp, blocks, cards, deadline, opt_s=opt_s); wrec.update(construct_s=tnow() - t0, opt_s=wmbp.opt_s, weights=[[str(x) for x in w] for w in wmbp.weights if len(w) > 1][:12], splits=wmbp.splits)
+                        if wmbp.logU == -inf: return finish_('ZERO_EVIDENCE')
+                        E_w = sum(b.e for b in blocks) - wmbp.E_U
+                        wid_m = numerical_widening(blocks, mbp, qrhos, len(S), max(cards), E_tot); wid_w = numerical_widening(blocks, wmbp, qrhos, len(S), max(cards), E_w)
+                        if wid_w['delta_log_total'] > F(1, 4): raise RangeRefused('wmb: log-domain error budget %s too large' % float(wid_w['delta_log_total']))
+                        cap_m = mbp.logU_f + math.log2(1.0 + fup(wid_m['rho_cap'])); cap_w = wmbp.logU_f + math.log2(1.0 + fup(wid_w['rho_cap'])); dE = wmbp.E_U - mbp.E_U
+                        if abs(dE) >= 1 << 50: raise RangeRefused('wmb: exponent difference too large to compare')
+                        diff = (cap_w - cap_m) + float(dE)
+                        wrec.update(raw_logU_mb=mbp.logU, raw_logU_wmb=wmbp.logU, raw_diff_log2=(wmbp.logU - mbp.logU), rho_cap_mb=fup(wid_m['rho_cap']), rho_cap_wmb=fup(wid_w['rho_cap']), certified_diff_log2=diff, rho_msgs_wmb=fup(wid_w['rho_msgs']))
+                        use_wmb = diff < 0; wrec.update(selected=('wmb' if use_wmb else 'mb'), reason=('certified weighted cap smaller' if use_wmb else 'certified weighted cap not smaller'))
+                        if use_wmb: mbp = wmbp; E_tot = E_z - mbp.E_U
+                    except RangeRefused as e: wrec.update(selected='mb', status='WMB INELIGIBLE: ' + str(e))
+                    out['mechanism']['wmb'] = wrec; ph['wmb_construct'] = tnow() - t0
+                wid = numerical_widening(blocks, mbp, qrhos, len(S), max(cards), E_tot); eps_num = fup(wid['eps_num']); rho_X = fup(wid['rho_X']); rho_cap = fup(wid['rho_cap'])
+                if wid['delta_log_total'] > F(1, 4): out['refusal'] = 'log-domain error budget %s too large' % float(wid['delta_log_total']); return finish_('NUMERIC_RANGE_REFUSED')
+                out['mechanism'].update(eps_num=eps_num, eps_num_log2=log2(eps_num), rho_X=rho_X, rho_cap=rho_cap, rho_f=fup(wid['rho_f']), mb_rhoU=fup(mbp.rhoU), E_tot=E_tot, delta_log_total=float(wid['delta_log_total']), max_log_magnitude=float(wid['max_log_mag']))
+                logU_capf = up(mbp.logU_f + up(log2(1.0 + rho_cap)) + 2 ** -40); cap_tol = up(log2(1.0 + 2 * rho_X)) + 2 ** -40
+                alpha = float(stage_delta) / Kq; cert = Certificate(Kq, alpha, eps_num, float(eps), schedule); zcert = ZCertificate(float(stage_delta))
+                bLM = []; bstr = []; bscope = []; bMflat = []
+                for b in blocks:
+                    with np.errstate(divide='ignore'): bLM.append(np.where(b.M > 0, np.log2(np.maximum(b.M, 1e-300)), -inf).reshape(-1))
+                    strides = {}; s_ = 1
+                    for u in reversed(b.scope): strides[u] = s_; s_ *= cards[u]
+                    bstr.append(strides); bscope.append(b.scope); bMflat.append(b.M.reshape(-1))
+                sep_pos = np.array([pos[x] for (x, v) in sep_q], dtype=np.int64); sep_val = np.array([v for (x, v) in sep_q], dtype=np.int64)
+                dense_tape = None
+                if not shared_blocks:
+                    from pgm.planning.responses import compile_indicators, compile_dense_responses
+                    from .sampler_native import DenseResponseTape
+                    indicators = compile_indicators(sep_q, cards, pos)
+                    try:
+                        response_plan = compile_dense_responses(bMflat, bscope, bstr, pos, blockQ,
+                            indicators, Kq, conditional=conditional_dense,
+                            byte_cap=max(0, USABLE-base_bytes-plan['log_bytes']-bytes_used-BATCH_BUDGET))
+                    except PlanRefused as error:
+                        if error.kind != 'MEMORY': raise
+                        out['refusal'] = str(error); return finish_('MEMORY_POLICY_REFUSED')
+                    dense_tape = DenseResponseTape(bLM, bMflat, bscope, bstr, pos, blockQ,
+                        indicators, Kq, program=response_plan)
+                    base_bytes += dense_tape.metadata_bytes
+                    out['mechanism']['response_plan'] = response_plan.record()
+                witness = False; draws = 0; zero_draws = 0; pub = {j:(ans[qmap[q]]['lo'],ans[qmap[q]]['hi'],ans[qmap[q]]['guarantee']) for j,q in enumerate(sq) if qmap[q] in ans} if chooser is not None else {}; trace_rows = []; t_loop = 0.0; t_cert = 0.0; next_chk = tnow() + check_s; sumX = 0.0; maxlogX = -inf; sumX2 = 0.0; maxX = 0.0
+                last_width = np.full(Kq, inf); abandoned = 0; shared_rows = dict(draws=0, active=0, unique=0, chunks=0, cache_hits=0, cache_misses=0); t_shared = 0.0; stream_refusal = None
+                checked_draws = None; batch_cost_max = 0.0; check_cost_max = 0.0; stop_reason = 'compute deadline'
+                from pgm.planning.sampling import BatchSchedule
+                sampling_schedule = BatchSchedule(batch_used)
+                inversion_counts = dict(evaluated=0, skipped_already_published=0)
+                pac_peak_planned = base_bytes + plan['log_bytes'] + min(RECOVERY_BYTE_BUDGET, 1 << 62) + BATCH_BUDGET; cache_allow = (max(0, min(RESPONSE_CACHE_BUDGET, USABLE - pac_peak_planned)) if shared_blocks else 0)   # optional: from the capacity the mandatory plan leaves
+                rcache = dict(entries={}, bytes=0, budget=cache_allow); out['mechanism']['response_cache_budget_bytes'] = cache_allow
+                # Optional demand bookkeeping uses only headroom remaining AFTER the
+                # unchanged response-cache admission. It never changes batch/chunk sizes.
+                retirement_allow = max(0, USABLE - pac_peak_planned - cache_allow)
+                retirement_enabled = cert.enable_retirement(retirement_allow)
+                skipped_block_responses = dict(dense=0, shared=0)
+                class BatchCut(Exception): pass
+                def flat_index(Sb, i):
+                    idx = np.zeros(Sb.shape[0], dtype=np.int64)
+                    for u in bscope[i]: idx += Sb[:, pos[u]] * bstr[i][u]
+                    return idx
+                def check_publish(schedule=sampling_schedule):
+                    nonlocal t_cert, checked_draws, check_cost_max
+                    t0 = tnow(); omitted = len(pub)
+                    # First-passing rows are immutable. Later inversions of those same
+                    # coordinates cannot affect publication or any live accumulator.
+                    lo, hi = cert.sets(omit=pub) if pub else cert.sets(); width = hi - lo
+                    inversion_counts['evaluated'] += Kq - omitted
+                    inversion_counts['skipped_already_published'] += omitted
+                    for j in range(Kq):
+                        if j in pub or not np.isfinite(width[j]): continue
+                        L_, H_ = F(float(lo[j])), F(float(hi[j]))
+                        if valid_publication(L_, H_, eps):
+                            pub[j] = (L_, H_, 'PAC_EB')
+                            if cert.t: cert.retire(j)
+                    unpub = np.array([j for j in range(Kq) if j not in pub], dtype=int); w = width[unpub] if unpub.size else np.zeros(0); wf = w[np.isfinite(w)]
+                    trace_rows.append(dict(t=round(tnow() - t_start, 2), draws=draws, zero_draws=zero_draws, X_mean=(sumX / max(1, draws)), published=len(pub), remaining=int(unpub.size), max_remaining_width=(float(wf.max()) if wf.size else 0.0), median_remaining_width=(float(np.median(wf)) if wf.size else 0.0), empty_sets=int((~np.isfinite(w)).sum())))
+                    cost = tnow() - t0; t_cert += cost; check_cost_max = max(check_cost_max, cost); checked_draws = draws
+                    schedule.observe_check(cost)
+                    return width
+                if chooser is not None:
+                    chooser.ready(ph['mb_construct'], max(0.,tnow()-stage_start-ph['mb_construct']),batch_used)
+                    stage_record['fresh_certificate_start_draws']=cert.t
+                    stage_record['rng_state_at_start']=hashlib.sha256(repr(rng.bit_generator.state).encode()).hexdigest()
+                while tnow() < deadline and len(pub) < Kq:
+                  # Predictable scheduling only: no change to draws, lambda updates or
+                  # the certificate. Keep enough of the compute window for one check
+                  # rather than starting a batch whose measured work already will not fit.
+                  next_batch = sampling_schedule.next_batch(deadline-tnow()) if anytime_return else batch_used
+                  if not next_batch:
+                    stop_reason = 'next batch and certificate do not fit measured compute window'; break
+                  try:
+                    t0 = tnow(); Sb, logq, zero_row = mbp.sample_batch(rng, next_batch, pos, deadline=deadline); B = Sb.shape[0]
+                    if dense_tape is not None:
+                        try:
+                            X, f, zero, mx = dense_tape.execute(Sb, logq, zero_row, logU_capf,
+                                E_tot, cap_tol, remaining=max(0., deadline-tnow()), has_live=cert.has_live)
+                        except TimeoutError as error: raise Deadline(str(error)) from error
+                        except ArithmeticError as error: raise RangeRefused(str(error)) from error
+                        maxlogX = max(maxlogX, mx)
+                        if (X > 0).any(): witness = True
+                        skipped_block_responses['dense'] += int((dense_tape.live_blocks == 0).sum())
                     else:
-                        # shared path: responses only for ACTIVE rows (X > 0): every certificate term involving the response carries X f or X^2 f, so any bounded response (0 here) stands on
-                        # zero-weight rows; among the active rows each DISTINCT boundary assignment is evaluated once and scattered back (the Rao-Blackwellized response is unchanged);
-                        # every original draw, including the zero-weight ones, still enters the certificate with the batch's predictable parameters
-                        if tnow() >= deadline: raise BatchCut()
-                        act = np.nonzero(X > 0)[0]; ts = tnow()
-                        fb, stt = evaluate_shared(sb, Sb, act, chunk, deadline, rcache); f[act, col:col + Kb] = fb[act]
-                        shared_rows['unique'] += stt['unique']; shared_rows['chunks'] += stt['chunks']; shared_rows['cache_hits'] += stt['hits']; shared_rows['cache_misses'] += stt['misses']
-                        shared_rows['draws'] += B; shared_rows['active'] += int(act.size); t_shared += tnow() - ts; col += Kb
-            cert.update_batch(X, f); zcert.update_batch(X); draws += B; zero_draws += int(zero.sum()); sumX += float(X.sum()); sumX2 += float((X * X).sum()); maxX = max(maxX, float(X.max())); batch_cost = tnow() - t0; t_loop += batch_cost; batch_cost_max = max(batch_cost_max, batch_cost)
-            sampling_schedule.observe_batch(B,batch_cost)
-            if tnow() >= next_chk: last_width = check_publish(); next_chk = tnow() + check_s
-          except (BatchCut, Deadline) as e: abandoned += 1; out['deadline_phase'] = 'shared_responses (%s): the batch in flight at the deadline was abandoned; %d completed batches retained' % (str(e) or 'between blocks', draws // max(1, batch_used)); break
-          except RangeRefused as e: abandoned += 1; stream_refusal = str(e); break                   # typed numerical refusal of THIS batch; the certificate holds only completed batches, whose publications stand
-        # Reusing an inversion at the same complete draw prefix changes no
-        # interval or publication. Legacy callers retain their historical trace.
-        reuse_final_check = anytime_return and checked_draws == draws
-        width = last_width if abandoned or reuse_final_check else check_publish(); unpub = [j for j in range(Kq) if j not in pub]
-        if target_orig is not None:
-            finite_width = width[np.isfinite(width)]
-            out['mechanism']['query_scope'].update(
-                candidate_worst_radius_before_publication=(float(finite_width.max()) / 2 if finite_width.size == Kq else None),
-                candidate_current_radius_coordinates=int(finite_width.size),
-                candidate_radius_unavailable_reason=('not every coordinate has a finite current-prefix inversion at the last completed check' if finite_width.size != Kq else None),
-                candidate_radius_note='current-prefix confidence-sequence radius only when every coordinate was inverted at the last completed check; retired coordinates are omitted, never replaced with historical intervals')
-        if anytime_return:
-            out['mechanism']['sampling_plan'] = sampling_schedule.record()
-            out['mechanism']['anytime_return'].update(stop_reason=('all coordinates certified' if len(pub) == Kq else stop_reason),
-                largest_completed_batch_s=batch_cost_max, largest_certificate_check_s=check_cost_max,
-                redundant_final_check_skipped=bool(reuse_final_check), completed_draws=draws,
-                last_checked_draws=checked_draws, completed_checkpoint_count=len(trace_rows))
-        assert all(valid_publication(l_, h_, eps) for l_, h_, _ in pub.values()), 'a PAC publication failed the exact acceptance test (certificate defect)'; wf = width[unpub]; wf = wf[np.isfinite(wf)]
-        zi = zcert.interval(); per_draw = t_loop / max(1, draws); total = t_loop + t_cert
-        ess = (sumX * sumX / sumX2) if sumX2 > 0 else 0.0
-        var_resid, _ = cert.variance(); lam_last = cert.lam()
-        active_var = var_resid[np.isfinite(var_resid)]; active_lam = lam_last[np.isfinite(lam_last)]
-        moments_current = not cert.retired_count
-        out['mechanism'].update(sum_X=sumX, sum_X2=sumX2, max_X=maxX, zero_weight_fraction=zero_draws / max(1, draws), ESS=ess, ESS_per_s=ess / max(1e-9, t_loop), largest_share=(maxX / sumX if sumX > 0 else None), draws_per_s=draws / max(1e-9, t_loop),
-                                response_residual_variance_median=(float(np.median(var_resid)) if moments_current else None), response_residual_variance_p90=(float(np.percentile(var_resid, 90)) if moments_current else None), proposal_used=proposal,
-                                current_coordinate_moments=dict(coordinates=Kq - cert.retired_count, total_coordinates=Kq,
-                                    residual_variance_median=(float(np.median(active_var)) if active_var.size else None),
-                                    residual_variance_p90=(float(np.percentile(active_var, 90)) if active_var.size else None),
-                                    lam_median=(float(np.median(active_lam)) if active_lam.size else None),
-                                    all_coordinate_unavailable_reason=(None if moments_current else 'published coordinate histories stopped at their first accepted complete prefix; only live coordinates have current moments')))
-        shared_rows['cache_entries'] = sum(len(e) for e in rcache['entries'].values()); shared_rows['cache_bytes'] = rcache['bytes']
-        out['mechanism'].update(abandoned_batches=abandoned, shared_rows=shared_rows, shared_active_fraction=(shared_rows['active'] / shared_rows['draws'] if shared_rows['draws'] else None), shared_unique_per_active=(shared_rows['unique'] / shared_rows['active'] if shared_rows['active'] else None), shared_responses_s=t_shared, draws=draws, zero_draws=zero_draws, X_mean=sumX / max(1, draws), log2_Zhat_over_Ucap_DIAGNOSTIC=(log2(sumX / draws) if sumX > 0 else None), max_log2_X_observed=maxlogX, ms_per_draw=1000 * per_draw, cert_evals=len(trace_rows), cert_s=t_cert,
-                                certificate_coordinate_inversions=inversion_counts,
-                                pac_retirement=dict(enabled=retirement_enabled, metadata_allowance_bytes=retirement_allow,
-                                    retirement_kernel=cert.retirement_kernel,
-                                    metadata_bytes=cert.retirement_metadata_bytes, retired_coordinates=cert.retired_count,
-                                    live_coordinates=Kq-cert.retired_count, first_retirement_draws=cert.first_retirement_draws,
-                                    last_retirement_draws=cert.last_retirement_draws, coordinate_updates=cert.coordinate_updates,
-                                    coordinate_updates_skipped=cert.coordinate_updates_skipped,
-                                    coordinate_update_meaning='logical histories committed or frozen, not matrix arithmetic',
-                                    matrix_elementwise_entries=cert.matrix_elementwise_entries,
-                                    matrix_elementwise_entries_skipped=cert.matrix_elementwise_entries_skipped,
-                                    matrix_elementwise_scope='seven BxK array operations; excludes reductions, allocation/zeroing and scalar/vector work',
-                                    full_width_reduction_entries=cert.full_width_reduction_entries,
-                                    skipped_block_responses=skipped_block_responses,
-                                    coordinate_work_scope='completed batches only',
-                                    skipped_block_responses_scope='attempted response work, including an eventual abandoned batch'),
-                                published=len(pub), remaining=len(unpub), max_remaining_width=(float(wf.max()) if wf.size else (None if unpub else 0.0)), median_remaining_width=(float(np.median(wf)) if wf.size else (None if unpub else 0.0)),
-                                Z_over_Ucap_EB_interval=zi, Z_EB_relative_width=((zi[1] - zi[0]) / zi[0] if zi[0] > 0 else None), lam_last_median=(float(np.median(lam_last)) if moments_current else None), schedule=schedule,
-                                extrapolated_s_max_width=((total * (float(wf.max()) / (2 * float(eps))) ** 2) if wf.size else 0.0), extrapolated_s_median_width=((total * (float(np.median(wf)) / (2 * float(eps))) ** 2) if wf.size else 0.0))
-        ph.update(stream=t_loop, certificate=t_cert); out['trace'] = trace_rows
-        if witness:
-            ans.update(pending)
-            for j, q in enumerate(sq):
-                if j in pub: lo_, hi_, g = pub[j]; publish(qmap[q], lo_, hi_, (lo_ + hi_) / 2, g)
-        else: out['withheld_without_witness'] = len(pub) + len(pending)
-        if stream_refusal: out['refusal'] = 'shared recovery refused a batch: ' + stream_refusal; return finish_('NUMERIC_RANGE_REFUSED', witness=witness)
-        if range_refused: return finish_('NUMERIC_RANGE_REFUSED', witness=witness)
-        return finish_('COMPLETE' if len(ans) == K else 'DEADLINE_PARTIAL', witness=witness)
+                        logz = np.zeros(B); gv = []
+                        for i in range(len(blocks)):
+                            idx = flat_index(Sb, i); logz += bLM[i][idx]; gv.append(bMflat[i][idx])
+                        zero = ~np.isfinite(logz) | zero_row; logX = np.where(zero, -2000.0, (logz - logq - logU_capf) + float(E_tot)); mx = float(logX[~zero].max()) if (~zero).any() else -inf
+                        assert mx <= cap_tol, 'importance weight exceeds the mini-bucket cap beyond its proved error bound (certificate defect): log2 X = %r > %r' % (mx, cap_tol)
+                        X = np.where(zero, 0.0, np.minimum(1.0, np.exp2(logX))); maxlogX = max(maxlogX, mx)
+                        if (X > 0).any(): witness = True
+                        f = np.zeros((B, Kq))
+                        if len(sep_q): f[:, :len(sep_q)] = (Sb[:, sep_pos] == sep_val[None, :]).astype(float)
+                        col = len(sep_q)
+                        for i, Q, rhos, sb in blockQ:
+                            if Q is None and sb is None: continue
+                            Kb = Q.shape[1] if Q is not None else len(sb.cols)
+                            if not cert.has_live(col, Kb):
+                                # Only response numerators become dead. Every block already
+                                # contributed to logz, gv, X and the global mass witness.
+                                # Keep partial blocks and full cache payloads unchanged.
+                                skipped_block_responses['dense' if Q is not None else 'shared'] += 1
+                                col += Kb
+                                continue
+                            if Q is not None:
+                                idx = flat_index(Sb, i); g = gv[i]
+                                if i in conditional_dense:
+                                    f[:, col:col + Kb] = Q[idx]; col += Kb
+                                else:
+                                    with np.errstate(divide='ignore', invalid='ignore'): ratio = np.where(g[:, None] > 0, Q[idx] / np.where(g > 0, g, 1.0)[:, None], 0.0)
+                                    f[:, col:col + Kb] = np.clip(ratio, 0.0, 1.0); col += Kb
+                            else:
+                                # shared path: responses only for ACTIVE rows (X > 0): every certificate term involving the response carries X f or X^2 f, so any bounded response (0 here) stands on
+                                # zero-weight rows; among the active rows each DISTINCT boundary assignment is evaluated once and scattered back (the Rao-Blackwellized response is unchanged);
+                                # every original draw, including the zero-weight ones, still enters the certificate with the batch's predictable parameters
+                                if tnow() >= deadline: raise BatchCut()
+                                act = np.nonzero(X > 0)[0]; ts = tnow()
+                                fb, stt = evaluate_shared(sb, Sb, act, chunk, deadline, rcache); f[act, col:col + Kb] = fb[act]
+                                shared_rows['unique'] += stt['unique']; shared_rows['chunks'] += stt['chunks']; shared_rows['cache_hits'] += stt['hits']; shared_rows['cache_misses'] += stt['misses']
+                                shared_rows['draws'] += B; shared_rows['active'] += int(act.size); t_shared += tnow() - ts; col += Kb
+                    cert.update_batch(X, f); zcert.update_batch(X); draws += B; zero_draws += int(zero.sum()); sumX += float(X.sum()); sumX2 += float((X * X).sum()); maxX = max(maxX, float(X.max())); batch_cost = tnow() - t0; t_loop += batch_cost; batch_cost_max = max(batch_cost_max, batch_cost)
+                    sampling_schedule.observe_batch(B,batch_cost)
+                    decision_due = chooser is not None and draws >= chooser.next_check
+                    if decision_due or tnow() >= next_chk:
+                        last_width = check_publish(); next_chk = tnow() + check_s
+                    if chooser is not None:
+                        stage_record.update(draws=draws,stream_s=t_loop,certificate_s=t_cert,
+                            published=len(pub),elapsed_s=tnow()-stage_start)
+                        if len(pub)==Kq:
+                            chooser.complete(draws)
+                        elif decision_due:
+                            from pgm.planning.table_sizes import remaining_sampling
+                            variances,_=cert.variance(); active=variances[np.isfinite(variances)]
+                            finite=last_width[np.isfinite(last_width)]
+                            forecast=remaining_sampling(draws=draws,
+                                variance=float(active.max()) if active.size else float('nan'),
+                                mean_weight=sumX/max(1,draws),epsilon=float(eps),numerical_error=eps_num,
+                                alpha=alpha,batch=batch_used,batch_seconds=batch_cost_max,
+                                check_seconds=check_cost_max,
+                                width=float(finite.max()) if finite.size==Kq else None)
+                            next_instruction=chooser.consider(draws=draws,batch=batch_used,
+                                batch_seconds=batch_cost_max,check_seconds=check_cost_max,forecast=forecast)
+                            if next_instruction is not None:
+                                if witness:
+                                    table_witness=True;ans.update(pending)
+                                    for j,q in enumerate(sq):
+                                        if j in pub:
+                                            lo_,hi_,g=pub[j];publish(qmap[q],lo_,hi_,(lo_+hi_)/2,g)
+                                ph.update(stream=t_loop,certificate=t_cert)
+                                stage_record.update(end_reason='upgrade',discarded_samples=draws,
+                                    rng_state_at_end=hashlib.sha256(repr(rng.bit_generator.state).encode()).hexdigest())
+                                return next_instruction
+                  except (BatchCut, Deadline) as e: abandoned += 1; out['deadline_phase'] = 'shared_responses (%s): the batch in flight at the deadline was abandoned; %d completed batches retained' % (str(e) or 'between blocks', draws // max(1, batch_used)); break
+                  except RangeRefused as e: abandoned += 1; stream_refusal = str(e); break                   # typed numerical refusal of THIS batch; the certificate holds only completed batches, whose publications stand
+                # Reusing an inversion at the same complete draw prefix changes no
+                # interval or publication. Legacy callers retain their historical trace.
+                reuse_final_check = anytime_return and checked_draws == draws
+                width = last_width if abandoned or reuse_final_check else check_publish(); unpub = [j for j in range(Kq) if j not in pub]
+                if target_orig is not None:
+                    finite_width = width[np.isfinite(width)]
+                    out['mechanism']['query_scope'].update(
+                        candidate_worst_radius_before_publication=(float(finite_width.max()) / 2 if finite_width.size == Kq else None),
+                        candidate_current_radius_coordinates=int(finite_width.size),
+                        candidate_radius_unavailable_reason=('not every coordinate has a finite current-prefix inversion at the last completed check' if finite_width.size != Kq else None),
+                        candidate_radius_note='current-prefix confidence-sequence radius only when every coordinate was inverted at the last completed check; retired coordinates are omitted, never replaced with historical intervals')
+                if anytime_return:
+                    out['mechanism']['sampling_plan'] = sampling_schedule.record()
+                    out['mechanism']['anytime_return'].update(stop_reason=('all coordinates certified' if len(pub) == Kq else stop_reason),
+                        largest_completed_batch_s=batch_cost_max, largest_certificate_check_s=check_cost_max,
+                        redundant_final_check_skipped=bool(reuse_final_check), completed_draws=draws,
+                        last_checked_draws=checked_draws, completed_checkpoint_count=len(trace_rows))
+                assert all(valid_publication(l_, h_, eps) for l_, h_, _ in pub.values()), 'a PAC publication failed the exact acceptance test (certificate defect)'; wf = width[unpub]; wf = wf[np.isfinite(wf)]
+                zi = zcert.interval(); per_draw = t_loop / max(1, draws); total = t_loop + t_cert
+                ess = (sumX * sumX / sumX2) if sumX2 > 0 else 0.0
+                var_resid, _ = cert.variance(); lam_last = cert.lam()
+                active_var = var_resid[np.isfinite(var_resid)]; active_lam = lam_last[np.isfinite(lam_last)]
+                moments_current = not cert.retired_count
+                out['mechanism'].update(sum_X=sumX, sum_X2=sumX2, max_X=maxX, zero_weight_fraction=zero_draws / max(1, draws), ESS=ess, ESS_per_s=ess / max(1e-9, t_loop), largest_share=(maxX / sumX if sumX > 0 else None), draws_per_s=draws / max(1e-9, t_loop),
+                                        response_residual_variance_median=(float(np.median(var_resid)) if moments_current else None), response_residual_variance_p90=(float(np.percentile(var_resid, 90)) if moments_current else None), proposal_used=proposal,
+                                        current_coordinate_moments=dict(coordinates=Kq - cert.retired_count, total_coordinates=Kq,
+                                            residual_variance_median=(float(np.median(active_var)) if active_var.size else None),
+                                            residual_variance_p90=(float(np.percentile(active_var, 90)) if active_var.size else None),
+                                            lam_median=(float(np.median(active_lam)) if active_lam.size else None),
+                                            all_coordinate_unavailable_reason=(None if moments_current else 'published coordinate histories stopped at their first accepted complete prefix; only live coordinates have current moments')))
+                shared_rows['cache_entries'] = sum(len(e) for e in rcache['entries'].values()); shared_rows['cache_bytes'] = rcache['bytes']
+                out['mechanism'].update(abandoned_batches=abandoned, shared_rows=shared_rows, shared_active_fraction=(shared_rows['active'] / shared_rows['draws'] if shared_rows['draws'] else None), shared_unique_per_active=(shared_rows['unique'] / shared_rows['active'] if shared_rows['active'] else None), shared_responses_s=t_shared, draws=draws, zero_draws=zero_draws, X_mean=sumX / max(1, draws), log2_Zhat_over_Ucap_DIAGNOSTIC=(log2(sumX / draws) if sumX > 0 else None), max_log2_X_observed=maxlogX, ms_per_draw=1000 * per_draw, cert_evals=len(trace_rows), cert_s=t_cert,
+                                        certificate_coordinate_inversions=inversion_counts,
+                                        pac_retirement=dict(enabled=retirement_enabled, metadata_allowance_bytes=retirement_allow,
+                                            retirement_kernel=cert.retirement_kernel,
+                                            metadata_bytes=cert.retirement_metadata_bytes, retired_coordinates=cert.retired_count,
+                                            live_coordinates=Kq-cert.retired_count, first_retirement_draws=cert.first_retirement_draws,
+                                            last_retirement_draws=cert.last_retirement_draws, coordinate_updates=cert.coordinate_updates,
+                                            coordinate_updates_skipped=cert.coordinate_updates_skipped,
+                                            coordinate_update_meaning='logical histories committed or frozen, not matrix arithmetic',
+                                            matrix_elementwise_entries=cert.matrix_elementwise_entries,
+                                            matrix_elementwise_entries_skipped=cert.matrix_elementwise_entries_skipped,
+                                            matrix_elementwise_scope='seven BxK array operations; excludes reductions, allocation/zeroing and scalar/vector work',
+                                            full_width_reduction_entries=cert.full_width_reduction_entries,
+                                            skipped_block_responses=skipped_block_responses,
+                                            coordinate_work_scope='completed batches only',
+                                            skipped_block_responses_scope='attempted response work, including an eventual abandoned batch'),
+                                        published=len(pub), remaining=len(unpub), max_remaining_width=(float(wf.max()) if wf.size else (None if unpub else 0.0)), median_remaining_width=(float(np.median(wf)) if wf.size else (None if unpub else 0.0)),
+                                        Z_over_Ucap_EB_interval=zi, Z_EB_relative_width=((zi[1] - zi[0]) / zi[0] if zi[0] > 0 else None), lam_last_median=(float(np.median(lam_last)) if moments_current else None), schedule=schedule,
+                                        extrapolated_s_max_width=((total * (float(wf.max()) / (2 * float(eps))) ** 2) if wf.size else 0.0), extrapolated_s_median_width=((total * (float(np.median(wf)) / (2 * float(eps))) ** 2) if wf.size else 0.0))
+                ph.update(stream=t_loop, certificate=t_cert); out['trace'] = trace_rows
+                if witness:
+                    ans.update(pending)
+                    for j, q in enumerate(sq):
+                        if j in pub: lo_, hi_, g = pub[j]; publish(qmap[q], lo_, hi_, (lo_ + hi_) / 2, g)
+                else: out['withheld_without_witness'] = len(pub) + len(pending)
+                if stream_refusal: out['refusal'] = 'shared recovery refused a batch: ' + stream_refusal; return finish_('NUMERIC_RANGE_REFUSED', witness=witness)
+                if range_refused: return finish_('NUMERIC_RANGE_REFUSED', witness=witness)
+                return finish_('COMPLETE' if len(ans) == K else 'DEADLINE_PARTIAL', witness=witness)
+            finally:
+                if stage_record is not None:
+                    stage_record['elapsed_s']=tnow()-stage_start
+                    stage_record.setdefault('end_reason',out.get('outcome') or 'interrupted')
+                    stage_phases={k:v for k,v in ph.items() if k not in common_phases or v!=common_phases[k]}
+                    stage_record['phases_s']=stage_phases
+                    for k,v in stage_phases.items():stage_phase_totals[k]=stage_phase_totals.get(k,0.)+v
+                    ph.clear();ph.update(common_phases);ph.update(stage_phase_totals)
+                    chooser.log['total_draws']=sum(s['draws'] for s in chooser.stages)
+                    chooser.log['total_construction_s']=sum(s['construction_s'] or 0. for s in chooser.stages)
+                    chooser.log['phase_accounting']='phases_s sums every stage; shared preprocessing counted once'
+                blockQ.clear();Q=None;artifact=None
+                for attempt in recovery_attempts:attempt.close()
+        while True:
+            result=execute_table_stage(instruction)
+            if isinstance(result,TableInstruction):instruction=result
+            else:return result
     except Deadline as e:
         out['deadline_phase'] = str(e); return finish_('DEADLINE')
     except AssertionError as e:

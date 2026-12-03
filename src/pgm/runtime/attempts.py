@@ -15,6 +15,7 @@ import stat
 import subprocess
 import sys
 import time
+from time import process_time
 import uuid
 
 import psutil
@@ -269,7 +270,7 @@ def _engine_phases_diagnostic(value):
 def run_attempt(choice, request, deadline, directory, number):
     # The caller owns the return deadline. Stop the child earlier so process
     # reconciliation, output validation and terminal acceptance are charged too.
-    start = time.monotonic()
+    start = time.monotonic(); cpu_start = process_time()
     binding = choice.get("expected_binding")
     backend = choice["backend"]
     try:
@@ -461,7 +462,8 @@ def run_attempt(choice, request, deadline, directory, number):
                               worker_problem=(staged.get("query_problem") or {}).get("fingerprint"),
                               worker_delta=staged.get("delta"), worker_commit=_diagnostic_copy(staged.get('worker_commit')),
                               worker_publication_projection=staged.get("publication_projection"),
-                              worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"))
+                              worker_wall_s=staged.get("wall_s"), worker_timings=staged.get("runtime_timings"),
+                              worker_cpu_timings=_diagnostic_copy(staged.get("runtime_cpu_timings")))
                 if setup is not None:
                     record['compute_stage'] = _diagnostic_copy(staged.get('compute_stage'))
                 phases = _engine_phases_diagnostic(staged.get('phases_s'))
@@ -491,7 +493,7 @@ def run_attempt(choice, request, deadline, directory, number):
                       reason="terminal attempt state, deadline or cleanup contradicts success")
                  if candidate is not None else None)
     terminal = time.monotonic()
-    record.update(wall_s=terminal-start, hard_deadline_respected=terminal <= deadline)
+    record.update(wall_s=terminal-start, controller_cpu_s=process_time()-cpu_start, hard_deadline_respected=terminal <= deadline)
     if terminal > deadline and record["outcome"] != "CLEANUP_UNRESOLVED":
         record["outcome"] = "DEADLINE"
     record["accepted"] = bool(candidate is not None and terminal <= deadline and accepted_candidate(record))

@@ -268,42 +268,56 @@ def D97_staged_output_commit():
     rec('D97_staged_output_commit', ok, **res)
 
 
-def D98_residual_postcommit_no_scan():
-    """the residual action's PROMOTED path: ResidualState.record and live_atoms are not called after the commit sample (hook counts after the epoch commit)"""
-    res = {}; ok = True
+def residual_postcommit_observation(inject=None):
+    """Exercise a real checked promotion; optional mutations test sensitivity."""
+    from contextlib import ExitStack
+    import research.campaigns.hp.check_dgp as CD
+    import pgm.algorithms.quotient.residual_bank as RB
+    import pgm.algorithms.quotient.residual_stream as RS
+    import pgm.algorithms.quotient.joint_stream as JS
+    import pgm.algorithms.quotient.pac_actions as PA
+    budget = CE.Budget(100000000)
+    model = CE.canonicalize(CD._four_cycle(), CE.Clock(time.monotonic()+20, {}), CE.Budget(100000000))
+    stream = RS.ResidualStream(2, model, model, [], 1, F(1,200), F(1,4000000),
+                              dict(CD.PAC_OPTS, budget_obj=budget), profile={'V_seed':16})
+    calls = dict(record_after=0, live_after=0); committed = [False]
     try:
-        import pgm.algorithms.quotient.residual_bank as RB, pgm.algorithms.quotient.residual_stream as RS, pgm.algorithms.quotient.joint_stream as JS, pgm.algorithms.quotient.pac_actions as PA
-        None; import research.campaigns.hp.check_dgp as CD
-        s, b = CD._residual_ready(RS.ResidualStream, profile={'V_seed': 16}) if hasattr(CD, '_residual_ready') else (None, None)
-        if s is None:
-            # reuse the carried probe's construction through check_dgp's helper if present; otherwise build via the DGP9 control fixture
-            from dgp9_probes_support import ready  # may not exist
-        res['status'] = 'helper missing'
-    except Exception as e:
-        res['status'] = 'fixture unavailable in this suite: %s' % repr(e)[:120]
-    # the probe-equivalent: run the carried probe logic inline using the check_dgp D88 fixture builder when available
-    try:
-        import research.campaigns.hp.check_dgp as CD
-        fn = getattr(CD, '_ready_stream', None)
-        if fn is None: raise RuntimeError('check_dgp has no _ready_stream helper')
-        import pgm.algorithms.quotient.residual_bank as RB, pgm.algorithms.quotient.residual_stream as RS, pgm.algorithms.quotient.joint_stream as JS, pgm.algorithms.quotient.pac_actions as PA
-        s, b = fn(RS.ResidualStream, profile={'V_seed': 16}); assert s.pilot_action(time.monotonic() + 15)['status'] == 'COMPLETE'
-        calls = {'record_after': 0, 'live_after': 0}; committed = {'t': None}; orig_rec = RB.ResidualState.record; orig_live = RB.ResidualState.live_atoms; orig_commit = JS.JointStream._commit_epoch if hasattr(JS, 'JointStream') else None
-        def rec_hook(state):
-            if committed['t'] is not None: calls['record_after'] += 1
-            return orig_rec(state)
+        deadline = time.monotonic()+15
+        if stream.prepare(deadline, until=deadline) != 'READY': raise RuntimeError('D98 seed not READY')
+        if stream.pilot_action(deadline)['status'] != 'COMPLETE': raise RuntimeError('D98 pilot incomplete')
+        # The numerical fixture is tiny. A fixed live clock removes incidental
+        # wall-time refusal while all checked construction and commits execute.
+        stream.allowance_start=80.; stream.allowance_end=100.
+        stream.phase_ends={k:100. for k in stream.phase_ends}
+        original_record=RB.ResidualState.record; original_live=RB.ResidualState.live_atoms
+        original_commit=JS.JointStream._commit_epoch
+        def record_hook(state):
+            if committed[0]: calls['record_after']+=1
+            return original_record(state)
         def live_hook(state):
-            if committed['t'] is not None: calls['live_after'] += 1
-            return orig_live(state)
-        def commit_hook(self_, *a_, **k_):
-            ep = orig_commit(self_, *a_, **k_); committed['t'] = ep.committed_at; return ep
-        with patch.object(RB.ResidualState, 'record', rec_hook), patch.object(RB.ResidualState, 'live_atoms', live_hook), patch.object(JS.JointStream, '_commit_epoch', commit_hook):
-            r_ = s.optimize_action(time.monotonic() + 20, time.monotonic() + 30)
-        res.update(status=r_.get('status'), record_calls_after_commit=calls['record_after'], live_scans_after_commit=calls['live_after'], committed=committed['t'] is not None)
-        ok &= (r_.get('status') != 'PROMOTED') or (calls['record_after'] == 0 and calls['live_after'] == 0)
-        if r_.get('status') != 'PROMOTED': res['note'] = 'no promotion on this fixture: the postcommit path was not exercised here (the carried probe_commit_boundaries covers it)'
-    except Exception as e: res['status2'] = 'fixture unavailable: %s' % repr(e)[:160]; res['note'] = 'the carried probe_commit_boundaries (controls/after) is the authoritative check of this path'
-    rec('D98_residual_postcommit_no_scan', ok, **res)
+            if committed[0]: calls['live_after']+=1
+            return original_live(state)
+        def commit_hook(owner, *args, **kwargs):
+            epoch=original_commit(owner,*args,**kwargs); committed[0]=True
+            if inject=='record': owner.state.record()
+            if inject=='live': owner.state.live_atoms()
+            return epoch
+        with ExitStack() as stack:
+            for module in (JS,RS,PA,CE): stack.enter_context(patch.object(module,'tnow',return_value=99.))
+            stack.enter_context(patch.object(RB.ResidualState,'record',record_hook))
+            stack.enter_context(patch.object(RB.ResidualState,'live_atoms',live_hook))
+            stack.enter_context(patch.object(JS.JointStream,'_commit_epoch',commit_hook))
+            result=stream.optimize_action(100.,110.)
+        observation=dict(status=result.get('status'), committed=committed[0], **calls)
+        observation['passed']=(result.get('status')=='PROMOTED' and committed[0]
+                               and calls['record_after']==calls['live_after']==0)
+        return observation
+    finally: stream._close('D98 fixture complete')
+
+
+def D98_residual_postcommit_no_scan():
+    observation=residual_postcommit_observation()
+    rec('D98_residual_postcommit_no_scan', observation.pop('passed'), **observation)
 
 
 def D99_checker_identity_and_refusal():
