@@ -1,0 +1,13 @@
+{
+  "schema": "pgm.promedas23-evidence/1",
+  "filename": "PGM_PROMEDAS23_EVIDENCE.zip",
+  "bytes": 49167864,
+  "sha256": "4d182d1fe28f94c182a88b2073713f8beffe85355df5682bbaa0342cdc48b8ca",
+  "members": 7906,
+  "member_manifest": "EVIDENCE_MEMBER_SHA256.json",
+  "tested_commit": "47dd20e234842ae78e175d465250c7c0e15b8706",
+  "raw_campaign_cells": 936,
+  "member_verification": "PASS",
+  "full_native_cache_and_toolchain": "excluded; sources and identities retained in bundle/freeze",
+  "post_test_source": "documentation and analysis only; production implementation unchanged"
+}

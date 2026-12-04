@@ -1,0 +1,1036 @@
+{
+  "schema": "pgm.promedas23-data-audit/1",
+  "archive": {
+    "url": "https://www.ics.uci.edu/~dechter/uaicompetition/2022/TuningBenchmarks/MAR.zip",
+    "sha256": "3a05117fe976289aab9d6c04cae8385f57908ff6ca91b65ac970348fa19b619f",
+    "files": [
+      {
+        "member": "MAR/Promedus_14.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_14.uai.evid",
+        "sha256": "e345a4ebecf02cdd9fdaf42e7456afa5f6ecafa989b6a3c15ef525abe736a403",
+        "bytes": 47
+      },
+      {
+        "member": "MAR/Promedus_22.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_22.uai.evid",
+        "sha256": "d843510b8c61cd4cd7660db3f3a66b287dc093c3ca2047ee0ab6da9fce29db52",
+        "bytes": 17
+      },
+      {
+        "member": "MAR/Promedus_13.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_13.uai",
+        "sha256": "bffb91a420d2239a71d6c772afc2c3998d19ad391cf52ccad02c97dde3a19c88",
+        "bytes": 94950
+      },
+      {
+        "member": "MAR/Promedus_23.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_23.uai",
+        "sha256": "533cdc08d588202b0d784207f698acd325471b9f7f621a7ea358b3bd191f1364",
+        "bytes": 71271
+      },
+      {
+        "member": "MAR/Promedus_32.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_32.uai",
+        "sha256": "3ed6b6f05c3cb69ee77df9c78050fd36b1e45dbe2cf1eada635bbd79bbf9913e",
+        "bytes": 52848
+      },
+      {
+        "member": "MAR/Promedus_24.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_24.uai",
+        "sha256": "bb6af936aed4d38b8bd3ee35a5fb0d493ca4d355fdfce1b12905bf2868bbf4ce",
+        "bytes": 20145
+      },
+      {
+        "member": "MAR/Promedus_20.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_20.uai",
+        "sha256": "8e3725f853177e53d2bb422266a0da60e1b30db43d42fcdf7a58e811d0864897",
+        "bytes": 59856
+      },
+      {
+        "member": "MAR/Promedus_13.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_13.uai.evid",
+        "sha256": "909c7bdfd9b9d47341dae63ac8ef67b5101678894f5b99280864bd4ed8ff4190",
+        "bytes": 25
+      },
+      {
+        "member": "MAR/Promedus_32.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_32.uai.evid",
+        "sha256": "f0924e6ec8c6e6c60ac89181b028b8096841b9760b967074cd8c186bfaceb2b9",
+        "bytes": 12
+      },
+      {
+        "member": "MAR/Promedus_24.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_24.uai.evid",
+        "sha256": "b144bc14e4d8aea34b4fd4fffd148c8f8159b925f33033c0c5737f34ceeba49e",
+        "bytes": 21
+      },
+      {
+        "member": "MAR/Promedus_19.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_19.uai",
+        "sha256": "11f4c04ce8a29aaa71d5f51201754154d454f57c9ca5fe97d9bb7bd2f90b2970",
+        "bytes": 68981
+      },
+      {
+        "member": "MAR/Promedus_22.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_22.uai",
+        "sha256": "d39b4281c19a9b42c31e7adb660d9640c966cae146f72acc0fdfb0c04c2ffa85",
+        "bytes": 42043
+      },
+      {
+        "member": "MAR/Promedus_12.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_12.uai.evid",
+        "sha256": "c0389999d5bf7e95e6a1d3473b22cf6cf56ace515afb5dacbae0e9f72519efaa",
+        "bytes": 17
+      },
+      {
+        "member": "MAR/Promedus_37.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_37.uai.evid",
+        "sha256": "32777d320b634a0bc3035db8e78c91d2d434e0773583ece41577d35b70d46940",
+        "bytes": 24
+      },
+      {
+        "member": "MAR/Promedus_25.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_25.uai",
+        "sha256": "6570d375a18f7e234e9a278615810e4a264584c4e37e1f29e6b63f50fef6a5fd",
+        "bytes": 107442
+      },
+      {
+        "member": "MAR/Promedus_29.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_29.uai",
+        "sha256": "54f37c187e7e1d483835babe306b9234550da661e0bfafd7dd87a3cd7bca92b1",
+        "bytes": 44082
+      },
+      {
+        "member": "MAR/Promedus_38.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_38.uai.evid",
+        "sha256": "e212576ddf6db521a9b7a01ea3ca8dde548584da4135cbde523dd7bc18512143",
+        "bytes": 28
+      },
+      {
+        "member": "MAR/Promedus_28.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_28.uai.evid",
+        "sha256": "b1256dc0c309951a5f3fa5d99b283e562e0cfe295bb0a7e49f3b5f2b5d0c2a8d",
+        "bytes": 39
+      },
+      {
+        "member": "MAR/Promedus_35.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_35.uai",
+        "sha256": "c09320186b418f34d15c02f2c14ca16e8b056f12f5bce6aee00493b3ebf167cc",
+        "bytes": 51017
+      },
+      {
+        "member": "MAR/Promedus_38.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_38.uai",
+        "sha256": "767268650cc8343f8a74d140a1c301c48e6c7bc4fd9ef3d133383542aea159ce",
+        "bytes": 75768
+      },
+      {
+        "member": "MAR/Promedus_16.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_16.uai.evid",
+        "sha256": "bb14d74bd3da132b17164957a4ee34a55f8cd84154cec8ea37dd93ae7d7ffe28",
+        "bytes": 30
+      },
+      {
+        "member": "MAR/Promedus_23.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_23.uai.evid",
+        "sha256": "430e591a8ff2e2ebb08f8f679ecc1a17ebffea57487a4034f5ad41fd01a67411",
+        "bytes": 50
+      },
+      {
+        "member": "MAR/Promedus_34.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_34.uai.evid",
+        "sha256": "50ad93436fbda1ba80ce39b0460489c2314bfd7d35d9622e495278801d49be4c",
+        "bytes": 17
+      },
+      {
+        "member": "MAR/Promedus_33.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_33.uai.evid",
+        "sha256": "19b9150fc33307f7cde98ceefa7cf04cf9b4c8e8ab7a3b84a1cccaef37a3e154",
+        "bytes": 12
+      },
+      {
+        "member": "MAR/Promedus_15.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_15.uai",
+        "sha256": "9a6c46b489452ff0522e2fce9cbb4c173766362992261f28f0936e0d28d53a19",
+        "bytes": 41972
+      },
+      {
+        "member": "MAR/Promedus_16.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_16.uai",
+        "sha256": "3c7727fd6096ce0aa992e2dc9b8b15d123baba6499f366073808b82a222cb537",
+        "bytes": 73788
+      },
+      {
+        "member": "MAR/Promedus_20.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_20.uai.evid",
+        "sha256": "7c4cee0d55dd0b135804952d0dcf86d3493b5c5b78b4cedbac9e2a8d9332248c",
+        "bytes": 33
+      },
+      {
+        "member": "MAR/Promedus_31.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_31.uai.evid",
+        "sha256": "971ad109747fab651c6c0103372984f5af72839a50e424dabec467924b106e38",
+        "bytes": 12
+      },
+      {
+        "member": "MAR/Promedus_27.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_27.uai.evid",
+        "sha256": "803f5963c16ab854e849bd3e22d54fde9d3e675974fd432921f1c40c47ab4f6b",
+        "bytes": 28
+      },
+      {
+        "member": "MAR/Promedus_19.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_19.uai.evid",
+        "sha256": "ef4363e2fbdc7021b79a4bdd9b7f0d16c370895d9955c5ae15b7e5e41df11309",
+        "bytes": 38
+      },
+      {
+        "member": "MAR/Promedus_33.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_33.uai",
+        "sha256": "247748b1d0c99ebda5bc840a444800d3bb0a56c6bdc52e2d1f7ac241c09f83ae",
+        "bytes": 38267
+      },
+      {
+        "member": "MAR/Promedus_17.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_17.uai.evid",
+        "sha256": "2242a47966997e39f840b2a190647ffd77ff6ac56cad09e3214dfc49a73d5d77",
+        "bytes": 54
+      },
+      {
+        "member": "MAR/Promedus_15.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_15.uai.evid",
+        "sha256": "a25697b8a6e99bac94e949268a759619720081ae49a1489d5e471569937b366e",
+        "bytes": 21
+      },
+      {
+        "member": "MAR/Promedus_25.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_25.uai.evid",
+        "sha256": "764b22c585d40a90786160535d4ea8e14e8eb1f29c8ac3ba492e3ad35449a996",
+        "bytes": 41
+      },
+      {
+        "member": "MAR/Promedus_26.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_26.uai.evid",
+        "sha256": "1218a325d330392a63ac105fd7a03fcd8e7fa2e2040536ab198d77590887e9d7",
+        "bytes": 33
+      },
+      {
+        "member": "MAR/Promedus_36.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_36.uai.evid",
+        "sha256": "b4d9108c7b5175285e1f8ec5e5775c57eb72d7a874481e1a4f9fed837e6b3ca7",
+        "bytes": 12
+      },
+      {
+        "member": "MAR/Promedus_27.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_27.uai",
+        "sha256": "32348d8c91334cf313a7e95627e0fd26999ca1c25e5cc9d8bf27f085d8332e18",
+        "bytes": 44547
+      },
+      {
+        "member": "MAR/Promedus_11.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_11.uai.evid",
+        "sha256": "62f820414c59e3ad1fb6b974f55732912c72b84422e20178aa1fb1e54a52e3cb",
+        "bytes": 43
+      },
+      {
+        "member": "MAR/Promedus_31.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_31.uai",
+        "sha256": "d5c175c16cb48dbeb79348d9504d74005c0979fdf32f107a69e3b65d58577da1",
+        "bytes": 50863
+      },
+      {
+        "member": "MAR/Promedus_36.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_36.uai",
+        "sha256": "23910f71ea6ba1c3756d334204f0ec9bd8426700217536fc25de7ef9b1cfc2de",
+        "bytes": 51017
+      },
+      {
+        "member": "MAR/Promedus_29.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_29.uai.evid",
+        "sha256": "1eea78ba8a8ca7dd8f6fc0b9d3e91a0df185a64d4c930bf82010597caed8fbc5",
+        "bytes": 42
+      },
+      {
+        "member": "MAR/Promedus_26.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_26.uai",
+        "sha256": "c7bd321a0a9de9340e38f466b16ce5a7cb42ccdb26ade6d3e0f56cc12e2a4faf",
+        "bytes": 61973
+      },
+      {
+        "member": "MAR/Promedus_18.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_18.uai.evid",
+        "sha256": "9a4f1341d2288bf6a1508745a24a3467c7e3dba4764e829e4349f899bc299e8f",
+        "bytes": 41
+      },
+      {
+        "member": "MAR/Promedus_30.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_30.uai.evid",
+        "sha256": "c7712c9a7dff9a943b727d1b029ada01a0efbf35e0a75569ba45768c29251710",
+        "bytes": 69
+      },
+      {
+        "member": "MAR/Promedus_11.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_11.uai",
+        "sha256": "34d60919e226a28b748a106e76a35f36cea9417eb1fc3c132ca5dcb4959c9ddf",
+        "bytes": 51617
+      },
+      {
+        "member": "MAR/Promedus_21.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_21.uai.evid",
+        "sha256": "e2d4be4b60ad4d866519df3c1ebab6f8c84ac924a662366bc595e77eee40baa1",
+        "bytes": 18
+      },
+      {
+        "member": "MAR/Promedus_34.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_34.uai",
+        "sha256": "1ab0e6db9bdb516fb6fab9f5c308381a13a738dc524a1aa5e2d752fd9442d30a",
+        "bytes": 45357
+      },
+      {
+        "member": "MAR/Promedus_18.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_18.uai",
+        "sha256": "bf54cc4707e2cefb75c78097372df0d5c8686ed2031148072236ddacc5c065a9",
+        "bytes": 44038
+      },
+      {
+        "member": "MAR/Promedus_28.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_28.uai",
+        "sha256": "53b21727edf60de512c6503cc1855a759bd6d67c89299ade981444888f41c6b8",
+        "bytes": 49820
+      },
+      {
+        "member": "MAR/Promedus_21.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_21.uai",
+        "sha256": "ca752810f0d3daf765bfbc1f7c8d270f685cea229a0b008d464ca894612b934f",
+        "bytes": 51552
+      },
+      {
+        "member": "MAR/Promedus_14.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_14.uai",
+        "sha256": "f213b76a7f145a06f39daa9061408981dbd525e4ce2e5156edb83a7073d71349",
+        "bytes": 48170
+      },
+      {
+        "member": "MAR/Promedus_12.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_12.uai",
+        "sha256": "60176b0a0d6b247cc73ed536cd4719b82d6a64852033b83d9b72bb8e072ca94b",
+        "bytes": 58751
+      },
+      {
+        "member": "MAR/Promedus_35.uai.evid",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_35.uai.evid",
+        "sha256": "b4d9108c7b5175285e1f8ec5e5775c57eb72d7a874481e1a4f9fed837e6b3ca7",
+        "bytes": 12
+      },
+      {
+        "member": "MAR/Promedus_17.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_17.uai",
+        "sha256": "dddb83007f6d66abe6952b53c1b7de56df1d0ff268f5016e6925fc433e894b85",
+        "bytes": 96706
+      },
+      {
+        "member": "MAR/Promedus_37.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_37.uai",
+        "sha256": "cf67930c457583f44401a435acd9a0dfadd581e2bad6e585ce892aa5380ae8cf",
+        "bytes": 109853
+      },
+      {
+        "member": "MAR/Promedus_30.uai",
+        "path": "/workspace/scratch/662f3b608041/flow23/data/promedas/Promedus_30.uai",
+        "sha256": "70a246869092146a316494daa28a16fdb166a2803ed1e5aa8e9430188613efcc",
+        "bytes": 31882
+      }
+    ]
+  },
+  "structural_inventory": [
+    {
+      "name": "Promedus_11",
+      "binding": {
+        "model_sha256": "34d60919e226a28b748a106e76a35f36cea9417eb1fc3c132ca5dcb4959c9ddf",
+        "evidence_sha256": "62f820414c59e3ad1fb6b974f55732912c72b84422e20178aa1fb1e54a52e3cb"
+      },
+      "n": 461,
+      "evidence": 8,
+      "scope_entries": 2594,
+      "recognized": true,
+      "roots": 177,
+      "gates": 276,
+      "positive_findings": 8,
+      "forecast": {
+        "subsets": 256,
+        "findings": 8,
+        "roots": 177,
+        "gates": 276,
+        "queries": 2,
+        "work_touches": 433152,
+        "common_denominator_bits": 3071,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 8411960,
+        "phase_output_bytes": 729888,
+        "retained_bytes_estimate": 8477496
+      }
+    },
+    {
+      "name": "Promedus_12",
+      "binding": {
+        "model_sha256": "60176b0a0d6b247cc73ed536cd4719b82d6a64852033b83d9b72bb8e072ca94b",
+        "evidence_sha256": "c0389999d5bf7e95e6a1d3473b22cf6cf56ace515afb5dacbae0e9f72519efaa"
+      },
+      "n": 534,
+      "evidence": 3,
+      "scope_entries": 2946,
+      "recognized": true,
+      "roots": 219,
+      "gates": 312,
+      "positive_findings": 3,
+      "forecast": {
+        "subsets": 8,
+        "findings": 3,
+        "roots": 219,
+        "gates": 312,
+        "queries": 2,
+        "work_touches": 7752,
+        "common_denominator_bits": 3569,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 790032,
+        "phase_output_bytes": 797188,
+        "retained_bytes_estimate": 862724
+      }
+    },
+    {
+      "name": "Promedus_13",
+      "binding": {
+        "model_sha256": "bffb91a420d2239a71d6c772afc2c3998d19ad391cf52ccad02c97dde3a19c88",
+        "evidence_sha256": "909c7bdfd9b9d47341dae63ac8ef67b5101678894f5b99280864bd4ed8ff4190"
+      },
+      "n": 894,
+      "evidence": 4,
+      "scope_entries": 4736,
+      "recognized": true,
+      "roots": 400,
+      "gates": 490,
+      "positive_findings": 4,
+      "forecast": {
+        "subsets": 16,
+        "findings": 4,
+        "roots": 400,
+        "gates": 490,
+        "queries": 2,
+        "work_touches": 33440,
+        "common_denominator_bits": 8079,
+        "max_root_denominator_bits": 34,
+        "phase_exponential_bytes": 2620324,
+        "phase_output_bytes": 2490696,
+        "retained_bytes_estimate": 2685860
+      }
+    },
+    {
+      "name": "Promedus_14",
+      "binding": {
+        "model_sha256": "f213b76a7f145a06f39daa9061408981dbd525e4ce2e5156edb83a7073d71349",
+        "evidence_sha256": "e345a4ebecf02cdd9fdaf42e7456afa5f6ecafa989b6a3c15ef525abe736a403"
+      },
+      "n": 414,
+      "evidence": 9,
+      "scope_entries": 2434,
+      "recognized": false,
+      "reason": "observed set != terminal set"
+    },
+    {
+      "name": "Promedus_15",
+      "binding": {
+        "model_sha256": "9a6c46b489452ff0522e2fce9cbb4c173766362992261f28f0936e0d28d53a19",
+        "evidence_sha256": "a25697b8a6e99bac94e949268a759619720081ae49a1489d5e471569937b366e"
+      },
+      "n": 385,
+      "evidence": 4,
+      "scope_entries": 2108,
+      "recognized": false,
+      "reason": "observed set != terminal set"
+    },
+    {
+      "name": "Promedus_16",
+      "binding": {
+        "model_sha256": "3c7727fd6096ce0aa992e2dc9b8b15d123baba6499f366073808b82a222cb537",
+        "evidence_sha256": "bb14d74bd3da132b17164957a4ee34a55f8cd84154cec8ea37dd93ae7d7ffe28"
+      },
+      "n": 715,
+      "evidence": 5,
+      "scope_entries": 3672,
+      "recognized": true,
+      "roots": 338,
+      "gates": 372,
+      "positive_findings": 5,
+      "forecast": {
+        "subsets": 32,
+        "findings": 5,
+        "roots": 338,
+        "gates": 372,
+        "queries": 2,
+        "work_touches": 65984,
+        "common_denominator_bits": 7407,
+        "max_root_denominator_bits": 34,
+        "phase_exponential_bytes": 3176332,
+        "phase_output_bytes": 1922476,
+        "retained_bytes_estimate": 3241868
+      }
+    },
+    {
+      "name": "Promedus_17",
+      "binding": {
+        "model_sha256": "dddb83007f6d66abe6952b53c1b7de56df1d0ff268f5016e6925fc433e894b85",
+        "evidence_sha256": "2242a47966997e39f840b2a190647ffd77ff6ac56cad09e3214dfc49a73d5d77"
+      },
+      "n": 916,
+      "evidence": 9,
+      "scope_entries": 4820,
+      "recognized": true,
+      "roots": 412,
+      "gates": 495,
+      "positive_findings": 9,
+      "forecast": {
+        "subsets": 512,
+        "findings": 9,
+        "roots": 412,
+        "gates": 495,
+        "queries": 2,
+        "work_touches": 2151936,
+        "common_denominator_bits": 8816,
+        "max_root_denominator_bits": 34,
+        "phase_exponential_bytes": 41203532,
+        "phase_output_bytes": 3009280,
+        "retained_bytes_estimate": 41269068
+      }
+    },
+    {
+      "name": "Promedus_18",
+      "binding": {
+        "model_sha256": "bf54cc4707e2cefb75c78097372df0d5c8686ed2031148072236ddacc5c065a9",
+        "evidence_sha256": "9a4f1341d2288bf6a1508745a24a3467c7e3dba4764e829e4349f899bc299e8f"
+      },
+      "n": 374,
+      "evidence": 8,
+      "scope_entries": 2228,
+      "recognized": true,
+      "roots": 122,
+      "gates": 244,
+      "positive_findings": 8,
+      "forecast": {
+        "subsets": 256,
+        "findings": 8,
+        "roots": 122,
+        "gates": 244,
+        "queries": 2,
+        "work_touches": 312320,
+        "common_denominator_bits": 2287,
+        "max_root_denominator_bits": 40,
+        "phase_exponential_bytes": 6216816,
+        "phase_output_bytes": 500168,
+        "retained_bytes_estimate": 6282352
+      }
+    },
+    {
+      "name": "Promedus_19",
+      "binding": {
+        "model_sha256": "11f4c04ce8a29aaa71d5f51201754154d454f57c9ca5fe97d9bb7bd2f90b2970",
+        "evidence_sha256": "ef4363e2fbdc7021b79a4bdd9b7f0d16c370895d9955c5ae15b7e5e41df11309"
+      },
+      "n": 624,
+      "evidence": 7,
+      "scope_entries": 3458,
+      "recognized": true,
+      "roots": 251,
+      "gates": 366,
+      "positive_findings": 7,
+      "forecast": {
+        "subsets": 128,
+        "findings": 7,
+        "roots": 251,
+        "gates": 366,
+        "queries": 2,
+        "work_touches": 271744,
+        "common_denominator_bits": 4373,
+        "max_root_denominator_bits": 34,
+        "phase_exponential_bytes": 6746760,
+        "phase_output_bytes": 1206872,
+        "retained_bytes_estimate": 6812296
+      }
+    },
+    {
+      "name": "Promedus_20",
+      "binding": {
+        "model_sha256": "8e3725f853177e53d2bb422266a0da60e1b30db43d42fcdf7a58e811d0864897",
+        "evidence_sha256": "7c4cee0d55dd0b135804952d0dcf86d3493b5c5b78b4cedbac9e2a8d9332248c"
+      },
+      "n": 546,
+      "evidence": 6,
+      "scope_entries": 3000,
+      "recognized": true,
+      "roots": 224,
+      "gates": 316,
+      "positive_findings": 6,
+      "forecast": {
+        "subsets": 64,
+        "findings": 6,
+        "roots": 224,
+        "gates": 316,
+        "queries": 2,
+        "work_touches": 106240,
+        "common_denominator_bits": 3799,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 3087984,
+        "phase_output_bytes": 929368,
+        "retained_bytes_estimate": 3153520
+      }
+    },
+    {
+      "name": "Promedus_21",
+      "binding": {
+        "model_sha256": "ca752810f0d3daf765bfbc1f7c8d270f685cea229a0b008d464ca894612b934f",
+        "evidence_sha256": "e2d4be4b60ad4d866519df3c1ebab6f8c84ac924a662366bc595e77eee40baa1"
+      },
+      "n": 473,
+      "evidence": 3,
+      "scope_entries": 2584,
+      "recognized": true,
+      "roots": 198,
+      "gates": 272,
+      "positive_findings": 3,
+      "forecast": {
+        "subsets": 8,
+        "findings": 3,
+        "roots": 198,
+        "gates": 272,
+        "queries": 2,
+        "work_touches": 6928,
+        "common_denominator_bits": 3134,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 684224,
+        "phase_output_bytes": 651472,
+        "retained_bytes_estimate": 749760
+      }
+    },
+    {
+      "name": "Promedus_22",
+      "binding": {
+        "model_sha256": "d39b4281c19a9b42c31e7adb660d9640c966cae146f72acc0fdfb0c04c2ffa85",
+        "evidence_sha256": "d843510b8c61cd4cd7660db3f3a66b287dc093c3ca2047ee0ab6da9fce29db52"
+      },
+      "n": 400,
+      "evidence": 3,
+      "scope_entries": 2102,
+      "recognized": true,
+      "roots": 181,
+      "gates": 216,
+      "positive_findings": 3,
+      "forecast": {
+        "subsets": 8,
+        "findings": 3,
+        "roots": 181,
+        "gates": 216,
+        "queries": 2,
+        "work_touches": 6072,
+        "common_denominator_bits": 3000,
+        "max_root_denominator_bits": 34,
+        "phase_exponential_bytes": 628472,
+        "phase_output_bytes": 551952,
+        "retained_bytes_estimate": 694008
+      }
+    },
+    {
+      "name": "Promedus_23",
+      "binding": {
+        "model_sha256": "533cdc08d588202b0d784207f698acd325471b9f7f621a7ea358b3bd191f1364",
+        "evidence_sha256": "430e591a8ff2e2ebb08f8f679ecc1a17ebffea57487a4034f5ad41fd01a67411"
+      },
+      "n": 674,
+      "evidence": 9,
+      "scope_entries": 3556,
+      "recognized": true,
+      "roots": 300,
+      "gates": 365,
+      "positive_findings": 9,
+      "forecast": {
+        "subsets": 512,
+        "findings": 9,
+        "roots": 300,
+        "gates": 365,
+        "queries": 2,
+        "work_touches": 1569280,
+        "common_denominator_bits": 5210,
+        "max_root_denominator_bits": 40,
+        "phase_exponential_bytes": 29563724,
+        "phase_output_bytes": 1559140,
+        "retained_bytes_estimate": 29629260
+      }
+    },
+    {
+      "name": "Promedus_24",
+      "binding": {
+        "model_sha256": "bb6af936aed4d38b8bd3ee35a5fb0d493ca4d355fdfce1b12905bf2868bbf4ce",
+        "evidence_sha256": "b144bc14e4d8aea34b4fd4fffd148c8f8159b925f33033c0c5737f34ceeba49e"
+      },
+      "n": 200,
+      "evidence": 4,
+      "scope_entries": 1008,
+      "recognized": true,
+      "roots": 96,
+      "gates": 100,
+      "positive_findings": 4,
+      "forecast": {
+        "subsets": 16,
+        "findings": 4,
+        "roots": 96,
+        "gates": 100,
+        "queries": 2,
+        "work_touches": 7744,
+        "common_denominator_bits": 1723,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 416380,
+        "phase_output_bytes": 218632,
+        "retained_bytes_estimate": 481916
+      }
+    },
+    {
+      "name": "Promedus_25",
+      "binding": {
+        "model_sha256": "6570d375a18f7e234e9a278615810e4a264584c4e37e1f29e6b63f50fef6a5fd",
+        "evidence_sha256": "764b22c585d40a90786160535d4ea8e14e8eb1f29c8ac3ba492e3ad35449a996"
+      },
+      "n": 1005,
+      "evidence": 7,
+      "scope_entries": 5360,
+      "recognized": true,
+      "roots": 442,
+      "gates": 556,
+      "positive_findings": 7,
+      "forecast": {
+        "subsets": 128,
+        "findings": 7,
+        "roots": 442,
+        "gates": 556,
+        "queries": 2,
+        "work_touches": 467200,
+        "common_denominator_bits": 9627,
+        "max_root_denominator_bits": 35,
+        "phase_exponential_bytes": 12544124,
+        "phase_output_bytes": 3388268,
+        "retained_bytes_estimate": 12609660
+      }
+    },
+    {
+      "name": "Promedus_26",
+      "binding": {
+        "model_sha256": "c7bd321a0a9de9340e38f466b16ce5a7cb42ccdb26ade6d3e0f56cc12e2a4faf",
+        "evidence_sha256": "1218a325d330392a63ac105fd7a03fcd8e7fa2e2040536ab198d77590887e9d7"
+      },
+      "n": 614,
+      "evidence": 6,
+      "scope_entries": 3080,
+      "recognized": false,
+      "reason": "observed set != terminal set"
+    },
+    {
+      "name": "Promedus_27",
+      "binding": {
+        "model_sha256": "32348d8c91334cf313a7e95627e0fd26999ca1c25e5cc9d8bf27f085d8332e18",
+        "evidence_sha256": "803f5963c16ab854e849bd3e22d54fde9d3e675974fd432921f1c40c47ab4f6b"
+      },
+      "n": 410,
+      "evidence": 5,
+      "scope_entries": 2234,
+      "recognized": true,
+      "roots": 171,
+      "gates": 234,
+      "positive_findings": 5,
+      "forecast": {
+        "subsets": 32,
+        "findings": 5,
+        "roots": 171,
+        "gates": 234,
+        "queries": 2,
+        "work_touches": 34848,
+        "common_denominator_bits": 2809,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 1333356,
+        "phase_output_bytes": 570996,
+        "retained_bytes_estimate": 1398892
+      }
+    },
+    {
+      "name": "Promedus_28",
+      "binding": {
+        "model_sha256": "53b21727edf60de512c6503cc1855a759bd6d67c89299ade981444888f41c6b8",
+        "evidence_sha256": "b1256dc0c309951a5f3fa5d99b283e562e0cfe295bb0a7e49f3b5f2b5d0c2a8d"
+      },
+      "n": 463,
+      "evidence": 7,
+      "scope_entries": 2494,
+      "recognized": true,
+      "roots": 197,
+      "gates": 259,
+      "positive_findings": 7,
+      "forecast": {
+        "subsets": 128,
+        "findings": 7,
+        "roots": 197,
+        "gates": 259,
+        "queries": 2,
+        "work_touches": 209664,
+        "common_denominator_bits": 3268,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 4898436,
+        "phase_output_bytes": 755788,
+        "retained_bytes_estimate": 4963972
+      }
+    },
+    {
+      "name": "Promedus_29",
+      "binding": {
+        "model_sha256": "54f37c187e7e1d483835babe306b9234550da661e0bfafd7dd87a3cd7bca92b1",
+        "evidence_sha256": "1eea78ba8a8ca7dd8f6fc0b9d3e91a0df185a64d4c930bf82010597caed8fbc5"
+      },
+      "n": 434,
+      "evidence": 8,
+      "scope_entries": 2196,
+      "recognized": false,
+      "reason": "observed set != terminal set"
+    },
+    {
+      "name": "Promedus_30",
+      "binding": {
+        "model_sha256": "70a246869092146a316494daa28a16fdb166a2803ed1e5aa8e9430188613efcc",
+        "evidence_sha256": "c7712c9a7dff9a943b727d1b029ada01a0efbf35e0a75569ba45768c29251710"
+      },
+      "n": 306,
+      "evidence": 13,
+      "scope_entries": 1596,
+      "recognized": false,
+      "reason": "observed set != terminal set"
+    },
+    {
+      "name": "Promedus_31",
+      "binding": {
+        "model_sha256": "d5c175c16cb48dbeb79348d9504d74005c0979fdf32f107a69e3b65d58577da1",
+        "evidence_sha256": "971ad109747fab651c6c0103372984f5af72839a50e424dabec467924b106e38"
+      },
+      "n": 466,
+      "evidence": 2,
+      "scope_entries": 2550,
+      "recognized": true,
+      "roots": 195,
+      "gates": 269,
+      "positive_findings": 2,
+      "forecast": {
+        "subsets": 4,
+        "findings": 2,
+        "roots": 195,
+        "gates": 269,
+        "queries": 2,
+        "work_touches": 2636,
+        "common_denominator_bits": 3092,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 511684,
+        "phase_output_bytes": 613792,
+        "retained_bytes_estimate": 679328
+      }
+    },
+    {
+      "name": "Promedus_32",
+      "binding": {
+        "model_sha256": "3ed6b6f05c3cb69ee77df9c78050fd36b1e45dbe2cf1eada635bbd79bbf9913e",
+        "evidence_sha256": "f0924e6ec8c6e6c60ac89181b028b8096841b9760b967074cd8c186bfaceb2b9"
+      },
+      "n": 511,
+      "evidence": 2,
+      "scope_entries": 2634,
+      "recognized": true,
+      "roots": 241,
+      "gates": 268,
+      "positive_findings": 2,
+      "forecast": {
+        "subsets": 4,
+        "findings": 2,
+        "roots": 241,
+        "gates": 268,
+        "queries": 2,
+        "work_touches": 3000,
+        "common_denominator_bits": 3995,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 647464,
+        "phase_output_bytes": 804944,
+        "retained_bytes_estimate": 870480
+      }
+    },
+    {
+      "name": "Promedus_33",
+      "binding": {
+        "model_sha256": "247748b1d0c99ebda5bc840a444800d3bb0a56c6bdc52e2d1f7ac241c09f83ae",
+        "evidence_sha256": "19b9150fc33307f7cde98ceefa7cf04cf9b4c8e8ab7a3b84a1cccaef37a3e154"
+      },
+      "n": 378,
+      "evidence": 2,
+      "scope_entries": 1906,
+      "recognized": true,
+      "roots": 185,
+      "gates": 191,
+      "positive_findings": 2,
+      "forecast": {
+        "subsets": 4,
+        "findings": 2,
+        "roots": 185,
+        "gates": 191,
+        "queries": 2,
+        "work_touches": 2244,
+        "common_denominator_bits": 3639,
+        "max_root_denominator_bits": 33,
+        "phase_exponential_bytes": 488504,
+        "phase_output_bytes": 567696,
+        "retained_bytes_estimate": 633232
+      }
+    },
+    {
+      "name": "Promedus_34",
+      "binding": {
+        "model_sha256": "1ab0e6db9bdb516fb6fab9f5c308381a13a738dc524a1aa5e2d752fd9442d30a",
+        "evidence_sha256": "50ad93436fbda1ba80ce39b0460489c2314bfd7d35d9622e495278801d49be4c"
+      },
+      "n": 415,
+      "evidence": 3,
+      "scope_entries": 2276,
+      "recognized": true,
+      "roots": 172,
+      "gates": 240,
+      "positive_findings": 3,
+      "forecast": {
+        "subsets": 8,
+        "findings": 3,
+        "roots": 172,
+        "gates": 240,
+        "queries": 2,
+        "work_touches": 6048,
+        "common_denominator_bits": 2807,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 578912,
+        "phase_output_bytes": 534396,
+        "retained_bytes_estimate": 644448
+      }
+    },
+    {
+      "name": "Promedus_35",
+      "binding": {
+        "model_sha256": "c09320186b418f34d15c02f2c14ca16e8b056f12f5bce6aee00493b3ebf167cc",
+        "evidence_sha256": "b4d9108c7b5175285e1f8ec5e5775c57eb72d7a874481e1a4f9fed837e6b3ca7"
+      },
+      "n": 467,
+      "evidence": 2,
+      "scope_entries": 2558,
+      "recognized": true,
+      "roots": 195,
+      "gates": 270,
+      "positive_findings": 2,
+      "forecast": {
+        "subsets": 4,
+        "findings": 2,
+        "roots": 195,
+        "gates": 270,
+        "queries": 2,
+        "work_touches": 2640,
+        "common_denominator_bits": 3089,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 512196,
+        "phase_output_bytes": 614960,
+        "retained_bytes_estimate": 680496
+      }
+    },
+    {
+      "name": "Promedus_36",
+      "binding": {
+        "model_sha256": "23910f71ea6ba1c3756d334204f0ec9bd8426700217536fc25de7ef9b1cfc2de",
+        "evidence_sha256": "b4d9108c7b5175285e1f8ec5e5775c57eb72d7a874481e1a4f9fed837e6b3ca7"
+      },
+      "n": 467,
+      "evidence": 2,
+      "scope_entries": 2558,
+      "recognized": true,
+      "roots": 195,
+      "gates": 270,
+      "positive_findings": 2,
+      "forecast": {
+        "subsets": 4,
+        "findings": 2,
+        "roots": 195,
+        "gates": 270,
+        "queries": 2,
+        "work_touches": 2640,
+        "common_denominator_bits": 3087,
+        "max_root_denominator_bits": 30,
+        "phase_exponential_bytes": 510328,
+        "phase_output_bytes": 611232,
+        "retained_bytes_estimate": 676768
+      }
+    },
+    {
+      "name": "Promedus_37",
+      "binding": {
+        "model_sha256": "cf67930c457583f44401a435acd9a0dfadd581e2bad6e585ce892aa5380ae8cf",
+        "evidence_sha256": "32777d320b634a0bc3035db8e78c91d2d434e0773583ece41577d35b70d46940"
+      },
+      "n": 1039,
+      "evidence": 4,
+      "scope_entries": 5470,
+      "recognized": true,
+      "roots": 471,
+      "gates": 564,
+      "positive_findings": 4,
+      "forecast": {
+        "subsets": 16,
+        "findings": 4,
+        "roots": 471,
+        "gates": 564,
+        "queries": 2,
+        "work_touches": 39168,
+        "common_denominator_bits": 9471,
+        "max_root_denominator_bits": 34,
+        "phase_exponential_bytes": 3251668,
+        "phase_output_bytes": 3280808,
+        "retained_bytes_estimate": 3346344
+      }
+    },
+    {
+      "name": "Promedus_38",
+      "binding": {
+        "model_sha256": "767268650cc8343f8a74d140a1c301c48e6c7bc4fd9ef3d133383542aea159ce",
+        "evidence_sha256": "e212576ddf6db521a9b7a01ea3ca8dde548584da4135cbde523dd7bc18512143"
+      },
+      "n": 668,
+      "evidence": 5,
+      "scope_entries": 3806,
+      "recognized": true,
+      "roots": 253,
+      "gates": 410,
+      "positive_findings": 5,
+      "forecast": {
+        "subsets": 32,
+        "findings": 5,
+        "roots": 253,
+        "gates": 410,
+        "queries": 2,
+        "work_touches": 53600,
+        "common_denominator_bits": 4483,
+        "max_root_denominator_bits": 34,
+        "phase_exponential_bytes": 2249784,
+        "phase_output_bytes": 1224364,
+        "retained_bytes_estimate": 2315320
+      }
+    }
+  ],
+  "scope": "28 UAI 2022 MAR tuning cases; archived source/evidence unchanged",
+  "original_network_status": "not located in consulted public repositories; no clinical evidence-reversal experiment authorized by these bytes",
+  "exposure": "all previously inventoried; 8 names appear in prior reports, remaining 20 reserved from new timed development; structure audit exposed all 28",
+  "general_findings": [
+    "five old recognizer refusals are additional observed independent roots: 14,15,26,29,30",
+    "old recovery computes all root/gate numerators even for one query",
+    "exact input identities do not establish medical meanings for anonymized variable IDs"
+  ]
+}

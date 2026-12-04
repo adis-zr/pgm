@@ -1,0 +1,296 @@
+[
+  {
+    "task": "Promedus_28--single",
+    "rep": 1,
+    "arm": "REVIEW",
+    "baseline_s": 0.4365985120020923,
+    "candidate_s": 0.5702925399964442,
+    "extra_s": 0.13369402799435193,
+    "baseline_backend": "structural",
+    "candidate_backend": "structural",
+    "baseline_phases": {
+      "inspection_s": 0.07134535899967887,
+      "query_problem_s": 0.0016300279967254028,
+      "planning_s": 0.0005810259972349741,
+      "attempts_s": 0.26648169600230176,
+      "publication_s": 0.0001423740031896159
+    },
+    "candidate_phases": {
+      "inspection_s": 0.060139502995298244,
+      "query_problem_s": 0.0014209619985194877,
+      "planning_s": 0.0005497680031112395,
+      "attempts_s": 0.4276161059970036,
+      "publication_s": 0.00013121699885232374
+    },
+    "baseline_cpu": {
+      "inspection_s": 0.071348227,
+      "query_problem_s": 0.0016316969999999875,
+      "planning_s": 0.0005819650000000176,
+      "attempts_s": 0.014058368999999987,
+      "publication_s": 0.00014241199999998067,
+      "entry_process_s": 0.063875022
+    },
+    "candidate_cpu": {
+      "inspection_s": 0.06014332199999999,
+      "query_problem_s": 0.0014220449999999968,
+      "planning_s": 0.0005509099999999878,
+      "attempts_s": 0.074298824,
+      "publication_s": 0.00013148600000001398,
+      "entry_process_s": 0.057411097
+    },
+    "phase_localization": "unresolved structural execution/return cost; signed recovery was not executed",
+    "disposition": "OPEN; no timing waiver"
+  },
+  {
+    "task": "Promedus_38--eight",
+    "rep": 1,
+    "arm": "REVIEW",
+    "baseline_s": 0.7641099710017443,
+    "candidate_s": 1.082675860998279,
+    "extra_s": 0.3185658899965347,
+    "baseline_backend": "block",
+    "candidate_backend": "block",
+    "baseline_phases": {
+      "inspection_s": 0.19214085300336592,
+      "query_problem_s": 0.0019759579954552464,
+      "planning_s": 0.00047797099978197366,
+      "attempts_s": 0.4904291210041265,
+      "publication_s": 0.0004414249997353181
+    },
+    "candidate_phases": {
+      "inspection_s": 0.21071228899381822,
+      "query_problem_s": 0.0029259010043460876,
+      "planning_s": 0.0011628029969870113,
+      "attempts_s": 0.5078520799943362,
+      "publication_s": 0.0003599620031309314
+    },
+    "baseline_cpu": {
+      "inspection_s": 0.192133738,
+      "query_problem_s": 0.0019766299999999792,
+      "planning_s": 0.00047887199999996355,
+      "attempts_s": 0.016722264000000042,
+      "publication_s": 0.0004420179999999885,
+      "entry_process_s": 0.062993385
+    },
+    "candidate_cpu": {
+      "inspection_s": 0.21054717399999995,
+      "query_problem_s": 0.0029275340000000094,
+      "planning_s": 0.0011642410000000103,
+      "attempts_s": 0.02280317899999995,
+      "publication_s": 0.00035989499999999897,
+      "entry_process_s": 0.33490324
+    },
+    "phase_localization": "startup CPU accounts for 0.272 s of 0.319 s extra; signed computation itself was faster; underlying startup cause unresolved",
+    "disposition": "OPEN; no timing waiver"
+  },
+  {
+    "task": "Promedus_31--all",
+    "rep": 1,
+    "arm": "REVIEW",
+    "baseline_s": 0.40784578799502924,
+    "candidate_s": 0.5640608499961672,
+    "extra_s": 0.156215062001138,
+    "baseline_backend": "structural",
+    "candidate_backend": "structural",
+    "baseline_phases": {
+      "inspection_s": 0.0475173629965866,
+      "query_problem_s": 0.0015051890004542656,
+      "planning_s": 0.000489238002046477,
+      "attempts_s": 0.24158485899533844,
+      "publication_s": 0.018341119997785427
+    },
+    "candidate_phases": {
+      "inspection_s": 0.05254972900002031,
+      "query_problem_s": 0.001776848999725189,
+      "planning_s": 0.0005234389973338693,
+      "attempts_s": 0.2645486460023676,
+      "publication_s": 0.018100085995683912
+    },
+    "baseline_cpu": {
+      "inspection_s": 0.047518895,
+      "query_problem_s": 0.001506110000000005,
+      "planning_s": 0.0004901089999999886,
+      "attempts_s": 0.009644124000000004,
+      "publication_s": 0.018342359999999974,
+      "entry_process_s": 0.055927767
+    },
+    "candidate_cpu": {
+      "inspection_s": 0.05255252199999999,
+      "query_problem_s": 0.001778174999999993,
+      "planning_s": 0.0005238790000000049,
+      "attempts_s": 0.010991308000000005,
+      "publication_s": 0.018100451000000017,
+      "entry_process_s": 0.169772225
+    },
+    "phase_localization": "startup CPU accounts for 0.114 s of 0.156 s extra; unchanged structural numerical path; underlying startup cause unresolved",
+    "disposition": "OPEN; no timing waiver"
+  },
+  {
+    "task": "Promedus_28--all",
+    "rep": 1,
+    "arm": "REVIEW",
+    "baseline_s": 0.49332095999852754,
+    "candidate_s": 0.6412477349949768,
+    "extra_s": 0.14792677499644924,
+    "baseline_backend": "structural",
+    "candidate_backend": "structural",
+    "baseline_phases": {
+      "inspection_s": 0.056306532002054155,
+      "query_problem_s": 0.0017611349976505153,
+      "planning_s": 0.0005780020001111552,
+      "attempts_s": 0.3144179390001227,
+      "publication_s": 0.018882374999520835
+    },
+    "candidate_phases": {
+      "inspection_s": 0.06135955000354443,
+      "query_problem_s": 0.0018808449967764318,
+      "planning_s": 0.0006674870019196533,
+      "attempts_s": 0.45597697400080506,
+      "publication_s": 0.021131524998054374
+    },
+    "baseline_cpu": {
+      "inspection_s": 0.056299093,
+      "query_problem_s": 0.0017633229999999972,
+      "planning_s": 0.0005786099999999933,
+      "attempts_s": 0.012022940999999995,
+      "publication_s": 0.018883765999999996,
+      "entry_process_s": 0.055102103
+    },
+    "candidate_cpu": {
+      "inspection_s": 0.061348745,
+      "query_problem_s": 0.001882329000000002,
+      "planning_s": 0.0006683340000000065,
+      "attempts_s": 0.07239828100000001,
+      "publication_s": 0.021104537999999978,
+      "entry_process_s": 0.058455495
+    },
+    "phase_localization": "unresolved structural execution/return cost; signed recovery was not executed",
+    "disposition": "OPEN; no timing waiver"
+  },
+  {
+    "task": "Promedus_27--all",
+    "rep": 1,
+    "arm": "REVIEW",
+    "baseline_s": 0.47878445900278166,
+    "candidate_s": 0.6486410110010183,
+    "extra_s": 0.16985655199823668,
+    "baseline_backend": "structural",
+    "candidate_backend": "structural",
+    "baseline_phases": {
+      "inspection_s": 0.05276124199735932,
+      "query_problem_s": 0.0012799699979950674,
+      "planning_s": 0.0004735140028060414,
+      "attempts_s": 0.3233491130013135,
+      "publication_s": 0.016109092997794505
+    },
+    "candidate_phases": {
+      "inspection_s": 0.05824851299985312,
+      "query_problem_s": 0.00141431199881481,
+      "planning_s": 0.0005860730016138405,
+      "attempts_s": 0.4583596500015119,
+      "publication_s": 0.016220329998759553
+    },
+    "baseline_cpu": {
+      "inspection_s": 0.052742174,
+      "query_problem_s": 0.0012805440000000085,
+      "planning_s": 0.00047427499999999623,
+      "attempts_s": 0.01096266400000001,
+      "publication_s": 0.016109910000000005,
+      "entry_process_s": 0.052543607
+    },
+    "candidate_cpu": {
+      "inspection_s": 0.05822991599999999,
+      "query_problem_s": 0.0014157459999999955,
+      "planning_s": 0.0005860619999999983,
+      "attempts_s": 0.044315729000000026,
+      "publication_s": 0.016183720000000013,
+      "entry_process_s": 0.070990831
+    },
+    "phase_localization": "unresolved structural execution/return cost; signed recovery was not executed",
+    "disposition": "OPEN; no timing waiver"
+  },
+  {
+    "task": "Promedus_31--single",
+    "rep": 1,
+    "arm": "REVIEW",
+    "baseline_s": 0.2858329010050511,
+    "candidate_s": 0.42751599199982593,
+    "extra_s": 0.14168309099477483,
+    "baseline_backend": "structural",
+    "candidate_backend": "structural",
+    "baseline_phases": {
+      "inspection_s": 0.055452759996114764,
+      "query_problem_s": 0.00245123500644695,
+      "planning_s": 0.0005240499958745204,
+      "attempts_s": 0.1479470490012318,
+      "publication_s": 0.00012092199904145673
+    },
+    "candidate_phases": {
+      "inspection_s": 0.05313554700114764,
+      "query_problem_s": 0.0014292640044004656,
+      "planning_s": 0.0005327030012267642,
+      "attempts_s": 0.2910908269986976,
+      "publication_s": 0.00018082300084643066
+    },
+    "baseline_cpu": {
+      "inspection_s": 0.055433296,
+      "query_problem_s": 0.0024533489999999936,
+      "planning_s": 0.0005249110000000029,
+      "attempts_s": 0.006757350000000009,
+      "publication_s": 0.00012117999999999851,
+      "entry_process_s": 0.058115606
+    },
+    "candidate_cpu": {
+      "inspection_s": 0.053128788999999996,
+      "query_problem_s": 0.001430667999999996,
+      "planning_s": 0.0005337040000000098,
+      "attempts_s": 0.038735530000000004,
+      "publication_s": 0.00018144000000000493,
+      "entry_process_s": 0.057148247
+    },
+    "phase_localization": "unresolved structural execution/return cost; signed recovery was not executed",
+    "disposition": "OPEN; no timing waiver"
+  },
+  {
+    "task": "Promedus_31--eight",
+    "rep": 2,
+    "arm": "REVIEW",
+    "baseline_s": 0.2834107099988614,
+    "candidate_s": 0.39070660500146914,
+    "extra_s": 0.10729589500260772,
+    "baseline_backend": "structural",
+    "candidate_backend": "structural",
+    "baseline_phases": {
+      "inspection_s": 0.05203280699788593,
+      "query_problem_s": 0.0014651890014647506,
+      "planning_s": 0.0004848000025958754,
+      "attempts_s": 0.15773815899592591,
+      "publication_s": 0.00045091000356478617
+    },
+    "candidate_phases": {
+      "inspection_s": 0.07389063700247789,
+      "query_problem_s": 0.005719822998798918,
+      "planning_s": 0.002917468002124224,
+      "attempts_s": 0.22877970099943923,
+      "publication_s": 0.0005968690020381473
+    },
+    "baseline_cpu": {
+      "inspection_s": 0.052034061000000006,
+      "query_problem_s": 0.0014667020000000003,
+      "planning_s": 0.00048542199999999924,
+      "attempts_s": 0.006448777999999988,
+      "publication_s": 0.0004511909999999897,
+      "entry_process_s": 0.053022661
+    },
+    "candidate_cpu": {
+      "inspection_s": 0.07384676299999998,
+      "query_problem_s": 0.005721859999999995,
+      "planning_s": 0.0029187709999999867,
+      "attempts_s": 0.01410504700000001,
+      "publication_s": 0.0005972580000000172,
+      "entry_process_s": 0.058900788
+    },
+    "phase_localization": "unresolved structural execution/return cost; signed recovery was not executed",
+    "disposition": "OPEN; no timing waiver"
+  }
+]
