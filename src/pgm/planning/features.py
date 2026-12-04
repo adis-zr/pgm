@@ -14,6 +14,8 @@ from pathlib import Path
 import re
 import time
 
+from ..runtime.cost_receipts import Sequence
+
 
 class PlanningRefused(Exception):
     """A typed inspection failure, retaining the inventory when available."""
@@ -696,6 +698,8 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
         raise PlanningRefused("INVALID_TASK", "deadline must be an absolute monotonic timestamp")
     context = _Context(deadline, memory_bytes)
     started = time.monotonic()
+    usage = Sequence('source')
+    context.meta['inspection_resources'] = usage.record
     context.poll("inspection entry")
     context.charge(16384 + min(65536, max(128, memory_bytes//128))*6,
                    "streamed parser buffers")
@@ -819,7 +823,13 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                         support_hint_peak_bytes=support_hint_peak_bytes,
                         max_arity=max(map(len, scopes), default=0),
                         max_effective_arity=max(map(len, conditioned), default=0))
+    usage.advance('structure', dict(source_bytes=tokens.bytes_read, factors=nf,
+                  entries=source_entries, coordinates=coordinate_count,
+                  rational_values=source_entries if rational_factors is not None else 0,
+                  support_hints=bool(forecast), restricted_factors=restricted_factors,
+                  bijective_factors=bijective_factors))
     context.meta.update(_structure(cards, evidence, conditioned, source_entries, context, query_variables))
+    usage.advance('signed_candidate', dict(variables=n, factors=nf))
     base_charge = context.used
     signed = None
     if rational_factors is not None:
@@ -834,6 +844,9 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                            'retained signed evidence instructions and costs')
             base_charge = context.used
         rational_factors = rational_values = None
+    usage.advance('alternative_search', dict(status=signed.get('status') if signed else 'NOT_REQUESTED',
+                  plan_fingerprint=(signed.get('estimate', {}).get('query_plan', {}).get('fingerprint')
+                                    if signed else None)))
     remaining = max(0.0, deadline-time.monotonic())
     forecast_deadline = min(deadline, time.monotonic()+min(0.1*remaining, 0.5))
     if signed is not None and signed.get('status') == 'PLANNED':
@@ -875,11 +888,16 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
     context.meta["native_forecast"] = context.meta["physical_volume"]
     if 'complete_competition' in context.meta:
         context.meta['complete_competition']['graph_search_s'] = time.monotonic()-search_started
+    usage.advance('finalize', dict(requested=forecast,
+                  forecast_refusal=context.meta.get('forecast_refusal'),
+                  sum_product=(context.meta['physical_volume']['sum_product']
+                               if context.meta['physical_volume'] is not None else None)))
     context.meta["native_work"] = (2 * context.meta["physical_volume"]["sum_product"]
                                    if context.meta["physical_volume"] is not None else None)
     context.meta["native_forecast_memory_bytes"] = (context.meta["physical_volume"]["native_bytes_estimate"]
                                                     if context.meta["physical_volume"] is not None else None)
     context.meta["inspection_memory_estimate_bytes"] = max(context.used, support_hint_peak_bytes)
+    usage.advance(None)
     context.meta["inspection_s"] = time.monotonic()-started
     context.poll("after inspection")
     return context.meta

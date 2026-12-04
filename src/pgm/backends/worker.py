@@ -36,6 +36,7 @@ from ..planning import PlanningRefused
 from .. import policies
 from ..runtime.progress import WorkerProgress, _active, phase, checkpoint
 from ..runtime import observations
+from ..runtime import cost_receipts as resources
 
 F = Fraction
 
@@ -50,7 +51,7 @@ BACKENDS = {name: partial(_run_backend, name) for name in selectable_backends()}
 
 
 @contextmanager
-def _record_stage(timings, name, cpu_timings=None):
+def _record_stage(timings, name, cpu_timings=None, resource_usage=None):
     """Diagnostic elapsed time only; all stages precede the publication clock.
 
     perf_counter is separate from the hard-deadline monotonic reads so timing
@@ -58,6 +59,7 @@ def _record_stage(timings, name, cpu_timings=None):
     A refused stage records its actual consumed time as well.
     """
     started = time.perf_counter(); cpu_started = time.process_time()
+    before = resources.sample() if resource_usage is not None else None
     phase(name)
     observations.emit('worker.' + name + '.begin')
     try:
@@ -65,6 +67,7 @@ def _record_stage(timings, name, cpu_timings=None):
     finally:
         timings[name] = time.perf_counter() - started
         if cpu_timings is not None: cpu_timings[name] = time.process_time() - cpu_started
+        if resource_usage is not None: resources.finish(resource_usage, name, before)
         observations.emit('worker.' + name + '.end')
 
 
@@ -112,6 +115,7 @@ def run(args) -> dict:
     execution_plan = None
     inventory, emission_inventory, binding, problem = [], [], {}, None
     timings = {}; cpu_timings = dict(entry_process_s=time.process_time())
+    resource_usage = resources.record()
     compute_deadline = None
     compute_stage = None
     setup = None
@@ -149,7 +153,7 @@ def run(args) -> dict:
             if envelope.worker_return != args.deadline or envelope.compute_deadline != compute_deadline:
                 raise AdapterRefused('INVALID_TASK', 'setup allocation differs from hard worker envelope')
             setup = SetupAllocation.from_packet(packet, envelope=envelope, now=started)
-        with _record_stage(timings, "source_parse_s", cpu_timings):
+        with _record_stage(timings, "source_parse_s", cpu_timings, resource_usage):
             bound = load_bound(args.input, expected_binding=args.expected_binding, memory_bytes=args.memory_bytes)
         inventory, binding = bound.inventory, bound.binding
         emission_inventory = inventory
@@ -169,7 +173,7 @@ def run(args) -> dict:
             # Direct internal adapter probes predate public policy allocation;
             # their explicit delta is their whole local contract.
             request_delta = args.delta
-        with _record_stage(timings, "query_problem_s", cpu_timings):
+        with _record_stage(timings, "query_problem_s", cpu_timings, resource_usage):
             problem = QueryProblem.from_bound(bound, queries=queries, epsilon=args.epsilon,
                                              request_delta=request_delta, mode=args.mode, seed=args.seed,
                                              memory_bytes=args.memory_bytes, deadline=compute_deadline if compute_deadline is not None else args.deadline)
@@ -216,11 +220,11 @@ def run(args) -> dict:
             remaining(numerical_deadline)
         # Existing runners print diagnostics; keep stdout available for one
         # adapter record and retain backend output in the worker's stderr log.
-        with _record_stage(timings, "adapter_s", cpu_timings), redirect_stdout(sys.stderr):
+        with _record_stage(timings, "adapter_s", cpu_timings, resource_usage), redirect_stdout(sys.stderr):
             result = BACKENDS[args.backend](bound, context)
-        with _record_stage(timings, 'checkpoint_s', cpu_timings):
+        with _record_stage(timings, 'checkpoint_s', cpu_timings, resource_usage):
             checked = checkpoint(result)
-        with _record_stage(timings, "normalization_s", cpu_timings):
+        with _record_stage(timings, "normalization_s", cpu_timings, resource_usage):
             # The owned checkpoint already performed the same full-inventory
             # check. Reuse that value immediately; the parent still verifies
             # independently. Legacy direct workers without progress check here.
@@ -258,7 +262,8 @@ def run(args) -> dict:
                   epsilon=str(args.epsilon), delta=str(args.delta), seed=args.seed,
                   memory_mib=args.memory_mib, deadline_monotonic=args.deadline if finite_time(args.deadline) else None, policy=getattr(args, "policy", None), mode=args.mode,
                   compute_deadline_monotonic=compute_deadline if finite_time(compute_deadline) else None,
-                  configuration=getattr(args, "configuration", None), runtime_timings=timings, runtime_cpu_timings=cpu_timings)
+                  configuration=getattr(args, "configuration", None), runtime_timings=timings, runtime_cpu_timings=cpu_timings,
+                  runtime_resources=resource_usage)
     result["query_problem"] = problem.compact_record() if problem is not None else None
     if setup is not None:
         result['compute_stage'] = compute_stage

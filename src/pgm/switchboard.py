@@ -30,6 +30,7 @@ from .runtime.envelope import AttemptEnvelope
 from .planning.setup import SetupAllocation
 from .planning.lifecycle import plan_attempt
 from .runtime import observations
+from .runtime import cost_receipts as resources
 
 # Compatibility names of the frozen experimental portfolio (tests and the review reference them here).
 POLICY_VERSION = _experimental.VERSION
@@ -71,8 +72,10 @@ def solve(request: InferenceRequest) -> InferenceResult:
     # All diagnostics are assembled before its final sample.
     phases = dict(inspection_s=0.0, query_problem_s=0.0, planning_s=0.0, attempts_s=0.0, publication_s=0.0)
     phase_cpu = dict.fromkeys(phases,0.0);phase_cpu["entry_process_s"]=time.process_time()
+    resource_usage = resources.record()
     try:
         phase_start = time.perf_counter(); phase_cpu_start = time.process_time()
+        resource_start = resources.sample()
         try:
             inspection = dict(deadline=work_deadline, memory_bytes=request.memory_mib << 20, forecast=policy.NEEDS_FORECAST)
             if request.policy == 'automatic':
@@ -83,15 +86,18 @@ def solve(request: InferenceRequest) -> InferenceResult:
         finally:
             phases["inspection_s"] = time.perf_counter() - phase_start
             phase_cpu["inspection_s"] = time.process_time() - phase_cpu_start
+            resources.finish(resource_usage, 'inspection_s', resource_start)
         binding = meta["binding"]
         cards, evidence = meta["cards"], meta["evidence"]
         phase_start = time.perf_counter(); phase_cpu_start = time.process_time()
+        resource_start = resources.sample()
         try:
             problem = QueryProblem.from_metadata(meta, request, deadline=work_deadline,
                                                  memory_bytes=request.memory_mib << 20)
         finally:
             phases["query_problem_s"] = time.perf_counter() - phase_start
             phase_cpu["query_problem_s"] = time.process_time() - phase_cpu_start
+            resources.finish(resource_usage, 'query_problem_s', resource_start)
         inventory = list(problem.requested_coordinates)
         query_set = set(inventory)
         meta["query_contract"] = dict(requested_coordinates=len(inventory),
@@ -101,6 +107,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                                      epsilon=str(request.epsilon), delta=str(request.delta), mode=request.mode,
                                      global_positive_mass_required=True)
         phase_start = time.perf_counter(); phase_cpu_start = time.process_time()
+        resource_start = resources.sample()
         choices = candidate_plan(meta, request, max(0, work_deadline-time.monotonic()))          # dispatches to the request's policy (tests may substitute the plan)
         choices = validate_plan(meta, problem, request, choices,
                                 remaining=max(0, work_deadline-time.monotonic()), deadline=work_deadline)
@@ -109,6 +116,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
         choices = list(execution_plan.choices())
         phases["planning_s"] = time.perf_counter() - phase_start
         phase_cpu["planning_s"] = time.process_time() - phase_cpu_start
+        resources.finish(resource_usage, 'planning_s', resource_start)
         with tempfile.TemporaryDirectory(prefix="pgm-infer-") as temporary:
             for choice_index, choice in enumerate(choices):
                 now = time.monotonic()
@@ -127,6 +135,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                 number = len(attempts)
                 attempted_choices.add(choice_index)
                 phase_start = time.perf_counter(); phase_cpu_start = time.process_time()
+                resource_start = resources.sample()
                 try:
                     result, record = run_attempt(dict(choice, expected_binding=binding, expected_problem=problem.fingerprint,
                                                      execution_window=envelope.packet(), _query_problem=problem,
@@ -135,6 +144,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                 finally:
                     phases["attempts_s"] += time.perf_counter() - phase_start
                     phase_cpu["attempts_s"] += time.process_time() - phase_cpu_start
+                    resources.finish(resource_usage, 'attempts_s', resource_start)
                 attempts.append(record)
                 if result is not None and not _consistent_candidate(record):
                     # defense in depth: a candidate whose terminal attempt state or cleanup record contradicts success is refused
@@ -195,6 +205,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
         outcome = "INVALID_TASK" if not binding else "CERTIFICATE_DEFECT"
         error = str(e)[:500]; chosen = {}
     phase_start = time.perf_counter(); phase_cpu_start = time.process_time()
+    resource_start = resources.sample()
     rows, outcome, guarantee, published, assembly_error = assemble(inventory, chosen, meta.get("cards"), witness, outcome)
     error = assembly_error or error
     source_counts = {}
@@ -235,6 +246,8 @@ def solve(request: InferenceRequest) -> InferenceResult:
     phase_cpu["publication_s"] = time.process_time() - phase_cpu_start
     result["phase_timings"] = phases
     result["phase_cpu_timings"] = phase_cpu
+    resources.finish(resource_usage, 'publication_s', resource_start)
+    result['phase_resources'] = resource_usage
     now = time.monotonic()
     if now > deadline:
         result.update(outcome="DEADLINE", guarantee="NONE", published=0, answers=late_rows, max_published_radius=None,
