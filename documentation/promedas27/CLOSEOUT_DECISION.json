@@ -1,0 +1,158 @@
+{
+  "schema": "pgm.promedas27-closeout-decision/1",
+  "date": "2026-12-04",
+  "status": "CLOSED_SCOPED_PROMEDAS_EASY_CASE_PRESERVATION",
+  "decision": {
+    "kind": "subsequent acceptance decision by the program owner",
+    "accepts": "the round-27 implementation as the next engineering baseline",
+    "authorizes": "fast-forward of main to the published review history (research/query-adaptive-86149e1) plus one documentation-only closeout commit identified by the annotated tag baseline-promedas-r27",
+    "creates": "research branch research/promedas-smoothsort at the closeout commit with no research changes",
+    "supersedes": [
+      "documentation/promedas27/MILESTONE.json: status OPEN; merge_recommendation NOT_READY_UNDER_AGREED_PERFORMANCE_GATE",
+      "documentation/promedas27/REPORT.md section 'Qualification and disposition': milestone OPEN under the agreed performance gate",
+      "HOLD/OPEN dispositions of documentation/promedas23 through promedas26 and the earlier 'do not merge' handoffs"
+    ],
+    "superseded_records_retained_unchanged": true,
+    "is_new_benchmark_result": false,
+    "is_retroactive_pass_under_original_per_pair_timing_rule": false
+  },
+  "acceptance_criterion": {
+    "requires": [
+      "justified and controlled algorithmic work",
+      "preserved answers and guarantees",
+      "empirical performance evidence"
+    ],
+    "does_not_require": [
+      "identical elapsed times",
+      "retrospective explanation of every isolated timing excursion"
+    ]
+  },
+  "identities": {
+    "original_main": "8effacbba4db06de5fc7314fec25067b2b32d274",
+    "published_review_branch": "research/query-adaptive-86149e1",
+    "published_review_tip": "5ae48e2645b7b528402eef848b2d4e0499bbc568",
+    "commits_beyond_original_main": 171,
+    "qualified_and_benchmarked_commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+    "src_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+    "tests_tree": "aca5322e71b20b4140c673a6af58c5c8805afd47",
+    "src_and_tests_trees_identical_at_qualified_commit_and_review_tip": true,
+    "public_automatic_policy_version": "complete-plans-24",
+    "package_version": "0.3.9",
+    "closeout_commit": "identified by the annotated tag baseline-promedas-r27 (its hash is not recorded inside this file)"
+  },
+  "qualification": {
+    "source": "documentation/promedas27/QUALIFICATION.json",
+    "overall": "PASS",
+    "commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41, Python 3.12.16",
+    "is_new_qualification_on_another_host": false,
+    "pytest": "4135 passed, 47 subtests passed",
+    "historical_controls": {"total": 90, "PORTABLE": 90, "blocked_or_waived": 0},
+    "specialist_checks": 62,
+    "parity_vs_original_main": "IDENTICAL",
+    "dgp10": "12/12; oracle PASS",
+    "wheel_sha256": "58f3fb70b3d8f9edae3cacd95f19b98df849286bffbc72ab3aa62b57ab9eb9b6",
+    "clean_installed_wheel_relocation": "PASS"
+  },
+  "evidence": {
+    "source": "documentation/promedas27/BENCHMARK.json",
+    "benchmark_calls": 936,
+    "panel": "28 previously exposed Promedas models, 96 tasks; not blind scaling evidence",
+    "candidate_completions": "192/192",
+    "candidate_certified_coordinates": 61388,
+    "main_completions": "174/192",
+    "main_certified_coordinates": 59722,
+    "review_completions": "192/192",
+    "review_certified_coordinates": 61388,
+    "completion_losses_vs_main": 0,
+    "answer_set_losses_vs_main": 0,
+    "completion_losses_vs_review": 0,
+    "answer_set_losses_vs_review": 0,
+    "candidate_wall_s": 73.071649,
+    "review_wall_s": 72.952671,
+    "candidate_vs_review_wall_change": "+0.16%",
+    "guarantees": {"DETERMINISTIC": 184, "EXACT": 8},
+    "audit": "5,760 raw artifacts rehashed; 149 consumed signed schedules and 43 native orders verified; no interval inconsistencies"
+  },
+  "retained_limitations": {
+    "reclassified_as_fixed_defects": false,
+    "claims_not_made": [
+      "timing findings were repaired",
+      "timing findings are host noise",
+      "timing findings are harmless in every environment"
+    ],
+    "forced_route_timing_findings": [
+      {"task": "Promedus_14--single--tight", "reference": "FORCED_BLOCK", "ratio": 1.426, "extra_ms": 120.2},
+      {"task": "Promedus_33--single--exact", "reference": "FORCED_BLOCK", "ratio": 1.417, "extra_ms": 101.3},
+      {"task": "Promedus_25--all", "reference": "FORCED_BLOCK", "ratio": 1.433, "extra_ms": 427.4},
+      {"task": "Promedus_11--all", "reference": "FORCED_BLOCK", "ratio": 1.278, "extra_ms": 157.1}
+    ],
+    "promedus_25_all_vs_main": {"ratio": 1.374, "extra_ms": 385.2},
+    "promedus_25_all_vs_review": {"ratio": 1.292, "extra_ms": 319.8},
+    "historical_36_eight_inspection_event": {
+      "round": 26,
+      "observation": "inspection 125.46 ms versus 29.77 ms",
+      "status": "causally unexplained; not reproduced in 96 round-27 diagnostic pairs; missing counters cannot be recovered by later runs",
+      "source": "documentation/promedas26/REPORT.md; documentation/promedas27/DIAGNOSTICS.json"
+    },
+    "sources": ["documentation/promedas27/RESOURCE_AUDIT.json", "documentation/promedas27/MILESTONE.json"]
+  },
+  "controlled_arithmetic_audit": {
+    "source": "documentation/promedas27/FOLLOWUP_AUDIT.json",
+    "plain_worker_calls": 80,
+    "corrected_digest_worker_calls": 16,
+    "all_answers_preserved": true,
+    "ordered_fraction_operand_streams_identical_per_case": true,
+    "supports": "matching observed Fraction operand streams for the same planned work",
+    "does_not_establish": ["identical machine execution", "an explanation of every elapsed-time difference"],
+    "initial_digest_failure_retained": "documentation/promedas27/DIGEST_FAILURE.json"
+  },
+  "exploration_cap": {
+    "rule": "optional alternative search capped at one quarter of forecast avoidable retained-route work; C + 1.25A plus polling overrun with an exact forecast",
+    "is_relative_to_cost_forecast": true,
+    "is_universal_wall_time_bound": false,
+    "is_best_in_hindsight_guarantee": false,
+    "is_general_amortized_regret_theorem": false
+  },
+  "libdai_comparison": {
+    "sources": ["documentation/promedas27/REPORT.md#libdai", "documentation/promedas27/BENCHMARK.json (libdai)", "benchmarks/external/provenance/LIBDAI_QUALIFICATION.json"],
+    "jt_completed": "72/84",
+    "jt_outside_epsilon": 0,
+    "pgm_over_jt_median_end_to_end_ratio_on_common_completions": 7.158,
+    "bp_returned": "84/84",
+    "bp_tasks_outside_epsilon_0_005": 62,
+    "bp_worst_certified_error_lower_bound": 0.382352917,
+    "distinctions_retained": "BP returned/converged points are not certified completions under PGM's contract; JT's floating-point exact algorithm does not provide PGM's rigorous enclosure certificate"
+  },
+  "evidence_archive": {
+    "source": "documentation/promedas27/EVIDENCE.json",
+    "name": "PGM_PROMEDAS27_EVIDENCE.zip",
+    "bytes": 86320434,
+    "sha256": "0388cfbb07cb52892c63c9e19e6fdf207f57a4bd14551b98338b0a07f64d1807",
+    "verified_members": 11650,
+    "qualification_commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+    "campaign_commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+    "parent_review": "e69368d58235db55f1c7383e80ba4f9e8168ae21",
+    "stored_in_repository": false,
+    "rebuilt_or_modified_for_this_decision": false
+  },
+  "next_objective": {
+    "statement": "demonstrate smoothsort-style adaptation within Promedas through general properties, explicit work accounting and preserved guarantees, without model-name special cases",
+    "research_branch": "research/promedas-smoothsort",
+    "already_achieved": false,
+    "remain_research_not_required_for_this_baseline": [
+      "the broader smoothsort claim",
+      "unseen-model scaling",
+      "exact-to-certified-approximate adaptation",
+      "dense graphs",
+      "learning"
+    ]
+  },
+  "future_round_report_requirements": [
+    "what closed",
+    "what remains",
+    "what changed since the preceding round",
+    "the next decisive test and its stopping rule",
+    "the close/open recommendation with its exact reason"
+  ]
+}
