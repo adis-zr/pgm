@@ -8,6 +8,7 @@ import time
 from fractions import Fraction as F
 
 from benchmarks.external.closeout22 import source,sha,save
+from pgm.model.uai import read_uai
 
 
 def module(root,name):
@@ -31,8 +32,11 @@ def main(a):
         cell=next(r for r in led if r['arm']=='CANDIDATE' and r['task']==case and r['replicate']==1)
         p=a.prior/'cells'/cell['job']/'result.json';raw=json.loads(p.read_text())
         rows=raw['answers'];inventory=[(r['variable'],r['state']) for r in rows]
+        model,binding=read_uai(Path(raw['input']))
+        assert binding==raw['binding']
+        full_inventory=[(v,s) for v,c in enumerate(model['cards']) if v not in model['evidence'] for s in range(c)]
         inputs.append(dict(case=case,path=str(p),sha256=sha(p),rows=len(rows)))
-        def normalize(m):return m.normalize_result(raw,inventory,raw['binding'],F(raw['epsilon']))
+        def normalize(m):return m.normalize_result(raw,full_inventory,raw['binding'],F(raw['epsilon']), publication_inventory=inventory)
         def controller(m):
             chosen={}
             for r,key in zip(rows,inventory):
@@ -62,6 +66,7 @@ def main(a):
                     assert actual==expected
                     records.append(dict(case=case,phase=label,arm=arm,rep=rep+1,repetitions=20,
                                         wall_per_call_s=elapsed/20,cpu_per_call_s=used/20))
+                    with (a.out/'CELLS.jsonl').open('a') as stream: stream.write(json.dumps(records[-1])+'\n')
     assert source(a.before)==before and source(a.after)==after
     summary=[]
     for case in cases:

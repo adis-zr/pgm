@@ -82,3 +82,11 @@ The first buffered observed call captured source-to-bytecode compilation in
 seven controller and two worker stack samples. That explains an actual cold
 import component, not all of its excess system CPU or older warm-run spikes.
 Keep those distinctions explicit in closeout.
+
+The first publication-only harness incorrectly treated the one-coordinate result
+as a complete variable inventory; the unchanged review normalizer correctly
+refused its impossible simplex. This is a harness input error, not a solver
+regression. Retain that failed invocation. Fix the harness to reconstruct the
+original inventory (unrequested states remain unknown), project after validation,
+and journal each measurement as it finishes. Repeat the same fixed four-case
+comparison once; there is no change to the production code or timing rule.
