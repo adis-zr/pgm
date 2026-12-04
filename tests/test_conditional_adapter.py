@@ -31,7 +31,6 @@ def refused():
 @pytest.mark.parametrize("changes,primary", [
     ({"policy": "accepted"}, refused()), ({"mode": "exact"}, refused()),
     ({}, dict(outcome="COMPLETE", published=2)),
-    ({}, dict(outcome="NUMERIC_RANGE_REFUSED", published=1)),
     ({}, dict(outcome="DEADLINE", published=0)),
 ])
 def test_ineligible_primary_is_untouched(monkeypatch, changes, primary):

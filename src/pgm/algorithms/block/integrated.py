@@ -848,25 +848,27 @@ class Certificate:
                     f.shape != (B, self.K) or f.dtype != np.dtype('float64') or not f.flags.c_contiguous):
                 raise ValueError('retired updates require the original float64 C-contiguous response layout')
             if self.retirement_kernel == 'vectorized':
-                # Same unmasked full-width matrix arithmetic as the original update;
-                # only K-sized history commits are masked. Retired scratch is real
-                # arithmetic, not a claimed saving, and never becomes current state.
+                # The same full-width moments before and after first publication.
+                # Only K-sized history commits are masked. Materializing six large
+                # NumPy intermediates here made earlier publication slow the stream.
+                # For K>1 these reductions preserve the original row accumulation
+                # order; with K==1 a retired certificate takes the all-dead branch.
+                from .sampler_native import batch_moments
                 live = self._live
-                Xf = X[:, None] * f; a = Xf - (self.SA / t1)[None, :]; b = (X - self.SB / t1)[:, None]
-                sum_Xf = Xf.sum(axis=0)
+                sum_Xf, aa, ab, absab, xx_f, xx_ff = batch_moments(X,f,self.SA/t1,self.SB/t1)
+                b = (X-self.SB/t1)[:,None]
                 np.add(self.A, lam * sum_Xf, out=self.A, where=live)
                 np.add(self.B, lam * sum_X, out=self.B, where=live)
                 np.add(self.Lam, B * lam, out=self.Lam, where=live)
                 np.add(self.Psi, B * psi, out=self.Psi, where=live)
-                np.add(self.P, psi * (a * a).sum(axis=0), out=self.P, where=live)
-                ab = a * b
-                np.add(self.Q, psi * ab.sum(axis=0), out=self.Q, where=live)
-                np.add(self.Qabs, psi * np.abs(ab).sum(axis=0), out=self.Qabs, where=live)
+                np.add(self.P, psi * aa, out=self.P, where=live)
+                np.add(self.Q, psi * ab, out=self.Q, where=live)
+                np.add(self.Qabs, psi * absab, out=self.Qabs, where=live)
                 np.add(self.R, psi * (b * b).sum(axis=0), out=self.R, where=live)
                 np.add(self.SA, sum_Xf, out=self.SA, where=live)
                 self.SB += sum_X; self.SXX += (X * X).sum()
-                np.add(self.SXXf, (X[:, None] * Xf).sum(axis=0), out=self.SXXf, where=live)
-                np.add(self.SXXff, (Xf * Xf).sum(axis=0), out=self.SXXff, where=live)
+                np.add(self.SXXf, xx_f, out=self.SXXf, where=live)
+                np.add(self.SXXff, xx_ff, out=self.SXXff, where=live)
                 self.t += B
             else:
                 live = self._live; where = live[None, :]
@@ -1922,8 +1924,9 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 t0 = tnow()
                 try: mbp = MBFloat(blocks, cards, cap_used, deadline, program=plan['program'])
                 except RangeRefused as e: out['refusal'] = str(e); return finish_('NUMERIC_RANGE_REFUSED')
-                ph['mb_construct'] = tnow() - t0
-                if stage_record is not None:stage_record['construction_s']=ph['mb_construct']
+                finally:
+                    ph['mb_construct'] = tnow() - t0
+                    if stage_record is not None:stage_record['construction_s']=ph['mb_construct']
                 out['mechanism'].update(mb_cap=cap_used, mb_logU=mbp.logU, mb_max_table=mbp.max_table, mb_max_range_sum_bits=mbp.max_range_sum, block_max_range_bits=max(b.R for b in blocks), sep_queries=len(sep_q),
                                         mb_splits=mbp.splits, mb_split_steps=mbp.split_steps[:12], mb_unsplit=(mbp.splits == 0), mb_forward_bytes_actual=sum(R.M.nbytes for _, _, R in mbp.fwd))
                 if mbp.logU == -inf: return finish_('ZERO_EVIDENCE')
@@ -2488,6 +2491,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                             if challenger:
                                 # A usable replacement has a complete checked pilot.
                                 # The driver commits it before releasing the incumbent.
+                                stage_record['pilot_sampling_s']=t_loop+t_cert
                                 yield ('ready', None)
                                 deadline=outer_deadline;USABLE=USABLE_BYTES
                             stage_record['usable_pilot_draws']=draws
@@ -2504,6 +2508,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                 +4096+512*Kq+(dense_tape.metadata_bytes if dense_tape is not None else 0)
                                 +(bytes_used if recovery_packet is None else 0))
                             chooser.pilot(retained_bytes=int(retained),sampling_s=t_loop+t_cert)
+                            if not chooser.needs_forecast(draws,batch_used):continue
                             phase('block.forecast')
                             forecast_started=tnow()
                             from pgm.planning.table_sizes import remaining_sampling, ideal_sampling_forecast
@@ -2592,7 +2597,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                                             coordinate_update_meaning='logical histories committed or frozen, not matrix arithmetic',
                                             matrix_elementwise_entries=cert.matrix_elementwise_entries,
                                             matrix_elementwise_entries_skipped=cert.matrix_elementwise_entries_skipped,
-                                            matrix_elementwise_scope='seven BxK array operations; excludes reductions, allocation/zeroing and scalar/vector work',
+                                            matrix_elementwise_scope='seven BxK elementwise operations (fused native for vectorized); excludes reductions, allocation/zeroing and scalar/vector work',
                                             full_width_reduction_entries=cert.full_width_reduction_entries,
                                             skipped_block_responses=skipped_block_responses,
                                             coordinate_work_scope='completed batches only',
@@ -2616,6 +2621,7 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
                 out['refusal']=str(error)
                 return finish_('NUMERIC_RANGE_REFUSED')
             except MemoryError as error:
+                if not challenger:raise
                 out['refusal']=str(error)
                 return finish_('MEMORY_POLICY_REFUSED')
             finally:
@@ -2645,6 +2651,8 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
             out.clear();out.update(state[0]);ph.clear();ph.update(state[1]);out['phases_s']=ph
             failed[:]=nonlocal_failed
             if chooser is not None:out['mechanism']['table_adaptation']=chooser.log
+            if recovery_packet is not None and 'recovery_reuse' in out['mechanism']:
+                out['mechanism']['recovery_reuse']['uses']=sum('recovery_reused' in s for s in chooser.stages)
         active=execute_table_stage(instruction,outer_deadline); incumbent=None; transaction_start=None
         try:
             while True:

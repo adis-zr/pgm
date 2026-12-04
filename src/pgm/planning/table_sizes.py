@@ -141,7 +141,7 @@ class TableChooser:
         if type(retained_bytes) is not int or retained_bytes < 0:
             raise ValueError('invalid incumbent memory charge')
         self.retained_incumbent=retained_bytes; self.lookahead=None
-        self.incumbent_sampling_s=max(0., sampling_s)
+        self.incumbent_sampling_s=max(0., sampling_s-self.current_stage().get('sampling_already_charged_s',0.))
         if self.exploration is None:
             now=self.clock()
             self.exploration=dict(frozen_monotonic=now, fraction='1/4',
@@ -167,7 +167,7 @@ class TableChooser:
         if usable:
             self.charge(self.incumbent_sampling_s)
             old_stage.update(end_reason='upgrade', discarded_samples=old_stage['draws'])
-            new_stage['transaction']='committed'
+            new_stage.update(transaction='committed',sampling_already_charged_s=new_stage.get('pilot_sampling_s',0.))
         else:
             self.rejected.add(self.current.index)
             new_stage.update(transaction='aborted', refusal=reason)
@@ -181,6 +181,18 @@ class TableChooser:
 
     def current_stage(self):
         return next(s for s in reversed(self.stages) if s['instruction']['fingerprint']==self.current.record['fingerprint'])
+
+    def needs_forecast(self, draws, batch):
+        """Do not buy planning after the experiment account has closed."""
+        available=(self.forced is None and
+            any(i not in self.rejected for i in range(self.current.index+1,len(self.caps)))
+            and self.exploration_left()>0)
+        if not available:
+            self.next_check=max(draws+batch,2*draws)
+            if self.exploration_left()<=0 and not self.log.get('exploration_closed'):
+                self.log['exploration_closed']=True
+                self.decision('vetoed','exploration_budget_exhausted',exploration=dict(self.exploration or {}))
+        return available
 
     def decision(self,kind,action,**facts):
         self.log['counts'][kind]+=1
