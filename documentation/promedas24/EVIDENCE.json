@@ -1,0 +1,16 @@
+{
+  "schema": "pgm.promedas24-evidence/1",
+  "filename": "PGM_PROMEDAS24_EVIDENCE.zip",
+  "bytes": 101090476,
+  "sha256": "00dd385829eee820ddc5cabad0075280803d2b503ee84ae2a9aca7f60b924d97",
+  "members": 21022,
+  "member_manifest": "EVIDENCE_MEMBER_SHA256.json",
+  "tested_commit": "7beab4f5e7582974e96e7cc35e2f43c4444714a8",
+  "primary_cells": 1872,
+  "final_primary_cells": 936,
+  "paired_diagnostic_cells": 252,
+  "profile_cells": 12,
+  "shutdown_probe_cells": 200,
+  "member_verification": "PASS",
+  "verdict": "point 1 closed for migrated Promedas boundary; point 2 performance gate OPEN; main HOLD"
+}

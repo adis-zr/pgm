@@ -1,0 +1,51 @@
+{
+  "schema": "pgm.promedas24-qualification/1",
+  "overall": "PASS",
+  "tested_commit": "7beab4f5e7582974e96e7cc35e2f43c4444714a8",
+  "runtime_source_tree": "3df7dcaf227e959c14f43422a6bb41d20b78ea7b",
+  "pytest": {
+    "passed": 4097,
+    "subtests_passed": 47,
+    "source": "results/qualification4/full_pytest.log"
+  },
+  "historical": {
+    "passed": 90,
+    "D1": "results/qualification4/D1_CONTROL.json",
+    "D2_D90": "results/qualification-run3/qualification/BLOCKED_CONTROLS.json",
+    "mutants": "results/qualification4/D1_MUTANTS.json"
+  },
+  "parity": "IDENTICAL",
+  "specialists": {
+    "summary": "62 passed, 1 warning in 29.90s",
+    "collection_errors": 0,
+    "blocked_skips": [],
+    "blocked_test_instances": 0,
+    "failed": []
+  },
+  "DGP10": {
+    "all_ok": true,
+    "n_ok": 12,
+    "n": 12
+  },
+  "oracle": {
+    "all_ok": true,
+    "gate": "PASS",
+    "models": 9,
+    "nonvacuous": 7
+  },
+  "wheel": "88ac2f69de6d716521476041b28ee522cbc438505cb50bd744c6a733d20933e1",
+  "wheel_relocation": {
+    "verdict": "PASS",
+    "failures": []
+  },
+  "wheel_and_parity_commit": "2d0d0ff2566164d790c80bff9480bf195965e754",
+  "runtime_identity": "Source src tree identical between wheel/parity qualification and final tested commit; only D1 research control and its negative tests changed.",
+  "retained_first_failures": [
+    "qualification1: four test expectation/injection failures and wheel policy identity expectation; corrected without restoring redundant validation",
+    "qualification_tools2: stale fake passing receipt policy identity; repaired with a negative old-version control",
+    "qualification3: D1 read missing draws after a two-second solve; original outcome discarded by old control; precise early-return cause unrecoverable; five diagnostic replays completed",
+    "paired1: total-cost exploration allowance spends common overhead; repaired before paired2"
+  ],
+  "D1_repair": "Parity now requires complete PAC publication under the same 30-second safety ceiling used by its replay. Missing sampling/partial publication is a diagnostic assertion, never a pass. Real deadline behavior retains independent controls. No two-second dense performance claim.",
+  "lifecycle": "All owned-process regression checks and benchmark output/cleanup checks pass; latency gate separate."
+}

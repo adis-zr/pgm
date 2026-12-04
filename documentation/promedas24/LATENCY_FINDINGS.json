@@ -1,0 +1,334 @@
+{
+  "schema": "pgm.promedas24-latency-diagnosis/1",
+  "first_results_retained": true,
+  "diagnostic_cells": 252,
+  "diagnostic_complete": 252,
+  "raw_artifacts_rehashed": 1512,
+  "diagnostic_pairs": 126,
+  "slow_repetitions": 1,
+  "postpublication_probe": {
+    "cells": 200,
+    "summary": {
+      "CANDIDATE": {
+        "postpublication_s": {
+          "median": 0.017161264997412218,
+          "max": 0.028171906997158658
+        },
+        "publication_to_atexit_s": {
+          "median": 0.00041319999945699237,
+          "max": 0.0023113380011636764
+        },
+        "atexit_to_closed_s": {
+          "median": 0.016787883498182055,
+          "max": 0.027154709001479205
+        },
+        "worker_post_atexit_cpu_s": {
+          "median": 0.011131054499999994,
+          "max": 0.017977296000000004
+        }
+      },
+      "REVIEW": {
+        "postpublication_s": {
+          "median": 0.017566433998581488,
+          "max": 0.027367929003958125
+        },
+        "publication_to_atexit_s": {
+          "median": 0.00037208699723123573,
+          "max": 0.0010174159979214892
+        },
+        "atexit_to_closed_s": {
+          "median": 0.01724730050045764,
+          "max": 0.027034587001253385
+        },
+        "worker_post_atexit_cpu_s": {
+          "median": 0.011254450999999992,
+          "max": 0.022385700999999994
+        }
+      }
+    },
+    "original_gap_s": 0.15409834000276268,
+    "conclusion": "not reproduced; not waived"
+  },
+  "syscall_trace": "BLOCKED: ptrace not permitted; wall-clock Python profiles and atexit/child resource receipts used instead",
+  "verdict": {
+    "point1": "CLOSED for the exposed Promedas two-route boundary",
+    "point2": "OPEN: unexplained lifecycle and same-work throughput variability remain; no timing-only waiver",
+    "merge": "HOLD"
+  },
+  "limits": "Empirical ranges are not worst-case hardware bounds; diagnostic reruns do not replace primary cells; profiler overhead sometimes changed route selection (recorded in raw results).",
+  "findings": [
+    {
+      "task": "Promedus_26--all",
+      "original_rep": 1,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "Additional inspection and runtime launch/return work; diagnostic median extra 69 ms. No extra numerical work established.",
+      "median_ratio": 1.1666485609423733,
+      "median_extra_s": 0.06946248999884119,
+      "min_extra_s": -0.006517822002933826,
+      "max_extra_s": 0.08333205299277324,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_29--single",
+      "original_rep": 1,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "Worker entry CPU 174.7 ms versus main 42.6 ms; normal computation is shorter. Runtime import anomaly reproduced without inference, host cause open.",
+      "median_ratio": 1.038783965421459,
+      "median_extra_s": 0.010381402502389392,
+      "min_extra_s": -0.0028039079988957383,
+      "max_extra_s": 0.05541787100082729,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_21--single",
+      "original_rep": 1,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "Controller/worker entry and lifecycle time; numerical adapter is 18 ms versus main 99 ms. Host cause open.",
+      "median_ratio": 0.8316990901348607,
+      "median_extra_s": -0.060129811499791685,
+      "min_extra_s": -0.18630576400028076,
+      "max_extra_s": -0.02754120899771806,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_26--eight",
+      "original_rep": 2,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "Inspection plus launch/return work; bounded order search and slower same-work source processing. Diagnostic median extra 23 ms.",
+      "median_ratio": 1.0805546152219554,
+      "median_extra_s": 0.022932482501346385,
+      "min_extra_s": 0.009140864000073634,
+      "max_extra_s": 0.06458329100860283,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_13--all",
+      "original_rep": 2,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "Controller entry CPU 222.6 ms versus main 50.5 ms; runtime initialization anomaly. Underlying host cause open.",
+      "median_ratio": 1.044155906839397,
+      "median_extra_s": 0.023017543499008752,
+      "min_extra_s": -0.052680160995805636,
+      "max_extra_s": 0.16929075100051705,
+      "slow_repetitions": 1,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_34--single",
+      "original_rep": 2,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "Worker entry CPU 255.1 ms versus main 40.0 ms; worker body is 37 ms versus 126 ms. Underlying host cause open.",
+      "median_ratio": 0.7659874838306152,
+      "median_extra_s": -0.08283370099888998,
+      "min_extra_s": -0.09558729000127641,
+      "max_extra_s": -0.025590516997908708,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_16--single",
+      "original_rep": 2,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "Controller entry CPU 190.6 ms versus main 52.5 ms; runtime initialization anomaly. Underlying host cause open.",
+      "median_ratio": 0.9842226115539824,
+      "median_extra_s": -0.004964579497027444,
+      "min_extra_s": -0.022047493999707513,
+      "max_extra_s": 0.02220162899902789,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_26--single",
+      "original_rep": 2,
+      "other": "MAIN",
+      "kind": "baseline",
+      "attribution": "UNRESOLVED: 154.1 ms from worker publication stamp to owned-work close; 100 fresh candidate and 100 review probes did not reproduce it.",
+      "median_ratio": 1.0957086676481032,
+      "median_extra_s": 0.026046277995192213,
+      "min_extra_s": -0.041826446999039035,
+      "max_extra_s": 0.05877758799761068,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_29--single",
+      "original_rep": 1,
+      "other": "REVIEW",
+      "kind": "baseline",
+      "attribution": "Worker initialization CPU anomaly; same structural numerical work.",
+      "median_ratio": 1.0831845273522769,
+      "median_extra_s": 0.02071688300202368,
+      "min_extra_s": -0.020915999004500918,
+      "max_extra_s": 0.04608571199787548,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_34--single",
+      "original_rep": 2,
+      "other": "REVIEW",
+      "kind": "baseline",
+      "attribution": "Worker initialization CPU anomaly; smaller signed numerical computation.",
+      "median_ratio": 0.6920233724561051,
+      "median_extra_s": -0.11017018100392306,
+      "min_extra_s": -0.14692770799592836,
+      "max_extra_s": -0.10298627300653607,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_16--single",
+      "original_rep": 2,
+      "other": "REVIEW",
+      "kind": "baseline",
+      "attribution": "Controller initialization CPU anomaly; numerical computation shorter.",
+      "median_ratio": 0.9731738274820776,
+      "median_extra_s": -0.008715885494893882,
+      "min_extra_s": -0.01967198799684411,
+      "max_extra_s": 0.0028573910021805204,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_26--single",
+      "original_rep": 2,
+      "other": "REVIEW",
+      "kind": "baseline",
+      "attribution": "UNRESOLVED post-publication lifecycle gap, same observation as the main comparison.",
+      "median_ratio": 1.0756069149109346,
+      "median_extra_s": 0.02054990849501337,
+      "min_extra_s": 0.0008927599992603064,
+      "max_extra_s": 0.031761727994307876,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_18--single",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Bounded optional search plus UNRESOLVED same-instruction normalizer/recognition CPU variation: 112.9/20.1 ms versus 53.1/4.4 ms.",
+      "median_ratio": 1.1141150684494237,
+      "median_extra_s": 0.03641761700055213,
+      "min_extra_s": -0.025597419997211546,
+      "max_extra_s": 0.08734675499727018,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    },
+    {
+      "task": "Promedus_28--eight",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Bounded graph search plus same-work source inspection/recognition variation; automatic and forced execute the same signed instructions.",
+      "median_ratio": 1.0648832707484241,
+      "median_extra_s": 0.022127579501102446,
+      "min_extra_s": -0.001428422998287715,
+      "max_extra_s": 0.09126201199978823,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    },
+    {
+      "task": "Promedus_19--eight",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Bounded optional search plus UNRESOLVED same-instruction adapter CPU variation: 177.4 ms versus 115.3 ms.",
+      "median_ratio": 1.0612183008101697,
+      "median_extra_s": 0.024949991995526943,
+      "min_extra_s": -0.013914194998505991,
+      "max_extra_s": 0.07846497599530267,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    },
+    {
+      "task": "Promedus_21--all",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Launch/return and publication/supervision time; signed adapter work nearly equal; no persistent threshold crossing.",
+      "median_ratio": 0.9987770673967404,
+      "median_extra_s": -0.0006079350023355801,
+      "min_extra_s": -0.07764421399770072,
+      "max_extra_s": 0.040326434005692136,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    },
+    {
+      "task": "Promedus_20--eight",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Launch/return and supervision time; signed adapter work nearly equal; no persistent threshold crossing.",
+      "median_ratio": 1.0297105467571943,
+      "median_extra_s": 0.00941022999904817,
+      "min_extra_s": -0.02254286400420824,
+      "max_extra_s": 0.03444723899883684,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    },
+    {
+      "task": "Promedus_14--all",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Bounded order search: 88.0 ms; selected and forced signed adapters both 278.8 ms. Extra front-end/lifecycle costs also recorded.",
+      "median_ratio": 1.1084615918458418,
+      "median_extra_s": 0.06443935900097131,
+      "min_extra_s": 0.010184117003518622,
+      "max_extra_s": 0.08862584599410184,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    },
+    {
+      "task": "Promedus_18--all",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Bounded order search: 71.1 ms; selected/forced signed adapters 228.2/221.5 ms. Extra lifecycle costs also recorded.",
+      "median_ratio": 1.135807730605207,
+      "median_extra_s": 0.07403723649986205,
+      "min_extra_s": -0.01049546300782822,
+      "max_extra_s": 0.11580190299719106,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    },
+    {
+      "task": "Promedus_29--single",
+      "original_rep": 1,
+      "other": "FORCED_STRUCTURAL",
+      "kind": "forced",
+      "attribution": "Worker initialization CPU anomaly; selected and forced structural adapters both 19.3 ms.",
+      "median_ratio": 1.0287621725947556,
+      "median_extra_s": 0.007488414496037876,
+      "min_extra_s": -0.0015600120023009367,
+      "max_extra_s": 0.03388954000547528,
+      "slow_repetitions": 0,
+      "same_signed_instructions": null
+    },
+    {
+      "task": "Promedus_21--single",
+      "original_rep": 1,
+      "other": "FORCED_BLOCK",
+      "kind": "forced",
+      "attribution": "Controller and worker initialization CPU anomaly; same signed instructions.",
+      "median_ratio": 1.0026899177556428,
+      "median_extra_s": 0.0004081954975845292,
+      "min_extra_s": -0.021265183000650723,
+      "max_extra_s": 0.03460124300181633,
+      "slow_repetitions": 0,
+      "same_signed_instructions": true
+    }
+  ]
+}
