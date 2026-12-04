@@ -18,3 +18,9 @@ The production hypotheses are eager unused adapter loading and redundant
 validation of the first checkpoint. Count removed work as well as measuring its
 time. A first checkpoint may reuse its just-validated rows; a union with earlier
 rows must still undergo the combined simplex and conflict checks.
+
+Lifecycle controls use three repetitions of a known exact unary answer, with
+one 120 ms delay in startup, compute, serialization, write or interpreter exit,
+or 180 ms in supervisor observation. Include a no-delay arm. Require unchanged
+answers and that each delay appears in its named segment. These controlled
+causes validate the measurements, not an explanation of the old host's outlier.
