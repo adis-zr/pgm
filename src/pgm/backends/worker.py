@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager, redirect_stdout
 from fractions import Fraction
+from functools import partial
 import json
 import math
 import os
@@ -37,7 +38,15 @@ from ..runtime.progress import WorkerProgress, _active, phase, checkpoint
 from ..runtime import observations
 
 F = Fraction
-BACKENDS = {name: backend(name).run for name in selectable_backends()}
+
+
+def _run_backend(name, bound, context):
+    # Resolving a registry entry imports its adapter. The consuming worker only
+    # needs the chosen one; unused routes have no startup work to perform here.
+    return backend(name).run(bound, context)
+
+
+BACKENDS = {name: partial(_run_backend, name) for name in selectable_backends()}
 
 
 @contextmanager

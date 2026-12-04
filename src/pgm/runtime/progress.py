@@ -67,9 +67,21 @@ class WorkerProgress:
             else:selected[key]=row
         if len(selected)==len(self.rows) and self.has_witness:return checked
         # A compact transport record; costs and phase journals cannot certify.
-        payload=normalize_result(dict(answers=list(selected.values()),positive_mass_witness=True,
-            binding=self.bound.binding,outcome='PARTIAL'),self.bound.inventory,self.bound.binding,
-            self.problem.epsilon,publication_inventory=emission)
+        if not self.rows:
+            # There is no union to check: every selected row came from the ONE
+            # full-inventory validation immediately above. Keep the compact
+            # checkpoint schema, not the backend's arbitrary diagnostic payload.
+            payload={k:checked[k] for k in ('answers','positive_mass_witness','binding',
+                                           'K','published','guarantee')}
+            payload['outcome']='COMPLETE' if checked['published']==checked['K'] else 'PARTIAL'
+            if 'publication_projection' in checked:
+                payload['publication_projection']=dict(checked['publication_projection'])
+        else:
+            # Separately valid batches need not have a jointly feasible simplex.
+            # Preserve the full combined check and the first checked row rule.
+            payload=normalize_result(dict(answers=list(selected.values()),positive_mass_witness=True,
+                binding=self.bound.binding,outcome='PARTIAL'),self.bound.inventory,self.bound.binding,
+                self.problem.epsilon,publication_inventory=emission)
         payload.update(self.metadata)
         payload.update(worker_commit=dict(self.commit,publication_monotonic=None),
             query_problem=self.problem.compact_record(),hard_deadline_respected=True,
