@@ -1,0 +1,12 @@
+{
+  "name": "PGM_PROMEDAS25_EVIDENCE.zip",
+  "bytes": 101537976,
+  "sha256": "7d47060c3ec5e092886c577e2dbd7c443432e75657120e18dd63f761bf624c6a",
+  "verified_members": 18672,
+  "uncompressed_bytes": 512773155,
+  "tested_commit": "c7b57583a914bf38cafd722cf64c9fa90796460e",
+  "runtime_source_tree": "e98373eb8841ef82cd44a48c014b9dd8857b4ebf",
+  "scope": "Both scored campaigns and all diagnostic/qualification records; not a production source snapshot",
+  "first_scored_commit": "7c2ef5d40131c8f89f44a95a015daf9120f5f881",
+  "parent_review": "00389dd1b4f622384e17d3028e7cbba1644f2452"
+}

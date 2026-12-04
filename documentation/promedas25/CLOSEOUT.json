@@ -1,0 +1,250 @@
+{
+  "schema": "pgm.promedas25-closeout/1",
+  "tested_commit": "c7b57583a914bf38cafd722cf64c9fa90796460e",
+  "cells": 936,
+  "groups": {
+    "MAIN": {
+      "cells": 192,
+      "complete": 174,
+      "published": 59722,
+      "wall_s": 188.17689041599988,
+      "faults": 0
+    },
+    "REVIEW": {
+      "cells": 192,
+      "complete": 192,
+      "published": 61388,
+      "wall_s": 77.40788478799459,
+      "faults": 0
+    },
+    "CANDIDATE": {
+      "cells": 192,
+      "complete": 192,
+      "published": 61388,
+      "wall_s": 72.4400523439981,
+      "faults": 0
+    },
+    "FORCED_BLOCK": {
+      "cells": 96,
+      "complete": 96,
+      "published": 30694,
+      "wall_s": 40.406874214997515,
+      "faults": 0
+    },
+    "FORCED_STRUCTURAL": {
+      "cells": 96,
+      "complete": 76,
+      "published": 24684,
+      "wall_s": 73.39088623699809,
+      "faults": 0
+    },
+    "LIBDAI_JT": {
+      "cells": 84,
+      "complete": 72,
+      "published": 0,
+      "wall_s": 57.35919182200087,
+      "faults": 0
+    },
+    "LIBDAI_BP": {
+      "cells": 84,
+      "complete": 84,
+      "published": 0,
+      "wall_s": 3.0829974580001362,
+      "faults": 0
+    }
+  },
+  "comparisons": {
+    "MAIN": {
+      "gains": [
+        [
+          "Promedus_14--eight",
+          1
+        ],
+        [
+          "Promedus_14--single",
+          1
+        ],
+        [
+          "Promedus_24--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--single--loose",
+          1
+        ],
+        [
+          "Promedus_14--all",
+          1
+        ],
+        [
+          "Promedus_14--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--single--tight",
+          1
+        ],
+        [
+          "Promedus_37--single--exact",
+          1
+        ],
+        [
+          "Promedus_33--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--eight",
+          2
+        ],
+        [
+          "Promedus_14--single",
+          2
+        ],
+        [
+          "Promedus_24--single--exact",
+          2
+        ],
+        [
+          "Promedus_14--single--loose",
+          2
+        ],
+        [
+          "Promedus_14--all",
+          2
+        ],
+        [
+          "Promedus_14--single--exact",
+          2
+        ],
+        [
+          "Promedus_14--single--tight",
+          2
+        ],
+        [
+          "Promedus_37--single--exact",
+          2
+        ],
+        [
+          "Promedus_33--single--exact",
+          2
+        ]
+      ],
+      "losses": [],
+      "coordinate_losses": [],
+      "slow_pairs": [],
+      "common_complete": 174,
+      "median_ratio": 0.8240713140213947
+    },
+    "REVIEW": {
+      "gains": [],
+      "losses": [],
+      "coordinate_losses": [],
+      "slow_pairs": [],
+      "common_complete": 192,
+      "median_ratio": 0.9354910099025696
+    }
+  },
+  "raw_artifacts_rehashed": 5760,
+  "executed_signed_instructions": 149,
+  "executed_native_orders": 43,
+  "decisions": {
+    "priced_sole_plan": 128,
+    "compared_two": 64
+  },
+  "forced": {
+    "n": 96,
+    "median_ratio": 1.0652103231053587,
+    "max_ratio": 1.388374251356651,
+    "slow_pairs": [
+      {
+        "task": "Promedus_14--all",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.5325356489993283,
+        "auto_s": 0.7393587830001707,
+        "ratio": 1.388374251356651
+      },
+      {
+        "task": "Promedus_19--all",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.5311706399998002,
+        "auto_s": 0.697102649000044,
+        "ratio": 1.3123892709888978
+      },
+      {
+        "task": "Promedus_11--all",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.5836800159995619,
+        "auto_s": 0.7615588440003194,
+        "ratio": 1.304754014399717
+      }
+    ]
+  },
+  "search": {
+    "n": 192,
+    "max_seconds": 0.10404482600006304,
+    "median_seconds": 0.005695526499948755,
+    "max_deadline_overrun_s": 0.01256686881473322
+  },
+  "forecast": {
+    "n": 192,
+    "median_error_s": -0.05380809625452093,
+    "max_underprediction_s": 0.39737003531517345,
+    "max_overprediction_s": 0.14558080818636177
+  },
+  "guarantees": {
+    "DETERMINISTIC": 184,
+    "EXACT": 8
+  },
+  "query": [
+    {
+      "arm": "CANDIDATE",
+      "scope": "single",
+      "n": 56,
+      "faster": 56,
+      "median_small_over_all": 0.6981488703216976,
+      "median_saved_s": 0.10876513649964181
+    },
+    {
+      "arm": "CANDIDATE",
+      "scope": "eight",
+      "n": 56,
+      "faster": 56,
+      "median_small_over_all": 0.721465377204036,
+      "median_saved_s": 0.10493811100013772
+    },
+    {
+      "arm": "FORCED_BLOCK",
+      "scope": "single",
+      "n": 28,
+      "faster": 27,
+      "median_small_over_all": 0.6673240734143082,
+      "median_saved_s": 0.1377013429996623
+    },
+    {
+      "arm": "FORCED_BLOCK",
+      "scope": "eight",
+      "n": 28,
+      "faster": 28,
+      "median_small_over_all": 0.7275874448931999,
+      "median_saved_s": 0.10846456700028284
+    }
+  ],
+  "libdai": {
+    "LIBDAI_JT": {
+      "n": 84,
+      "complete": 72,
+      "outside_epsilon": 0,
+      "max_error_lower": 4.994078921154141e-11
+    },
+    "LIBDAI_BP": {
+      "n": 84,
+      "complete": 84,
+      "outside_epsilon": 62,
+      "max_error_lower": 0.38235291743664923
+    }
+  },
+  "libdai_jt_median_cost_ratio": 6.556456611865661
+}

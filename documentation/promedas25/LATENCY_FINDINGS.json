@@ -1,0 +1,1107 @@
+{
+  "schema": "pgm.promedas25-latency-findings/1",
+  "campaign": "paired2",
+  "rule": "candidate > 1.25 * reference AND candidate > reference + 0.1 seconds",
+  "findings": [
+    {
+      "task": "Promedus_14--all",
+      "rep": 1,
+      "reference": "FORCED_BLOCK",
+      "ratio": 1.388374251356651,
+      "extra_s": 0.2068231340008424,
+      "candidate": {
+        "job": "049-CANDIDATE-r1",
+        "wall_s": 0.7393587830001707,
+        "phases": {
+          "phase_timings": {
+            "inspection_s": 0.10620876199936902,
+            "query_problem_s": 0.001356818999738607,
+            "planning_s": 0.001083066000319377,
+            "attempts_s": 0.5146808370000144,
+            "publication_s": 0.014743492999514274
+          },
+          "phase_cpu_timings": {
+            "inspection_s": 0.106203331,
+            "query_problem_s": 0.0013575419999999894,
+            "planning_s": 0.0010842550000000062,
+            "attempts_s": 0.050667044999999994,
+            "publication_s": 0.014743927000000018,
+            "entry_process_s": 0.065598046
+          }
+        },
+        "attempts": [
+          {
+            "backend": "block",
+            "worker_timings": {
+              "source_parse_s": 0.00783625399981247,
+              "query_problem_s": 0.001541457999337581,
+              "adapter_s": 0.36137201199926494,
+              "checkpoint_s": 0.014994852999734576,
+              "normalization_s": 6.874400060041808e-05
+            },
+            "worker_cpu_timings": {
+              "entry_process_s": 0.053328122,
+              "source_parse_s": 0.007837842000000005,
+              "query_problem_s": 0.0015425970000000067,
+              "adapter_s": 0.345792274,
+              "checkpoint_s": 0.014995652000000026,
+              "normalization_s": 6.911300000000953e-05
+            },
+            "worker_engine_phases_s": {
+              "evidence_parameter_check": 0.005945799000073748,
+              "evidence_expansion": 0.3474992130004466,
+              "evidence_output": 0.005589361000602366
+            },
+            "supervisor_cpu_s": 0.075470639,
+            "supervisor_entry_cpu_s": 0.034359259,
+            "postpublication_to_closure_s": 0.022993866999968304,
+            "ownership_scan": {
+              "cursor_used": true,
+              "skipped_prefix_bytes": 254481,
+              "scanned_bytes": 509,
+              "registrations": 1
+            },
+            "worker_commit": {
+              "schema": "pgm.worker-commit/1",
+              "attempt_nonce": "9fec3cfb33e24c489ed68561495754e6",
+              "worker_started_monotonic": 6271.176873217,
+              "worker_return_monotonic": 6278.026913482001,
+              "worker_pid": 1245,
+              "worker_create_time": 1796408212.12,
+              "binding": {
+                "model_sha256": "f213b76a7f145a06f39daa9061408981dbd525e4ce2e5156edb83a7073d71349",
+                "evidence_sha256": "e345a4ebecf02cdd9fdaf42e7456afa5f6ecafa989b6a3c15ef525abe736a403"
+              },
+              "query_problem": "d360c0e22c0e5de2d07f487b5c6e5882aaa17c666752914f9ae45b1ecbc504e0",
+              "backend": "block",
+              "policy": "automatic",
+              "mode": "auto",
+              "epsilon": "1/200",
+              "delta": "1/2000000",
+              "request_delta": "1/1000000",
+              "seed": 344824596041149575,
+              "memory_mib": 3072,
+              "structural_route": "auto",
+              "compute_deadline_monotonic": null,
+              "publication_monotonic": 6271.565411402
+            },
+            "signed_work": {
+              "subsets": 256,
+              "executed_recovery": {
+                "root_updates": 35840,
+                "prefix_steps": 34944,
+                "gate_updates": 33920,
+                "correction_updates": 1024
+              },
+              "consumed_plan_fingerprint": "941972b360eb9889c5d4bc5ed6eab907a741923ffb548c44d4ffdaded17b5477"
+            },
+            "native_order": null
+          }
+        ],
+        "plan": {
+          "status": "PLANNED",
+          "estimate": {
+            "subsets": 256,
+            "findings": 8,
+            "roots": 141,
+            "gates": 265,
+            "queries": 810,
+            "work_touches": 394496,
+            "common_denominator_bits": 2590,
+            "max_root_denominator_bits": 34,
+            "phase_exponential_bytes": 7359892,
+            "phase_output_bytes": 6907408,
+            "retained_bytes_estimate": 7425428,
+            "query_plan": {
+              "schema": "pgm.signed-evidence-query-plan/1",
+              "fingerprint": "941972b360eb9889c5d4bc5ed6eab907a741923ffb548c44d4ffdaded17b5477",
+              "source": "6db7cdd496b66376f7da86342ceef87351d7c78c0f3e56e42015b523466af3c4",
+              "requested_variables": 405,
+              "root_numerators": 140,
+              "prefix_chains": 8,
+              "gate_numerators": 265,
+              "global_subsets": 256,
+              "root_recovery_updates": 35840,
+              "prefix_steps": 34944,
+              "gate_recovery_updates": 33920,
+              "terminal_correction_updates": 1024,
+              "descriptor_bytes": 174912,
+              "global_obligation": "all evidence and every root retained; Z > 0 before any answer"
+            }
+          },
+          "cost": {
+            "schema": "pgm.complete-cost/1",
+            "phases_seconds": {
+              "startup_supervision_cleanup": 0.13938529785494674,
+              "worker_source_parse": 0.008345269852372033,
+              "checking_and_publication": 0.06896741332669754,
+              "source_parameter_check": 0.005977852733690612,
+              "normalization_and_roots": 0.16299683131344744,
+              "query_recovery": 0.14485390891558772
+            },
+            "remaining_seconds": 0.5305265739967421,
+            "memory_bytes": 7425428,
+            "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+            "fixed_overhead_included": true,
+            "meaning": "measured scheduling forecast; not a guarantee"
+          },
+          "construction_s": 0.007428547999552393,
+          "exploration": {
+            "budget_s": 0.07845714824068144,
+            "fraction": 0.25,
+            "avoidable_seconds": 0.31382859296272575,
+            "beneficiary": "complete signed-evidence plan",
+            "deadline_monotonic": 6271.084303121241,
+            "contract_veto": false
+          },
+          "graph_search_s": 0.07852937300049234,
+          "decision": "PRICED_SINGLE_PLAN",
+          "selected": "block",
+          "alternatives": [
+            {
+              "backend": "block",
+              "cost": {
+                "schema": "pgm.complete-cost/1",
+                "phases_seconds": {
+                  "startup_supervision_cleanup": 0.13938529785494674,
+                  "worker_source_parse": 0.008345269852372033,
+                  "checking_and_publication": 0.06896741332669754,
+                  "source_parameter_check": 0.005977852733690612,
+                  "normalization_and_roots": 0.16299683131344744,
+                  "query_recovery": 0.14485390891558772
+                },
+                "remaining_seconds": 0.5305265739967421,
+                "memory_bytes": 7425428,
+                "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+                "fixed_overhead_included": true,
+                "meaning": "measured scheduling forecast; not a guarantee"
+              },
+              "total_forecast_seconds": 0.7267855171474925,
+              "forecast_affordable": true
+            }
+          ],
+          "confidence": "existing prospective shares; deterministic routes draw no samples"
+        }
+      },
+      "baseline": {
+        "job": "049-FORCED_BLOCK-r1",
+        "wall_s": 0.5325356489993283,
+        "phases": {
+          "phase_timings": {
+            "inspection_s": 0.022231881000152498,
+            "query_problem_s": 0.0013091369992253021,
+            "planning_s": 0.000868893000188109,
+            "attempts_s": 0.40779217300041637,
+            "publication_s": 0.01261585100019147
+          },
+          "phase_cpu_timings": {
+            "inspection_s": 0.022224598999999998,
+            "query_problem_s": 0.0013100009999999912,
+            "planning_s": 0.0008700350000000051,
+            "attempts_s": 0.014706859000000003,
+            "publication_s": 0.012616678999999992,
+            "entry_process_s": 0.05679095
+          }
+        },
+        "attempts": [
+          {
+            "backend": "block",
+            "worker_timings": {
+              "source_parse_s": 0.007913180000286957,
+              "query_problem_s": 0.0017039130007105996,
+              "adapter_s": 0.2616098349999447,
+              "checkpoint_s": 0.014064027999665996,
+              "normalization_s": 6.569000015588244e-05
+            },
+            "worker_cpu_timings": {
+              "entry_process_s": 0.057126334,
+              "source_parse_s": 0.007914537,
+              "query_problem_s": 0.0017052890000000126,
+              "adapter_s": 0.261589567,
+              "checkpoint_s": 0.014064736000000022,
+              "normalization_s": 6.623799999999624e-05
+            },
+            "worker_engine_phases_s": {
+              "evidence_parameter_check": 0.005758625000453321,
+              "evidence_expansion": 0.2503602079996199,
+              "evidence_output": 0.004082284000105574
+            },
+            "supervisor_cpu_s": 0.041248266,
+            "supervisor_entry_cpu_s": 0.030232588,
+            "postpublication_to_closure_s": 0.019695375000083004,
+            "ownership_scan": {
+              "cursor_used": true,
+              "skipped_prefix_bytes": 255412,
+              "scanned_bytes": 512,
+              "registrations": 1
+            },
+            "worker_commit": {
+              "schema": "pgm.worker-commit/1",
+              "attempt_nonce": "88046b53c88b459cacd04686e977d706",
+              "worker_started_monotonic": 6271.88713984,
+              "worker_return_monotonic": 6278.822988079001,
+              "worker_pid": 1249,
+              "worker_create_time": 1796408212.83,
+              "binding": {
+                "model_sha256": "f213b76a7f145a06f39daa9061408981dbd525e4ce2e5156edb83a7073d71349",
+                "evidence_sha256": "e345a4ebecf02cdd9fdaf42e7456afa5f6ecafa989b6a3c15ef525abe736a403"
+              },
+              "query_problem": "d360c0e22c0e5de2d07f487b5c6e5882aaa17c666752914f9ae45b1ecbc504e0",
+              "backend": "block",
+              "policy": "automatic",
+              "mode": "auto",
+              "epsilon": "1/200",
+              "delta": "1/2000000",
+              "request_delta": "1/1000000",
+              "seed": 344824596041149575,
+              "memory_mib": 3072,
+              "structural_route": "auto",
+              "compute_deadline_monotonic": null,
+              "publication_monotonic": 6272.174449164
+            },
+            "signed_work": {
+              "subsets": 256,
+              "executed_recovery": {
+                "root_updates": 35840,
+                "prefix_steps": 34944,
+                "gate_updates": 33920,
+                "correction_updates": 1024
+              },
+              "consumed_plan_fingerprint": "941972b360eb9889c5d4bc5ed6eab907a741923ffb548c44d4ffdaded17b5477"
+            },
+            "native_order": null
+          }
+        ],
+        "plan": {
+          "status": "PLANNED",
+          "estimate": {
+            "subsets": 256,
+            "findings": 8,
+            "roots": 141,
+            "gates": 265,
+            "queries": 810,
+            "work_touches": 394496,
+            "common_denominator_bits": 2590,
+            "max_root_denominator_bits": 34,
+            "phase_exponential_bytes": 7359892,
+            "phase_output_bytes": 6907408,
+            "retained_bytes_estimate": 7425428,
+            "query_plan": {
+              "schema": "pgm.signed-evidence-query-plan/1",
+              "fingerprint": "941972b360eb9889c5d4bc5ed6eab907a741923ffb548c44d4ffdaded17b5477",
+              "source": "6db7cdd496b66376f7da86342ceef87351d7c78c0f3e56e42015b523466af3c4",
+              "requested_variables": 405,
+              "root_numerators": 140,
+              "prefix_chains": 8,
+              "gate_numerators": 265,
+              "global_subsets": 256,
+              "root_recovery_updates": 35840,
+              "prefix_steps": 34944,
+              "gate_recovery_updates": 33920,
+              "terminal_correction_updates": 1024,
+              "descriptor_bytes": 174912,
+              "global_obligation": "all evidence and every root retained; Z > 0 before any answer"
+            }
+          },
+          "cost": {
+            "schema": "pgm.complete-cost/1",
+            "phases_seconds": {
+              "startup_supervision_cleanup": 0.13938529785494674,
+              "worker_source_parse": 0.008345269852372033,
+              "checking_and_publication": 0.06896741332669754,
+              "source_parameter_check": 0.005977852733690612,
+              "normalization_and_roots": 0.16299683131344744,
+              "query_recovery": 0.14485390891558772
+            },
+            "remaining_seconds": 0.5305265739967421,
+            "memory_bytes": 7425428,
+            "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+            "fixed_overhead_included": true,
+            "meaning": "measured scheduling forecast; not a guarantee"
+          },
+          "construction_s": 0.005958798000392562,
+          "exploration": {
+            "budget_s": 0.07845714824068144,
+            "fraction": 0.25,
+            "avoidable_seconds": 0.31382859296272575,
+            "beneficiary": "complete signed-evidence plan",
+            "deadline_monotonic": 6271.874068520241,
+            "contract_veto": false
+          },
+          "graph_search_s": 8.319993867189623e-07,
+          "decision": "PRICED_SINGLE_PLAN",
+          "selected": "block",
+          "alternatives": [
+            {
+              "backend": "block",
+              "cost": {
+                "schema": "pgm.complete-cost/1",
+                "phases_seconds": {
+                  "startup_supervision_cleanup": 0.13938529785494674,
+                  "worker_source_parse": 0.008345269852372033,
+                  "checking_and_publication": 0.06896741332669754,
+                  "source_parameter_check": 0.005977852733690612,
+                  "normalization_and_roots": 0.16299683131344744,
+                  "query_recovery": 0.14485390891558772
+                },
+                "remaining_seconds": 0.5305265739967421,
+                "memory_bytes": 7425428,
+                "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+                "fixed_overhead_included": true,
+                "meaning": "measured scheduling forecast; not a guarantee"
+              },
+              "total_forecast_seconds": 0.6428199841474102,
+              "forecast_affordable": true
+            }
+          ],
+          "confidence": "existing prospective shares; deterministic routes draw no samples"
+        }
+      },
+      "explained_search_s": 0.07852854100110562,
+      "search_budget_s": 0.07845714824068144,
+      "remaining_wall_difference_s": 0.12829459299973678,
+      "identical_signed_fingerprints": true,
+      "root_cause_status": "PARTLY EXPLAINED: bounded graph search; remaining execution/publication costs unresolved"
+    },
+    {
+      "task": "Promedus_19--all",
+      "rep": 1,
+      "reference": "FORCED_BLOCK",
+      "ratio": 1.3123892709888978,
+      "extra_s": 0.16593200900024385,
+      "candidate": {
+        "job": "057-CANDIDATE-r1",
+        "wall_s": 0.697102649000044,
+        "phases": {
+          "phase_timings": {
+            "inspection_s": 0.09700953299943649,
+            "query_problem_s": 0.0020247279999239254,
+            "planning_s": 0.0013109399997119908,
+            "attempts_s": 0.4598726889998943,
+            "publication_s": 0.01877646499997354
+          },
+          "phase_cpu_timings": {
+            "inspection_s": 0.096977041,
+            "query_problem_s": 0.0020254759999999983,
+            "planning_s": 0.0013122040000000113,
+            "attempts_s": 0.03671311300000002,
+            "publication_s": 0.018776403000000025,
+            "entry_process_s": 0.076171071
+          }
+        },
+        "attempts": [
+          {
+            "backend": "block",
+            "worker_timings": {
+              "source_parse_s": 0.01021938199937722,
+              "query_problem_s": 0.002385863000199606,
+              "adapter_s": 0.273699428999862,
+              "checkpoint_s": 0.04530126999998174,
+              "normalization_s": 0.0006462560004365514
+            },
+            "worker_cpu_timings": {
+              "entry_process_s": 0.051421464,
+              "source_parse_s": 0.010220570999999998,
+              "query_problem_s": 0.0023871649999999967,
+              "adapter_s": 0.273689271,
+              "checkpoint_s": 0.045302255000000013,
+              "normalization_s": 0.0006473240000000047
+            },
+            "worker_engine_phases_s": {
+              "evidence_parameter_check": 0.007091448000210221,
+              "evidence_expansion": 0.2506617799999731,
+              "evidence_output": 0.012469749999581836
+            },
+            "supervisor_cpu_s": 0.062807838,
+            "supervisor_entry_cpu_s": 0.029900509,
+            "postpublication_to_closure_s": 0.01906051799960551,
+            "ownership_scan": {
+              "cursor_used": true,
+              "skipped_prefix_bytes": 294786,
+              "scanned_bytes": 509,
+              "registrations": 1
+            },
+            "worker_commit": {
+              "schema": "pgm.worker-commit/1",
+              "attempt_nonce": "3eb6f6d5d155412797dac5e1663da5c0",
+              "worker_started_monotonic": 6309.214139938,
+              "worker_return_monotonic": 6316.078962529001,
+              "worker_pid": 1429,
+              "worker_create_time": 1796408250.16,
+              "binding": {
+                "model_sha256": "11f4c04ce8a29aaa71d5f51201754154d454f57c9ca5fe97d9bb7bd2f90b2970",
+                "evidence_sha256": "ef4363e2fbdc7021b79a4bdd9b7f0d16c370895d9955c5ae15b7e5e41df11309"
+              },
+              "query_problem": "8be6ded4b5d5ba146351116b105ec2eeb29373aa2da65874aed5d7dcb9f5733f",
+              "backend": "block",
+              "policy": "automatic",
+              "mode": "auto",
+              "epsilon": "1/200",
+              "delta": "1/2000000",
+              "request_delta": "1/1000000",
+              "seed": 972043817012961161,
+              "memory_mib": 3072,
+              "structural_route": "auto",
+              "compute_deadline_monotonic": null,
+              "publication_monotonic": 6309.550571429
+            },
+            "signed_work": {
+              "subsets": 128,
+              "executed_recovery": {
+                "root_updates": 32128,
+                "prefix_steps": 23872,
+                "gate_updates": 23424,
+                "correction_updates": 448
+              },
+              "consumed_plan_fingerprint": "b88c68cb2f30058ef280ae3e48931edade4f136900c95433bf667025c379e3af"
+            },
+            "native_order": null
+          }
+        ],
+        "plan": {
+          "status": "PLANNED",
+          "estimate": {
+            "subsets": 128,
+            "findings": 7,
+            "roots": 251,
+            "gates": 366,
+            "queries": 1234,
+            "work_touches": 304768,
+            "common_denominator_bits": 4373,
+            "max_root_denominator_bits": 34,
+            "phase_exponential_bytes": 7031744,
+            "phase_output_bytes": 15562192,
+            "retained_bytes_estimate": 15627728,
+            "query_plan": {
+              "schema": "pgm.signed-evidence-query-plan/1",
+              "fingerprint": "b88c68cb2f30058ef280ae3e48931edade4f136900c95433bf667025c379e3af",
+              "source": "d47180fead2c5e1bbf8c9d49d9aa046dd8575efb4ee35c0ecdcbc1762bef6642",
+              "requested_variables": 617,
+              "root_numerators": 251,
+              "prefix_chains": 7,
+              "gate_numerators": 366,
+              "global_subsets": 128,
+              "root_recovery_updates": 32128,
+              "prefix_steps": 23872,
+              "gate_recovery_updates": 23424,
+              "terminal_correction_updates": 448,
+              "descriptor_bytes": 258880,
+              "global_obligation": "all evidence and every root retained; Z > 0 before any answer"
+            }
+          },
+          "cost": {
+            "schema": "pgm.complete-cost/1",
+            "phases_seconds": {
+              "startup_supervision_cleanup": 0.13938529785494674,
+              "worker_source_parse": 0.0113831104819245,
+              "checking_and_publication": 0.10068720213193673,
+              "source_parameter_check": 0.007665600713595275,
+              "normalization_and_roots": 0.14574218392472094,
+              "query_recovery": 0.10012792870696256
+            },
+            "remaining_seconds": 0.5049913238140867,
+            "memory_bytes": 15627728,
+            "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+            "fixed_overhead_included": true,
+            "meaning": "measured scheduling forecast; not a guarantee"
+          },
+          "construction_s": 0.007964477000314218,
+          "exploration": {
+            "budget_s": 0.0633839283363197,
+            "fraction": 0.25,
+            "avoidable_seconds": 0.2535357133452788,
+            "beneficiary": "complete signed-evidence plan",
+            "deadline_monotonic": 6309.127087809336,
+            "contract_veto": false
+          },
+          "graph_search_s": 0.06345709499964869,
+          "decision": "PRICED_SINGLE_PLAN",
+          "selected": "block",
+          "alternatives": [
+            {
+              "backend": "block",
+              "cost": {
+                "schema": "pgm.complete-cost/1",
+                "phases_seconds": {
+                  "startup_supervision_cleanup": 0.13938529785494674,
+                  "worker_source_parse": 0.0113831104819245,
+                  "checking_and_publication": 0.10068720213193673,
+                  "source_parameter_check": 0.007665600713595275,
+                  "normalization_and_roots": 0.14574218392472094,
+                  "query_recovery": 0.10012792870696256
+                },
+                "remaining_seconds": 0.5049913238140867,
+                "memory_bytes": 15627728,
+                "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+                "fixed_overhead_included": true,
+                "meaning": "measured scheduling forecast; not a guarantee"
+              },
+              "total_forecast_seconds": 0.692050847965095,
+              "forecast_affordable": true
+            }
+          ],
+          "confidence": "existing prospective shares; deterministic routes draw no samples"
+        }
+      },
+      "baseline": {
+        "job": "057-FORCED_BLOCK-r1",
+        "wall_s": 0.5311706399998002,
+        "phases": {
+          "phase_timings": {
+            "inspection_s": 0.031610175000423624,
+            "query_problem_s": 0.0018914870006483397,
+            "planning_s": 0.001139099999818427,
+            "attempts_s": 0.375811328999589,
+            "publication_s": 0.019590462999985903
+          },
+          "phase_cpu_timings": {
+            "inspection_s": 0.031611296000000004,
+            "query_problem_s": 0.0018922279999999958,
+            "planning_s": 0.0011402480000000104,
+            "attempts_s": 0.012877779999999991,
+            "publication_s": 0.01959147600000001,
+            "entry_process_s": 0.052125504
+          }
+        },
+        "attempts": [
+          {
+            "backend": "block",
+            "worker_timings": {
+              "source_parse_s": 0.010568359999524546,
+              "query_problem_s": 0.002425591999781318,
+              "adapter_s": 0.23243660600019211,
+              "checkpoint_s": 0.020885630000520905,
+              "normalization_s": 8.04820001576445e-05
+            },
+            "worker_cpu_timings": {
+              "entry_process_s": 0.050359943,
+              "source_parse_s": 0.010569541000000002,
+              "query_problem_s": 0.002426853999999992,
+              "adapter_s": 0.232434018,
+              "checkpoint_s": 0.020886455000000026,
+              "normalization_s": 8.079999999999199e-05
+            },
+            "worker_engine_phases_s": {
+              "evidence_parameter_check": 0.007302958999389375,
+              "evidence_expansion": 0.21745995999935985,
+              "evidence_output": 0.006299372999819752
+            },
+            "supervisor_cpu_s": 0.036807569,
+            "supervisor_entry_cpu_s": 0.028576165,
+            "postpublication_to_closure_s": 0.012060279000252194,
+            "ownership_scan": {
+              "cursor_used": true,
+              "skipped_prefix_bytes": 295717,
+              "scanned_bytes": 512,
+              "registrations": 1
+            },
+            "worker_commit": {
+              "schema": "pgm.worker-commit/1",
+              "attempt_nonce": "01253ef9521c46f4852c833d821fffd3",
+              "worker_started_monotonic": 6309.89099978,
+              "worker_return_monotonic": 6316.8249973990005,
+              "worker_pid": 1433,
+              "worker_create_time": 1796408250.84,
+              "binding": {
+                "model_sha256": "11f4c04ce8a29aaa71d5f51201754154d454f57c9ca5fe97d9bb7bd2f90b2970",
+                "evidence_sha256": "ef4363e2fbdc7021b79a4bdd9b7f0d16c370895d9955c5ae15b7e5e41df11309"
+              },
+              "query_problem": "8be6ded4b5d5ba146351116b105ec2eeb29373aa2da65874aed5d7dcb9f5733f",
+              "backend": "block",
+              "policy": "automatic",
+              "mode": "auto",
+              "epsilon": "1/200",
+              "delta": "1/2000000",
+              "request_delta": "1/1000000",
+              "seed": 972043817012961161,
+              "memory_mib": 3072,
+              "structural_route": "auto",
+              "compute_deadline_monotonic": null,
+              "publication_monotonic": 6310.159907902
+            },
+            "signed_work": {
+              "subsets": 128,
+              "executed_recovery": {
+                "root_updates": 32128,
+                "prefix_steps": 23872,
+                "gate_updates": 23424,
+                "correction_updates": 448
+              },
+              "consumed_plan_fingerprint": "b88c68cb2f30058ef280ae3e48931edade4f136900c95433bf667025c379e3af"
+            },
+            "native_order": null
+          }
+        ],
+        "plan": {
+          "status": "PLANNED",
+          "estimate": {
+            "subsets": 128,
+            "findings": 7,
+            "roots": 251,
+            "gates": 366,
+            "queries": 1234,
+            "work_touches": 304768,
+            "common_denominator_bits": 4373,
+            "max_root_denominator_bits": 34,
+            "phase_exponential_bytes": 7031744,
+            "phase_output_bytes": 15562192,
+            "retained_bytes_estimate": 15627728,
+            "query_plan": {
+              "schema": "pgm.signed-evidence-query-plan/1",
+              "fingerprint": "b88c68cb2f30058ef280ae3e48931edade4f136900c95433bf667025c379e3af",
+              "source": "d47180fead2c5e1bbf8c9d49d9aa046dd8575efb4ee35c0ecdcbc1762bef6642",
+              "requested_variables": 617,
+              "root_numerators": 251,
+              "prefix_chains": 7,
+              "gate_numerators": 366,
+              "global_subsets": 128,
+              "root_recovery_updates": 32128,
+              "prefix_steps": 23872,
+              "gate_recovery_updates": 23424,
+              "terminal_correction_updates": 448,
+              "descriptor_bytes": 258880,
+              "global_obligation": "all evidence and every root retained; Z > 0 before any answer"
+            }
+          },
+          "cost": {
+            "schema": "pgm.complete-cost/1",
+            "phases_seconds": {
+              "startup_supervision_cleanup": 0.13938529785494674,
+              "worker_source_parse": 0.0113831104819245,
+              "checking_and_publication": 0.10068720213193673,
+              "source_parameter_check": 0.007665600713595275,
+              "normalization_and_roots": 0.14574218392472094,
+              "query_recovery": 0.10012792870696256
+            },
+            "remaining_seconds": 0.5049913238140867,
+            "memory_bytes": 15627728,
+            "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+            "fixed_overhead_included": true,
+            "meaning": "measured scheduling forecast; not a guarantee"
+          },
+          "construction_s": 0.008146983000187902,
+          "exploration": {
+            "budget_s": 0.0633839283363197,
+            "fraction": 0.25,
+            "avoidable_seconds": 0.2535357133452788,
+            "beneficiary": "complete signed-evidence plan",
+            "deadline_monotonic": 6309.870291134336,
+            "contract_veto": false
+          },
+          "graph_search_s": 7.710004865657538e-07,
+          "decision": "PRICED_SINGLE_PLAN",
+          "selected": "block",
+          "alternatives": [
+            {
+              "backend": "block",
+              "cost": {
+                "schema": "pgm.complete-cost/1",
+                "phases_seconds": {
+                  "startup_supervision_cleanup": 0.13938529785494674,
+                  "worker_source_parse": 0.0113831104819245,
+                  "checking_and_publication": 0.10068720213193673,
+                  "source_parameter_check": 0.007665600713595275,
+                  "normalization_and_roots": 0.14574218392472094,
+                  "query_recovery": 0.10012792870696256
+                },
+                "remaining_seconds": 0.5049913238140867,
+                "memory_bytes": 15627728,
+                "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+                "fixed_overhead_included": true,
+                "meaning": "measured scheduling forecast; not a guarantee"
+              },
+              "total_forecast_seconds": 0.6266634479651317,
+              "forecast_affordable": true
+            }
+          ],
+          "confidence": "existing prospective shares; deterministic routes draw no samples"
+        }
+      },
+      "explained_search_s": 0.06345632399916212,
+      "search_budget_s": 0.0633839283363197,
+      "remaining_wall_difference_s": 0.10247568500108173,
+      "identical_signed_fingerprints": true,
+      "root_cause_status": "PARTLY EXPLAINED: bounded graph search; remaining execution/publication costs unresolved"
+    },
+    {
+      "task": "Promedus_11--all",
+      "rep": 1,
+      "reference": "FORCED_BLOCK",
+      "ratio": 1.304754014399717,
+      "extra_s": 0.1778788280007575,
+      "candidate": {
+        "job": "093-CANDIDATE-r1",
+        "wall_s": 0.7615588440003194,
+        "phases": {
+          "phase_timings": {
+            "inspection_s": 0.11044243899959838,
+            "query_problem_s": 0.0015416680007547257,
+            "planning_s": 0.0012933630005136365,
+            "attempts_s": 0.4531014509993838,
+            "publication_s": 0.041368829000020924
+          },
+          "phase_cpu_timings": {
+            "inspection_s": 0.110438609,
+            "query_problem_s": 0.0015426369999999856,
+            "planning_s": 0.0012947680000000017,
+            "attempts_s": 0.019797365999999983,
+            "publication_s": 0.03922977400000002,
+            "entry_process_s": 0.061951315
+          }
+        },
+        "attempts": [
+          {
+            "backend": "block",
+            "worker_timings": {
+              "source_parse_s": 0.008326805000251625,
+              "query_problem_s": 0.0017078790006053168,
+              "adapter_s": 0.31070563299999776,
+              "checkpoint_s": 0.015882908999628853,
+              "normalization_s": 6.965499960642774e-05
+            },
+            "worker_cpu_timings": {
+              "entry_process_s": 0.053418873,
+              "source_parse_s": 0.008328523999999997,
+              "query_problem_s": 0.0017089549999999981,
+              "adapter_s": 0.310694526,
+              "checkpoint_s": 0.015883523999999982,
+              "normalization_s": 7.022499999997933e-05
+            },
+            "worker_engine_phases_s": {
+              "evidence_parameter_check": 0.006298301999777323,
+              "evidence_expansion": 0.2987128909999228,
+              "evidence_output": 0.0043360390000088955
+            },
+            "supervisor_cpu_s": 0.04088265,
+            "supervisor_entry_cpu_s": 0.029608694,
+            "postpublication_to_closure_s": 0.012548421999781567,
+            "ownership_scan": {
+              "cursor_used": true,
+              "skipped_prefix_bytes": 481626,
+              "scanned_bytes": 509,
+              "registrations": 1
+            },
+            "worker_commit": {
+              "schema": "pgm.worker-commit/1",
+              "attempt_nonce": "e40b7d539b3e493bb3d610898eee3b10",
+              "worker_started_monotonic": 6450.543524662,
+              "worker_return_monotonic": 6457.393510685001,
+              "worker_pid": 2281,
+              "worker_create_time": 1796408391.49,
+              "binding": {
+                "model_sha256": "34d60919e226a28b748a106e76a35f36cea9417eb1fc3c132ca5dcb4959c9ddf",
+                "evidence_sha256": "62f820414c59e3ad1fb6b974f55732912c72b84422e20178aa1fb1e54a52e3cb"
+              },
+              "query_problem": "84d02767f27419798a1c25e2d729cb70d76a94e8406816c0916da483df115284",
+              "backend": "block",
+              "policy": "automatic",
+              "mode": "auto",
+              "epsilon": "1/200",
+              "delta": "1/2000000",
+              "request_delta": "1/1000000",
+              "seed": 402845823618827945,
+              "memory_mib": 3072,
+              "structural_route": "auto",
+              "compute_deadline_monotonic": null,
+              "publication_monotonic": 6450.88229451
+            },
+            "signed_work": {
+              "subsets": 256,
+              "executed_recovery": {
+                "root_updates": 45312,
+                "prefix_steps": 36096,
+                "gate_updates": 35328,
+                "correction_updates": 768
+              },
+              "consumed_plan_fingerprint": "5e13c10e72254c077ba4594b29e5cc8152a601a771d8a8d75e8637038ed800ad"
+            },
+            "native_order": null
+          }
+        ],
+        "plan": {
+          "status": "PLANNED",
+          "estimate": {
+            "subsets": 256,
+            "findings": 8,
+            "roots": 177,
+            "gates": 276,
+            "queries": 906,
+            "work_touches": 480000,
+            "common_denominator_bits": 3071,
+            "max_root_denominator_bits": 30,
+            "phase_exponential_bytes": 8622528,
+            "phase_output_bytes": 8718984,
+            "retained_bytes_estimate": 8784520,
+            "query_plan": {
+              "schema": "pgm.signed-evidence-query-plan/1",
+              "fingerprint": "5e13c10e72254c077ba4594b29e5cc8152a601a771d8a8d75e8637038ed800ad",
+              "source": "3c440a5a3032bc0e1a66738c75e4ce67a067726569d16c711f99e222d1e444cc",
+              "requested_variables": 453,
+              "root_numerators": 177,
+              "prefix_chains": 6,
+              "gate_numerators": 276,
+              "global_subsets": 256,
+              "root_recovery_updates": 45312,
+              "prefix_steps": 36096,
+              "gate_recovery_updates": 35328,
+              "terminal_correction_updates": 768,
+              "descriptor_bytes": 192160,
+              "global_obligation": "all evidence and every root retained; Z > 0 before any answer"
+            }
+          },
+          "cost": {
+            "schema": "pgm.complete-cost/1",
+            "phases_seconds": {
+              "startup_supervision_cleanup": 0.13938529785494674,
+              "worker_source_parse": 0.008819932450739606,
+              "checking_and_publication": 0.07614925230146867,
+              "source_parameter_check": 0.006241563355550716,
+              "normalization_and_roots": 0.20493035025009088,
+              "query_recovery": 0.1496340958833996
+            },
+            "remaining_seconds": 0.5851604920961962,
+            "memory_bytes": 8784520,
+            "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+            "fixed_overhead_included": true,
+            "meaning": "measured scheduling forecast; not a guarantee"
+          },
+          "construction_s": 0.0062586730000475654,
+          "exploration": {
+            "budget_s": 0.0902015023722603,
+            "fraction": 0.25,
+            "avoidable_seconds": 0.3608060094890412,
+            "beneficiary": "complete signed-evidence plan",
+            "deadline_monotonic": 6450.460499994372,
+            "contract_veto": false
+          },
+          "graph_search_s": 0.08483467400037625,
+          "decision": "COST_DECIDED",
+          "selected": "block",
+          "alternatives": [
+            {
+              "backend": "block",
+              "cost": {
+                "schema": "pgm.complete-cost/1",
+                "phases_seconds": {
+                  "startup_supervision_cleanup": 0.13938529785494674,
+                  "worker_source_parse": 0.008819932450739606,
+                  "checking_and_publication": 0.07614925230146867,
+                  "source_parameter_check": 0.006241563355550716,
+                  "normalization_and_roots": 0.20493035025009088,
+                  "query_recovery": 0.1496340958833996
+                },
+                "remaining_seconds": 0.5851604920961962,
+                "memory_bytes": 8784520,
+                "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+                "fixed_overhead_included": true,
+                "meaning": "measured scheduling forecast; not a guarantee"
+              },
+              "total_forecast_seconds": 0.785613112247277,
+              "forecast_affordable": true
+            },
+            {
+              "backend": "structural",
+              "cost": {
+                "schema": "pgm.complete-cost/1",
+                "phases_seconds": {
+                  "startup_supervision_cleanup": 0.13938529785494674,
+                  "worker_source_parse": 0.008819932450739606,
+                  "checking_and_publication": 0.07614925230146867,
+                  "lowering_contraction_recovery": 1.6345079670145068
+                },
+                "remaining_seconds": 1.858862449621662,
+                "memory_bytes": 799322834,
+                "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+                "fixed_overhead_included": true,
+                "meaning": "measured scheduling forecast; not a guarantee"
+              },
+              "total_forecast_seconds": 2.059315069772743,
+              "forecast_affordable": true
+            }
+          ],
+          "confidence": "existing prospective shares; deterministic routes draw no samples"
+        }
+      },
+      "baseline": {
+        "job": "093-FORCED_BLOCK-r1",
+        "wall_s": 0.5836800159995619,
+        "phases": {
+          "phase_timings": {
+            "inspection_s": 0.025631051000345906,
+            "query_problem_s": 0.0013707699999940814,
+            "planning_s": 0.0010527799995543319,
+            "attempts_s": 0.45044031300039933,
+            "publication_s": 0.013906182999562589
+          },
+          "phase_cpu_timings": {
+            "inspection_s": 0.025632453,
+            "query_problem_s": 0.0013717230000000052,
+            "planning_s": 0.0010538699999999984,
+            "attempts_s": 0.017013616999999995,
+            "publication_s": 0.013743226999999983,
+            "entry_process_s": 0.055442911
+          }
+        },
+        "attempts": [
+          {
+            "backend": "block",
+            "worker_timings": {
+              "source_parse_s": 0.008059923000473646,
+              "query_problem_s": 0.0017461280003772117,
+              "adapter_s": 0.30587277399990853,
+              "checkpoint_s": 0.015425396999489749,
+              "normalization_s": 7.16579997970257e-05
+            },
+            "worker_cpu_timings": {
+              "entry_process_s": 0.053006163,
+              "source_parse_s": 0.008061375000000003,
+              "query_problem_s": 0.0017470020000000044,
+              "adapter_s": 0.305858595,
+              "checkpoint_s": 0.015426473000000052,
+              "normalization_s": 7.220799999996252e-05
+            },
+            "worker_engine_phases_s": {
+              "evidence_parameter_check": 0.005992800999592873,
+              "evidence_expansion": 0.29455827599940676,
+              "evidence_output": 0.0040605630001664395
+            },
+            "supervisor_cpu_s": 0.039795945,
+            "supervisor_entry_cpu_s": 0.030034825,
+            "postpublication_to_closure_s": 0.01693192699985957,
+            "ownership_scan": {
+              "cursor_used": true,
+              "skipped_prefix_bytes": 482556,
+              "scanned_bytes": 512,
+              "registrations": 1
+            },
+            "worker_commit": {
+              "schema": "pgm.worker-commit/1",
+              "attempt_nonce": "ab2968a67e7d4af196b426224fe74b7e",
+              "worker_started_monotonic": 6451.27783962,
+              "worker_return_monotonic": 6458.214044286001,
+              "worker_pid": 2285,
+              "worker_create_time": 1796408392.22,
+              "binding": {
+                "model_sha256": "34d60919e226a28b748a106e76a35f36cea9417eb1fc3c132ca5dcb4959c9ddf",
+                "evidence_sha256": "62f820414c59e3ad1fb6b974f55732912c72b84422e20178aa1fb1e54a52e3cb"
+              },
+              "query_problem": "84d02767f27419798a1c25e2d729cb70d76a94e8406816c0916da483df115284",
+              "backend": "block",
+              "policy": "automatic",
+              "mode": "auto",
+              "epsilon": "1/200",
+              "delta": "1/2000000",
+              "request_delta": "1/1000000",
+              "seed": 402845823618827945,
+              "memory_mib": 3072,
+              "structural_route": "auto",
+              "compute_deadline_monotonic": null,
+              "publication_monotonic": 6451.611249743
+            },
+            "signed_work": {
+              "subsets": 256,
+              "executed_recovery": {
+                "root_updates": 45312,
+                "prefix_steps": 36096,
+                "gate_updates": 35328,
+                "correction_updates": 768
+              },
+              "consumed_plan_fingerprint": "5e13c10e72254c077ba4594b29e5cc8152a601a771d8a8d75e8637038ed800ad"
+            },
+            "native_order": null
+          }
+        ],
+        "plan": {
+          "status": "PLANNED",
+          "estimate": {
+            "subsets": 256,
+            "findings": 8,
+            "roots": 177,
+            "gates": 276,
+            "queries": 906,
+            "work_touches": 480000,
+            "common_denominator_bits": 3071,
+            "max_root_denominator_bits": 30,
+            "phase_exponential_bytes": 8622528,
+            "phase_output_bytes": 8718984,
+            "retained_bytes_estimate": 8784520,
+            "query_plan": {
+              "schema": "pgm.signed-evidence-query-plan/1",
+              "fingerprint": "5e13c10e72254c077ba4594b29e5cc8152a601a771d8a8d75e8637038ed800ad",
+              "source": "3c440a5a3032bc0e1a66738c75e4ce67a067726569d16c711f99e222d1e444cc",
+              "requested_variables": 453,
+              "root_numerators": 177,
+              "prefix_chains": 6,
+              "gate_numerators": 276,
+              "global_subsets": 256,
+              "root_recovery_updates": 45312,
+              "prefix_steps": 36096,
+              "gate_recovery_updates": 35328,
+              "terminal_correction_updates": 768,
+              "descriptor_bytes": 192160,
+              "global_obligation": "all evidence and every root retained; Z > 0 before any answer"
+            }
+          },
+          "cost": {
+            "schema": "pgm.complete-cost/1",
+            "phases_seconds": {
+              "startup_supervision_cleanup": 0.13938529785494674,
+              "worker_source_parse": 0.008819932450739606,
+              "checking_and_publication": 0.07614925230146867,
+              "source_parameter_check": 0.006241563355550716,
+              "normalization_and_roots": 0.20493035025009088,
+              "query_recovery": 0.1496340958833996
+            },
+            "remaining_seconds": 0.5851604920961962,
+            "memory_bytes": 8784520,
+            "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+            "fixed_overhead_included": true,
+            "meaning": "measured scheduling forecast; not a guarantee"
+          },
+          "construction_s": 0.006442330000027141,
+          "exploration": {
+            "budget_s": 0.0902015023722603,
+            "fraction": 0.25,
+            "avoidable_seconds": 0.3608060094890412,
+            "beneficiary": "complete signed-evidence plan",
+            "deadline_monotonic": 6451.2802181553725,
+            "contract_veto": false
+          },
+          "graph_search_s": 1.172000338556245e-06,
+          "decision": "PRICED_SINGLE_PLAN",
+          "selected": "block",
+          "alternatives": [
+            {
+              "backend": "block",
+              "cost": {
+                "schema": "pgm.complete-cost/1",
+                "phases_seconds": {
+                  "startup_supervision_cleanup": 0.13938529785494674,
+                  "worker_source_parse": 0.008819932450739606,
+                  "checking_and_publication": 0.07614925230146867,
+                  "source_parameter_check": 0.006241563355550716,
+                  "normalization_and_roots": 0.20493035025009088,
+                  "query_recovery": 0.1496340958833996
+                },
+                "remaining_seconds": 0.5851604920961962,
+                "memory_bytes": 8784520,
+                "calibration": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+                "fixed_overhead_included": true,
+                "meaning": "measured scheduling forecast; not a guarantee"
+              },
+              "total_forecast_seconds": 0.7008532212468462,
+              "forecast_affordable": true
+            }
+          ],
+          "confidence": "existing prospective shares; deterministic routes draw no samples"
+        }
+      },
+      "explained_search_s": 0.0848335020000377,
+      "search_budget_s": 0.0902015023722603,
+      "remaining_wall_difference_s": 0.0930453260007198,
+      "identical_signed_fingerprints": true,
+      "root_cause_status": "PARTLY EXPLAINED: bounded graph search; remaining execution/publication costs unresolved"
+    }
+  ],
+  "caution": "CPU, nested worker, and controller spans overlap. Do not add them as a wall-time decomposition. No timing-only waiver."
+}
