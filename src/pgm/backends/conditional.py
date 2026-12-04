@@ -76,7 +76,11 @@ def after_block_refusal(primary, bound, context, compute_deadline):
                     psutil.Process().memory_info().rss - PROCESS_RESERVE_BYTES))
     from ..runtime.progress import phase, checkpoint
     checkpoint(prior)
-    incremental=dict(selected)
+    # These rows have already crossed the checked publication boundary. Keep
+    # the same first-publication set for the ordinary return path too: final
+    # assembly may exhaust its window, and later narrower bounds cannot replace
+    # a coordinate that has already been checkpointed.
+    incremental=selected
     def on_bounds(variable, intervals):
         if variable in bound.evidence:return
         changed=False
