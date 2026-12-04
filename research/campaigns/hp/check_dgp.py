@@ -41,8 +41,17 @@ def D1_forced_pac_matches_accepted():
     """forced original-target PAC: the stream reaches the production sampler + Certificate; with the same seed / options / risk division its committed certificate state after the same number of batches equals the accepted engine's (same draws)"""
     name = 'dg_n12_c4_clique_two'; model, binding = load(name); path = os.path.join(DEV, name + '.uai')
     IG.SUPPORT_CLOSURE_DEFAULT = True
-    out = IG.solve(path, 2.0, seed=7, route='pac', schedule='targeted', table_cap=OPTS['table_cap'], enum_cap=OPTS['enum_cap'], mb_cap=OPTS['mb_cap'], batch=OPTS['batch'], evidence_expansion=False, layered_contraction=False, ancestral_response=False)
-    m = out['mechanism']; nb = m['draws'] // m['batch_used']; assert m['route'] == 'pac' and nb >= 2, (m.get('route'), nb)
+    # This is certificate parity at equal work, not a two-second completion
+    # benchmark. Both implementations get the same 30-second safety ceiling;
+    # require actual complete PAC publication before replaying its draw prefix.
+    # Never mistake an unentered sampler for parity, or lose its refusal detail
+    # behind a KeyError. Real deadlines are exercised by D2/D3 and runtime tests.
+    out = IG.solve(path, 30.0, seed=7, route='pac', schedule='targeted', table_cap=OPTS['table_cap'], enum_cap=OPTS['enum_cap'], mb_cap=OPTS['mb_cap'], batch=OPTS['batch'], evidence_expansion=False, layered_contraction=False, ancestral_response=False)
+    m = out['mechanism']
+    assert (out.get('outcome') == 'COMPLETE' and m.get('route') == 'pac'
+            and m.get('published') == m.get('Kq') == out.get('K')
+            and m.get('batch_used', 0) > 0 and m.get('draws', 0) >= 2*m['batch_used']), json.dumps(out, default=str)
+    nb = m['draws'] // m['batch_used']
     # Flow18 prices construction against the remaining time. Replay the
     # realized cap, rather than choosing a different proposal with 30s of
     # construction time. A deadline can leave later uninverted batches.
