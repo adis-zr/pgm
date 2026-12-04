@@ -18,6 +18,8 @@ remaining gaps are 93–128 ms. An unexplained phase is not yet a root cause.
    This diagnostic may perturb timing; it cannot supply a certificate or erase
    the original measurements. Ordinary scoring keeps it disabled.
 2. Check that controlled CPU work, waiting and collection are distinguished.
+   Quantify observer cost with four alternating on/off forced pairs on 14/all
+   and 32/single (16 calls); this is a diagnostic, not scored performance.
    Then run eight alternating automatic/forced-block pairs on six fixed cases:
    the three current gaps, 18/single and 26/single historical findings, and
    32/single as a small control (96 calls). Retain the original seed/contracts.
