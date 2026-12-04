@@ -48,7 +48,8 @@ def ledger_records(path, *, tolerate_partial=False):
 def owned_groups(ledger):
     """This invocation's DURABLE ownership: the SPAWNED groups of the attempt ledger and every nested registration whose
     parent chain leads to this START (the supervisor's `<owner_dir>/groups.jsonl`).  Returns {pgid: identity} with the
-    recorded leader pid and INCARNATION (creation time), plus whether a valid terminal receipt already establishes cleanup."""
+    recorded leader pid and INCARNATION (creation time), plus whether a valid terminal receipt already establishes cleanup.
+    When established, nested history is unnecessary and only local SPAWNED identities are returned."""
     records = ledger_records(ledger, tolerate_partial=True)
     starts = [r for r in records if r.get("kind") == "START"]
     groups = {}
@@ -56,6 +57,14 @@ def owned_groups(ledger):
         if r.get("kind") == "SPAWNED" and r.get("pgid") is not None:
             groups[r["pgid"]] = dict(pid=r.get("pid"), jid=r.get("jid"), create_time=r.get("leader_create_time"), source="SPAWNED")
     own = starts[-1] if starts else None
+    receipts = [r for r in records if r.get("kind") == "RECEIPT" and own is not None and r.get("jid") == own.get("jid")]
+    receipt = receipts[-1] if receipts else None
+    established = bool(receipt and receipt.get("cleanup_unresolved") is False and receipt.get("group_empty_at_receipt") is True
+                       and receipt.get("nested_groups_live_at_receipt") == 0)
+    if established:
+        # Closed ownership needs no lookup of past or nested registrations.
+        # The caller already treats this same durable receipt as terminal.
+        return groups, True, receipt
     if own is not None and own.get("owner_dir"):
         registrations = ledger_records(Path(own["owner_dir"]) / "groups.jsonl", tolerate_partial=True)
         parents = {r.get("jid"): r.get("parent_jid") for r in registrations}
@@ -70,10 +79,6 @@ def owned_groups(ledger):
         for r in registrations:
             if r.get("pgid") is not None and owned(r.get("jid")):
                 groups.setdefault(r["pgid"], dict(pid=r.get("pid"), jid=r.get("jid"), create_time=r.get("leader_create_time"), source="registry"))
-    receipts = [r for r in records if r.get("kind") == "RECEIPT" and own is not None and r.get("jid") == own.get("jid")]
-    receipt = receipts[-1] if receipts else None
-    established = bool(receipt and receipt.get("cleanup_unresolved") is False and receipt.get("group_empty_at_receipt") is True
-                       and receipt.get("nested_groups_live_at_receipt") == 0)
     return groups, established, receipt
 
 

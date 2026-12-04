@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse, json, math, os, subprocess, sys, time, signal
 import psutil
 from . import observations
+from . import ownership_journal
 
 GRACE_S = 4.0; GROUP_WAIT_S = 10.0
 
@@ -120,7 +121,8 @@ def main():
     for kv in a.env:
         k, v = kv.split("=", 1); env[k] = v
     so = open(a.stdout, "ab") if a.stdout else None; se = open(a.stderr, "ab") if a.stderr else None
-    jid = "%s|%s|%d" % (a.job, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), os.getpid()); t0 = time.time(); m0 = time.monotonic()
+    # A fresh scope must not alias an old job after PID reuse within a second.
+    jid = "%s|%s|%d|%s" % (a.job, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), os.getpid(), os.urandom(16).hex()); t0 = time.time(); m0 = time.monotonic()
     try: supervisor_create_time = psutil.Process(os.getpid()).create_time()
     except psutil.Error: supervisor_create_time = None
     completion_identity = dict(attempt_nonce=a.attempt_nonce, start_monotonic=m0,
@@ -128,6 +130,10 @@ def main():
     parent_jid = os.environ.get("GBIDI_PARENT_JID"); root_owner_dir = os.environ.get("GBIDI_OWNER_DIR")
     own_dir = root_owner_dir or (a.ledger + ".owned/" + jid.replace("|", "_").replace(":", "_").replace("/", "_")); os.makedirs(own_dir, exist_ok=True)
     groups_file = os.path.join(own_dir, "groups.jsonl"); env["GBIDI_OWNER_DIR"] = own_dir; env["GBIDI_PARENT_JID"] = jid
+    # No descendant can have registered before this scope launches its child.
+    # Keep this cursor in memory; a recovering parent still scans the whole log.
+    registration_cursor = ownership_journal.bookmark(groups_file)
+    registration_work = None
     maxcharge = (a.timeout + GRACE_S) if a.timeout is not None else None
     if a.deadline_monotonic is not None:
         absolute_remaining = max(0.0, a.deadline_monotonic - m0)
@@ -237,7 +243,8 @@ def main():
         # ---- nested ownership: EVERY supervisor reconciles its own subtree (registrations whose parent chain leads to this jid)
         nested_live = []
         if os.path.exists(groups_file):
-            allregs = [json.loads(l) for l in open(groups_file)]; parent_of = {g["jid"]: g.get("parent_jid") for g in allregs}
+            allregs, registration_work = ownership_journal.read(groups_file, registration_cursor)
+            parent_of = {g["jid"]: g.get("parent_jid") for g in allregs}
             def in_subtree(j):
                 seen = set()
                 while j is not None and j not in seen:
@@ -284,6 +291,7 @@ def main():
                            "launch_setup_s": launch_setup_s, "entry_process_cpu_s": entry_process_cpu_s,
                            "total_process_cpu_s": time.process_time(),
                            "journal_sync": "fdatasync" if hasattr(os, 'fdatasync') else "fsync",
+                           "ownership_journal_scan": registration_work,
                            "natural_completion": natural_completion, "owned_work_closed_monotonic": owned_work_closed,
                            **completion_identity,
                            "enforcement": "sampled process-tree RSS (best effort, not an allocator cap); SIGKILL of RECORDED groups only (membership re-checked at signal time) on threshold, the earlier of relative timeout + grace and an explicit absolute work-stop deadline, supervisor signal, survivors after the leader's exit or registered nested groups still alive; cancellation deferred across the launch boundary; completion = every owned group empty; wall measured after cleanup"})

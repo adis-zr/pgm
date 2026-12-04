@@ -88,6 +88,10 @@ def test_first_checkpoint_requires_global_mass(tmp_path):
 
 
 def test_overlapping_new_certificate_cannot_replace_first_row(tmp_path):
-    p=make_progress(tmp_path);p.checkpoint(raw((0,'1/3')))
+    p=make_progress(tmp_path);first=raw((0,'1/3'))
+    first['answers'][0].update(lo='997/3000',hi='1003/3000',guarantee='DETERMINISTIC')
+    p.checkpoint(first)
     p.checkpoint(raw((0,'1/3'),(1,'2/3')))
-    assert p.rows[0,0]['lo']=='1/3' and p.sequence==2
+    assert p.rows[0,0]['lo']=='997/3000' and p.rows[0,0]['guarantee']=='DETERMINISTIC' and p.sequence==2
+    payload=json.loads(p.path('.checkpoint.1.json').read_text())
+    assert payload['answers'][0]['lo']=='997/3000'
