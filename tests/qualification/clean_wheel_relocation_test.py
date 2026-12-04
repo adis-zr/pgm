@@ -28,8 +28,8 @@ def expected_inventory(fixture_name):
 REQUIRED = ("venv", "pip_install", "module_origins", "capabilities", "cli_automatic", "api_automatic", "cli_accepted", "cli_experimental", "worker_structural", "worker_stream", "worker_block",
             "worker_quotient", "worker_response", "specialists", "native_cache_override", "native_build_locations")
 EXPECT = {
-    "cli_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="structural-portfolio-13", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
-    "api_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="structural-portfolio-13", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
+    "cli_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="complete-plans-24", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
+    "api_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="complete-plans-24", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
     "cli_accepted": dict(fixture="pos4.uai", outcome="COMPLETE", policy="accepted", policy_version="accepted-engine-v2.13.2-targeted/1", backends=["block"], guarantee_in=("EXACT", "DETERMINISTIC")),
     "cli_experimental": dict(fixture="pos4.uai", outcome="COMPLETE", policy="experimental", policy_version="structural-portfolio-1", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
     "worker_structural": dict(fixture="asym2.uai", outcome="COMPLETE", route="structural", guarantee_in=("DETERMINISTIC", "EXACT")),
