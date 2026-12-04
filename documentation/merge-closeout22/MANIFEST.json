@@ -1,0 +1,55 @@
+{
+  "tested_implementation": "1dc6d7747a477d827804a3a73d3f560957b6a8b9",
+  "files": [
+    {
+      "path": "ACCEPTANCE.md",
+      "bytes": 6340,
+      "sha256": "b9e4933a35df08546974aa10aa453ea0840c22b16fc00d0c2ea0bad4e32154fa"
+    },
+    {
+      "path": "BENCHMARK_SUMMARY.json",
+      "bytes": 1995,
+      "sha256": "cac669f72017eac9e99fb1f164b4ea55e40e46c25b7b1e10c81a7c6ee6400a52"
+    },
+    {
+      "path": "CONTINUATION.md",
+      "bytes": 2723,
+      "sha256": "22c6ca8843f91491e2613b73034651522f7d029d8a9839364d2c993cf12d5da2"
+    },
+    {
+      "path": "LIBDAI_SUMMARY.json",
+      "bytes": 9485,
+      "sha256": "5c72c23c9aa05629d634cdf9967a32d3ced6d48559f6015cc9dfeb07047294b8"
+    },
+    {
+      "path": "MAIN_CPU_IDENTITY.json",
+      "bytes": 397,
+      "sha256": "f7ab85f117cb4b7ef6eb1ae4ddc1083c33e1c76677d89dbcb8692c99ae3ffaef"
+    },
+    {
+      "path": "QUALIFICATION.json",
+      "bytes": 5955,
+      "sha256": "21616ebf1dad33488de04987f8da84213d0da29b561870ab7d8834b12e901404"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 20082,
+      "sha256": "cf1ed07038343e5470317d59f6c822444e9d331a6f3a85e5d32bf9c76d97c35d"
+    },
+    {
+      "path": "REPRODUCTION.md",
+      "bytes": 8174,
+      "sha256": "fc460fb5aa9584d1c55145bb668b5347637b5b9f68b618ec463cb9abdbbb4e63"
+    },
+    {
+      "path": "ROUND22_CAUSAL_CLOSEOUT.json",
+      "bytes": 509830,
+      "sha256": "c9d5ee5e49b58bc4382cd01e51a934208e626410e25e760c6dbb47f3212131cc"
+    },
+    {
+      "path": "TABLE_STAGE_AUDIT.json",
+      "bytes": 19277,
+      "sha256": "8151aeabd68691c1cd13e8f31e9671bf066de39de69f61814a0e2f914d6d9b58"
+    }
+  ]
+}

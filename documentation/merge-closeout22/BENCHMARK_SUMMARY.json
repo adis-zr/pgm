@@ -1,0 +1,111 @@
+{
+  "cells": 726,
+  "arms": {
+    "BASELINE": {
+      "cells": 242,
+      "complete": 194,
+      "total_published": 152169,
+      "wall_s": 996.710429105955
+    },
+    "CANDIDATE": {
+      "cells": 242,
+      "complete": 212,
+      "total_published": 156697,
+      "wall_s": 878.1203291799757
+    },
+    "LIBDAI_BP": {
+      "cells": 121,
+      "complete": 121,
+      "total_published": 0,
+      "wall_s": 78.67999981201865
+    },
+    "LIBDAI_JT": {
+      "cells": 121,
+      "complete": 59,
+      "total_published": 0,
+      "wall_s": 253.72281090200704
+    }
+  },
+  "completion_losses": [],
+  "answer_set_losses": [],
+  "faults": [],
+  "oracle_faults": [],
+  "cleanup_faults": [],
+  "campaign_complete": true,
+  "coverage_gate": "PASS",
+  "completion_gains": [
+    {
+      "task": "fs-07--all8",
+      "replicate": 1
+    },
+    {
+      "task": "BN_13",
+      "replicate": 1
+    },
+    {
+      "task": "1jer--single8_loose",
+      "replicate": 1
+    },
+    {
+      "task": "1jer--single8_deterministic",
+      "replicate": 1
+    },
+    {
+      "task": "DBN_16--all8",
+      "replicate": 1
+    },
+    {
+      "task": "fs-07--small8",
+      "replicate": 1
+    },
+    {
+      "task": "ObjectDetection_24",
+      "replicate": 1
+    },
+    {
+      "task": "DBN_16--single2",
+      "replicate": 1
+    },
+    {
+      "task": "1jer--single8",
+      "replicate": 1
+    },
+    {
+      "task": "fs-07--all8",
+      "replicate": 2
+    },
+    {
+      "task": "BN_13",
+      "replicate": 2
+    },
+    {
+      "task": "1jer--single8_loose",
+      "replicate": 2
+    },
+    {
+      "task": "1jer--single8_deterministic",
+      "replicate": 2
+    },
+    {
+      "task": "DBN_16--all8",
+      "replicate": 2
+    },
+    {
+      "task": "fs-07--small8",
+      "replicate": 2
+    },
+    {
+      "task": "ObjectDetection_24",
+      "replicate": 2
+    },
+    {
+      "task": "DBN_16--single2",
+      "replicate": 2
+    },
+    {
+      "task": "1jer--single8",
+      "replicate": 2
+    }
+  ],
+  "slow_pair_count": 51
+}

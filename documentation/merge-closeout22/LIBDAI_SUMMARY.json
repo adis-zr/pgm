@@ -1,0 +1,360 @@
+{
+  "method": "Exact rational distance from libDAI serialized binary64 points to PGM deterministic intervals. No PAC rows used. Conditional on validity of the independently qualified deterministic enclosure; not an independent truth oracle for the external model.",
+  "summary": {
+    "LIBDAI_JT": {
+      "cells": 59,
+      "coordinates": 25823,
+      "within_epsilon_proved": 25823,
+      "outside_epsilon_proved": 0,
+      "ambiguous": 0,
+      "max_error_lower_bound": 4.998872518927618e-11,
+      "max_error_upper_bound": 5.704169788354961e-09,
+      "cells_with_proved_error": []
+    },
+    "LIBDAI_BP": {
+      "cells": 102,
+      "coordinates": 73316,
+      "within_epsilon_proved": 56140,
+      "outside_epsilon_proved": 17092,
+      "ambiguous": 84,
+      "max_error_lower_bound": 0.9998407474505288,
+      "max_error_upper_bound": 0.9998407484847709,
+      "cells_with_proved_error": [
+        {
+          "task": "Pedigree_13",
+          "cohort": "all_marginal",
+          "coordinates": 336,
+          "converged": true
+        },
+        {
+          "task": "MUNIN1",
+          "cohort": "all_marginal",
+          "coordinates": 133,
+          "converged": true
+        },
+        {
+          "task": "DBN_16--single8_loose",
+          "cohort": "query",
+          "coordinates": 2,
+          "converged": true
+        },
+        {
+          "task": "mastermind_05_08_03-0002--small8",
+          "cohort": "query",
+          "coordinates": 6,
+          "converged": true
+        },
+        {
+          "task": "or_chain_188.fg",
+          "cohort": "all_marginal",
+          "coordinates": 1026,
+          "converged": true
+        },
+        {
+          "task": "WIN95PTS",
+          "cohort": "all_marginal",
+          "coordinates": 6,
+          "converged": true
+        },
+        {
+          "task": "Grids_14",
+          "cohort": "all_marginal",
+          "coordinates": 162,
+          "converged": true
+        },
+        {
+          "task": "mastermind_05_08_03-0002",
+          "cohort": "all_marginal",
+          "coordinates": 884,
+          "converged": true
+        },
+        {
+          "task": "or_chain_186.fg",
+          "cohort": "all_marginal",
+          "coordinates": 596,
+          "converged": true
+        },
+        {
+          "task": "CSP_11",
+          "cohort": "all_marginal",
+          "coordinates": 62,
+          "converged": true
+        },
+        {
+          "task": "DBN_16",
+          "cohort": "all_marginal",
+          "coordinates": 88,
+          "converged": true
+        },
+        {
+          "task": "Segmentation_16",
+          "cohort": "all_marginal",
+          "coordinates": 274,
+          "converged": true
+        },
+        {
+          "task": "or_chain_209.fg",
+          "cohort": "all_marginal",
+          "coordinates": 808,
+          "converged": true
+        },
+        {
+          "task": "mastermind_03_08_05-0003",
+          "cohort": "all_marginal",
+          "coordinates": 1538,
+          "converged": true
+        },
+        {
+          "task": "mastermind_05_08_03-0002--single8",
+          "cohort": "query",
+          "coordinates": 2,
+          "converged": true
+        },
+        {
+          "task": "DBN_11",
+          "cohort": "all_marginal",
+          "coordinates": 78,
+          "converged": true
+        },
+        {
+          "task": "Grids_11",
+          "cohort": "all_marginal",
+          "coordinates": 160,
+          "converged": false
+        },
+        {
+          "task": "Segmentation_11",
+          "cohort": "all_marginal",
+          "coordinates": 182,
+          "converged": true
+        },
+        {
+          "task": "Promedus_18",
+          "cohort": "all_marginal",
+          "coordinates": 230,
+          "converged": true
+        },
+        {
+          "task": "mastermind_05_08_03-0002--all8",
+          "cohort": "query",
+          "coordinates": 884,
+          "converged": true
+        },
+        {
+          "task": "DBN_16--single8_deterministic",
+          "cohort": "query",
+          "coordinates": 2,
+          "converged": true
+        },
+        {
+          "task": "Pedigree_12",
+          "cohort": "all_marginal",
+          "coordinates": 306,
+          "converged": true
+        },
+        {
+          "task": "DBN_16--single8",
+          "cohort": "query",
+          "coordinates": 2,
+          "converged": true
+        },
+        {
+          "task": "MILDEW",
+          "cohort": "all_marginal",
+          "coordinates": 124,
+          "converged": true
+        },
+        {
+          "task": "Pedigree_11",
+          "cohort": "all_marginal",
+          "coordinates": 348,
+          "converged": false
+        },
+        {
+          "task": "ANDES",
+          "cohort": "all_marginal",
+          "coordinates": 54,
+          "converged": true
+        },
+        {
+          "task": "Promedus_36",
+          "cohort": "all_marginal",
+          "coordinates": 524,
+          "converged": true
+        },
+        {
+          "task": "Segmentation_13",
+          "cohort": "all_marginal",
+          "coordinates": 156,
+          "converged": true
+        },
+        {
+          "task": "CSP_12--small8",
+          "cohort": "query",
+          "coordinates": 12,
+          "converged": true
+        },
+        {
+          "task": "HAILFINDER",
+          "cohort": "all_marginal",
+          "coordinates": 8,
+          "converged": true
+        },
+        {
+          "task": "INSURANCE",
+          "cohort": "all_marginal",
+          "coordinates": 44,
+          "converged": true
+        },
+        {
+          "task": "mastermind_03_08_04-0003",
+          "cohort": "all_marginal",
+          "coordinates": 1636,
+          "converged": true
+        },
+        {
+          "task": "DBN_15",
+          "cohort": "all_marginal",
+          "coordinates": 84,
+          "converged": true
+        },
+        {
+          "task": "linkage_13",
+          "cohort": "all_marginal",
+          "coordinates": 1305,
+          "converged": false
+        },
+        {
+          "task": "Promedus_37",
+          "cohort": "all_marginal",
+          "coordinates": 618,
+          "converged": true
+        },
+        {
+          "task": "mastermind_05_08_03-0002--single8_deterministic",
+          "cohort": "query",
+          "coordinates": 2,
+          "converged": true
+        },
+        {
+          "task": "DIABETES",
+          "cohort": "all_marginal",
+          "coordinates": 2169,
+          "converged": true
+        },
+        {
+          "task": "Pedigree_13--small8",
+          "cohort": "query",
+          "coordinates": 8,
+          "converged": true
+        },
+        {
+          "task": "Promedus_12",
+          "cohort": "all_marginal",
+          "coordinates": 586,
+          "converged": true
+        },
+        {
+          "task": "DBN_16--small8",
+          "cohort": "query",
+          "coordinates": 10,
+          "converged": true
+        },
+        {
+          "task": "ALARM",
+          "cohort": "all_marginal",
+          "coordinates": 17,
+          "converged": true
+        },
+        {
+          "task": "Grids_11--small8",
+          "cohort": "query",
+          "coordinates": 6,
+          "converged": false
+        },
+        {
+          "task": "Pedigree_13--all8",
+          "cohort": "query",
+          "coordinates": 336,
+          "converged": true
+        },
+        {
+          "task": "CSP_12--single8",
+          "cohort": "query",
+          "coordinates": 4,
+          "converged": true
+        },
+        {
+          "task": "CSP_12",
+          "cohort": "all_marginal",
+          "coordinates": 140,
+          "converged": true
+        },
+        {
+          "task": "CHILD",
+          "cohort": "all_marginal",
+          "coordinates": 11,
+          "converged": true
+        },
+        {
+          "task": "CSP_12--single8_deterministic",
+          "cohort": "query",
+          "coordinates": 4,
+          "converged": true
+        },
+        {
+          "task": "DBN_12",
+          "cohort": "all_marginal",
+          "coordinates": 46,
+          "converged": true
+        },
+        {
+          "task": "Grids_11--all8",
+          "cohort": "query",
+          "coordinates": 160,
+          "converged": false
+        },
+        {
+          "task": "BN_31",
+          "cohort": "all_marginal",
+          "coordinates": 666,
+          "converged": true
+        },
+        {
+          "task": "BARLEY",
+          "cohort": "all_marginal",
+          "coordinates": 103,
+          "converged": true
+        },
+        {
+          "task": "CSP_12--single2",
+          "cohort": "query",
+          "coordinates": 4,
+          "converged": true
+        },
+        {
+          "task": "CSP_12--all8",
+          "cohort": "query",
+          "coordinates": 140,
+          "converged": true
+        }
+      ]
+    }
+  },
+  "timing": {
+    "LIBDAI_JT": {
+      "common_returned_completions": 59,
+      "median_pgm_over_comparator_wall_ratio": 1.8575305857860738,
+      "pgm_wall_sum_s": 80.35794911099583,
+      "comparator_wall_sum_s": 105.93026161800299,
+      "meaning": "same input and first repetition; outputs have different guarantees; no accuracy-equivalence claim"
+    },
+    "LIBDAI_BP": {
+      "common_returned_completions": 106,
+      "median_pgm_over_comparator_wall_ratio": 21.715912791060664,
+      "pgm_wall_sum_s": 284.1759725589909,
+      "comparator_wall_sum_s": 64.43794585201249,
+      "meaning": "same input and first repetition; outputs have different guarantees; no accuracy-equivalence claim"
+    }
+  }
+}

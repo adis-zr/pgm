@@ -1,0 +1,7 @@
+{
+  "actual_main": "8effacbba4db06de5fc7314fec25067b2b32d274",
+  "instrumented_commit": "acb31bae927c7c3d1ed75f4784f843e63eacefab",
+  "instrumented_tree": "3264de18a34fa6f3f766c5799caab949ee326332",
+  "patch_sha256": "9f7296fb5679be49a6d5f485ef6173ac17ba26cc0f242bd7a081069615ab47ef",
+  "scope": "CPU reads and diagnostic receipt fields only; no numerical, scheduling, budget or policy changes"
+}
