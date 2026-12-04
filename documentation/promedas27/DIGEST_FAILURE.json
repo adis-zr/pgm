@@ -1,0 +1,9 @@
+{
+  "status": "INITIAL_DIGEST_INVALID; ordinary replay data retained",
+  "cause": "The observer matched the worker module anywhere in sys.orig_argv, so the supervisor also matched its nested command and overwrote the worker digest on exit with an empty digest.",
+  "detected_by": "Inspection of every arithmetic count and digest before accepting the follow-up result; all initial counts were zero.",
+  "repair": "Match only sys.orig_argv[1:3] == ['-m', 'pgm.backends.worker']; require positive construction and multiplication counts before accepting any digest.",
+  "fixed_sample": "Rerun only the original 16 digest-observed workers, two alternating packet pairs on each of four cases. Do not rerun or replace the 80 valid plain workers, the 256 target calls or the 936 scored panel.",
+  "source_preservation": "Original driver and observer retained as fixed_work27.initial.py and digest_probe/sitecustomize.initial.py with the original hashes in fixed-work/FREEZE.json.",
+  "claim": "No empty hash or zero arithmetic count is evidence of equal work. The initial all_four_operand_streams_identical fields are INVALID and must not be used."
+}

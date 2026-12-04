@@ -1,0 +1,272 @@
+{
+  "schema": "pgm.promedas27-closeout/1",
+  "tested_commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+  "cells": 936,
+  "groups": {
+    "MAIN": {
+      "cells": 192,
+      "complete": 174,
+      "published": 59722,
+      "wall_s": 186.21224472400354,
+      "faults": 0
+    },
+    "REVIEW": {
+      "cells": 192,
+      "complete": 192,
+      "published": 61388,
+      "wall_s": 72.95267064001746,
+      "faults": 0
+    },
+    "CANDIDATE": {
+      "cells": 192,
+      "complete": 192,
+      "published": 61388,
+      "wall_s": 73.0716486889869,
+      "faults": 0
+    },
+    "FORCED_BLOCK": {
+      "cells": 96,
+      "complete": 96,
+      "published": 30694,
+      "wall_s": 41.222776664992125,
+      "faults": 0
+    },
+    "FORCED_STRUCTURAL": {
+      "cells": 96,
+      "complete": 76,
+      "published": 24684,
+      "wall_s": 74.64310024400402,
+      "faults": 0
+    },
+    "LIBDAI_JT": {
+      "cells": 84,
+      "complete": 72,
+      "published": 0,
+      "wall_s": 59.301586482004495,
+      "faults": 0
+    },
+    "LIBDAI_BP": {
+      "cells": 84,
+      "complete": 84,
+      "published": 0,
+      "wall_s": 3.215586346999771,
+      "faults": 0
+    }
+  },
+  "comparisons": {
+    "MAIN": {
+      "gains": [
+        [
+          "Promedus_14--eight",
+          1
+        ],
+        [
+          "Promedus_14--single",
+          1
+        ],
+        [
+          "Promedus_24--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--single--loose",
+          1
+        ],
+        [
+          "Promedus_14--all",
+          1
+        ],
+        [
+          "Promedus_14--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--single--tight",
+          1
+        ],
+        [
+          "Promedus_37--single--exact",
+          1
+        ],
+        [
+          "Promedus_33--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--eight",
+          2
+        ],
+        [
+          "Promedus_14--single",
+          2
+        ],
+        [
+          "Promedus_24--single--exact",
+          2
+        ],
+        [
+          "Promedus_14--single--loose",
+          2
+        ],
+        [
+          "Promedus_14--all",
+          2
+        ],
+        [
+          "Promedus_14--single--exact",
+          2
+        ],
+        [
+          "Promedus_14--single--tight",
+          2
+        ],
+        [
+          "Promedus_37--single--exact",
+          2
+        ],
+        [
+          "Promedus_33--single--exact",
+          2
+        ]
+      ],
+      "losses": [],
+      "coordinate_losses": [],
+      "slow_pairs": [
+        {
+          "task": "Promedus_25--all",
+          "rep": 1,
+          "ratio": 1.3741545991732016,
+          "extra_s": 0.38518246700004966
+        }
+      ],
+      "common_complete": 174,
+      "median_ratio": 0.8704537866670949
+    },
+    "REVIEW": {
+      "gains": [],
+      "losses": [],
+      "coordinate_losses": [],
+      "slow_pairs": [
+        {
+          "task": "Promedus_25--all",
+          "rep": 1,
+          "ratio": 1.292146691175269,
+          "extra_s": 0.3198454450011923
+        }
+      ],
+      "common_complete": 192,
+      "median_ratio": 0.9994223278460701
+    }
+  },
+  "raw_artifacts_rehashed": 5760,
+  "executed_signed_instructions": 149,
+  "executed_native_orders": 43,
+  "decisions": {
+    "priced_sole_plan": 128,
+    "compared_two": 64
+  },
+  "forced": {
+    "n": 96,
+    "median_ratio": 1.0511276989882867,
+    "max_ratio": 1.4328990843910723,
+    "slow_pairs": [
+      {
+        "task": "Promedus_14--single--tight",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.282216707999396,
+        "auto_s": 0.402450683999632,
+        "ratio": 1.426034223319242
+      },
+      {
+        "task": "Promedus_33--single--exact",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.2429865140002221,
+        "auto_s": 0.34426081200035696,
+        "ratio": 1.4167897894121084
+      },
+      {
+        "task": "Promedus_25--all",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.9872688010000275,
+        "auto_s": 1.414656561000811,
+        "ratio": 1.4328990843910723
+      },
+      {
+        "task": "Promedus_11--all",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.5643933849987661,
+        "auto_s": 0.7215405520000786,
+        "ratio": 1.278435522417854
+      }
+    ]
+  },
+  "search": {
+    "n": 192,
+    "max_seconds": 0.10404365099930146,
+    "median_seconds": 0.005805872500786791,
+    "max_deadline_overrun_s": 0.0056975930955072964
+  },
+  "forecast": {
+    "n": 192,
+    "median_error_s": -0.056546813637418536,
+    "max_underprediction_s": 0.687139689314602,
+    "max_overprediction_s": 0.144688808386206
+  },
+  "guarantees": {
+    "DETERMINISTIC": 184,
+    "EXACT": 8
+  },
+  "query": [
+    {
+      "arm": "CANDIDATE",
+      "scope": "single",
+      "n": 56,
+      "faster": 54,
+      "median_small_over_all": 0.7310883676477071,
+      "median_saved_s": 0.1024175454995202
+    },
+    {
+      "arm": "CANDIDATE",
+      "scope": "eight",
+      "n": 56,
+      "faster": 54,
+      "median_small_over_all": 0.7709707412422553,
+      "median_saved_s": 0.09220649100188893
+    },
+    {
+      "arm": "FORCED_BLOCK",
+      "scope": "single",
+      "n": 28,
+      "faster": 28,
+      "median_small_over_all": 0.7251508192491684,
+      "median_saved_s": 0.12419067000064388
+    },
+    {
+      "arm": "FORCED_BLOCK",
+      "scope": "eight",
+      "n": 28,
+      "faster": 28,
+      "median_small_over_all": 0.693284504404104,
+      "median_saved_s": 0.12941308100107562
+    }
+  ],
+  "libdai": {
+    "LIBDAI_JT": {
+      "n": 84,
+      "complete": 72,
+      "outside_epsilon": 0,
+      "max_error_lower": 4.994078921154141e-11
+    },
+    "LIBDAI_BP": {
+      "n": 84,
+      "complete": 84,
+      "outside_epsilon": 62,
+      "max_error_lower": 0.38235291743664923
+    }
+  },
+  "libdai_jt_median_cost_ratio": 7.157721206525871
+}

@@ -1,0 +1,291 @@
+{
+  "schema": "pgm.promedas27-followups/1",
+  "plain_worker_calls": 80,
+  "corrected_digest_worker_calls": 16,
+  "initial_digest_calls_retained_but_invalid": 16,
+  "controller_profile_calls": 4,
+  "all_answers_preserved": true,
+  "cases": [
+    {
+      "case": "Promedus_11--all",
+      "ordered_fraction_operands_identical": true,
+      "nonvacuous": true,
+      "operand_sha256": "08fe6e69a8b095f468e591124facb2c39d39a496de55894808d1649dce7baa97",
+      "counts": {
+        "__new__": 176926,
+        "_mul": 247217,
+        "_add": 2005,
+        "_div": 8,
+        "_sub": 2640
+      },
+      "plain_adapter_cpu": {
+        "CANDIDATE": {
+          "n": 10,
+          "min_s": 0.29500653200000004,
+          "median_s": 0.3016859995,
+          "max_s": 0.31254339000000003
+        },
+        "FORCED_BLOCK": {
+          "n": 10,
+          "min_s": 0.295563551,
+          "median_s": 0.3032489425,
+          "max_s": 0.323411945
+        }
+      },
+      "median_packet_difference_s": -0.0015629429999999833
+    },
+    {
+      "case": "Promedus_14--single--tight",
+      "ordered_fraction_operands_identical": true,
+      "nonvacuous": true,
+      "operand_sha256": "191bc9847386ce2ba0315ad64763bec4935f949f760dfc2f9b09289156ea0a65",
+      "counts": {
+        "__new__": 42631,
+        "_mul": 74460,
+        "_sub": 797,
+        "_add": 159,
+        "_div": 8
+      },
+      "plain_adapter_cpu": {
+        "CANDIDATE": {
+          "n": 10,
+          "min_s": 0.06584368200000001,
+          "median_s": 0.068465536,
+          "max_s": 0.080787251
+        },
+        "FORCED_BLOCK": {
+          "n": 10,
+          "min_s": 0.064666313,
+          "median_s": 0.06680256999999999,
+          "max_s": 0.08617232900000002
+        }
+      },
+      "median_packet_difference_s": 0.0016629660000000018
+    },
+    {
+      "case": "Promedus_25--all",
+      "ordered_fraction_operands_identical": true,
+      "nonvacuous": true,
+      "operand_sha256": "16d54708a7048b9cdd95b2a2e52706d0097ed132886c595281dda85ecf93c203",
+      "counts": {
+        "__new__": 214222,
+        "_mul": 282406,
+        "_sub": 5660,
+        "_add": 4448,
+        "_div": 7
+      },
+      "plain_adapter_cpu": {
+        "CANDIDATE": {
+          "n": 10,
+          "min_s": 0.560837506,
+          "median_s": 0.58010529,
+          "max_s": 0.5961647569999999
+        },
+        "FORCED_BLOCK": {
+          "n": 10,
+          "min_s": 0.555296241,
+          "median_s": 0.569938783,
+          "max_s": 0.626953464
+        }
+      },
+      "median_packet_difference_s": 0.010166506999999991
+    },
+    {
+      "case": "Promedus_33--single--exact",
+      "ordered_fraction_operands_identical": true,
+      "nonvacuous": true,
+      "operand_sha256": "9f517669534ff383a153953860a38a011370440c3952c4b7143f8e1b71d7c5b3",
+      "counts": {
+        "__new__": 5888,
+        "_mul": 3870,
+        "_sub": 575,
+        "_add": 191,
+        "_div": 2
+      },
+      "plain_adapter_cpu": {
+        "CANDIDATE": {
+          "n": 10,
+          "min_s": 0.008541629999999995,
+          "median_s": 0.0090704185,
+          "max_s": 0.01816276
+        },
+        "FORCED_BLOCK": {
+          "n": 10,
+          "min_s": 0.008701328000000001,
+          "median_s": 0.008849789000000004,
+          "max_s": 0.00964873899999999
+        }
+      },
+      "median_packet_difference_s": 0.00022062949999999623
+    }
+  ],
+  "controller_profiles": [
+    {
+      "arm": "FORCED_BLOCK",
+      "rep": 1,
+      "children": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/__init__.py",
+        "line": 951,
+        "name": "children",
+        "primitive_calls": 79,
+        "calls": 79,
+        "self_s": 0.0008887200000000001,
+        "cumulative_s": 0.015756815
+      },
+      "ppid_map": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/_pslinux.py",
+        "line": 1562,
+        "name": "ppid_map",
+        "primitive_calls": 79,
+        "calls": 79,
+        "self_s": 0.001301008,
+        "cumulative_s": 0.007681385000000001
+      },
+      "accepted_row": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/validation/publication.py",
+        "line": 211,
+        "name": "accepted_row",
+        "primitive_calls": 1996,
+        "calls": 1996,
+        "self_s": 0.007650594,
+        "cumulative_s": 0.06572741800000001
+      },
+      "diagnostic_copy": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/runtime/attempts.py",
+        "line": 239,
+        "name": "_diagnostic_copy",
+        "primitive_calls": 4,
+        "calls": 182,
+        "self_s": 0.000100327,
+        "cumulative_s": 0.000145921
+      }
+    },
+    {
+      "arm": "CANDIDATE",
+      "rep": 1,
+      "children": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/__init__.py",
+        "line": 951,
+        "name": "children",
+        "primitive_calls": 77,
+        "calls": 77,
+        "self_s": 0.0008038450000000001,
+        "cumulative_s": 0.015260617
+      },
+      "ppid_map": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/_pslinux.py",
+        "line": 1562,
+        "name": "ppid_map",
+        "primitive_calls": 77,
+        "calls": 77,
+        "self_s": 0.0011418370000000001,
+        "cumulative_s": 0.007220389000000001
+      },
+      "accepted_row": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/validation/publication.py",
+        "line": 211,
+        "name": "accepted_row",
+        "primitive_calls": 1996,
+        "calls": 1996,
+        "self_s": 0.007458906,
+        "cumulative_s": 0.071459992
+      },
+      "diagnostic_copy": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/runtime/attempts.py",
+        "line": 239,
+        "name": "_diagnostic_copy",
+        "primitive_calls": 4,
+        "calls": 182,
+        "self_s": 0.000133587,
+        "cumulative_s": 0.00018466900000000002
+      }
+    },
+    {
+      "arm": "CANDIDATE",
+      "rep": 2,
+      "children": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/__init__.py",
+        "line": 951,
+        "name": "children",
+        "primitive_calls": 70,
+        "calls": 70,
+        "self_s": 0.0007891700000000001,
+        "cumulative_s": 0.014357679000000002
+      },
+      "ppid_map": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/_pslinux.py",
+        "line": 1562,
+        "name": "ppid_map",
+        "primitive_calls": 70,
+        "calls": 70,
+        "self_s": 0.001074435,
+        "cumulative_s": 0.006961025
+      },
+      "accepted_row": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/validation/publication.py",
+        "line": 211,
+        "name": "accepted_row",
+        "primitive_calls": 1996,
+        "calls": 1996,
+        "self_s": 0.008368928000000001,
+        "cumulative_s": 0.06714936
+      },
+      "diagnostic_copy": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/runtime/attempts.py",
+        "line": 239,
+        "name": "_diagnostic_copy",
+        "primitive_calls": 4,
+        "calls": 182,
+        "self_s": 0.00010507600000000001,
+        "cumulative_s": 0.00015534400000000002
+      }
+    },
+    {
+      "arm": "FORCED_BLOCK",
+      "rep": 2,
+      "children": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/__init__.py",
+        "line": 951,
+        "name": "children",
+        "primitive_calls": 73,
+        "calls": 73,
+        "self_s": 0.0026592010000000004,
+        "cumulative_s": 0.017544726
+      },
+      "ppid_map": {
+        "file": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/psutil/_pslinux.py",
+        "line": 1562,
+        "name": "ppid_map",
+        "primitive_calls": 73,
+        "calls": 73,
+        "self_s": 0.001218535,
+        "cumulative_s": 0.007301513000000001
+      },
+      "accepted_row": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/validation/publication.py",
+        "line": 211,
+        "name": "accepted_row",
+        "primitive_calls": 1996,
+        "calls": 1996,
+        "self_s": 0.007871813,
+        "cumulative_s": 0.066169171
+      },
+      "diagnostic_copy": {
+        "file": "/workspace/scratch/662f3b608041/flow27/candidate/src/pgm/runtime/attempts.py",
+        "line": 239,
+        "name": "_diagnostic_copy",
+        "primitive_calls": 4,
+        "calls": 182,
+        "self_s": 0.000103146,
+        "cumulative_s": 0.00015285
+      }
+    }
+  ],
+  "findings": [
+    "All four original numerical instruction configurations generate matching nonzero ordered Fraction operand streams in the corrected replays.",
+    "Ordinary isolated-worker medians do not reproduce the scored large automatic-packet penalties; all finite ranges are retained, not treated as universal bounds.",
+    "Controller-only profiles show 70-79 children() calls, 14-18 ms cumulative, with 1,996 accepted_row() calls per request. These observations do not establish a duplicated-check or process-scan explanation of the original 187 ms controller-attempt CPU.",
+    "No new production optimization is justified by these follow-ups. The original scored outliers and missing historical causal information remain open."
+  ],
+  "limitations": "The digest covers Fraction constructor/add/subtract/multiply/divide operands, not every integer or interpreter operation. Profile and digest timing are diagnostic, never replacement scored timings. Empty initial hashes are invalid."
+}

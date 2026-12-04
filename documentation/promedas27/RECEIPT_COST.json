@@ -1,0 +1,47 @@
+{
+  "source": {
+    "path": "/workspace/scratch/662f3b608041/flow27/candidate",
+    "commit": "a2af342e374a0b66ce5f52debdc76a683432aab9",
+    "tree": "c3a3a65ed0a8ae9dd27e46dcdf9e1010db56dcd2"
+  },
+  "runs": [
+    {
+      "batch": 1,
+      "iterations": 1000,
+      "wall_per_sequence_s": 3.200383600051282e-05,
+      "cpu_per_sequence_s": 3.198563399999999e-05
+    },
+    {
+      "batch": 2,
+      "iterations": 1000,
+      "wall_per_sequence_s": 3.224121399944124e-05,
+      "cpu_per_sequence_s": 3.223482500000002e-05
+    },
+    {
+      "batch": 3,
+      "iterations": 1000,
+      "wall_per_sequence_s": 3.171857500092301e-05,
+      "cpu_per_sequence_s": 3.1718155e-05
+    },
+    {
+      "batch": 4,
+      "iterations": 1000,
+      "wall_per_sequence_s": 3.187531199910154e-05,
+      "cpu_per_sequence_s": 3.1874878999999964e-05
+    },
+    {
+      "batch": 5,
+      "iterations": 1000,
+      "wall_per_sequence_s": 3.1277444000807006e-05,
+      "cpu_per_sequence_s": 3.1277133999999985e-05
+    },
+    {
+      "batch": 6,
+      "iterations": 1000,
+      "wall_per_sequence_s": 3.202091099956306e-05,
+      "cpu_per_sequence_s": 3.2020504999999976e-05
+    }
+  ],
+  "median_wall_s": 3.193957399980718e-05,
+  "scope": "six snapshots and five adjacent spans, empty work; all receipt allocations included"
+}

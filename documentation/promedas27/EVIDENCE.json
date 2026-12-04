@@ -1,0 +1,13 @@
+{
+  "name": "PGM_PROMEDAS27_EVIDENCE.zip",
+  "bytes": 86320434,
+  "sha256": "0388cfbb07cb52892c63c9e19e6fdf207f57a4bd14551b98338b0a07f64d1807",
+  "verified_members": 11650,
+  "uncompressed_bytes": 451357113,
+  "qualification_commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+  "campaign_commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+  "runtime_source_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "parent_review": "e69368d58235db55f1c7383e80ba4f9e8168ae21",
+  "scope": "Frozen scored panel, phase resource diagnostics, fixed worker operand audits, original failed invocations, full controls and reproduction inputs",
+  "prior_evidence_sha256": "c2fa0c75d118079e74fdcbe5849dfcfe62c14d24c5fd96afc3864b77b3da26c2"
+}

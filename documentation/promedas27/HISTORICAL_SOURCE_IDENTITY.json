@@ -1,0 +1,28 @@
+{
+  "schema": "pgm.promedas27-historical-source/1",
+  "before": "19bfc39a58645c55d3de4c736d4cb3fbfc7414f5",
+  "after": "e69368d58235db55f1c7383e80ba4f9e8168ae21",
+  "changed_runtime_files": [
+    "src/pgm/switchboard.py",
+    "src/pgm/validation/publication.py"
+  ],
+  "identical_files": [
+    {
+      "path": "src/pgm/planning/features.py",
+      "blob": "8ec4e2842f60c3279e9cfb8470481a1245445f6b"
+    },
+    {
+      "path": "src/pgm/backends/signed.py",
+      "blob": "e45901f2e04c1efc3b4b2d7ef880f32c499973cf"
+    },
+    {
+      "path": "src/pgm/algorithms/block/signed_evidence.py",
+      "blob": "947add1dfe9546dc21f59e62a691bebd74cf5032"
+    },
+    {
+      "path": "src/pgm/runtime/observations.py",
+      "blob": "d0da3ebf318cb0f5f5ad4f371f5e3bf837baee73"
+    }
+  ],
+  "conclusion": "The inspection implementation, signed executor and optional observer were unchanged across the historical pair. This excludes newly added inspection logic; it does not identify an OS/runtime cause or imply identical machine instruction counts."
+}

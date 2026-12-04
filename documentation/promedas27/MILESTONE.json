@@ -1,0 +1,64 @@
+{
+  "schema": "pgm.promedas27-milestone/1",
+  "status": "OPEN",
+  "functional": "PASS",
+  "answer_preservation": "PASS",
+  "performance": "OPEN",
+  "summary": "The implementation and full qualification are complete. All 192 candidate completions and every reference answer are retained. Aggregate time is 0.16% above review, but four forced-route flags remain; 25/all is also slower than main and review. The easy-case efficiency milestone is still open.",
+  "runtime_evidence_detail": "The new scored records distinguish four cases. All comparisons below refer to\nrepetition 1, and all retain the same signed numerical configuration as their\nforced-block counterpart:\n\n| Task | Automatic ms | Forced ms | Additional search ms | Observed residual |\n|---|---:|---:|---:|---|\n| 14/single/tight | 402.45 | 282.22 | 23.73 | Worker source parsing: 30.08 vs 7.55 ms; worker entry CPU: 73.10 vs 50.11 ms. |\n| 33/single/exact | 344.26 | 242.99 | <0.01 | Inspection: 70.60 vs 17.78 ms; inspection system CPU: 16.62 vs 0.38 ms. Search was vetoed by the exact contract. |\n| 25/all | 1,414.66 | 987.27 | 104.04 | Worker adapter CPU: 746.11 vs 625.02 ms; controller attempt CPU: 187.03 vs 34.19 ms. |\n| 11/all | 721.54 | 564.39 | 75.70 | Worker adapter CPU: 361.21 vs 296.08 ms, almost entirely additional user CPU. |\n\nThese nested measurements cannot be added into a wall-time total. In 25/all,\ninspection matches review closely; the 319.85 ms review gap is concentrated in\nexecution and controller processing. The second candidate repetition consumed\nthe same recorded work and completed in 1,055.71 ms. Neither repetition replaces\nthe other. The analogous second candidate totals for 14/tight, 33/exact and\n11/all are 313.21, 219.79 and 670.79 ms.\n\nA fixed follow-up replayed the two original worker instruction packets on all\nfour cases: 80 ordinary worker calls and 16 valid arithmetic-digest calls. All\nanswers matched. Each case had an identical, nonempty ordered operand digest\nacross its four observed replays. The digest covers Fraction construction and\naddition, subtraction, multiplication and division; it does not count every\ninteger or interpreter operation. The ordinary automatic-minus-forced median\nadapter CPU differences were +1.67 ms, +0.23 ms, +10.16 ms and -1.56 ms for the\nfour cases in the table. Their full finite ranges are in FOLLOWUP_AUDIT.json.\nThis rules out a hidden difference in the observed arithmetic stream in those\nreplays. It does not identify the runtime cause of each scored outlier.\n\nThe first digest implementation mistakenly matched a nested worker command in\nthe supervisor's argv. The supervisor overwrote the real worker file with an\nempty digest. This was caught by inspecting the zero operation counts before\nusing the result. The corrected observer matches the module position exactly\nand the acceptance guard requires positive construction and multiplication\ncounts. Only the 16 digest workers were rerun; the 80 ordinary observations were\nretained. The invalid captures and first source hashes remain in the archive.\n\nFour controller-only profiles of 25/all also completed. They show 70-79 child-tree\nenumerations taking 14.36-17.54 ms cumulatively under profiling, and exactly 1,996\nparent accepted-row checks per request. These results do not establish redundant\nvalidation or tree enumeration as the explanation of the original 187.03 ms\ncontroller-attempt CPU. Profile timing is not scored performance.\n\nAn interim progress message incorrectly stated that only one forced-route flag\nremained and none existed against main/review, before the completed audit was\nread. It was corrected promptly. The audited six comparisons across four cases\nabove, not that preliminary statement, are the final record.",
+  "remaining_detail": "The milestone remains OPEN under the agreed performance gate. This is a qualified\ndevelopment checkpoint, not a merge recommendation. No answer, completion or\ncertificate defect was found, and the library has no newly introduced routing\nspecial case. The remaining obligation is a defensible account of the observed\nruntime-cost bursts, including the original round-26 36/eight inspection event.\nIts missing counters cannot be recovered by clean later runs.\n\nThe new evidence narrows the investigation: bounded search explains only part of\nthe gaps; the retained numerical packets and observed arithmetic streams agree;\nlarge excess cost appears in common source/startup/execution/controller work.\nIt does not justify four model-specific fixes, changing the confidence contract,\ncalling every gap host noise, or relaxing the frozen threshold after the run.\nA future diagnostic should capture the actual slow request's execution-rate and\ncontroller processing evidence together. No additional algorithm rewrite is\nsupported by this round's observations.",
+  "remaining_cases": [
+    {
+      "task": "Promedus_25--all",
+      "reference": "MAIN",
+      "extra_s": 0.38518246700004966,
+      "ratio": 1.3741545991732016,
+      "status": "UNRESOLVED_RUNTIME_COST",
+      "executed_work_equal": false
+    },
+    {
+      "task": "Promedus_25--all",
+      "reference": "REVIEW",
+      "extra_s": 0.3198454450011923,
+      "ratio": 1.292146691175269,
+      "status": "UNRESOLVED_RUNTIME_COST",
+      "executed_work_equal": true
+    },
+    {
+      "task": "Promedus_14--single--tight",
+      "reference": "FORCED_BLOCK",
+      "extra_s": 0.120233976000236,
+      "ratio": 1.426034223319242,
+      "status": "UNRESOLVED_RUNTIME_COST",
+      "executed_work_equal": true
+    },
+    {
+      "task": "Promedus_33--single--exact",
+      "reference": "FORCED_BLOCK",
+      "extra_s": 0.10127429800013488,
+      "ratio": 1.4167897894121084,
+      "status": "UNRESOLVED_RUNTIME_COST",
+      "executed_work_equal": true
+    },
+    {
+      "task": "Promedus_25--all",
+      "reference": "FORCED_BLOCK",
+      "extra_s": 0.4273877600007836,
+      "ratio": 1.4328990843910723,
+      "status": "UNRESOLVED_RUNTIME_COST",
+      "executed_work_equal": true
+    },
+    {
+      "task": "Promedus_11--all",
+      "reference": "FORCED_BLOCK",
+      "extra_s": 0.15714716700131248,
+      "ratio": 1.278435522417854,
+      "status": "UNRESOLVED_RUNTIME_COST",
+      "executed_work_equal": true
+    }
+  ],
+  "historical_36_eight": "NOT_REPRODUCED; original cause not established",
+  "no_new_runtime_policy": true,
+  "no_remote_push": true,
+  "merge_recommendation": "NOT_READY_UNDER_AGREED_PERFORMANCE_GATE"
+}

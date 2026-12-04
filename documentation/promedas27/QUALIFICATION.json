@@ -1,0 +1,255 @@
+{
+  "commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf",
+  "git_status_dirty_lines": [],
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "commands": [
+    {
+      "step": "00_native_setup",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python -m pgm.runtime.build --h4",
+      "exit": 0
+    },
+    {
+      "step": "01_pytest",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python -m pytest tests -q -rA -p no:cacheprovider",
+      "exit": 0
+    },
+    {
+      "step": "02_parity_generate",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python tests/parity/generate_reference.py /workspace/scratch/662f3b608041/flow27/qualification/parity_final.json",
+      "exit": 0
+    },
+    {
+      "step": "02a_baseline_native_setup",
+      "command": "env PGM_NATIVE_CACHE=/workspace/scratch/662f3b608041/flow27/qualification/native-baseline-qM3Yrw PYTHONPATH=/workspace/scratch/662f3b608041/flow25/main-reference/src:/workspace/scratch/662f3b608041/flow25/main-reference/code /workspace/scratch/662f3b608041/flow25/venv/bin/python -m pgm.runtime.build --h4",
+      "exit": 0
+    },
+    {
+      "step": "02b_baseline_generate",
+      "command": "env PGM_NATIVE_CACHE=/workspace/scratch/662f3b608041/flow27/qualification/native-baseline-qM3Yrw PYTHONPATH=/workspace/scratch/662f3b608041/flow25/main-reference/src:/workspace/scratch/662f3b608041/flow25/main-reference/code /workspace/scratch/662f3b608041/flow25/venv/bin/python tests/parity/generate_reference.py /workspace/scratch/662f3b608041/flow27/qualification/parity_baseline.json",
+      "exit": 0
+    },
+    {
+      "step": "03_parity_compare",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python tests/parity/compare.py /workspace/scratch/662f3b608041/flow27/qualification/parity_final.json --reference /workspace/scratch/662f3b608041/flow27/qualification/parity_baseline.json --report /workspace/scratch/662f3b608041/flow27/qualification/qualification/parity_report.json",
+      "exit": 0
+    },
+    {
+      "step": "04_check_dgp10",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python -m research.campaigns.hp.check_dgp10 /workspace/scratch/662f3b608041/flow27/qualification/qualification/check_dgp10.json",
+      "exit": 0
+    },
+    {
+      "step": "05_dgp10_oracle",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python -m research.campaigns.hp.dgp10_oracle /workspace/scratch/662f3b608041/flow27/qualification/qualification/dgp10_oracle.json",
+      "exit": 0
+    },
+    {
+      "step": "06_inherited_controls",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python /workspace/scratch/662f3b608041/flow27/candidate/tests/qualification/run_inherited_controls.py /workspace/scratch/662f3b608041/flow27/qualification/qualification/BLOCKED_CONTROLS.json --timeout 900",
+      "exit": 0
+    },
+    {
+      "step": "07_specialist_conformance",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python -m pytest tests/specialists tests/benchmark_legacy -q -rA -p no:cacheprovider --continue-on-collection-errors",
+      "exit": 0
+    },
+    {
+      "step": "08_wheel_build",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python -m build --wheel --no-isolation --outdir /workspace/scratch/662f3b608041/flow27/qualification/dist /workspace/scratch/662f3b608041/flow27/qualification/wheel_source",
+      "exit": 0
+    },
+    {
+      "step": "09_clean_wheel_relocation",
+      "command": "/workspace/scratch/662f3b608041/flow25/venv/bin/python /workspace/scratch/662f3b608041/flow27/candidate/tests/qualification/clean_wheel_relocation_test.py /workspace/scratch/662f3b608041/flow27/qualification/dist/pgm_certified-0.3.9-py3-none-any.whl /workspace/scratch/662f3b608041/flow27/qualification/relocation",
+      "exit": 0
+    }
+  ],
+  "pytest": {
+    "summary": "4135 passed, 1 warning, 47 subtests passed in 135.12s (0:02:15)",
+    "collection_errors": 0,
+    "blocked_skips": [],
+    "blocked_test_instances": 0,
+    "failed": []
+  },
+  "specialist_conformance": {
+    "summary": "62 passed, 1 warning in 28.30s",
+    "collection_errors": 0,
+    "blocked_skips": [],
+    "blocked_test_instances": 0,
+    "failed": []
+  },
+  "parity": "IDENTICAL",
+  "check_dgp10": {
+    "all_ok": true,
+    "n_ok": 12,
+    "n": 12
+  },
+  "dgp10_oracle": {
+    "all_ok": true,
+    "gate": "PASS",
+    "models": 9,
+    "nonvacuous": 7
+  },
+  "inherited_controls": {
+    "counts": {
+      "PORTABLE": 90
+    },
+    "classification": "PORTABLE = passed; BLOCKED = failed with a declared private dependency absent (preflight) or validated missing-path evidence; FAILED = failed with dependencies present; TIMEOUT"
+  },
+  "wheel": "58f3fb70b3d8f9edae3cacd95f19b98df849286bffbc72ab3aa62b57ab9eb9b6",
+  "clean_wheel_relocation": {
+    "verdict": "PASS",
+    "failures": []
+  },
+  "required_steps": [
+    "00_native_setup",
+    "01_pytest",
+    "02_parity_generate",
+    "02a_baseline_native_setup",
+    "02b_baseline_generate",
+    "03_parity_compare",
+    "04_check_dgp10",
+    "05_dgp10_oracle",
+    "06_inherited_controls",
+    "07_specialist_conformance",
+    "08_wheel_build",
+    "09_clean_wheel_relocation"
+  ],
+  "required_exit_codes": {
+    "00_native_setup": 0,
+    "01_pytest": 0,
+    "02_parity_generate": 0,
+    "02a_baseline_native_setup": 0,
+    "02b_baseline_generate": 0,
+    "03_parity_compare": 0,
+    "04_check_dgp10": 0,
+    "05_dgp10_oracle": 0,
+    "06_inherited_controls": 0,
+    "07_specialist_conformance": 0,
+    "08_wheel_build": 0,
+    "09_clean_wheel_relocation": 0
+  },
+  "blocked": {
+    "inherited_controls": null,
+    "specialist_tests": 0,
+    "specialist_skip_lines": 0,
+    "note": "blocked = declared private-record dependencies absent on this host; specialist_tests counts test INSTANCES (pytest aggregates skip lines); listed per item in BLOCKED_CONTROLS.json and the pytest log"
+  },
+  "failed": {
+    "required_steps": [],
+    "specialist_collection_errors": 0,
+    "specialist_failed": [],
+    "pytest_failed": []
+  },
+  "overall": "PASS",
+  "runtime_source_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "test_tree": "aca5322e71b20b4140c673a6af58c5c8805afd47",
+  "full_historical_controls": 90,
+  "libdai": {
+    "all_ok": true,
+    "n": 11,
+    "checks": [
+      {
+        "case": "asymmetric_chain",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 4.409228537838317e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "asymmetric_chain",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 4.409228537838317e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "asymmetric_evidence",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 4.285716226348768e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "asymmetric_evidence",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 4.285716226348768e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "isolated_and_fixed",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "isolated_and_fixed",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "hard_zeros",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "hard_zeros",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 3.33333360913457e-11,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "positive_scalar",
+        "arm": "JTREE",
+        "returncode": 0,
+        "max_abs_error": 0.0,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "positive_scalar",
+        "arm": "BP",
+        "returncode": 0,
+        "max_abs_error": 0.0,
+        "pass_": true,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "case": "impossible_evidence",
+        "returncode": 5,
+        "pass_": true
+      }
+    ],
+    "binary_sha256": "beb2850290bdbdf353e08e8e8e9695fc8b39f5c3baa693032303e88ac9474a8a",
+    "binary": "/workspace/scratch/662f3b608041/flow25/libdai/libdai_mar",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "qualified_utc": "2026-12-04T20:33:39Z"
+  },
+  "campaign_commit": "28913e2f5b5f6c79d6ae365712463d17265af2bf"
+}

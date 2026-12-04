@@ -1,0 +1,2592 @@
+{
+  "schema": "pgm.promedas27-resource-audit/1",
+  "campaign": "resource-probe",
+  "cells": 256,
+  "checks": {
+    "controller_receipts": 256,
+    "completed_inspection_spans_checked": 256,
+    "resource_spans": 3840
+  },
+  "max_separate_cpu_clock_difference_s": 0.00011721000000000648,
+  "groups": [
+    {
+      "task": "Promedus_25--eight",
+      "arm": "CANDIDATE",
+      "count": 16,
+      "wall_s": {
+        "n": 16,
+        "minimum": 0.5185243699997955,
+        "median": 0.5427066500005822,
+        "maximum": 0.5748437039983401
+      },
+      "inspection_s": {
+        "n": 16,
+        "minimum": 0.10510180600067542,
+        "median": 0.10752436849998048,
+        "maximum": 0.11685774999932619
+      },
+      "source_s": {
+        "n": 16,
+        "minimum": 0.038254737000897876,
+        "median": 0.03942471150003257,
+        "maximum": 0.044450950999816996
+      },
+      "controller_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.051317329,
+        "median": 0.0538910565,
+        "maximum": 0.068323103
+      },
+      "worker_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.051359797,
+        "median": 0.053127206499999996,
+        "maximum": 0.065102863
+      },
+      "source_work_variants": 1,
+      "executed_work_variants": 1,
+      "max_inspection_call": {
+        "job": "226-CANDIDATE-r85",
+        "task": "Promedus_25--eight",
+        "rep": 85,
+        "arm": "CANDIDATE",
+        "wall_s": 0.5748437039983401,
+        "api_wall_s": 0.4979736879995471,
+        "phase_wall_s": {
+          "inspection_s": 0.11685774999932619,
+          "query_problem_s": 0.007395848000669503,
+          "planning_s": 0.0009715169999253703,
+          "attempts_s": 0.37085126700003457,
+          "publication_s": 0.0003594030004023807
+        },
+        "outside_recorded_api_phases_s": 0.07840791899798205,
+        "controller": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13710.087339279,
+            "cpu_s": 0.055516602,
+            "user_s": 0.04371,
+            "system_s": 0.011812,
+            "minor_faults": 4237,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 67836,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "inspection_s": {
+              "calls": 1,
+              "wall_s": 0.11693117200047709,
+              "cpu_s": 0.108871512,
+              "user_s": 0.10887,
+              "system_s": 4.000000000000531e-06,
+              "minor_faults": 606,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 15,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 13404,
+              "gc0_collections": 27,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "query_problem_s": {
+              "calls": 1,
+              "wall_s": 0.0074025089998031035,
+              "cpu_s": 0.007007266000000012,
+              "user_s": 0.0070089999999999875,
+              "system_s": 0.0,
+              "minor_faults": 3,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 869,
+              "gc0_collections": 1,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "planning_s": {
+              "calls": 1,
+              "wall_s": 0.0009735299991007196,
+              "cpu_s": 0.0009734789999999993,
+              "user_s": 0.0009730000000000016,
+              "system_s": 0.0,
+              "minor_faults": 4,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 390,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "attempts_s": {
+              "calls": 1,
+              "wall_s": 0.3708518790008384,
+              "cpu_s": 0.016501493000000006,
+              "user_s": 0.013619999999999993,
+              "system_s": 0.002882000000000001,
+              "minor_faults": 22,
+              "major_faults": 0,
+              "voluntary_switches": 36,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 726,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "publication_s": {
+              "calls": 1,
+              "wall_s": 0.00035926200143876486,
+              "cpu_s": 0.00035927499999999224,
+              "user_s": 0.0,
+              "system_s": 0.00035899999999999994,
+              "minor_faults": 1,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -56,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            }
+          }
+        },
+        "inspection": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13710.087392369,
+            "cpu_s": 0.055569611,
+            "user_s": 0.043747,
+            "system_s": 0.011822,
+            "minor_faults": 4243,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 67878,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "source": {
+              "wall_s": 0.039209540000229026,
+              "cpu_s": 0.03920980300000001,
+              "user_s": 0.03921199999999999,
+              "system_s": 0.0,
+              "minor_faults": 307,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 17375,
+              "gc0_collections": 16,
+              "gc1_collections": 1,
+              "gc2_collections": 0,
+              "work": {
+                "source_bytes": 107442,
+                "factors": 1005,
+                "entries": 5360,
+                "coordinates": 2010,
+                "rational_values": 5360,
+                "support_hints": true,
+                "restricted_factors": 0,
+                "bijective_factors": 0
+              }
+            },
+            "structure": {
+              "wall_s": 0.0008581199999753153,
+              "cpu_s": 0.0008648519999999993,
+              "user_s": 0.0008700000000000097,
+              "system_s": 0.0,
+              "minor_faults": 6,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 28,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "variables": 1005,
+                "factors": 1005
+              }
+            },
+            "signed_candidate": {
+              "wall_s": 0.01202069200007827,
+              "cpu_s": 0.012014221999999991,
+              "user_s": 0.012008999999999992,
+              "system_s": 0.0,
+              "minor_faults": 274,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -6506,
+              "gc0_collections": 7,
+              "gc1_collections": 1,
+              "gc2_collections": 0,
+              "work": {
+                "status": "PLANNED",
+                "plan_fingerprint": "773a43261ae71c122bd89942545471565491977b71f6b6c7dac7702764a7d246"
+              }
+            },
+            "alternative_search": {
+              "wall_s": 0.05718585599970538,
+              "cpu_s": 0.05374785500000001,
+              "user_s": 0.053776000000000004,
+              "system_s": 0.0,
+              "minor_faults": 19,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 11,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 2501,
+              "gc0_collections": 4,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "requested": true,
+                "forecast_refusal": null,
+                "sum_product": 1176113560
+              }
+            },
+            "finalize": {
+              "wall_s": 0.0029235750007501338,
+              "cpu_s": 0.002521333999999986,
+              "user_s": 0.0024919999999999942,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 3,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 12,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": null
+            }
+          },
+          "active_phase": null
+        },
+        "workers": [
+          {
+            "schema": "pgm.phase-resources/1",
+            "entry": {
+              "wall_s": 13710.306099826,
+              "cpu_s": 0.055160438,
+              "user_s": 0.043251,
+              "system_s": 0.011911999999999999,
+              "minor_faults": 4178,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 65655,
+              "gc0_collections": 32,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "stages": {
+              "source_parse_s": {
+                "calls": 1,
+                "wall_s": 0.016601089999312535,
+                "cpu_s": 0.016600672999999996,
+                "user_s": 0.016505,
+                "system_s": 9.699999999999986e-05,
+                "minor_faults": 366,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 18495,
+                "gc0_collections": 16,
+                "gc1_collections": 2,
+                "gc2_collections": 0
+              },
+              "query_problem_s": {
+                "calls": 1,
+                "wall_s": 0.0032832280012371484,
+                "cpu_s": 0.0032833800000000024,
+                "user_s": 0.0032849999999999963,
+                "system_s": 0.0,
+                "minor_faults": 3,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 2035,
+                "gc0_collections": 3,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "adapter_s": {
+                "calls": 1,
+                "wall_s": 0.22762302500086662,
+                "cpu_s": 0.22761831100000002,
+                "user_s": 0.219716,
+                "system_s": 0.007906000000000002,
+                "minor_faults": 1684,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 3121,
+                "gc0_collections": 81,
+                "gc1_collections": 8,
+                "gc2_collections": 1
+              },
+              "checkpoint_s": {
+                "calls": 1,
+                "wall_s": 0.0014938959993742174,
+                "cpu_s": 0.0014939039999999904,
+                "user_s": 0.0013959999999999528,
+                "system_s": 9.89999999999984e-05,
+                "minor_faults": 5,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 780,
+                "gc0_collections": 3,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "normalization_s": {
+                "calls": 1,
+                "wall_s": 4.49780000053579e-05,
+                "cpu_s": 4.49770000000016e-05,
+                "user_s": 4.199999999998649e-05,
+                "system_s": 2.999999999999531e-06,
+                "minor_faults": 0,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": -75,
+                "gc0_collections": 0,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              }
+            }
+          }
+        ],
+        "worker_engine_phases": [
+          {
+            "evidence_parameter_check": 0.010456639998665196,
+            "evidence_expansion": 0.2153930570002558,
+            "evidence_output": 0.0001607530011824565
+          }
+        ],
+        "executed": [
+          {
+            "backend": "block",
+            "signed_fingerprint": "773a43261ae71c122bd89942545471565491977b71f6b6c7dac7702764a7d246",
+            "subsets": 128,
+            "recovery": {
+              "root_updates": 384,
+              "prefix_steps": 19776,
+              "gate_updates": 320,
+              "correction_updates": 192
+            },
+            "native_order": null
+          }
+        ],
+        "binding": {
+          "model_sha256": "6570d375a18f7e234e9a278615810e4a264584c4e37e1f29e6b63f50fef6a5fd",
+          "evidence_sha256": "764b22c585d40a90786160535d4ea8e14e8eb1f29c8ac3ba492e3ad35449a996"
+        },
+        "search": 0.05713485899832449,
+        "exploration": {
+          "budget_s": 0.05485472012764585,
+          "fraction": 0.25,
+          "avoidable_seconds": 0.2194188805105834,
+          "beneficiary": "complete signed-evidence plan",
+          "deadline_monotonic": 13710.194369853127,
+          "contract_veto": false
+        }
+      }
+    },
+    {
+      "task": "Promedus_25--eight",
+      "arm": "FORCED_BLOCK",
+      "count": 16,
+      "wall_s": {
+        "n": 16,
+        "minimum": 0.4581604300001345,
+        "median": 0.48010843899919564,
+        "maximum": 0.5683379790007166
+      },
+      "inspection_s": {
+        "n": 16,
+        "minimum": 0.044367839000187814,
+        "median": 0.04614518550079083,
+        "maximum": 0.04998749299920746
+      },
+      "source_s": {
+        "n": 16,
+        "minimum": 0.03229348400054732,
+        "median": 0.033326358499834896,
+        "maximum": 0.03556135799954063
+      },
+      "controller_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.052653894,
+        "median": 0.054732259000000005,
+        "maximum": 0.071327899
+      },
+      "worker_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.049724306,
+        "median": 0.052994266,
+        "maximum": 0.065871979
+      },
+      "source_work_variants": 1,
+      "executed_work_variants": 1,
+      "max_inspection_call": {
+        "job": "035-FORCED_BLOCK-r13",
+        "task": "Promedus_25--eight",
+        "rep": 13,
+        "arm": "FORCED_BLOCK",
+        "wall_s": 0.5210863939992123,
+        "api_wall_s": 0.42929869200088433,
+        "phase_wall_s": {
+          "inspection_s": 0.04998749299920746,
+          "query_problem_s": 0.002732135000769631,
+          "planning_s": 0.0003952070001105312,
+          "attempts_s": 0.3747896810000384,
+          "publication_s": 0.0004907710008410504
+        },
+        "outside_recorded_api_phases_s": 0.09269110699824523,
+        "controller": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13644.054908434,
+            "cpu_s": 0.071327899,
+            "user_s": 0.051104,
+            "system_s": 0.020229999999999998,
+            "minor_faults": 4252,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 68346,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "inspection_s": {
+              "calls": 1,
+              "wall_s": 0.04998870500094199,
+              "cpu_s": 0.049970337000000004,
+              "user_s": 0.038588000000000004,
+              "system_s": 0.011380999999999995,
+              "minor_faults": 580,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 10804,
+              "gc0_collections": 23,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "query_problem_s": {
+              "calls": 1,
+              "wall_s": 0.002734028999839211,
+              "cpu_s": 0.0027340019999999993,
+              "user_s": 0.002021999999999996,
+              "system_s": 0.0007129999999999984,
+              "minor_faults": 5,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 1384,
+              "gc0_collections": 1,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "planning_s": {
+              "calls": 1,
+              "wall_s": 0.00039639900023757946,
+              "cpu_s": 0.00039643000000000317,
+              "user_s": 0.00039700000000000846,
+              "system_s": 0.0,
+              "minor_faults": 6,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 212,
+              "gc0_collections": 1,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "attempts_s": {
+              "calls": 1,
+              "wall_s": 0.3747922250004194,
+              "cpu_s": 0.011912953000000004,
+              "user_s": 0.007732000000000003,
+              "system_s": 0.004180999999999997,
+              "minor_faults": 26,
+              "major_faults": 0,
+              "voluntary_switches": 37,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 737,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "publication_s": {
+              "calls": 1,
+              "wall_s": 0.0004913920001854422,
+              "cpu_s": 0.0004914220000000191,
+              "user_s": 0.0004910000000000053,
+              "system_s": 0.0,
+              "minor_faults": 2,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -59,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            }
+          }
+        },
+        "inspection": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13644.054973362,
+            "cpu_s": 0.071393567,
+            "user_s": 0.051147,
+            "system_s": 0.020246999999999998,
+            "minor_faults": 4258,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 68385,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "source": {
+              "wall_s": 0.03498452700114285,
+              "cpu_s": 0.034966823999999994,
+              "user_s": 0.034968,
+              "system_s": 0.0,
+              "minor_faults": 298,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 17300,
+              "gc0_collections": 15,
+              "gc1_collections": 1,
+              "gc2_collections": 0,
+              "work": {
+                "source_bytes": 107442,
+                "factors": 1005,
+                "entries": 5360,
+                "coordinates": 2010,
+                "rational_values": 5360,
+                "support_hints": false,
+                "restricted_factors": 0,
+                "bijective_factors": 0
+              }
+            },
+            "structure": {
+              "wall_s": 0.0006730969998898217,
+              "cpu_s": 0.0006725010000000059,
+              "user_s": 0.0006710000000000049,
+              "system_s": 0.0,
+              "minor_faults": 7,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 32,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "variables": 1005,
+                "factors": 1005
+              }
+            },
+            "signed_candidate": {
+              "wall_s": 0.014235706999897957,
+              "cpu_s": 0.014236561999999994,
+              "user_s": 0.0028809999999999947,
+              "system_s": 0.011357000000000003,
+              "minor_faults": 275,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -6549,
+              "gc0_collections": 8,
+              "gc1_collections": 1,
+              "gc2_collections": 0,
+              "work": {
+                "status": "PLANNED",
+                "plan_fingerprint": "773a43261ae71c122bd89942545471565491977b71f6b6c7dac7702764a7d246"
+              }
+            },
+            "alternative_search": {
+              "wall_s": 4.0831000660546124e-05,
+              "cpu_s": 3.938800000000131e-05,
+              "user_s": 2.8000000000000247e-05,
+              "system_s": 8.999999999995123e-06,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 22,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "requested": false,
+                "forecast_refusal": {
+                  "kind": "NOT_REQUESTED",
+                  "reason": "the selected policy performs no optional physical forecast"
+                },
+                "sum_product": null
+              }
+            },
+            "finalize": {
+              "wall_s": 1.1417998393881135e-05,
+              "cpu_s": 1.1307000000002065e-05,
+              "user_s": 7.999999999994123e-06,
+              "system_s": 3.0000000000030003e-06,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 9,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": null
+            }
+          },
+          "active_phase": null
+        },
+        "workers": [
+          {
+            "schema": "pgm.phase-resources/1",
+            "entry": {
+              "wall_s": 13644.206300581,
+              "cpu_s": 0.065871979,
+              "user_s": 0.041214,
+              "system_s": 0.024659999999999998,
+              "minor_faults": 4179,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 65657,
+              "gc0_collections": 32,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "stages": {
+              "source_parse_s": {
+                "calls": 1,
+                "wall_s": 0.020168645998637658,
+                "cpu_s": 0.020168174999999997,
+                "user_s": 0.016201999999999994,
+                "system_s": 0.003966999999999998,
+                "minor_faults": 365,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 18498,
+                "gc0_collections": 16,
+                "gc1_collections": 2,
+                "gc2_collections": 0
+              },
+              "query_problem_s": {
+                "calls": 1,
+                "wall_s": 0.003300313999716309,
+                "cpu_s": 0.003300255000000002,
+                "user_s": 0.0033000000000000043,
+                "system_s": 0.0,
+                "minor_faults": 3,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 2034,
+                "gc0_collections": 3,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "adapter_s": {
+                "calls": 1,
+                "wall_s": 0.2226399549999769,
+                "cpu_s": 0.222627754,
+                "user_s": 0.207747,
+                "system_s": 0.014883,
+                "minor_faults": 1683,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 1,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 3118,
+                "gc0_collections": 81,
+                "gc1_collections": 8,
+                "gc2_collections": 1
+              },
+              "checkpoint_s": {
+                "calls": 1,
+                "wall_s": 0.0014090680015215185,
+                "cpu_s": 0.0014090979999999975,
+                "user_s": 0.0012119999999999909,
+                "system_s": 0.00019700000000000273,
+                "minor_faults": 5,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 780,
+                "gc0_collections": 3,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "normalization_s": {
+                "calls": 1,
+                "wall_s": 4.3164998714928515e-05,
+                "cpu_s": 4.315400000004521e-05,
+                "user_s": 3.700000000000925e-05,
+                "system_s": 5.999999999999062e-06,
+                "minor_faults": 0,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": -75,
+                "gc0_collections": 0,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              }
+            }
+          }
+        ],
+        "worker_engine_phases": [
+          {
+            "evidence_parameter_check": 0.013035273999776109,
+            "evidence_expansion": 0.20784469400132366,
+            "evidence_output": 0.00015986099970177747
+          }
+        ],
+        "executed": [
+          {
+            "backend": "block",
+            "signed_fingerprint": "773a43261ae71c122bd89942545471565491977b71f6b6c7dac7702764a7d246",
+            "subsets": 128,
+            "recovery": {
+              "root_updates": 384,
+              "prefix_steps": 19776,
+              "gate_updates": 320,
+              "correction_updates": 192
+            },
+            "native_order": null
+          }
+        ],
+        "binding": {
+          "model_sha256": "6570d375a18f7e234e9a278615810e4a264584c4e37e1f29e6b63f50fef6a5fd",
+          "evidence_sha256": "764b22c585d40a90786160535d4ea8e14e8eb1f29c8ac3ba492e3ad35449a996"
+        },
+        "search": 2.303999281139113e-06,
+        "exploration": {
+          "budget_s": 0.05485472012764585,
+          "fraction": 0.25,
+          "avoidable_seconds": 0.2194188805105834,
+          "beneficiary": "complete signed-evidence plan",
+          "deadline_monotonic": 13644.159756225126,
+          "contract_veto": false
+        }
+      }
+    },
+    {
+      "task": "Promedus_32--single",
+      "arm": "CANDIDATE",
+      "count": 16,
+      "wall_s": {
+        "n": 16,
+        "minimum": 0.23073997400024382,
+        "median": 0.2409647220001716,
+        "maximum": 0.2931410479995975
+      },
+      "inspection_s": {
+        "n": 16,
+        "minimum": 0.028070927999579,
+        "median": 0.029303188499397947,
+        "maximum": 0.03210741300063091
+      },
+      "source_s": {
+        "n": 16,
+        "minimum": 0.018695951001063804,
+        "median": 0.01961982650027494,
+        "maximum": 0.022015614000338246
+      },
+      "controller_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.050655171,
+        "median": 0.053727617500000005,
+        "maximum": 0.060988346
+      },
+      "worker_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.050336668,
+        "median": 0.0527352215,
+        "maximum": 0.064165482
+      },
+      "source_work_variants": 1,
+      "executed_work_variants": 1,
+      "max_inspection_call": {
+        "job": "133-CANDIDATE-r49",
+        "task": "Promedus_32--single",
+        "rep": 49,
+        "arm": "CANDIDATE",
+        "wall_s": 0.24198056400018686,
+        "api_wall_s": 0.16100858600111678,
+        "phase_wall_s": {
+          "inspection_s": 0.03210741300063091,
+          "query_problem_s": 0.0014331340007629478,
+          "planning_s": 0.00037032900036138017,
+          "attempts_s": 0.12638245000016468,
+          "publication_s": 0.0001299759987887228
+        },
+        "outside_recorded_api_phases_s": 0.08155726199947821,
+        "controller": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13678.100313682,
+            "cpu_s": 0.060988346,
+            "user_s": 0.045307,
+            "system_s": 0.015686,
+            "minor_faults": 4234,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 67774,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "inspection_s": {
+              "calls": 1,
+              "wall_s": 0.032108244000482955,
+              "cpu_s": 0.032100174,
+              "user_s": 0.031204999999999997,
+              "system_s": 0.000895,
+              "minor_faults": 297,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 6227,
+              "gc0_collections": 11,
+              "gc1_collections": 1,
+              "gc2_collections": 0
+            },
+            "query_problem_s": {
+              "calls": 1,
+              "wall_s": 0.0014346960015245713,
+              "cpu_s": 0.0014346969999999987,
+              "user_s": 0.0014359999999999928,
+              "system_s": 0.0,
+              "minor_faults": 1,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 468,
+              "gc0_collections": 1,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "planning_s": {
+              "calls": 1,
+              "wall_s": 0.0003714909998961957,
+              "cpu_s": 0.00037146299999998855,
+              "user_s": 0.0003720000000000112,
+              "system_s": 0.0,
+              "minor_faults": 5,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 351,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "attempts_s": {
+              "calls": 1,
+              "wall_s": 0.12638404199969955,
+              "cpu_s": 0.0053133650000000004,
+              "user_s": 0.0047740000000000005,
+              "system_s": 0.0005399999999999988,
+              "minor_faults": 25,
+              "major_faults": 0,
+              "voluntary_switches": 13,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 609,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "publication_s": {
+              "calls": 1,
+              "wall_s": 0.00013037699864071328,
+              "cpu_s": 0.0001303539999999992,
+              "user_s": 0.00012999999999999123,
+              "system_s": 0.0,
+              "minor_faults": 1,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -11,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            }
+          }
+        },
+        "inspection": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13678.100366442,
+            "cpu_s": 0.061041014,
+            "user_s": 0.045342,
+            "system_s": 0.015698,
+            "minor_faults": 4240,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 67813,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "source": {
+              "wall_s": 0.022015614000338246,
+              "cpu_s": 0.02200915700000001,
+              "user_s": 0.021184,
+              "system_s": 0.0008269999999999979,
+              "minor_faults": 173,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 8523,
+              "gc0_collections": 8,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "source_bytes": 52848,
+                "factors": 511,
+                "entries": 2634,
+                "coordinates": 1022,
+                "rational_values": 2634,
+                "support_hints": true,
+                "restricted_factors": 0,
+                "bijective_factors": 0
+              }
+            },
+            "structure": {
+              "wall_s": 0.00032454999927722383,
+              "cpu_s": 0.0003239719999999918,
+              "user_s": 0.00025899999999999535,
+              "system_s": 6.400000000000156e-05,
+              "minor_faults": 2,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 26,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "variables": 511,
+                "factors": 511
+              }
+            },
+            "signed_candidate": {
+              "wall_s": 0.006297820000327192,
+              "cpu_s": 0.006298109999999996,
+              "user_s": 0.006298999999999999,
+              "system_s": 0.0,
+              "minor_faults": 118,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -2659,
+              "gc0_collections": 3,
+              "gc1_collections": 1,
+              "gc2_collections": 0,
+              "work": {
+                "status": "PLANNED",
+                "plan_fingerprint": "9450db84e6d084aac9774a6a6ba125171dbb176e8bb08fce9aac6364ab356be0"
+              }
+            },
+            "alternative_search": {
+              "wall_s": 0.0034184319993073586,
+              "cpu_s": 0.0034177190000000135,
+              "user_s": 0.0034170000000000034,
+              "system_s": 0.0,
+              "minor_faults": 3,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 341,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "requested": true,
+                "forecast_refusal": {
+                  "kind": "DEADLINE",
+                  "reason": "optional heap elimination"
+                },
+                "sum_product": null
+              }
+            },
+            "finalize": {
+              "wall_s": 1.6715001038392074e-05,
+              "cpu_s": 1.6224999999994716e-05,
+              "user_s": 1.6000000000002124e-05,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 10,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": null
+            }
+          },
+          "active_phase": null
+        },
+        "workers": [
+          {
+            "schema": "pgm.phase-resources/1",
+            "entry": {
+              "wall_s": 13678.217814821,
+              "cpu_s": 0.052865058,
+              "user_s": 0.032933,
+              "system_s": 0.019934,
+              "minor_faults": 4175,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 65654,
+              "gc0_collections": 32,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "stages": {
+              "source_parse_s": {
+                "calls": 1,
+                "wall_s": 0.009037046000230475,
+                "cpu_s": 0.009036748000000004,
+                "user_s": 0.008621999999999998,
+                "system_s": 0.00041500000000000217,
+                "minor_faults": 188,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 8666,
+                "gc0_collections": 8,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "query_problem_s": {
+                "calls": 1,
+                "wall_s": 0.001730162000967539,
+                "cpu_s": 0.0017301369999999927,
+                "user_s": 0.0017269999999999994,
+                "system_s": 4.000000000000531e-06,
+                "minor_faults": 2,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 1026,
+                "gc0_collections": 2,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "adapter_s": {
+                "calls": 1,
+                "wall_s": 0.009382268000990734,
+                "cpu_s": 0.009382111999999998,
+                "user_s": 0.009383000000000002,
+                "system_s": 0.0,
+                "minor_faults": 135,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 2956,
+                "gc0_collections": 3,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "checkpoint_s": {
+                "calls": 1,
+                "wall_s": 0.0007143379989429377,
+                "cpu_s": 0.0007143639999999951,
+                "user_s": 0.0007139999999999994,
+                "system_s": 0.0,
+                "minor_faults": 39,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 125,
+                "gc0_collections": 1,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "normalization_s": {
+                "calls": 1,
+                "wall_s": 4.235400047036819e-05,
+                "cpu_s": 4.235299999999498e-05,
+                "user_s": 4.200000000000037e-05,
+                "system_s": 0.0,
+                "minor_faults": 0,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 0,
+                "gc0_collections": 0,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              }
+            }
+          }
+        ],
+        "worker_engine_phases": [
+          {
+            "evidence_parameter_check": 0.004810493999684695,
+            "evidence_expansion": 0.0035412269990047207,
+            "evidence_output": 1.9639999663922936e-05
+          }
+        ],
+        "executed": [
+          {
+            "backend": "block",
+            "signed_fingerprint": "9450db84e6d084aac9774a6a6ba125171dbb176e8bb08fce9aac6364ab356be0",
+            "subsets": 4,
+            "recovery": {
+              "root_updates": 4,
+              "prefix_steps": 0,
+              "gate_updates": 0,
+              "correction_updates": 0
+            },
+            "native_order": null
+          }
+        ],
+        "binding": {
+          "model_sha256": "3ed6b6f05c3cb69ee77df9c78050fd36b1e45dbe2cf1eada635bbd79bbf9913e",
+          "evidence_sha256": "f0924e6ec8c6e6c60ac89181b028b8096841b9760b967074cd8c186bfaceb2b9"
+        },
+        "search": 0.003385441999853356,
+        "exploration": {
+          "budget_s": 0.0033556000107832938,
+          "fraction": 0.25,
+          "avoidable_seconds": 0.013422400043133175,
+          "beneficiary": "complete signed-evidence plan",
+          "deadline_monotonic": 13678.132388619011,
+          "contract_veto": false
+        }
+      }
+    },
+    {
+      "task": "Promedus_32--single",
+      "arm": "FORCED_BLOCK",
+      "count": 16,
+      "wall_s": {
+        "n": 16,
+        "minimum": 0.21925013300096907,
+        "median": 0.2301454750004268,
+        "maximum": 0.26184244900105114
+      },
+      "inspection_s": {
+        "n": 16,
+        "minimum": 0.0225664660010807,
+        "median": 0.02289230850055901,
+        "maximum": 0.029708250000112457
+      },
+      "source_s": {
+        "n": 16,
+        "minimum": 0.0167688609999459,
+        "median": 0.016972513999462535,
+        "maximum": 0.01828664300046512
+      },
+      "controller_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.051389931,
+        "median": 0.053343431,
+        "maximum": 0.056512815
+      },
+      "worker_entry_cpu_s": {
+        "n": 16,
+        "minimum": 0.049284752,
+        "median": 0.052861046499999995,
+        "maximum": 0.065979979
+      },
+      "source_work_variants": 1,
+      "executed_work_variants": 1,
+      "max_inspection_call": {
+        "job": "052-FORCED_BLOCK-r19",
+        "task": "Promedus_32--single",
+        "rep": 19,
+        "arm": "FORCED_BLOCK",
+        "wall_s": 0.22997978100102046,
+        "api_wall_s": 0.15812575099880632,
+        "phase_wall_s": {
+          "inspection_s": 0.029708250000112457,
+          "query_problem_s": 0.0014279970000643516,
+          "planning_s": 0.00034976799906871747,
+          "attempts_s": 0.1258500140011165,
+          "publication_s": 0.0001237070009665331
+        },
+        "outside_recorded_api_phases_s": 0.07252004499969189,
+        "controller": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13650.069072265,
+            "cpu_s": 0.052142142,
+            "user_s": 0.048102,
+            "system_s": 0.004042,
+            "minor_faults": 4246,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 68409,
+            "gc0_collections": 33,
+            "gc1_collections": 2,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "inspection_s": {
+              "calls": 1,
+              "wall_s": 0.02970887099945685,
+              "cpu_s": 0.024221262000000007,
+              "user_s": 0.020065999999999994,
+              "system_s": 0.004155,
+              "minor_faults": 285,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 11,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 5659,
+              "gc0_collections": 11,
+              "gc1_collections": 1,
+              "gc2_collections": 0
+            },
+            "query_problem_s": {
+              "calls": 1,
+              "wall_s": 0.001429428999472293,
+              "cpu_s": 0.0014293879999999898,
+              "user_s": 0.0014289999999999997,
+              "system_s": 0.0,
+              "minor_faults": 2,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 693,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "planning_s": {
+              "calls": 1,
+              "wall_s": 0.00035091999961878173,
+              "cpu_s": 0.0003508829999999963,
+              "user_s": 0.0003510000000000041,
+              "system_s": 0.0,
+              "minor_faults": 6,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 168,
+              "gc0_collections": 0,
+              "gc1_collections": 1,
+              "gc2_collections": 0
+            },
+            "attempts_s": {
+              "calls": 1,
+              "wall_s": 0.1258518569993612,
+              "cpu_s": 0.004749234000000005,
+              "user_s": 0.004750000000000004,
+              "system_s": 0.0,
+              "minor_faults": 22,
+              "major_faults": 0,
+              "voluntary_switches": 13,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 609,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "publication_s": {
+              "calls": 1,
+              "wall_s": 0.00012406699897837825,
+              "cpu_s": 0.00012405499999999792,
+              "user_s": 0.0001239999999999991,
+              "system_s": 0.0,
+              "minor_faults": 1,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -14,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            }
+          }
+        },
+        "inspection": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13650.069122671,
+            "cpu_s": 0.052192537,
+            "user_s": 0.048145999999999994,
+            "system_s": 0.004046,
+            "minor_faults": 4254,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 68448,
+            "gc0_collections": 33,
+            "gc1_collections": 2,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "source": {
+              "wall_s": 0.0167688609999459,
+              "cpu_s": 0.016769783999999996,
+              "user_s": 0.012656,
+              "system_s": 0.004115,
+              "minor_faults": 167,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 8285,
+              "gc0_collections": 8,
+              "gc1_collections": 1,
+              "gc2_collections": 0,
+              "work": {
+                "source_bytes": 52848,
+                "factors": 511,
+                "entries": 2634,
+                "coordinates": 1022,
+                "rational_values": 2634,
+                "support_hints": false,
+                "restricted_factors": 0,
+                "bijective_factors": 0
+              }
+            },
+            "structure": {
+              "wall_s": 0.000322026999128866,
+              "cpu_s": 0.00032098800000000816,
+              "user_s": 0.00028200000000000447,
+              "system_s": 3.799999999999984e-05,
+              "minor_faults": 3,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 30,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "variables": 511,
+                "factors": 511
+              }
+            },
+            "signed_candidate": {
+              "wall_s": 0.009589729999788688,
+              "cpu_s": 0.006745367000000002,
+              "user_s": 0.006747000000000003,
+              "system_s": 0.0,
+              "minor_faults": 115,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 10,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -2676,
+              "gc0_collections": 3,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "status": "PLANNED",
+                "plan_fingerprint": "9450db84e6d084aac9774a6a6ba125171dbb176e8bb08fce9aac6364ab356be0"
+              }
+            },
+            "alternative_search": {
+              "wall_s": 0.0029471409998222953,
+              "cpu_s": 0.0003052439999999962,
+              "user_s": 0.0003039999999999987,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 21,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "requested": false,
+                "forecast_refusal": {
+                  "kind": "NOT_REQUESTED",
+                  "reason": "the selected policy performs no optional physical forecast"
+                },
+                "sum_product": null
+              }
+            },
+            "finalize": {
+              "wall_s": 4.602900116879027e-05,
+              "cpu_s": 4.501699999999442e-05,
+              "user_s": 4.499999999998949e-05,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 9,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": null
+            }
+          },
+          "active_phase": null
+        },
+        "workers": [
+          {
+            "schema": "pgm.phase-resources/1",
+            "entry": {
+              "wall_s": 13650.182029541,
+              "cpu_s": 0.049284752,
+              "user_s": 0.04518,
+              "system_s": 0.0041069999999999995,
+              "minor_faults": 4176,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 65656,
+              "gc0_collections": 32,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "stages": {
+              "source_parse_s": {
+                "calls": 1,
+                "wall_s": 0.008123025998429512,
+                "cpu_s": 0.008105099999999997,
+                "user_s": 0.008104,
+                "system_s": 1.0000000000001327e-06,
+                "minor_faults": 187,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 1,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 8664,
+                "gc0_collections": 8,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "query_problem_s": {
+                "calls": 1,
+                "wall_s": 0.0017310040002485039,
+                "cpu_s": 0.0017310370000000047,
+                "user_s": 0.0017319999999999974,
+                "system_s": 0.0,
+                "minor_faults": 2,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 1028,
+                "gc0_collections": 2,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "adapter_s": {
+                "calls": 1,
+                "wall_s": 0.009454267001274275,
+                "cpu_s": 0.009454130000000005,
+                "user_s": 0.005428000000000002,
+                "system_s": 0.0040279999999999995,
+                "minor_faults": 136,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 2959,
+                "gc0_collections": 3,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "checkpoint_s": {
+                "calls": 1,
+                "wall_s": 0.0007527170000685146,
+                "cpu_s": 0.0007527410000000012,
+                "user_s": 0.0007049999999999973,
+                "system_s": 4.800000000000117e-05,
+                "minor_faults": 39,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 126,
+                "gc0_collections": 1,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "normalization_s": {
+                "calls": 1,
+                "wall_s": 4.0961998820421286e-05,
+                "cpu_s": 4.094100000000267e-05,
+                "user_s": 3.600000000000131e-05,
+                "system_s": 4.999999999999796e-06,
+                "minor_faults": 0,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 0,
+                "gc0_collections": 0,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              }
+            }
+          }
+        ],
+        "worker_engine_phases": [
+          {
+            "evidence_parameter_check": 0.004861360999711906,
+            "evidence_expansion": 0.0035503610015439335,
+            "evidence_output": 1.9778999558184296e-05
+          }
+        ],
+        "executed": [
+          {
+            "backend": "block",
+            "signed_fingerprint": "9450db84e6d084aac9774a6a6ba125171dbb176e8bb08fce9aac6364ab356be0",
+            "subsets": 4,
+            "recovery": {
+              "root_updates": 4,
+              "prefix_steps": 0,
+              "gate_updates": 0,
+              "correction_updates": 0
+            },
+            "native_order": null
+          }
+        ],
+        "binding": {
+          "model_sha256": "3ed6b6f05c3cb69ee77df9c78050fd36b1e45dbe2cf1eada635bbd79bbf9913e",
+          "evidence_sha256": "f0924e6ec8c6e6c60ac89181b028b8096841b9760b967074cd8c186bfaceb2b9"
+        },
+        "search": 5.2028999562026e-05,
+        "exploration": {
+          "budget_s": 0.0033556000107832938,
+          "fraction": 0.25,
+          "avoidable_seconds": 0.013422400043133175,
+          "beneficiary": "complete signed-evidence plan",
+          "deadline_monotonic": 13650.101972638011,
+          "contract_veto": false
+        }
+      }
+    },
+    {
+      "task": "Promedus_36--eight",
+      "arm": "CANDIDATE",
+      "count": 96,
+      "wall_s": {
+        "n": 96,
+        "minimum": 0.2228986909995001,
+        "median": 0.24020708950047265,
+        "maximum": 0.29220583099959185
+      },
+      "inspection_s": {
+        "n": 96,
+        "minimum": 0.027108623999083648,
+        "median": 0.027958852500887588,
+        "maximum": 0.037735050998890074
+      },
+      "source_s": {
+        "n": 96,
+        "minimum": 0.018058158999338048,
+        "median": 0.018722561499998847,
+        "maximum": 0.027686797999194823
+      },
+      "controller_entry_cpu_s": {
+        "n": 96,
+        "minimum": 0.050947993,
+        "median": 0.053847974,
+        "maximum": 0.081915962
+      },
+      "worker_entry_cpu_s": {
+        "n": 96,
+        "minimum": 0.049837139,
+        "median": 0.052645311,
+        "maximum": 0.08281769
+      },
+      "source_work_variants": 1,
+      "executed_work_variants": 1,
+      "max_inspection_call": {
+        "job": "177-CANDIDATE-r67",
+        "task": "Promedus_36--eight",
+        "rep": 67,
+        "arm": "CANDIDATE",
+        "wall_s": 0.2746176269993157,
+        "api_wall_s": 0.1772258740002144,
+        "phase_wall_s": {
+          "inspection_s": 0.037735050998890074,
+          "query_problem_s": 0.0013890379996155389,
+          "planning_s": 0.0004374110012577148,
+          "attempts_s": 0.13626454999939597,
+          "publication_s": 0.00038291899909381755
+        },
+        "outside_recorded_api_phases_s": 0.09840865800106258,
+        "controller": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13693.090604258,
+            "cpu_s": 0.081915962,
+            "user_s": 0.051774,
+            "system_s": 0.030147999999999998,
+            "minor_faults": 4237,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 67830,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "inspection_s": {
+              "calls": 1,
+              "wall_s": 0.03772632799882558,
+              "cpu_s": 0.037719192,
+              "user_s": 0.034184,
+              "system_s": 0.0035340000000000024,
+              "minor_faults": 279,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 5591,
+              "gc0_collections": 11,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "query_problem_s": {
+              "calls": 1,
+              "wall_s": 0.0013916919997427613,
+              "cpu_s": 0.001391692,
+              "user_s": 0.0013920000000000043,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 492,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "planning_s": {
+              "calls": 1,
+              "wall_s": 0.0004388430006656563,
+              "cpu_s": 0.00043882299999999097,
+              "user_s": 0.00043899999999999495,
+              "system_s": 0.0,
+              "minor_faults": 7,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 380,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "attempts_s": {
+              "calls": 1,
+              "wall_s": 0.1362661630009825,
+              "cpu_s": 0.005130689999999993,
+              "user_s": 0.0009640000000000065,
+              "system_s": 0.004168999999999999,
+              "minor_faults": 24,
+              "major_faults": 0,
+              "voluntary_switches": 14,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 710,
+              "gc0_collections": 0,
+              "gc1_collections": 1,
+              "gc2_collections": 0
+            },
+            "publication_s": {
+              "calls": 1,
+              "wall_s": 0.00038407000101869926,
+              "cpu_s": 0.0003840619999999906,
+              "user_s": 0.00026899999999999147,
+              "system_s": 0.00011499999999999705,
+              "minor_faults": 2,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -56,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            }
+          }
+        },
+        "inspection": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13693.090977852,
+            "cpu_s": 0.082289639,
+            "user_s": 0.052006,
+            "system_s": 0.030284,
+            "minor_faults": 4243,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 67872,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "source": {
+              "wall_s": 0.027686797999194823,
+              "cpu_s": 0.027686590999999997,
+              "user_s": 0.024344000000000005,
+              "system_s": 0.0033439999999999998,
+              "minor_faults": 164,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 7819,
+              "gc0_collections": 8,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "source_bytes": 51017,
+                "factors": 467,
+                "entries": 2558,
+                "coordinates": 934,
+                "rational_values": 2558,
+                "support_hints": true,
+                "restricted_factors": 0,
+                "bijective_factors": 0
+              }
+            },
+            "structure": {
+              "wall_s": 0.00048381000124209095,
+              "cpu_s": 0.0004832900000000112,
+              "user_s": 0.00033500000000000196,
+              "system_s": 0.0001470000000000013,
+              "minor_faults": 3,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 26,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "variables": 467,
+                "factors": 467
+              }
+            },
+            "signed_candidate": {
+              "wall_s": 0.00594546799948148,
+              "cpu_s": 0.005946345999999991,
+              "user_s": 0.005946999999999994,
+              "system_s": 0.0,
+              "minor_faults": 109,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -2397,
+              "gc0_collections": 3,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "status": "PLANNED",
+                "plan_fingerprint": "8be4f9fa2bfd05f32de93dd583227f7dcd7350846c7fbc0c041a2c05dcc07c92"
+              }
+            },
+            "alternative_search": {
+              "wall_s": 0.0034568999999464722,
+              "cpu_s": 0.00345078800000001,
+              "user_s": 0.0034499999999999947,
+              "system_s": 0.0,
+              "minor_faults": 3,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 146,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "requested": true,
+                "forecast_refusal": {
+                  "kind": "DEADLINE",
+                  "reason": "optional fill admission"
+                },
+                "sum_product": null
+              }
+            },
+            "finalize": {
+              "wall_s": 1.9008999515790492e-05,
+              "cpu_s": 1.7906999999997564e-05,
+              "user_s": 1.7000000000003124e-05,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 9,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": null
+            }
+          },
+          "active_phase": null
+        },
+        "workers": [
+          {
+            "schema": "pgm.phase-resources/1",
+            "entry": {
+              "wall_s": 13693.219664892,
+              "cpu_s": 0.056245007,
+              "user_s": 0.04817,
+              "system_s": 0.008078,
+              "minor_faults": 4178,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 65658,
+              "gc0_collections": 32,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "stages": {
+              "source_parse_s": {
+                "calls": 1,
+                "wall_s": 0.008884605998900952,
+                "cpu_s": 0.008884341000000004,
+                "user_s": 0.008884999999999997,
+                "system_s": 0.0,
+                "minor_faults": 173,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 7879,
+                "gc0_collections": 8,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "query_problem_s": {
+                "calls": 1,
+                "wall_s": 0.0017009079983836273,
+                "cpu_s": 0.0017009330000000017,
+                "user_s": 0.0017010000000000011,
+                "system_s": 0.0,
+                "minor_faults": 2,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 950,
+                "gc0_collections": 1,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "adapter_s": {
+                "calls": 1,
+                "wall_s": 0.011413264001021162,
+                "cpu_s": 0.011413076999999994,
+                "user_s": 0.0075809999999999975,
+                "system_s": 0.0038329999999999996,
+                "minor_faults": 137,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 2948,
+                "gc0_collections": 3,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "checkpoint_s": {
+                "calls": 1,
+                "wall_s": 0.0013103780001983978,
+                "cpu_s": 0.0013103619999999955,
+                "user_s": 0.0011120000000000019,
+                "system_s": 0.00019899999999999952,
+                "minor_faults": 31,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 177,
+                "gc0_collections": 1,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "normalization_s": {
+                "calls": 1,
+                "wall_s": 6.0411999584175646e-05,
+                "cpu_s": 6.0430000000000206e-05,
+                "user_s": 5.099999999999549e-05,
+                "system_s": 8.999999999998592e-06,
+                "minor_faults": 0,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": -75,
+                "gc0_collections": 0,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              }
+            }
+          }
+        ],
+        "worker_engine_phases": [
+          {
+            "evidence_parameter_check": 0.005725446000724332,
+            "evidence_expansion": 0.004350238999904832,
+            "evidence_output": 0.00011150899990752805
+          }
+        ],
+        "executed": [
+          {
+            "backend": "block",
+            "signed_fingerprint": "8be4f9fa2bfd05f32de93dd583227f7dcd7350846c7fbc0c041a2c05dcc07c92",
+            "subsets": 4,
+            "recovery": {
+              "root_updates": 20,
+              "prefix_steps": 140,
+              "gate_updates": 6,
+              "correction_updates": 2
+            },
+            "native_order": null
+          }
+        ],
+        "binding": {
+          "model_sha256": "23910f71ea6ba1c3756d334204f0ec9bd8426700217536fc25de7ef9b1cfc2de",
+          "evidence_sha256": "b4d9108c7b5175285e1f8ec5e5775c57eb72d7a874481e1a4f9fed837e6b3ca7"
+        },
+        "search": 0.0034228279982926324,
+        "exploration": {
+          "budget_s": 0.0033556923680553726,
+          "fraction": 0.25,
+          "avoidable_seconds": 0.01342276947222149,
+          "beneficiary": "complete signed-evidence plan",
+          "deadline_monotonic": 13693.128479425368,
+          "contract_veto": false
+        }
+      }
+    },
+    {
+      "task": "Promedus_36--eight",
+      "arm": "FORCED_BLOCK",
+      "count": 96,
+      "wall_s": {
+        "n": 96,
+        "minimum": 0.21909594899989315,
+        "median": 0.23121839099985664,
+        "maximum": 0.2865611179986445
+      },
+      "inspection_s": {
+        "n": 96,
+        "minimum": 0.020966700998542365,
+        "median": 0.021780118000606308,
+        "maximum": 0.029134233000149834
+      },
+      "source_s": {
+        "n": 96,
+        "minimum": 0.015414154999234597,
+        "median": 0.015960435499437153,
+        "maximum": 0.022063577998778783
+      },
+      "controller_entry_cpu_s": {
+        "n": 96,
+        "minimum": 0.051638456,
+        "median": 0.0549905865,
+        "maximum": 0.098367109
+      },
+      "worker_entry_cpu_s": {
+        "n": 96,
+        "minimum": 0.049152195,
+        "median": 0.053471581500000004,
+        "maximum": 0.085120692
+      },
+      "source_work_variants": 1,
+      "executed_work_variants": 1,
+      "max_inspection_call": {
+        "job": "168-FORCED_BLOCK-r63",
+        "task": "Promedus_36--eight",
+        "rep": 63,
+        "arm": "FORCED_BLOCK",
+        "wall_s": 0.2615379059989209,
+        "api_wall_s": 0.17974264899930859,
+        "phase_wall_s": {
+          "inspection_s": 0.029134233000149834,
+          "query_problem_s": 0.0015738969996164087,
+          "planning_s": 0.0003164179997838801,
+          "attempts_s": 0.14758507999977155,
+          "publication_s": 0.00034897699879365973
+        },
+        "outside_recorded_api_phases_s": 0.08257930100080557,
+        "controller": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13690.091014611,
+            "cpu_s": 0.062045135,
+            "user_s": 0.050258,
+            "system_s": 0.011791,
+            "minor_faults": 4251,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 68341,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "inspection_s": {
+              "calls": 1,
+              "wall_s": 0.02913461299976916,
+              "cpu_s": 0.029126796000000003,
+              "user_s": 0.025110000000000007,
+              "system_s": 0.004016999999999998,
+              "minor_faults": 271,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 5361,
+              "gc0_collections": 10,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "query_problem_s": {
+              "calls": 1,
+              "wall_s": 0.0015763900009915233,
+              "cpu_s": 0.001576387999999998,
+              "user_s": 0.001576999999999995,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 604,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "planning_s": {
+              "calls": 1,
+              "wall_s": 0.0003178200004185783,
+              "cpu_s": 0.00031782300000000874,
+              "user_s": 0.00031799999999999884,
+              "system_s": 0.0,
+              "minor_faults": 5,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 198,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "attempts_s": {
+              "calls": 1,
+              "wall_s": 0.1475878740002372,
+              "cpu_s": 0.006404940999999997,
+              "user_s": 0.005887000000000003,
+              "system_s": 0.0005199999999999996,
+              "minor_faults": 26,
+              "major_faults": 0,
+              "voluntary_switches": 15,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 722,
+              "gc0_collections": 1,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            },
+            "publication_s": {
+              "calls": 1,
+              "wall_s": 0.00034909699934360106,
+              "cpu_s": 0.00034907900000000214,
+              "user_s": 0.0003480000000000011,
+              "system_s": 0.0,
+              "minor_faults": 2,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -60,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0
+            }
+          }
+        },
+        "inspection": {
+          "schema": "pgm.phase-resources/1",
+          "entry": {
+            "wall_s": 13690.091070926,
+            "cpu_s": 0.062101488,
+            "user_s": 0.050301,
+            "system_s": 0.0118,
+            "minor_faults": 4257,
+            "major_faults": 0,
+            "voluntary_switches": 0,
+            "involuntary_switches": 0,
+            "input_blocks": 0,
+            "output_blocks": 0,
+            "live_blocks": 68380,
+            "gc0_collections": 33,
+            "gc1_collections": 3,
+            "gc2_collections": 0
+          },
+          "stages": {
+            "source": {
+              "wall_s": 0.020518432998869685,
+              "cpu_s": 0.020519719,
+              "user_s": 0.016578999999999997,
+              "system_s": 0.003941999999999999,
+              "minor_faults": 158,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 7746,
+              "gc0_collections": 7,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "source_bytes": 51017,
+                "factors": 467,
+                "entries": 2558,
+                "coordinates": 934,
+                "rational_values": 2558,
+                "support_hints": false,
+                "restricted_factors": 0,
+                "bijective_factors": 0
+              }
+            },
+            "structure": {
+              "wall_s": 0.0003785820008488372,
+              "cpu_s": 0.00037770299999999313,
+              "user_s": 0.0003049999999999997,
+              "system_s": 7.199999999999915e-05,
+              "minor_faults": 3,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 30,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "variables": 467,
+                "factors": 467
+              }
+            },
+            "signed_candidate": {
+              "wall_s": 0.00815437299934274,
+              "cpu_s": 0.008147362000000005,
+              "user_s": 0.008148000000000002,
+              "system_s": 0.0,
+              "minor_faults": 110,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": -2435,
+              "gc0_collections": 3,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "status": "PLANNED",
+                "plan_fingerprint": "8be4f9fa2bfd05f32de93dd583227f7dcd7350846c7fbc0c041a2c05dcc07c92"
+              }
+            },
+            "alternative_search": {
+              "wall_s": 3.680500049085822e-05,
+              "cpu_s": 3.587400000000518e-05,
+              "user_s": 3.499999999999337e-05,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 21,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": {
+                "requested": false,
+                "forecast_refusal": {
+                  "kind": "NOT_REQUESTED",
+                  "reason": "the selected policy performs no optional physical forecast"
+                },
+                "sum_product": null
+              }
+            },
+            "finalize": {
+              "wall_s": 1.1136999091831967e-05,
+              "cpu_s": 1.0935999999989177e-05,
+              "user_s": 1.1000000000011001e-05,
+              "system_s": 0.0,
+              "minor_faults": 0,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 0,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 9,
+              "gc0_collections": 0,
+              "gc1_collections": 0,
+              "gc2_collections": 0,
+              "work": null
+            }
+          },
+          "active_phase": null
+        },
+        "workers": [
+          {
+            "schema": "pgm.phase-resources/1",
+            "entry": {
+              "wall_s": 13690.220890746,
+              "cpu_s": 0.054608118,
+              "user_s": 0.050553999999999995,
+              "system_s": 0.004056,
+              "minor_faults": 4180,
+              "major_faults": 0,
+              "voluntary_switches": 0,
+              "involuntary_switches": 1,
+              "input_blocks": 0,
+              "output_blocks": 0,
+              "live_blocks": 65670,
+              "gc0_collections": 32,
+              "gc1_collections": 2,
+              "gc2_collections": 0
+            },
+            "stages": {
+              "source_parse_s": {
+                "calls": 1,
+                "wall_s": 0.008096166000541416,
+                "cpu_s": 0.008095956999999994,
+                "user_s": 0.008097,
+                "system_s": 0.0,
+                "minor_faults": 173,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 7877,
+                "gc0_collections": 8,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "query_problem_s": {
+                "calls": 1,
+                "wall_s": 0.0016454840006190352,
+                "cpu_s": 0.001645490999999999,
+                "user_s": 0.0015389999999999987,
+                "system_s": 0.00010600000000000019,
+                "minor_faults": 2,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 949,
+                "gc0_collections": 1,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "adapter_s": {
+                "calls": 1,
+                "wall_s": 0.009420485001101042,
+                "cpu_s": 0.009420309000000002,
+                "user_s": 0.009422,
+                "system_s": 0.0,
+                "minor_faults": 136,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 2950,
+                "gc0_collections": 3,
+                "gc1_collections": 1,
+                "gc2_collections": 0
+              },
+              "checkpoint_s": {
+                "calls": 1,
+                "wall_s": 0.0009278010002162773,
+                "cpu_s": 0.000927800999999992,
+                "user_s": 0.0009280000000000121,
+                "system_s": 0.0,
+                "minor_faults": 31,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": 177,
+                "gc0_collections": 1,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              },
+              "normalization_s": {
+                "calls": 1,
+                "wall_s": 4.2994999603251927e-05,
+                "cpu_s": 4.297400000000118e-05,
+                "user_s": 4.300000000000137e-05,
+                "system_s": 0.0,
+                "minor_faults": 0,
+                "major_faults": 0,
+                "voluntary_switches": 0,
+                "involuntary_switches": 0,
+                "input_blocks": 0,
+                "output_blocks": 0,
+                "live_blocks": -75,
+                "gc0_collections": 0,
+                "gc1_collections": 0,
+                "gc2_collections": 0
+              }
+            }
+          }
+        ],
+        "worker_engine_phases": [
+          {
+            "evidence_parameter_check": 0.004493314998399001,
+            "evidence_expansion": 0.0038200679991859943,
+            "evidence_output": 9.036700066644698e-05
+          }
+        ],
+        "executed": [
+          {
+            "backend": "block",
+            "signed_fingerprint": "8be4f9fa2bfd05f32de93dd583227f7dcd7350846c7fbc0c041a2c05dcc07c92",
+            "subsets": 4,
+            "recovery": {
+              "root_updates": 20,
+              "prefix_steps": 140,
+              "gate_updates": 6,
+              "correction_updates": 2
+            },
+            "native_order": null
+          }
+        ],
+        "binding": {
+          "model_sha256": "23910f71ea6ba1c3756d334204f0ec9bd8426700217536fc25de7ef9b1cfc2de",
+          "evidence_sha256": "b4d9108c7b5175285e1f8ec5e5775c57eb72d7a874481e1a4f9fed837e6b3ca7"
+        },
+        "search": 1.672000507824123e-06,
+        "exploration": {
+          "budget_s": 0.0033556923680553726,
+          "fraction": 0.25,
+          "avoidable_seconds": 0.01342276947222149,
+          "beneficiary": "complete signed-evidence plan",
+          "deadline_monotonic": 13690.123509764368,
+          "contract_veto": false
+        }
+      }
+    }
+  ],
+  "slow_pairs": 0,
+  "caution": "Inspection spans partition inspection. Worker spans nest inside controller attempts; do not add both. User/system CPU partitions OS-accounted CPU, not particular syscalls. Work identity is planned work, not a full instruction trace. A lifetime entry counter measures CPU consumed before entry; it is not a startup wall-clock span. No missing historical counter is reconstructed from another run."
+}
