@@ -108,3 +108,50 @@ def test_global_zero_mass_remains_a_refusal_for_empty_question(tmp_path):
       mode='auto',structural_route='auto',policy='automatic',queries=problem.queries,problem=problem,request_delta=r.delta)
     result=run(b,ctx,problem,meta['_signed_candidate']['instructions'])
     assert result['outcome']=='ZERO_EVIDENCE' and result['answers']==[]
+
+
+def test_unavoidable_cost_cannot_fund_extra_exploration():
+    from pgm.planning.competition import exploration_budget, cost_record
+    c=dict(estimate={'retained_bytes_estimate':1<<20},cost=cost_record(dict(
+      startup_supervision_cleanup=.1,worker_source_parse=.01,checking_and_publication=.01,
+      normalization_and_roots=.02,query_recovery=.02),1<<20))
+    original=exploration_budget(c,10,3<<30)
+    c['cost']['phases_seconds']['startup_supervision_cleanup']+=1
+    c['cost']['phases_seconds']['checking_and_publication']+=1
+    c['cost']['remaining_seconds']+=2
+    assert exploration_budget(c,10,3<<30)==original==.01
+    assert exploration_budget(c,.1,3<<30) is None
+    assert exploration_budget(c,c['cost']['remaining_seconds'],3<<30)==0
+
+
+@pytest.mark.parametrize('failure',['cost','memory'])
+def test_unaffordable_signed_plan_does_not_veto_native_planning(tmp_path,monkeypatch,failure):
+    from pgm.planning import competition
+    original=competition.signed_candidate
+    def unaffordable(*args,**kw):
+        c=original(*args,**kw)
+        if failure=='cost':c['cost']['remaining_seconds']=1e10
+        else:c['estimate']['retained_bytes_estimate']=4<<30
+        return c
+    monkeypatch.setattr(competition,'signed_candidate',unaffordable)
+    meta=inspect_model(source(tmp_path,model()),compete=True,deadline=time.monotonic()+2)
+    assert meta['native_forecast'] is not None
+    assert 'exploration_refusal' in meta['complete_competition']
+
+
+def test_strict_exactness_vetoes_ineligible_enclosure_search(tmp_path,monkeypatch):
+    from pgm.planning import features
+    def forbidden(*a,**k):raise AssertionError('an enclosure cannot meet strict exactness')
+    monkeypatch.setattr(features,'_forecast',forbidden)
+    meta=inspect_model(source(tmp_path,model()),compete=True,mode='exact')
+    assert meta['_signed_candidate']['status']=='PLANNED'
+    assert meta['complete_competition']['exploration']['contract_veto']
+
+
+def test_existing_forest_fast_path_is_preserved(tmp_path):
+    from pgm.policies.automatic import candidates
+    m=dict(cards=[2],evidence={},factors=[dict(scope=(0,),values=[F(1,3),F(2,3)])])
+    p=source(tmp_path,m);r=InferenceRequest(p);meta=inspect_model(p,compete=True)
+    assert '_signed_candidate' not in meta
+    assert candidates(meta,r,10)[0]['backend']=='structural'
+    assert 'native_exact' not in (candidates(meta,r,10)[0].get('configuration') or {})

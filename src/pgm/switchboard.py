@@ -74,7 +74,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
         try:
             inspection = dict(deadline=work_deadline, memory_bytes=request.memory_mib << 20, forecast=policy.NEEDS_FORECAST)
             if request.policy == 'automatic':
-                inspection.update(compete=True, requested_queries=request.queries)
+                inspection.update(compete=True, requested_queries=request.queries, mode=request.mode)
             if request.queries is not None and request.policy == "automatic" and request.mode != "exact":
                 inspection["query_variables"] = tuple(sorted({v for v, _ in request.queries}))
             meta = inspect_model(request.model, **inspection)

@@ -677,7 +677,7 @@ def _refine_inputs(args, incumbent, context, deadline, memory_bytes, query_varia
 
 
 def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3 << 30, forecast=True, query_variables=None,
-                  compete=False, requested_queries=None):
+                  compete=False, requested_queries=None, mode='auto'):
     """Inspect a UAI model without constructing its rational factor tables.
 
     Missing implicit evidence is the canonical byte string ``b'0'``. Explicit
@@ -837,15 +837,24 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
     remaining = max(0.0, deadline-time.monotonic())
     forecast_deadline = min(deadline, time.monotonic()+min(0.1*remaining, 0.5))
     if signed is not None and signed.get('status') == 'PLANNED':
-        from .competition import EXPLORATION_FRACTION
+        from .competition import EXPLORATION_FRACTION, COMMON_PHASES, exploration_budget
         # All optional graph search, including the first order, shares this
         # absolute cutoff. Its complete signed competitor is already retained.
-        search_allowance = min(max(0, deadline-time.monotonic()-signed['cost']['remaining_seconds']),
-                               EXPLORATION_FRACTION*signed['cost']['remaining_seconds'])
-        forecast_deadline = min(forecast_deadline, time.monotonic()+search_allowance)
-        context.meta['complete_competition']['exploration'] = dict(
-            budget_s=search_allowance, fraction=EXPLORATION_FRACTION,
-            beneficiary='complete signed-evidence plan', deadline_monotonic=forecast_deadline)
+        search_allowance = exploration_budget(signed, max(0, deadline-time.monotonic()), memory_bytes)
+        if search_allowance is not None:
+            # The compiled enclosure route cannot satisfy strict exactness.
+            # Its construction has no possible beneficiary under that contract.
+            if mode == 'exact':
+                search_allowance = 0.0
+                forecast = False
+            forecast_deadline = min(forecast_deadline, time.monotonic()+search_allowance)
+            context.meta['complete_competition']['exploration'] = dict(
+                budget_s=search_allowance, fraction=EXPLORATION_FRACTION,
+                avoidable_seconds=sum(v for k,v in signed['cost']['phases_seconds'].items() if k not in COMMON_PHASES),
+                beneficiary='complete signed-evidence plan', deadline_monotonic=forecast_deadline,
+                contract_veto=mode=='exact')
+        else:
+            context.meta['complete_competition']['exploration_refusal'] = 'no affordable signed beneficiary; retain legacy physical planning opportunity'
     search_started = time.monotonic()
     if not forecast:
         context.meta["physical_volume"] = None

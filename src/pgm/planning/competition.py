@@ -9,12 +9,14 @@ from .costs import CALIBRATION, seconds
 
 WORKSPACE_CAP = 256 << 20
 EXPLORATION_FRACTION = 0.25
+COMMON_PHASES = frozenset(('startup_supervision_cleanup', 'worker_source_parse', 'checking_and_publication'))
 
 
 def eligible(cards, scopes, evidence):
-    """Cheap necessary conditions, never a claim of algebraic applicability."""
+    """Screen competition beyond the already efficient pairwise forest path."""
     return (bool(cards) and all(c == 2 for c in cards) and len(scopes) == len(cards)
             and all(1 <= len(s) <= 3 for s in scopes)
+            and any(len(s) == 3 for s in scopes)
             and {s[0] for s in scopes} == set(range(len(cards)))
             and all(evidence.get(s[0]) == 1 for s in scopes if len(s) == 2))
 
@@ -60,6 +62,24 @@ def cost_record(phases, memory):
                 meaning='measured scheduling forecast; not a guarantee')
 
 
+def signed_fits_memory(candidate, memory_bytes):
+    return candidate['estimate']['retained_bytes_estimate'] <= min(WORKSPACE_CAP, max(0, memory_bytes-(160 << 20)))
+
+
+def exploration_budget(candidate, remaining, memory_bytes):
+    """Search cannot save common startup/return work, or reserve an unfit route.
+
+    None retains the legacy planning opportunity: there is no affordable signed
+    beneficiary. Zero means that an affordable beneficiary owns the last window.
+    The cap is a forecast-relative bound, not a true-cost regret guarantee.
+    """
+    cost = candidate['cost']
+    if not signed_fits_memory(candidate, memory_bytes) or cost['remaining_seconds'] > remaining:
+        return None
+    avoidable = sum(v for k,v in cost['phases_seconds'].items() if k not in COMMON_PHASES)
+    return min(max(0, remaining-cost['remaining_seconds']), EXPLORATION_FRACTION*avoidable)
+
+
 def select(meta, request, remaining, legacy):
     signed = meta.get('_signed_candidate')
     if not signed or signed.get('status') != 'PLANNED':
@@ -67,9 +87,7 @@ def select(meta, request, remaining, legacy):
     from ..runtime.envelope import native_forecast_fits
     from ..policies.experimental import NATIVE_ROWS_PER_SECOND
     options = []
-    signed_memory = signed['estimate']['retained_bytes_estimate']
-    headroom = max(0, (request.memory_mib << 20) - (160 << 20))
-    if signed_memory <= min(WORKSPACE_CAP, headroom):
+    if signed_fits_memory(signed, request.memory_mib << 20):
         options.append(dict(backend='block', structural_route='auto', allowance_fraction=1.0,
             reason='complete original-model signed-evidence plan',
             configuration=dict(signed_evidence=signed['instructions'], complete_cost=signed['cost'])))
@@ -100,7 +118,7 @@ def select(meta, request, remaining, legacy):
         records.append(dict(backend=option['backend'], cost=cost,
             total_forecast_seconds=seconds('front_end',1)+meta['inspection_s']+cost['remaining_seconds'],
             forecast_affordable=option in admitted))
-    meta['complete_competition'].update(decision='COST_DECIDED', selected=admitted[0]['backend'],
+    meta['complete_competition'].update(decision='COST_DECIDED' if len(options)>1 else 'PRICED_SINGLE_PLAN', selected=admitted[0]['backend'],
         alternatives=records, confidence='existing prospective shares; deterministic routes draw no samples')
     # Both already constructed alternatives remain available on typed execution
     # refusal. The workers cannot scout a reduction or change their orders.
