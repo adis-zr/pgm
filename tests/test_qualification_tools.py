@@ -27,7 +27,7 @@ def passing_receipt():
         rows = _ok_rows(W, fixture)
         base = dict(outcome=outcome, K=len(rows), published=len(rows), guarantee=guarantee, positive_mass_witness=True, answers=rows, attempts=[], mechanism={}); base.update(kw); return base
     for name in ("cli_automatic", "api_automatic"):
-        steps[name]["result"] = res("COMPLETE", "pos4.uai", "DETERMINISTIC", policy="automatic", policy_version="structural-portfolio-13", attempts=[dict(backend="structural", outcome="COMPLETE")])
+        steps[name]["result"] = res("COMPLETE", "pos4.uai", "DETERMINISTIC", policy="automatic", policy_version="complete-plans-24", attempts=[dict(backend="structural", outcome="COMPLETE")])
     steps["cli_accepted"]["result"] = res("COMPLETE", "pos4.uai", "EXACT", policy="accepted", policy_version="accepted-engine-v2.13.2-targeted/1", attempts=[dict(backend="block", outcome="COMPLETE")])
     steps["cli_experimental"]["result"] = res("COMPLETE", "pos4.uai", "DETERMINISTIC", policy="experimental", policy_version="structural-portfolio-1", attempts=[dict(backend="structural", outcome="COMPLETE")])
     steps["worker_structural"]["result"] = res("COMPLETE", "asym2.uai", "DETERMINISTIC", mechanism=dict(route="structural"))
@@ -45,6 +45,7 @@ def test_passing_receipt_passes_and_each_mutation_fails():
     receipt, W = passing_receipt()
     assert W.verdict(receipt)[0] == "PASS"
     mutations = {
+        "public automatic version reverted": lambda r: r["steps"]["cli_automatic"]["result"].update(policy_version="structural-portfolio-13"),
         "public CLI reverted to accepted": lambda r: r["steps"]["cli_automatic"]["result"].update(policy="accepted"),
         "public API reverted to accepted": lambda r: r["steps"]["api_automatic"]["result"].update(policy="accepted"),
         "default API missing": lambda r: r["steps"].pop("api_automatic"),
