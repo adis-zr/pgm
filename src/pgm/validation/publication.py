@@ -165,6 +165,8 @@ def suppressed(result: dict, inventory, kind="DEADLINE", reason="absolute attemp
 
 def write_result(path: Path, result: dict, inventory, deadline: float, started: float, *, commit=None) -> dict:
     """Stage both payloads before the authoritative pre-commit deadline sample."""
+    from ..runtime import observations
+    observations.emit('worker.serialize.begin')
     result = dict(result, wall_s="__PGM_WORKER_WALL__", hard_deadline_respected=True)
     # Only the worker supplies launch/identity context. A backend's claimed
     # completion stamp is never trusted, including for direct legacy calls.
@@ -179,6 +181,7 @@ def write_result(path: Path, result: dict, inventory, deadline: float, started: 
     if commit is not None and (normal.count(COMMIT_TOKEN) != 1 or late.count(COMMIT_TOKEN) != 1):
         raise ValueError('ambiguous worker publication placeholder')
     path.parent.mkdir(parents=True, exist_ok=True)
+    observations.emit('worker.serialize.end')
     now = time.monotonic()
     if commit is not None and (type(now) not in (int, float) or not math.isfinite(now)):
         raise ValueError('worker publication timestamp must be finite and nonboolean')
@@ -190,8 +193,10 @@ def write_result(path: Path, result: dict, inventory, deadline: float, started: 
         payload = payload.replace(COMMIT_TOKEN, repr(now), 1)
     # The parent additionally requires worker termination before the hard
     # request deadline; a write finishing late cannot become a public success.
+    observations.emit('worker.write.begin')
     with path.open("w") as stream:
         stream.write(payload)
+    observations.emit('worker.write.end')
     if commit is not None:
         selected['worker_commit'] = dict(selected['worker_commit'], publication_monotonic=now)
     return selected

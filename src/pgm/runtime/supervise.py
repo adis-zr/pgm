@@ -20,6 +20,7 @@ membership is re-checked with os.getpgid immediately before the signal).
 from __future__ import annotations
 import argparse, json, math, os, subprocess, sys, time, signal
 import psutil
+from . import observations
 
 GRACE_S = 4.0; GROUP_WAIT_S = 10.0
 
@@ -47,6 +48,7 @@ def group_members(pgid, exclude_pid=None):
 
 
 def append(path, rec):
+    observations.emit('supervisor.journal.begin', kind=rec.get('kind', 'GROUP'))
     with open(path, "a") as f:
         f.write(json.dumps(rec, default=str) + "\n"); f.flush()
         # Ownership depends on the journal bytes and file length, both covered
@@ -54,6 +56,7 @@ def append(path, rec):
         # the protocol. Preserve synchronous durability before launch/return;
         # platforms without fdatasync retain the full fsync operation.
         getattr(os, 'fdatasync', os.fsync)(f.fileno())
+    observations.emit('supervisor.journal.end', kind=rec.get('kind', 'GROUP'))
 
 
 def describe_members(pids, leader_pid=None):
@@ -100,6 +103,7 @@ def kill_group_and_wait(pgid, wait_s=GROUP_WAIT_S):
 
 
 def main():
+    observations.emit('supervisor.entry')
     ap = argparse.ArgumentParser()
     ap.add_argument("--ledger", required=True); ap.add_argument("--scope", required=True); ap.add_argument("--job", required=True)
     ap.add_argument("--timeout", type=float, default=None); ap.add_argument("--mem-gib", type=float, default=None); ap.add_argument("--interval", type=float, default=0.05)
@@ -166,7 +170,9 @@ def main():
         try:
             try:
                 launch_setup_s = time.perf_counter() - launch_setup_started
+                observations.emit('supervisor.spawn.begin')
                 proc = subprocess.Popen(cmd, cwd=a.cwd, stdout=so or sys.stdout, stderr=se or sys.stderr, env=env, start_new_session=True)
+                observations.emit('supervisor.spawn.end', child_pid=proc.pid)
             except (OSError, ValueError) as ex:
                 outcome = "LAUNCH_FAILED"; error = "%s: %s" % (type(ex).__name__, ex); raise
             pgid = proc.pid
@@ -179,7 +185,14 @@ def main():
         if pending_signal is not None:
             on_term(pending_signal, None)
         p = psutil.Process(proc.pid)
-        while proc.poll() is None:
+        last_alive_poll_started = None
+        while True:
+            poll_started = time.perf_counter() if observations.DIRECTORY else None
+            if proc.poll() is not None:
+                observations.emit('supervisor.exit_observed', child_pid=proc.pid,
+                    last_alive_poll_started=last_alive_poll_started, returncode=proc.returncode)
+                break
+            last_alive_poll_started = poll_started
             r = tree_rss(p); samples += 1; peak = max(peak, r); el = time.monotonic() - m0
             if a.mem_gib is not None and r > a.mem_gib * 2 ** 30:
                 overshoot = r - a.mem_gib * 2 ** 30; stop("MEMORY_KILL"); proc.wait(); break
@@ -201,6 +214,7 @@ def main():
         if outcome == "COMPLETED":
             outcome = "SUPERVISOR_ERROR_AFTER_LAUNCH"; error = "%s: %s" % (type(ex).__name__, ex)
     finally:
+        observations.emit('supervisor.cleanup.begin')
         signal.signal(signal.SIGTERM, signal.SIG_IGN); signal.signal(signal.SIGINT, signal.SIG_IGN)
         if proc is not None and proc.poll() is None:
             stop(outcome if outcome != "COMPLETED" else "SUPERVISOR_EXIT_WITH_LIVE_CHILD")
@@ -262,6 +276,7 @@ def main():
         # an inferred exit time. A late observation conservatively stays late.
         owned_work_closed = time.monotonic() if natural_completion else None
         wall = time.monotonic() - m0
+        observations.emit('supervisor.cleanup.end', natural_completion=natural_completion)
         append(a.ledger, {"kind": "RECEIPT", "jid": jid, "scope": a.scope, "job": a.job, "start_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "end_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "parent_jid": parent_jid,
                            "wall_s": wall, "returncode": rc, "outcome": outcome, "outcome_before_cleanup": outcome_before_cleanup, "cleanup_unresolved": cleanup_unresolved, "descendants_after_leader_exit": survivors, "survivor_details": survivor_details, "survivor_detect_utc": survivor_detect_utc, "survivor_leader_returncode": survivor_leader_rc, "survivor_detect_wall_s": survivor_leader_exit_to_detect_s, "group_empty_at_receipt": group_empty, "nested_groups_registered": nested["registered"], "nested_groups_killed": nested["killed"], "nested_groups_live_at_receipt": nested["live_at_receipt"], "nested_receipts_written_by_parent": nested["receipts_written_by_parent"], "nested_live": nested_live, "owner_dir": own_dir, "launch_error": (error if outcome_before_cleanup == "LAUNCH_FAILED" else None), "error": error, "pending_signal": pending_signal,
                            "peak_tree_rss_bytes": peak, "rss_samples": samples, "sampling_interval_s": a.interval, "mem_cap_gib": a.mem_gib, "mem_overshoot_bytes": overshoot, "timeout_s": a.timeout, "deadline_monotonic": a.deadline_monotonic, "pid": (proc.pid if proc is not None else None), "pgid": pgid,

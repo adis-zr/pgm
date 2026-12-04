@@ -29,6 +29,7 @@ from .runtime.deadlines import PUBLICATION_RESERVE_SECONDS, publication_reserve
 from .runtime.envelope import AttemptEnvelope
 from .planning.setup import SetupAllocation
 from .planning.lifecycle import plan_attempt
+from .runtime import observations
 
 # Compatibility names of the frozen experimental portfolio (tests and the review reference them here).
 POLICY_VERSION = _experimental.VERSION
@@ -54,6 +55,7 @@ from .validation.publication import accepted_row as _accepted_row, merge_row, as
 
 def solve(request: InferenceRequest) -> InferenceResult:
     start = time.monotonic()
+    observations.emit('controller.run')
     deadline = start + request.budget
     work_deadline = deadline - publication_reserve(request.budget)
     policy = policies.get(request.policy)

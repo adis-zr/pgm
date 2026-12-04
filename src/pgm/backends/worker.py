@@ -34,6 +34,7 @@ from ..planning.execution import PlannedAttempt
 from ..planning import PlanningRefused
 from .. import policies
 from ..runtime.progress import WorkerProgress, _active, phase, checkpoint
+from ..runtime import observations
 
 F = Fraction
 BACKENDS = {name: backend(name).run for name in selectable_backends()}
@@ -49,11 +50,13 @@ def _record_stage(timings, name, cpu_timings=None):
     """
     started = time.perf_counter(); cpu_started = time.process_time()
     phase(name)
+    observations.emit('worker.' + name + '.begin')
     try:
         yield
     finally:
         timings[name] = time.perf_counter() - started
         if cpu_timings is not None: cpu_timings[name] = time.process_time() - cpu_started
+        observations.emit('worker.' + name + '.end')
 
 
 def read_inventory(path: Path, memory_bytes: int):
@@ -96,6 +99,7 @@ def _validated_queries(raw, cards):
 
 def run(args) -> dict:
     started = time.monotonic()
+    observations.emit('worker.run', backend=args.backend)
     execution_plan = None
     inventory, emission_inventory, binding, problem = [], [], {}, None
     timings = {}; cpu_timings = dict(entry_process_s=time.process_time())
@@ -269,6 +273,7 @@ def run(args) -> dict:
                             args.deadline if finite_time(args.deadline) else started, started, commit=commit)
     finally:
         _active.reset(progress_token)
+        observations.emit('worker.return')
 
 
 def main(argv=None):

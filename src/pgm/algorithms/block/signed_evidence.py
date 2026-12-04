@@ -20,6 +20,7 @@ import time
 from fractions import Fraction as F
 from math import prod, lcm, inf
 from collections import Counter
+from ...runtime import observations
 
 
 MAX_FINDINGS = 40                          # structural guard: beyond this the subset count alone exceeds any admissible workspace; the byte estimate is the actual admission test
@@ -148,6 +149,7 @@ class ExactOriginalMasses:
 
 
 def execute(plan, deadline, workspace_budget, n_queries=None):
+    observations.emit('signed.normalizer.begin')
     t0 = tnow()
     if t0 >= deadline: raise DeadlineRefused('deadline already passed at entry')
     try: plan.query_plan.validate(plan)
@@ -194,6 +196,8 @@ def execute(plan, deadline, workspace_budget, n_queries=None):
     if Znum == 0: raise ZeroEvidence('exact evidence mass is zero')
     if Znum < 0: raise InvariantFailure('negative normalizer numerator')
     normalizer_s = tnow() - t0
+    observations.emit('signed.normalizer.end')
+    observations.emit('signed.recovery.begin')
     gate_zero = {g: 0 for _, _, gs in query_plan.prefixes for g in gs}
     for j, chain, targets in query_plan.prefixes:
         wanted_gates = frozenset(targets)
@@ -221,6 +225,7 @@ def execute(plan, deadline, workspace_budget, n_queries=None):
     stats = dict(est, normalizer_numerator_bits=Znum.bit_length(), cancellation_bits=(max(x.bit_length() for x in terms) - Znum.bit_length()), normalizer_and_root_queries_s=normalizer_s, prefix_queries_s=tnow() - t0 - normalizer_s)
     stats['executed_recovery'] = dict(root_updates=root_updates, prefix_steps=prefix_steps,
         gate_updates=gate_updates, correction_updates=correction_updates)
+    observations.emit('signed.recovery.end')
     del theta_sets, leak_sets, term_products, terms, zero_counts, factors                   # the exponential state is released BEFORE the masses are returned and the rows are built
     if tnow() >= deadline: raise DeadlineRefused('deadline at the end of evaluation (no masses returned)')
     return ExactOriginalMasses(Znum, global_den, num, stats)

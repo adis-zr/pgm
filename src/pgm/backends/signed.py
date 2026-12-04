@@ -12,6 +12,7 @@ from ..runtime.deadlines import publication_reserve
 from ..validation.publication import AdapterRefused
 from ..algorithms.block import signed_evidence as S
 from ..planning.competition import WORKSPACE_CAP
+from ..runtime import observations
 
 
 def run(bound, context, problem, instructions):
@@ -19,8 +20,10 @@ def run(bound, context, problem, instructions):
     queries = tuple(q for q in problem.requested_coordinates if q[0] not in bound.evidence)
     phases = {}; start = time.monotonic()
     try:
+        observations.emit('signed.recognition.begin')
         plan = S.recognize(bound.model, queries, bound.binding, deadline,
                            query_instructions=instructions)
+        observations.emit('signed.recognition.end')
         phases['evidence_parameter_check'] = time.monotonic()-start
         rss = S.rss_bytes_now()
         workspace = max(0, min(WORKSPACE_CAP, context.memory_bytes-(160 << 20)-rss))
