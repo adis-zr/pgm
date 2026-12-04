@@ -1,0 +1,91 @@
+{
+  "schema": "pgm.complete-plan-costs/1",
+  "source": "exposed round-23 forced-arm phase receipts; nonnegative least squares; no identity features",
+  "receipt_count": 172,
+  "receipt_hashes_sha256": "8ac30273164174accd1e4df0651e1709138f5fb6d7ecf4921b0243c0cf762168",
+  "phases": {
+    "front_end": {
+      "coefficients": [
+        0.09007495915127864
+      ],
+      "samples": 172,
+      "rmse_seconds": 0.021881703401895165,
+      "max_underprediction_seconds": 0.14933827584329348,
+      "units": "seconds"
+    },
+    "startup_return": {
+      "coefficients": [
+        0.13938529785494674
+      ],
+      "samples": 172,
+      "rmse_seconds": 0.0353724422054473,
+      "max_underprediction_seconds": 0.2145994461456781,
+      "units": "seconds"
+    },
+    "source": {
+      "coefficients": [
+        0.001124465074705327,
+        2.966641239797332e-06
+      ],
+      "samples": 172,
+      "rmse_seconds": 0.0010902393417983878,
+      "max_underprediction_seconds": 0.008852165672644904,
+      "units": "seconds"
+    },
+    "validation_publication": {
+      "coefficients": [
+        0.008370646977066038,
+        7.481082265386605e-05
+      ],
+      "samples": 172,
+      "rmse_seconds": 0.010434360472834343,
+      "max_underprediction_seconds": 0.07184189501303384,
+      "units": "seconds"
+    },
+    "signed_check": {
+      "coefficients": [
+        0.0019661548986437912,
+        1.6481913866256457e-06
+      ],
+      "samples": 96,
+      "rmse_seconds": 0.0015802305044017983,
+      "max_underprediction_seconds": 0.008041498784687896,
+      "units": "seconds"
+    },
+    "signed_global": {
+      "coefficients": [
+        0.0015069436561009754,
+        2.3047579491467605e-06,
+        2.184635734512974e-06
+      ],
+      "samples": 96,
+      "rmse_seconds": 0.041137155696115396,
+      "max_underprediction_seconds": 0.34509431913463007,
+      "units": "seconds"
+    },
+    "signed_recovery": {
+      "coefficients": [
+        0.0033774401701009284,
+        3.659633011354706e-06,
+        4.0077396216709687e-07
+      ],
+      "samples": 96,
+      "rmse_seconds": 0.029856906911350126,
+      "max_underprediction_seconds": 0.2260127366832535,
+      "units": "seconds"
+    },
+    "native": {
+      "coefficients": [
+        0.0,
+        0.0,
+        6.094994197190807e-05,
+        3.466625802579724e-08
+      ],
+      "samples": 76,
+      "rmse_seconds": 0.12661936674838656,
+      "max_underprediction_seconds": 0.530884955317247,
+      "units": "seconds"
+    }
+  },
+  "limitation": "host-dependent forecasts, not bounds; all actual phases charged and deadlines enforced independently"
+}
