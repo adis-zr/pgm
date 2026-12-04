@@ -199,6 +199,11 @@ def _controller_worker(tmp_path, monkeypatch, *, fraction=1., failure=None):
     monkeypatch.setattr(native_exact, 'solve', numerical)
     monkeypatch.setitem(worker.BACKENDS, 'structural', structural.run)
     monkeypatch.setattr(worker, 'normalize_result', normalize)
+    # A final owned checkpoint can supply the worker's already checked value.
+    # Delay the actual validation owner too; this control must not depend on
+    # an otherwise redundant second worker validation call occurring.
+    from pgm.runtime import progress
+    monkeypatch.setattr(progress, 'normalize_result', normalize)
     monkeypatch.setattr(publication.json, 'dumps', encoder)
     monkeypatch.setattr(attempts.subprocess, 'Popen', WorkerProcess)
     monkeypatch.setattr(attempts, 'kill_owned', cleanup)

@@ -76,7 +76,7 @@ def test_worker_timings_survive_success_and_typed_refusal(tmp_path, monkeypatch,
     result = json.loads(args.output.read_text())
     timings = result["runtime_timings"]
     assert set(timings) == ({"source_parse_s", "query_problem_s", "adapter_s"} if refuse else
-                            {"source_parse_s", "query_problem_s", "adapter_s", "normalization_s"})
+                            {"source_parse_s", "query_problem_s", "adapter_s", "checkpoint_s", "normalization_s"})
     assert all(value >= 0 for value in timings.values())
     assert result["K"] == 2
     assert result["outcome"] == ("MEMORY" if refuse else "COMPLETE")
