@@ -25,9 +25,9 @@ from pgm.planning.problem import QueryProblem
 
 PHASES=('source_parse_s','query_problem_s','adapter_s','block.recognition','block.integerize',
         'block.contraction','block.float_conversion','block.table_planning','block.table_build',
-        'block.query_recovery','block.sampler_preparation','block.sampling','block.certificate',
+        'block.exact_recovery','block.query_recovery','block.sampler_preparation','block.sampling','block.certificate',
         'block.checkpoint','block.forecast','conditional.preparation','conditional.propagation',
-        'conditional.assembly','normalization_s','publication')
+        'conditional.checkpoint','conditional.assembly','normalization_s','publication')
 
 
 def child():
