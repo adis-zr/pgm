@@ -73,6 +73,8 @@ def solve(request: InferenceRequest) -> InferenceResult:
         phase_start = time.perf_counter(); phase_cpu_start = time.process_time()
         try:
             inspection = dict(deadline=work_deadline, memory_bytes=request.memory_mib << 20, forecast=policy.NEEDS_FORECAST)
+            if request.policy == 'automatic':
+                inspection.update(compete=True, requested_queries=request.queries)
             if request.queries is not None and request.policy == "automatic" and request.mode != "exact":
                 inspection["query_variables"] = tuple(sorted({v for v, _ in request.queries}))
             meta = inspect_model(request.model, **inspection)
@@ -211,7 +213,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                   publication_sources=publication_sources,
                   attempts=attempts, requested_budget_s=request.budget, memory_mib=request.memory_mib,
                   risk_allocations={k:str(v) for k,v in policy.risk_allocation(request).items()},
-                  error=error, planning={k:v for k,v in meta.items() if k not in {"inventory","all_inventory","unobserved_inventory","cards","evidence","conditioned_scopes","scopes"}},
+                  error=error, planning={k:v for k,v in meta.items() if not k.startswith('_') and k not in {"inventory","all_inventory","unobserved_inventory","cards","evidence","conditioned_scopes","scopes"}},
                   max_published_radius=max((float(max(F(r["point"])-F(r["lo"]),F(r["hi"])-F(r["point"]))) for r in rows if r["guarantee"] != "NOT_PUBLISHED"), default=None))
     result["dispatch"] = [dict(backend=c["backend"], reason=c.get("reason"),
                                allowance_fraction=c["allowance_fraction"],

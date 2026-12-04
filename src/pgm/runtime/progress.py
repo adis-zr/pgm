@@ -58,14 +58,14 @@ class WorkerProgress:
         emission=tuple((v,a) for v,a in self.problem.requested_coordinates if v not in self.bound.evidence)
         checked=normalize_result(raw,self.bound.inventory,self.bound.binding,self.problem.epsilon,
             publication_inventory=emission)
-        if checked.get('positive_mass_witness') is not True:return
+        if checked.get('positive_mass_witness') is not True:return checked
         selected=dict(self.rows)
         for row in checked['answers']:
             if row['guarantee']=='NOT_PUBLISHED':continue
             key=(row['var'],row['state'])
             if key in selected:merge_row(dict(selected),key,row)
             else:selected[key]=row
-        if len(selected)==len(self.rows) and self.has_witness:return
+        if len(selected)==len(self.rows) and self.has_witness:return checked
         # A compact transport record; costs and phase journals cannot certify.
         payload=normalize_result(dict(answers=list(selected.values()),positive_mass_witness=True,
             binding=self.bound.binding,outcome='PARTIAL'),self.bound.inventory,self.bound.binding,
@@ -75,14 +75,15 @@ class WorkerProgress:
             query_problem=self.problem.compact_record(),hard_deadline_respected=True,
             checkpoint_phase=self.current,wall_s=max(0.,time.monotonic()-self.started))
         data=encoded(payload);slot=self.sequence%2
-        if time.monotonic()>self.deadline:return
+        if time.monotonic()>self.deadline:return checked
         atomic(self.path('.checkpoint.%d.json'%slot),data)
         ready=time.monotonic()  # payload is now visible; never timestamp before encoding/writing
-        if ready>self.deadline:return
+        if ready>self.deadline:return checked
         ack=dict(schema=SCHEMA,attempt_nonce=self.nonce,slot=slot,sequence=self.sequence,
             payload_sha256=sha256(data).hexdigest(),payload_ready_monotonic=ready)
         atomic(self.path('.checkpoint.commit.json'),encoded(ack))
         self.sequence+=1;self.rows=selected;self.has_witness=True
+        return checked
 
 
 def phase(name):
@@ -92,7 +93,7 @@ def phase(name):
 
 def checkpoint(raw):
     progress=_active.get()
-    if progress is not None:progress.checkpoint(raw)
+    if progress is not None:return progress.checkpoint(raw)
 
 
 def recover(output, *, read, expected, records, process_pid, process_create_time,

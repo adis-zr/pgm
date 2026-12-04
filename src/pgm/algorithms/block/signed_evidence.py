@@ -41,7 +41,7 @@ class Plan:
     __slots__ = ('n', 'roots', 'rid', 'priors', 'findings', 'leaks', 'chains', 'coeff', 'gate_of', 'gates', 'ev', 'binding', 'recognition_s', 'root_den', 'global_den', 'query_plan')
 
 
-def recognize(model, queries, binding, deadline):
+def recognize(model, queries, binding, deadline, *, query_instructions=None):
     t0 = tnow(); cards = model['cards']; n = len(cards); ev = model.get('evidence', {}); facs = model['factors']
     if any(c != 2 for c in cards): raise NotApplicable('nonbinary variable')
     if len(facs) != n: raise NotApplicable('factor count %d != variables %d (one child factor per variable required)' % (len(facs), n))
@@ -105,8 +105,11 @@ def recognize(model, queries, binding, deadline):
         if tnow() >= deadline: raise RecognitionRefused('recognition allowance exhausted while building the coefficient matrix (row %d of %d)' % (j, len(findings)))
         P.coeff.append([coeffs[j].get(r, F(1)) for r in roots])
     P.root_den = [lcm(a.denominator, b.denominator) * d for (a, b), d in zip((priors[r] for r in roots), Dr)]; P.global_den = prod(x.denominator for x in leaks) * prod(P.root_den)
-    from ...planning.evidence import compile_evidence_query
-    try: P.query_plan = compile_evidence_query(P, queries, deadline=deadline)
+    from ...planning.evidence import compile_evidence_query, EvidenceQueryPlan
+    try:
+        P.query_plan = (compile_evidence_query(P, queries, deadline=deadline)
+                       if query_instructions is None else
+                       EvidenceQueryPlan.consume(query_instructions, P, queries))
     except TimeoutError as error: raise RecognitionRefused(str(error)) from error
     t_final = tnow()
     if t_final >= deadline: raise RecognitionRefused('recognition allowance exhausted at finalization')

@@ -16,7 +16,7 @@ from ..runtime.envelope import StructuralAllocation, native_forecast_fits
 from ..runtime.deadlines import PUBLICATION_RESERVE_SECONDS
 
 NAME = "automatic"
-VERSION = "structural-portfolio-13"
+VERSION = "complete-plans-24"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -56,6 +56,12 @@ def _admitted_identity(meta, request, remaining, fraction=1.0):
 
 
 def candidates(meta, request, remaining, *, project_stream=True):
+    from ..planning.competition import select
+    legacy = _legacy_candidates(meta, request, remaining, project_stream=project_stream)
+    return select(meta, request, remaining, legacy)
+
+
+def _legacy_candidates(meta, request, remaining, *, project_stream=True):
     choices = _incumbent_first(meta, request, remaining)
     if request.mode == "exact":
         return choices
@@ -104,6 +110,7 @@ def risk_allocation(request):
 def record():
     result = experimental.record()
     result.update(policy=NAME, policy_version=VERSION,
+                  complete_plan_competition='before method selection: original signed-evidence schedule versus original native order and query reverse closure; measured full phase costs; bounded optional graph search; workers validate and consume',
                   conditional_range_fallback=dict(trigger="block NUMERIC_RANGE_REFUSED or typed LOCAL_CONSTRUCTION_LIMIT with zero published coordinates and remaining compute time; automatic and non-exact requests only",
                     adapter_revision="query-properties13",
                     method="exact conditional odds envelopes and one-neighbor box-simplex expectation bounds",

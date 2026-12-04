@@ -74,6 +74,15 @@ def _configuration(choice, problem, request):
     if not isinstance(config, Mapping):
         _refuse("backend configuration must be an object")
     native = config.get("native_exact")
+    signed = config.get('signed_evidence')
+    if signed is not None:
+        if (choice['backend'] != 'block' or request.policy != 'automatic'
+                or not isinstance(signed, Mapping)
+                or signed.get('schema') != 'pgm.signed-evidence-instructions/1'):
+            _refuse('signed evidence instructions incompatible with this route')
+        expected = tuple(q for q in problem.requested_coordinates if q[0] not in dict(problem.evidence))
+        if tuple(map(tuple, signed.get('coordinates', ()))) != expected:
+            _refuse('signed evidence instructions name another question')
     projection = config.get("query_stream_projection")
     if native is not None:
         if (choice["backend"] != "structural" or request.policy != "automatic"
@@ -113,6 +122,8 @@ def _query_work(choice, problem, request):
 
 
 def _deferred_computation(choice):
+    if (choice.get('configuration') or {}).get('signed_evidence') is not None:
+        return None
     if choice["backend"] != "block":
         return None
     return dict(
@@ -134,6 +145,11 @@ def _estimates(meta, choice, policy):
                   solve_units=None, unit_kind=None, memory_bytes=None,
                   rate_units_per_second=None, fixed_overhead_included=False,
                   meaning="scheduling forecast only; not a runtime, accuracy or memory guarantee")
+    complete = (choice.get('configuration') or {}).get('complete_cost')
+    if complete is not None:
+        result.update(complete, total_seconds=complete['remaining_seconds']+meta.get('inspection_s',0),
+                      construction_seconds=meta.get('inspection_s',0))
+        return result
     if choice["backend"] != "structural":
         return result
     config = choice.get("configuration") or {}

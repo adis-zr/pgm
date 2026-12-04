@@ -676,7 +676,8 @@ def _refine_inputs(args, incumbent, context, deadline, memory_bytes, query_varia
     return result
 
 
-def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3 << 30, forecast=True, query_variables=None):
+def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3 << 30, forecast=True, query_variables=None,
+                  compete=False, requested_queries=None):
     """Inspect a UAI model without constructing its rational factor tables.
 
     Missing implicit evidence is the canonical byte string ``b'0'``. Explicit
@@ -739,10 +740,18 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
         scopes.append(scope)
         conditioned.append(tuple(v for v in scope if v not in evidence))
     source_entries = zeros = max_bits = max_table = effective_entries = 0
+    rational_factors = None
+    if compete:
+        from .competition import eligible
+        if eligible(cards, scopes, evidence):
+            from fractions import Fraction
+            rational_factors = []
+            constants = {b'0': Fraction(0), b'1': Fraction(1)}
     restricted_factors = bijective_factors = 0
     support_hint_refusal = None
     support_hint_peak_bytes = 0
     for scope in scopes:
+        rational_values = [] if rational_factors is not None else None
         count = tokens.integer("factor table length")
         product = 1
         for v in scope:
@@ -773,7 +782,8 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                 # charge() fails before allocating or changing the live charge.
                 support_hint_refusal = dict(kind=exc.kind, reason=exc.reason)
         for index in range(count):
-            zero, bits = _number(tokens.next("factor value"), context)
+            token = tokens.next("factor value")
+            zero, bits = _number(token, context)
             zeros += zero
             max_bits = max(max_bits, bits)
             payload = (bits + 7) // 8
@@ -781,6 +791,8 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                 support_hint_refusal = dict(kind="MEMORY", reason="optional support masks released before mandatory source payload admission")
                 support_hint = None
             context.charge(payload, "source rational payload estimate")
+            if rational_values is not None:
+                rational_values.append(constants[token] if token in constants else Fraction(token.decode('ascii')))
             if support_hint is not None:
                 support_hint.observe(index, not zero)
                 support_hint_peak_bytes = max(support_hint_peak_bytes, context.used + support_hint.context.used)
@@ -789,6 +801,8 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
             support_hint = None
             restricted_factors += restricted
             bijective_factors += bijective
+        if rational_factors is not None:
+            rational_factors.append(dict(scope=scope, values=rational_values))
     tokens.finish()
     context.meta.update(binding=dict(model_sha256=tokens.digest.hexdigest(), evidence_sha256=evidence_hash),
                         source_bytes=tokens.bytes_read, evidence_bytes=evidence_bytes,
@@ -807,8 +821,32 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
                         max_effective_arity=max(map(len, conditioned), default=0))
     context.meta.update(_structure(cards, evidence, conditioned, source_entries, context, query_variables))
     base_charge = context.used
+    signed = None
+    if rational_factors is not None:
+        from .competition import signed_candidate
+        until = min(deadline, time.monotonic() + min(.1, max(0, deadline-time.monotonic()) / 20))
+        signed = signed_candidate(dict(cards=cards, evidence=evidence, factors=rational_factors),
+                                  context.meta, requested_queries, until, max(0, context.cap-base_charge))
+        context.meta['complete_competition'] = {k:v for k,v in signed.items() if k != 'instructions'}
+        if signed.get('status') == 'PLANNED':
+            context.meta['_signed_candidate'] = signed
+            context.charge(signed['estimate']['query_plan']['descriptor_bytes'] + 8192,
+                           'retained signed evidence instructions and costs')
+            base_charge = context.used
+        rational_factors = rational_values = None
     remaining = max(0.0, deadline-time.monotonic())
     forecast_deadline = min(deadline, time.monotonic()+min(0.1*remaining, 0.5))
+    if signed is not None and signed.get('status') == 'PLANNED':
+        from .competition import EXPLORATION_FRACTION
+        # All optional graph search, including the first order, shares this
+        # absolute cutoff. Its complete signed competitor is already retained.
+        search_allowance = min(max(0, deadline-time.monotonic()-signed['cost']['remaining_seconds']),
+                               EXPLORATION_FRACTION*signed['cost']['remaining_seconds'])
+        forecast_deadline = min(forecast_deadline, time.monotonic()+search_allowance)
+        context.meta['complete_competition']['exploration'] = dict(
+            budget_s=search_allowance, fraction=EXPLORATION_FRACTION,
+            beneficiary='complete signed-evidence plan', deadline_monotonic=forecast_deadline)
+    search_started = time.monotonic()
     if not forecast:
         context.meta["physical_volume"] = None
         context.meta["forecast_refusal"] = dict(kind="NOT_REQUESTED", reason="the selected policy performs no optional physical forecast")
@@ -826,6 +864,8 @@ def inspect_model(path, evidence_path=None, *, deadline=math.inf, memory_bytes=3
       finally:
         context.used = base_charge
     context.meta["native_forecast"] = context.meta["physical_volume"]
+    if 'complete_competition' in context.meta:
+        context.meta['complete_competition']['graph_search_s'] = time.monotonic()-search_started
     context.meta["native_work"] = (2 * context.meta["physical_volume"]["sum_product"]
                                    if context.meta["physical_volume"] is not None else None)
     context.meta["native_forecast_memory_bytes"] = (context.meta["physical_volume"]["native_bytes_estimate"]

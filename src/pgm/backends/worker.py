@@ -205,9 +205,13 @@ def run(args) -> dict:
         # adapter record and retain backend output in the worker's stderr log.
         with _record_stage(timings, "adapter_s", cpu_timings), redirect_stdout(sys.stderr):
             result = BACKENDS[args.backend](bound, context)
-        checkpoint(result)
+        with _record_stage(timings, 'checkpoint_s', cpu_timings):
+            checked = checkpoint(result)
         with _record_stage(timings, "normalization_s", cpu_timings):
-            result = normalize_result(result, inventory, binding, args.epsilon,
+            # The owned checkpoint already performed the same full-inventory
+            # check. Reuse that value immediately; the parent still verifies
+            # independently. Legacy direct workers without progress check here.
+            result = checked if checked is not None else normalize_result(result, inventory, binding, args.epsilon,
                                       publication_inventory=emission_inventory if problem.queries is not None else None)
         if execution_plan is not None:
             result['execution_plan_fingerprint'] = execution_plan.fingerprint

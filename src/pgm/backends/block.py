@@ -19,9 +19,12 @@ def module():
 
 def run(bound, context: AdapterContext) -> dict:
     problem = context.bound_problem(bound)
+    cfg = dict(context.configuration or {})
+    if cfg.get('signed_evidence') is not None:
+        from .signed import run as execute_signed
+        return execute_signed(bound, context, problem, cfg['signed_evidence'])
     integrated = module()
     memory_policy(integrated, context.memory_bytes)
-    cfg = dict(context.configuration or {})
     route_by_mode = cfg.get("route_by_mode") or DEFAULT_ROUTE_BY_MODE
     # The engine's compute window must end before its worker is required to
     # normalize, commit and exit. Reuse the common publication policy; keep the
