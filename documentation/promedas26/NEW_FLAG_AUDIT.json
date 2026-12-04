@@ -1,0 +1,2511 @@
+{
+  "calls": 64,
+  "complete": 64,
+  "summary": [
+    {
+      "case": "Promedus_18--single",
+      "median_auto_s": 0.3456339284994101,
+      "median_forced_s": 0.31322603250009706,
+      "max_inspection_s": 0.05353797099996882,
+      "same_plan": true,
+      "slow_pairs": 0
+    },
+    {
+      "case": "Promedus_23--eight",
+      "median_auto_s": 0.8008251219998783,
+      "median_forced_s": 0.7119276029998218,
+      "max_inspection_s": 0.1370458849996794,
+      "same_plan": true,
+      "slow_pairs": 0
+    },
+    {
+      "case": "Promedus_25--eight",
+      "median_auto_s": 0.567881813501117,
+      "median_forced_s": 0.5019875474999935,
+      "max_inspection_s": 0.11045618100069987,
+      "same_plan": true,
+      "slow_pairs": 1
+    },
+    {
+      "case": "Promedus_36--eight",
+      "median_auto_s": 0.2415876164996007,
+      "median_forced_s": 0.23702358650007227,
+      "max_inspection_s": 0.030203655998775503,
+      "same_plan": true,
+      "slow_pairs": 0
+    }
+  ],
+  "pairs": [
+    {
+      "case": "Promedus_18--single",
+      "rep": 1,
+      "auto_s": 0.3967252100010228,
+      "forced_s": 0.3993656819984608,
+      "search_difference_s": 0.029364759000600316,
+      "residual_s": -0.032005230998038314,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 1,
+      "auto_s": 0.5867228919996705,
+      "forced_s": 0.6023918869996123,
+      "search_difference_s": 0.05498244299997168,
+      "residual_s": -0.07065143799991347,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 1,
+      "auto_s": 0.24030787899937422,
+      "forced_s": 0.313734500999999,
+      "search_difference_s": 0.003392022001207806,
+      "residual_s": -0.07681864400183258,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 1,
+      "auto_s": 0.8158653059999779,
+      "forced_s": 0.716671285999837,
+      "search_difference_s": 0.07123891899937007,
+      "residual_s": 0.02795510100077081,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 2,
+      "auto_s": 0.37679521000063687,
+      "forced_s": 0.31526772100005473,
+      "search_difference_s": 0.0293985230018734,
+      "residual_s": 0.032128965998708736,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 2,
+      "auto_s": 0.5620624220009631,
+      "forced_s": 0.5015084890001162,
+      "search_difference_s": 0.05498590000024706,
+      "residual_s": 0.005568033000599826,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 2,
+      "auto_s": 0.2515012679996289,
+      "forced_s": 0.2311421899994457,
+      "search_difference_s": 0.003393634000531165,
+      "residual_s": 0.016965443999652052,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 2,
+      "auto_s": 0.7562599739994766,
+      "forced_s": 0.7268582859996968,
+      "search_difference_s": 0.06760670299991034,
+      "residual_s": -0.038205015000130516,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 3,
+      "auto_s": 0.3335297220000939,
+      "forced_s": 0.3131217469999683,
+      "search_difference_s": 0.029352932000620058,
+      "residual_s": -0.008944957000494469,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 3,
+      "auto_s": 0.5299704449989804,
+      "forced_s": 0.5333808049999789,
+      "search_difference_s": 0.05498435500157939,
+      "residual_s": -0.05839471500257787,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 3,
+      "auto_s": 0.25122586200086516,
+      "forced_s": 0.277408521000325,
+      "search_difference_s": 0.0033940339999389835,
+      "residual_s": -0.0295766929993988,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 3,
+      "auto_s": 0.7934091490005812,
+      "forced_s": 0.6941421490009816,
+      "search_difference_s": 0.06880793799973617,
+      "residual_s": 0.03045906199986348,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 4,
+      "auto_s": 0.3344156450002629,
+      "forced_s": 0.3038036399993871,
+      "search_difference_s": 0.029364260999500402,
+      "residual_s": 0.0012477440013753949,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 4,
+      "auto_s": 0.5838584289995197,
+      "forced_s": 0.4798109249986737,
+      "search_difference_s": 0.05498248500043701,
+      "residual_s": 0.04906501900040894,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 4,
+      "auto_s": 0.24089517699940188,
+      "forced_s": 0.2325415300001623,
+      "search_difference_s": 0.0033942050013138214,
+      "residual_s": 0.004959441997925751,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 4,
+      "auto_s": 0.8117470849992969,
+      "forced_s": 0.6862778950016946,
+      "search_difference_s": 0.09997371600184124,
+      "residual_s": 0.02549547399576113,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 5,
+      "auto_s": 0.36651757400068163,
+      "forced_s": 0.34838932000093337,
+      "search_difference_s": 0.029371890999755124,
+      "residual_s": -0.011243637000006856,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 5,
+      "auto_s": 0.6008555900007195,
+      "forced_s": 0.47130505200038897,
+      "search_difference_s": 0.05498438500035263,
+      "residual_s": 0.07456615299997793,
+      "same_plan": true,
+      "slow": true
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 5,
+      "auto_s": 0.24228005599979952,
+      "forced_s": 0.25391755899909185,
+      "search_difference_s": 0.003394635999939055,
+      "residual_s": -0.015032138999231393,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 5,
+      "auto_s": 0.8082410949991754,
+      "forced_s": 0.7067485339994164,
+      "search_difference_s": 0.06777725400024792,
+      "residual_s": 0.033715306999511085,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 6,
+      "auto_s": 0.34748503700029687,
+      "forced_s": 0.3133303180002258,
+      "search_difference_s": 0.02936253800180566,
+      "residual_s": 0.004792180998265394,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 6,
+      "auto_s": 0.540529047999371,
+      "forced_s": 0.5024666059998708,
+      "search_difference_s": 0.05497583400028816,
+      "residual_s": -0.016913392000788008,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 6,
+      "auto_s": 0.23013147699930414,
+      "forced_s": 0.24144743900069443,
+      "search_difference_s": 0.0033929540004464798,
+      "residual_s": -0.01470891600183677,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 6,
+      "auto_s": 0.8244325380001101,
+      "forced_s": 0.7681890910007496,
+      "search_difference_s": 0.06794229200204427,
+      "residual_s": -0.011698845002683811,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 7,
+      "auto_s": 0.34378281999852334,
+      "forced_s": 0.3026096490011696,
+      "search_difference_s": 0.029354094998780056,
+      "residual_s": 0.01181907599857368,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 7,
+      "auto_s": 0.5737012050012709,
+      "forced_s": 0.4803842020010052,
+      "search_difference_s": 0.05497581400049967,
+      "residual_s": 0.03834118899976602,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 7,
+      "auto_s": 0.23024790299859887,
+      "forced_s": 0.2325997339994501,
+      "search_difference_s": 0.003394084000319708,
+      "residual_s": -0.0057459150011709426,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 7,
+      "auto_s": 0.7786858010003925,
+      "forced_s": 0.7648711959991488,
+      "search_difference_s": 0.06838418000006641,
+      "residual_s": -0.054569574998822645,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 8,
+      "auto_s": 0.33473446300013165,
+      "forced_s": 0.2926366700012295,
+      "search_difference_s": 0.029351990999202826,
+      "residual_s": 0.012745801999699324,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 8,
+      "auto_s": 0.5331833089985594,
+      "forced_s": 0.5628242000002501,
+      "search_difference_s": 0.05498162300136755,
+      "residual_s": -0.08462251400305831,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 8,
+      "auto_s": 0.2521942380008113,
+      "forced_s": 0.23028775599959772,
+      "search_difference_s": 0.0034122720007871976,
+      "residual_s": 0.018494210000426392,
+      "same_plan": true,
+      "slow": false
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 8,
+      "auto_s": 0.7713205010004458,
+      "forced_s": 0.7071839199998067,
+      "search_difference_s": 0.06785671299985552,
+      "residual_s": -0.0037201319992163917,
+      "same_plan": true,
+      "slow": false
+    }
+  ],
+  "controller_traces": [
+    {
+      "case": "Promedus_18--single",
+      "rep": 1,
+      "variant": "FORCED",
+      "inspection_s": 0.02278957199996512,
+      "inspection_cpu_s": 0.022602931000000007,
+      "inspection_system_cpu_s": 0.007501000000000001,
+      "controller_gc_cpu_s": 0.0043978200000000245,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "<genexpr>",
+          2
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "get_data",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/000-FORCED-r0/trace/24.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 1,
+      "variant": "AUTO",
+      "inspection_s": 0.05353797099996882,
+      "inspection_cpu_s": 0.05353701899999999,
+      "inspection_system_cpu_s": 0.004101999999999998,
+      "controller_gc_cpu_s": 0.003912404000000003,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          3
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "collection",
+          1
+        ],
+        [
+          "observe",
+          1
+        ],
+        [
+          "__init__",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/001-AUTO-r0/trace/28.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 1,
+      "variant": "AUTO",
+      "inspection_s": 0.11032223399888608,
+      "inspection_cpu_s": 0.11029562500000001,
+      "inspection_system_cpu_s": 2.1000000000000185e-05,
+      "controller_gc_cpu_s": 0.004780382000000008,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          5
+        ],
+        [
+          "_number",
+          4
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "poll",
+          2
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/002-AUTO-r0/trace/32.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 1,
+      "variant": "FORCED",
+      "inspection_s": 0.08413428099993325,
+      "inspection_cpu_s": 0.07503361400000001,
+      "inspection_system_cpu_s": 0.011657,
+      "controller_gc_cpu_s": 0.010375195000000075,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          6
+        ],
+        [
+          "_number",
+          4
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "_compile_bytecode",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/003-FORCED-r0/trace/36.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 1,
+      "variant": "FORCED",
+      "inspection_s": 0.02143843200065021,
+      "inspection_cpu_s": 0.021438497,
+      "inspection_system_cpu_s": 0.00017300000000000128,
+      "controller_gc_cpu_s": 0.003786310000000001,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "reverse",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/004-FORCED-r0/trace/40.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 1,
+      "variant": "AUTO",
+      "inspection_s": 0.027624972999547026,
+      "inspection_cpu_s": 0.027615516000000007,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0038670790000000007,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          1
+        ],
+        [
+          "observe",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "recognize",
+          1
+        ],
+        [
+          "poll",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/005-AUTO-r0/trace/44.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 1,
+      "variant": "AUTO",
+      "inspection_s": 0.10811797600035788,
+      "inspection_cpu_s": 0.108115779,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.005109046000000016,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          9
+        ],
+        [
+          "_tokens",
+          2
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "<genexpr>",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/006-AUTO-r0/trace/48.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 1,
+      "variant": "FORCED",
+      "inspection_s": 0.031881069000519346,
+      "inspection_cpu_s": 0.031880778000000005,
+      "inspection_system_cpu_s": 0.0002260000000000005,
+      "controller_gc_cpu_s": 0.004276624999999996,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "__instancecheck__",
+          2
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "_digest",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/007-FORCED-r0/trace/52.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 2,
+      "variant": "AUTO",
+      "inspection_s": 0.05221768999945198,
+      "inspection_cpu_s": 0.052206617,
+      "inspection_system_cpu_s": 0.004022,
+      "controller_gc_cpu_s": 0.004473326999999977,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          3
+        ],
+        [
+          "push",
+          2
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "<genexpr>",
+          1
+        ],
+        [
+          "recognize",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/008-AUTO-r1/trace/56.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 2,
+      "variant": "FORCED",
+      "inspection_s": 0.021529199999349657,
+      "inspection_cpu_s": 0.021518695999999997,
+      "inspection_system_cpu_s": 0.00018899999999999993,
+      "controller_gc_cpu_s": 0.003976971999999995,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "<genexpr>",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "__repr__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/009-FORCED-r1/trace/60.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 2,
+      "variant": "FORCED",
+      "inspection_s": 0.05512970199924894,
+      "inspection_cpu_s": 0.055122105000000005,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.005105410000000001,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          3
+        ],
+        [
+          "_number",
+          3
+        ],
+        [
+          "_tokens",
+          2
+        ],
+        [
+          "_structure",
+          1
+        ],
+        [
+          "tnow",
+          1
+        ],
+        [
+          "collection",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/010-FORCED-r1/trace/64.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 2,
+      "variant": "AUTO",
+      "inspection_s": 0.10869421099960164,
+      "inspection_cpu_s": 0.10867444000000001,
+      "inspection_system_cpu_s": 0.004202999999999998,
+      "controller_gc_cpu_s": 0.004837041000000021,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          4
+        ],
+        [
+          "_tokens",
+          3
+        ],
+        [
+          "__new__",
+          3
+        ],
+        [
+          "poll",
+          3
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "push",
+          2
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/011-AUTO-r1/trace/68.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 2,
+      "variant": "AUTO",
+      "inspection_s": 0.028150407000794075,
+      "inspection_cpu_s": 0.028139686999999997,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0043174340000000175,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_tokens",
+          2
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__create_fn__",
+          1
+        ],
+        [
+          "poll",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/012-AUTO-r1/trace/72.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 2,
+      "variant": "FORCED",
+      "inspection_s": 0.02175617200009583,
+      "inspection_cpu_s": 0.021751102,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0039678799999999775,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "integer",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "<genexpr>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/013-FORCED-r1/trace/76.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 2,
+      "variant": "FORCED",
+      "inspection_s": 0.032623609999063774,
+      "inspection_cpu_s": 0.032610165,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004389520000000025,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "integer",
+          2
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "_digest",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/014-FORCED-r1/trace/80.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 2,
+      "variant": "AUTO",
+      "inspection_s": 0.1023102339986508,
+      "inspection_cpu_s": 0.102302663,
+      "inspection_system_cpu_s": 0.00011099999999999999,
+      "controller_gc_cpu_s": 0.004598779000000013,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          9
+        ],
+        [
+          "poll",
+          3
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/015-AUTO-r1/trace/84.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 3,
+      "variant": "FORCED",
+      "inspection_s": 0.019533504999344586,
+      "inspection_cpu_s": 0.019533319000000007,
+      "inspection_system_cpu_s": 0.00011400000000000125,
+      "controller_gc_cpu_s": 0.003839686000000014,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/016-FORCED-r2/trace/88.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 3,
+      "variant": "AUTO",
+      "inspection_s": 0.050963152998519945,
+      "inspection_cpu_s": 0.050962244999999996,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.003848293999999964,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          3
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "denominator",
+          1
+        ],
+        [
+          "charge",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/017-AUTO-r2/trace/92.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 3,
+      "variant": "AUTO",
+      "inspection_s": 0.10573875200134353,
+      "inspection_cpu_s": 0.10573048699999998,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0054779219999999875,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          6
+        ],
+        [
+          "__new__",
+          4
+        ],
+        [
+          "poll",
+          3
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "next",
+          1
+        ],
+        [
+          "_number",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/018-AUTO-r2/trace/96.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 3,
+      "variant": "FORCED",
+      "inspection_s": 0.04565281299983326,
+      "inspection_cpu_s": 0.045646187000000005,
+      "inspection_system_cpu_s": 0.0037079999999999995,
+      "controller_gc_cpu_s": 0.004616314999999973,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          3
+        ],
+        [
+          "__new__",
+          3
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "update",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/019-FORCED-r2/trace/100.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 3,
+      "variant": "FORCED",
+      "inspection_s": 0.02201205700112041,
+      "inspection_cpu_s": 0.022004189000000007,
+      "inspection_system_cpu_s": 0.0037750000000000006,
+      "controller_gc_cpu_s": 0.004699057999999985,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          2
+        ],
+        [
+          "_compile_bytecode",
+          1
+        ],
+        [
+          "reverse",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/020-FORCED-r2/trace/104.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 3,
+      "variant": "AUTO",
+      "inspection_s": 0.030203655998775503,
+      "inspection_cpu_s": 0.030203469999999996,
+      "inspection_system_cpu_s": 0.0037110000000000008,
+      "controller_gc_cpu_s": 0.004634913999999985,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "get_data",
+          1
+        ],
+        [
+          "score",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/021-AUTO-r2/trace/108.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 3,
+      "variant": "AUTO",
+      "inspection_s": 0.1057997339994472,
+      "inspection_cpu_s": 0.10579177899999999,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004645626000000003,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          7
+        ],
+        [
+          "poll",
+          5
+        ],
+        [
+          "_number",
+          2
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/022-AUTO-r2/trace/112.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 3,
+      "variant": "FORCED",
+      "inspection_s": 0.03171186600047804,
+      "inspection_cpu_s": 0.03170641700000001,
+      "inspection_system_cpu_s": 3.0000000000000512e-05,
+      "controller_gc_cpu_s": 0.004210538,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          2
+        ],
+        [
+          "next",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "collection",
+          1
+        ],
+        [
+          "recognize",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/023-FORCED-r2/trace/116.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 4,
+      "variant": "AUTO",
+      "inspection_s": 0.05184851200101548,
+      "inspection_cpu_s": 0.051841754,
+      "inspection_system_cpu_s": 0.0020099999999999996,
+      "controller_gc_cpu_s": 0.0038903070000000078,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "score",
+          2
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "charge",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/024-AUTO-r3/trace/120.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 4,
+      "variant": "FORCED",
+      "inspection_s": 0.019742802000109805,
+      "inspection_cpu_s": 0.019743082000000002,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0042494799999999895,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "charge",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "recognize",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/025-FORCED-r3/trace/124.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 4,
+      "variant": "FORCED",
+      "inspection_s": 0.04760859099951631,
+      "inspection_cpu_s": 0.047602551,
+      "inspection_system_cpu_s": 6.300000000000056e-05,
+      "controller_gc_cpu_s": 0.004954395000000026,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          4
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_mul",
+          1
+        ],
+        [
+          "record",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/026-FORCED-r3/trace/128.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 4,
+      "variant": "AUTO",
+      "inspection_s": 0.11045618100069987,
+      "inspection_cpu_s": 0.11043913899999999,
+      "inspection_system_cpu_s": 0.0009200000000000007,
+      "controller_gc_cpu_s": 0.005002528000000001,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          5
+        ],
+        [
+          "poll",
+          4
+        ],
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_number",
+          2
+        ],
+        [
+          "<module>",
+          2
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/027-AUTO-r3/trace/132.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 4,
+      "variant": "AUTO",
+      "inspection_s": 0.030108093998933327,
+      "inspection_cpu_s": 0.03010243,
+      "inspection_system_cpu_s": 0.004116000000000002,
+      "controller_gc_cpu_s": 0.00401462500000002,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "create_module",
+          1
+        ],
+        [
+          "_forecast_heap",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/028-AUTO-r3/trace/136.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 4,
+      "variant": "FORCED",
+      "inspection_s": 0.022271769999861135,
+      "inspection_cpu_s": 0.022271847000000004,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0038488319999999653,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "integer",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "<genexpr>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/029-FORCED-r3/trace/140.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 4,
+      "variant": "FORCED",
+      "inspection_s": 0.03291987800002971,
+      "inspection_cpu_s": 0.03291991500000001,
+      "inspection_system_cpu_s": 0.003133999999999998,
+      "controller_gc_cpu_s": 0.0044687979999999405,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          3
+        ],
+        [
+          "poll",
+          2
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/030-FORCED-r3/trace/144.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 4,
+      "variant": "AUTO",
+      "inspection_s": 0.1370458849996794,
+      "inspection_cpu_s": 0.12485843499999999,
+      "inspection_system_cpu_s": 0.003044,
+      "controller_gc_cpu_s": 0.004735787000000014,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          11
+        ],
+        [
+          "poll",
+          3
+        ],
+        [
+          "_forecast_heap",
+          3
+        ],
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "__init__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/031-AUTO-r3/trace/148.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 5,
+      "variant": "FORCED",
+      "inspection_s": 0.019983042999228928,
+      "inspection_cpu_s": 0.019983069000000006,
+      "inspection_system_cpu_s": 2.9999999999999645e-06,
+      "controller_gc_cpu_s": 0.00429920400000001,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/032-FORCED-r4/trace/152.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 5,
+      "variant": "AUTO",
+      "inspection_s": 0.051930743000411894,
+      "inspection_cpu_s": 0.051916503999999995,
+      "inspection_system_cpu_s": 5.599999999999876e-05,
+      "controller_gc_cpu_s": 0.004227272000000032,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          3
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "__init__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/033-AUTO-r4/trace/156.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 5,
+      "variant": "AUTO",
+      "inspection_s": 0.10850679200120794,
+      "inspection_cpu_s": 0.108496758,
+      "inspection_system_cpu_s": 0.003962,
+      "controller_gc_cpu_s": 0.004759249000000024,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          4
+        ],
+        [
+          "_forecast_heap",
+          4
+        ],
+        [
+          "score",
+          4
+        ],
+        [
+          "poll",
+          2
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "<genexpr>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/034-AUTO-r4/trace/160.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 5,
+      "variant": "FORCED",
+      "inspection_s": 0.04428031199859106,
+      "inspection_cpu_s": 0.04427355299999999,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004546572000000004,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "<genexpr>",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "find",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/035-FORCED-r4/trace/164.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 5,
+      "variant": "FORCED",
+      "inspection_s": 0.02153124300093623,
+      "inspection_cpu_s": 0.021531225,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0037661480000000334,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "__eq__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/036-FORCED-r4/trace/168.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 5,
+      "variant": "AUTO",
+      "inspection_s": 0.02819069799988938,
+      "inspection_cpu_s": 0.028190431999999994,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004835229000000035,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "next",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "push",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/037-AUTO-r4/trace/172.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 5,
+      "variant": "AUTO",
+      "inspection_s": 0.10374440499981574,
+      "inspection_cpu_s": 0.10374270699999999,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004710240000000034,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          7
+        ],
+        [
+          "poll",
+          4
+        ],
+        [
+          "__new__",
+          3
+        ],
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "push",
+          2
+        ],
+        [
+          "_number",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/038-AUTO-r4/trace/176.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 5,
+      "variant": "FORCED",
+      "inspection_s": 0.030709781998666585,
+      "inspection_cpu_s": 0.030709424000000006,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004169671999999965,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "find",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/039-FORCED-r4/trace/180.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 6,
+      "variant": "AUTO",
+      "inspection_s": 0.05254469799911021,
+      "inspection_cpu_s": 0.052538047000000004,
+      "inspection_system_cpu_s": 0.00010500000000000006,
+      "controller_gc_cpu_s": 0.004232010000000043,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          3
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "_structure",
+          1
+        ],
+        [
+          "<genexpr>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/040-AUTO-r5/trace/184.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 6,
+      "variant": "FORCED",
+      "inspection_s": 0.01986964400020952,
+      "inspection_cpu_s": 0.019869571000000003,
+      "inspection_system_cpu_s": 0.00016000000000000042,
+      "controller_gc_cpu_s": 0.003981950000000003,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/041-FORCED-r5/trace/188.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 6,
+      "variant": "FORCED",
+      "inspection_s": 0.044328467000013916,
+      "inspection_cpu_s": 0.04432780399999999,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004521774000000029,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          3
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "next",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "__repr__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/042-FORCED-r5/trace/192.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 6,
+      "variant": "AUTO",
+      "inspection_s": 0.10688647999995737,
+      "inspection_cpu_s": 0.106879709,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004779429999999987,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          4
+        ],
+        [
+          "_tokens",
+          2
+        ],
+        [
+          "__instancecheck__",
+          2
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "poll",
+          2
+        ],
+        [
+          "collection",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/043-AUTO-r5/trace/196.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 6,
+      "variant": "AUTO",
+      "inspection_s": 0.02768529400054831,
+      "inspection_cpu_s": 0.027685209000000002,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.003846116999999998,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "observe",
+          1
+        ],
+        [
+          "<genexpr>",
+          1
+        ],
+        [
+          "seconds",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/044-AUTO-r5/trace/200.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 6,
+      "variant": "FORCED",
+      "inspection_s": 0.02143429500029015,
+      "inspection_cpu_s": 0.021434371,
+      "inspection_system_cpu_s": 0.00011800000000000005,
+      "controller_gc_cpu_s": 0.0037936480000000227,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "<genexpr>",
+          1
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/045-FORCED-r5/trace/204.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 6,
+      "variant": "FORCED",
+      "inspection_s": 0.033642874001088785,
+      "inspection_cpu_s": 0.03364261600000001,
+      "inspection_system_cpu_s": 0.000255,
+      "controller_gc_cpu_s": 0.004730565999999988,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          3
+        ],
+        [
+          "eligible",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "_structure",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/046-FORCED-r5/trace/208.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 6,
+      "variant": "AUTO",
+      "inspection_s": 0.10523192999971798,
+      "inspection_cpu_s": 0.10521193400000001,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004611876000000034,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          6
+        ],
+        [
+          "poll",
+          3
+        ],
+        [
+          "_forecast_heap",
+          3
+        ],
+        [
+          "_number",
+          2
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "<module>",
+          2
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/047-AUTO-r5/trace/212.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 7,
+      "variant": "FORCED",
+      "inspection_s": 0.019621157998699346,
+      "inspection_cpu_s": 0.019621010000000008,
+      "inspection_system_cpu_s": 9.900000000000013e-05,
+      "controller_gc_cpu_s": 0.0037939489999999805,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_number",
+          2
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/048-FORCED-r6/trace/216.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 7,
+      "variant": "AUTO",
+      "inspection_s": 0.05069976699996914,
+      "inspection_cpu_s": 0.050699003000000006,
+      "inspection_system_cpu_s": 0.003751,
+      "controller_gc_cpu_s": 0.0037255090000000175,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "poll",
+          5
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_from_coprime_ints",
+          1
+        ],
+        [
+          "_forecast_heap",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/049-AUTO-r6/trace/220.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 7,
+      "variant": "AUTO",
+      "inspection_s": 0.10661823299960815,
+      "inspection_cpu_s": 0.10661650700000001,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0050581630000000165,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          4
+        ],
+        [
+          "poll",
+          3
+        ],
+        [
+          "inspect_model",
+          3
+        ],
+        [
+          "charge",
+          3
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_forecast_heap",
+          2
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/050-AUTO-r6/trace/224.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 7,
+      "variant": "FORCED",
+      "inspection_s": 0.048215945998890675,
+      "inspection_cpu_s": 0.048215083000000006,
+      "inspection_system_cpu_s": 0.0037199999999999993,
+      "controller_gc_cpu_s": 0.0047066020000000215,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "_tokens",
+          2
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_number",
+          2
+        ],
+        [
+          "_structure",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "collection",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/051-FORCED-r6/trace/228.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 7,
+      "variant": "FORCED",
+      "inspection_s": 0.02202304499951424,
+      "inspection_cpu_s": 0.022017087999999997,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004072702000000001,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "<genexpr>",
+          1
+        ],
+        [
+          "update",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/052-FORCED-r6/trace/232.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 7,
+      "variant": "AUTO",
+      "inspection_s": 0.027718514000298455,
+      "inspection_cpu_s": 0.027718268999999997,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0038503530000000234,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "_load_unlocked",
+          1
+        ],
+        [
+          "_digest",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/053-AUTO-r6/trace/236.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 7,
+      "variant": "AUTO",
+      "inspection_s": 0.10383440899931884,
+      "inspection_cpu_s": 0.10382633100000002,
+      "inspection_system_cpu_s": 0.00028800000000000006,
+      "controller_gc_cpu_s": 0.004628841999999982,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          8
+        ],
+        [
+          "_forecast_heap",
+          4
+        ],
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "observe",
+          2
+        ],
+        [
+          "poll",
+          2
+        ],
+        [
+          "__new__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/054-AUTO-r6/trace/240.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 7,
+      "variant": "FORCED",
+      "inspection_s": 0.03091150600084802,
+      "inspection_cpu_s": 0.030903182,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004370921000000002,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "integer",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "__eq__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/055-FORCED-r6/trace/244.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 8,
+      "variant": "AUTO",
+      "inspection_s": 0.05095519200040144,
+      "inspection_cpu_s": 0.050954323,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.003993740999999985,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          4
+        ],
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__eq__",
+          1
+        ],
+        [
+          "push",
+          1
+        ],
+        [
+          "<genexpr>",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/056-AUTO-r7/trace/248.json"
+    },
+    {
+      "case": "Promedus_18--single",
+      "rep": 8,
+      "variant": "FORCED",
+      "inspection_s": 0.02140659399992728,
+      "inspection_cpu_s": 0.02140651999999999,
+      "inspection_system_cpu_s": 0.000338999999999999,
+      "controller_gc_cpu_s": 0.003950442999999981,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/057-FORCED-r7/trace/252.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 8,
+      "variant": "FORCED",
+      "inspection_s": 0.04511435199856351,
+      "inspection_cpu_s": 0.045113864999999996,
+      "inspection_system_cpu_s": 0.003933999999999999,
+      "controller_gc_cpu_s": 0.004960763999999979,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "__new__",
+          2
+        ],
+        [
+          "_number",
+          2
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "__instancecheck__",
+          1
+        ],
+        [
+          "source_identity",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/058-FORCED-r7/trace/256.json"
+    },
+    {
+      "case": "Promedus_25--eight",
+      "rep": 8,
+      "variant": "AUTO",
+      "inspection_s": 0.10485703499944066,
+      "inspection_cpu_s": 0.10483863899999998,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.004706971999999979,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          5
+        ],
+        [
+          "__new__",
+          3
+        ],
+        [
+          "_forecast_heap",
+          3
+        ],
+        [
+          "_number",
+          2
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/059-AUTO-r7/trace/260.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 8,
+      "variant": "AUTO",
+      "inspection_s": 0.029281856001034612,
+      "inspection_cpu_s": 0.02928133699999999,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0039969099999999785,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "inspect_model",
+          2
+        ],
+        [
+          "__new__",
+          1
+        ],
+        [
+          "charge",
+          1
+        ],
+        [
+          "<module>",
+          1
+        ],
+        [
+          "score",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/060-AUTO-r7/trace/264.json"
+    },
+    {
+      "case": "Promedus_36--eight",
+      "rep": 8,
+      "variant": "FORCED",
+      "inspection_s": 0.02110148400061007,
+      "inspection_cpu_s": 0.02110147500000001,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0036673550000000162,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "__new__",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "tnow",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/061-FORCED-r7/trace/268.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 8,
+      "variant": "FORCED",
+      "inspection_s": 0.030678154000270297,
+      "inspection_cpu_s": 0.030677776999999996,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0044831250000000305,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "collection",
+          2
+        ],
+        [
+          "_tokens",
+          1
+        ],
+        [
+          "_number",
+          1
+        ],
+        [
+          "poll",
+          1
+        ],
+        [
+          "inspect_model",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/062-FORCED-r7/trace/272.json"
+    },
+    {
+      "case": "Promedus_23--eight",
+      "rep": 8,
+      "variant": "AUTO",
+      "inspection_s": 0.10262075699938578,
+      "inspection_cpu_s": 0.102613785,
+      "inspection_system_cpu_s": 0.0,
+      "controller_gc_cpu_s": 0.0048341360000000045,
+      "source_compile_samples": 0,
+      "top_stacks": [
+        [
+          "score",
+          7
+        ],
+        [
+          "charge",
+          2
+        ],
+        [
+          "_number",
+          2
+        ],
+        [
+          "_forecast_heap",
+          2
+        ],
+        [
+          "inspect_model",
+          1
+        ],
+        [
+          "_tokens",
+          1
+        ]
+      ],
+      "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/063-AUTO-r7/trace/276.json"
+    }
+  ],
+  "conclusion": "Retain scored flags. Repeated traces localize current work but cannot supply missing observations for the original spikes."
+}

@@ -1,0 +1,1062 @@
+{
+  "before": {
+    "path": "/workspace/scratch/662f3b608041/flow25/candidate",
+    "commit": "19bfc39a58645c55d3de4c736d4cb3fbfc7414f5",
+    "tree": "1add34c738fc28ec87150bf5fb01a7873b96793a"
+  },
+  "after": {
+    "path": "/workspace/scratch/662f3b608041/flow26/candidate",
+    "commit": "33298c4401e68e8de1e730fd75b9a23e4eb72fae",
+    "tree": "98a30cab01a3a884df7964dfa4b76f9358e375ae"
+  },
+  "inputs": [
+    {
+      "case": "Promedus_14--all",
+      "path": "/workspace/scratch/662f3b608041/flow25/paired2/cells/049-CANDIDATE-r1/result.json",
+      "sha256": "62e2942c3da93dfdcc873a645eeccb7fb30989a80509ba753f8c57a294737cc2",
+      "rows": 810
+    },
+    {
+      "case": "Promedus_19--all",
+      "path": "/workspace/scratch/662f3b608041/flow25/paired2/cells/057-CANDIDATE-r1/result.json",
+      "sha256": "59830c75433bec4e4cb7ff3cea33a44875dedcfc5f8a9e4d68ad619abdc108fc",
+      "rows": 1234
+    },
+    {
+      "case": "Promedus_11--all",
+      "path": "/workspace/scratch/662f3b608041/flow25/paired2/cells/093-CANDIDATE-r1/result.json",
+      "sha256": "ad35be11ac8568ebff79b916417ec9c9e89e61c54b3a7f89099e0995062b75b8",
+      "rows": 906
+    },
+    {
+      "case": "Promedus_32--single",
+      "path": "/workspace/scratch/662f3b608041/flow25/paired2/cells/092-CANDIDATE-r1/result.json",
+      "sha256": "b7c3284fff21b25d21180231d763ea9c61041baa242a3a838944d7c2a46cc552",
+      "rows": 1
+    }
+  ],
+  "records": [
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0172875617500722,
+      "cpu_per_call_s": 0.01728620715
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.009930547299973114,
+      "cpu_per_call_s": 0.009930480249999995
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.009873605749999115,
+      "cpu_per_call_s": 0.009872461350000005
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.012762215000020661,
+      "cpu_per_call_s": 0.012761716349999997
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.012598340800013829,
+      "cpu_per_call_s": 0.012596182599999995
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.010715843549951387,
+      "cpu_per_call_s": 0.010715863399999992
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.010047588650013494,
+      "cpu_per_call_s": 0.010046452449999998
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.013041326300026412,
+      "cpu_per_call_s": 0.013040843800000012
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.012682026250058698,
+      "cpu_per_call_s": 0.012681103550000006
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.010103925249950407,
+      "cpu_per_call_s": 0.010103927600000007
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.010729848900064098,
+      "cpu_per_call_s": 0.010729913849999995
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.012741838100009773,
+      "cpu_per_call_s": 0.012740035800000004
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.019165819000045305,
+      "cpu_per_call_s": 0.01916500910000001
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015062899450003896,
+      "cpu_per_call_s": 0.015062796449999994
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015152598399981797,
+      "cpu_per_call_s": 0.015150425000000033
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.019319614249980077,
+      "cpu_per_call_s": 0.019319016950000024
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02024319945003299,
+      "cpu_per_call_s": 0.020241846249999983
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015089691299999685,
+      "cpu_per_call_s": 0.015088528350000008
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.014990724400013278,
+      "cpu_per_call_s": 0.014990032650000007
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01889677099998153,
+      "cpu_per_call_s": 0.018896658749999996
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01900255294995077,
+      "cpu_per_call_s": 0.018993315949999978
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.014859462200001871,
+      "cpu_per_call_s": 0.0148589254
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015642546649996803,
+      "cpu_per_call_s": 0.01564248825000001
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.018980069500048557,
+      "cpu_per_call_s": 0.018971797850000006
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.019032678500025213,
+      "cpu_per_call_s": 0.01903240764999996
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01597571105003226,
+      "cpu_per_call_s": 0.015974277199999953
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015426168399972084,
+      "cpu_per_call_s": 0.01526687485
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.019155795400001806,
+      "cpu_per_call_s": 0.019155632649999976
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01997787230002359,
+      "cpu_per_call_s": 0.019976772800000032
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015423630349960148,
+      "cpu_per_call_s": 0.015412664750000004
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01519232925002143,
+      "cpu_per_call_s": 0.015192162149999966
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.019340572100009012,
+      "cpu_per_call_s": 0.01933939225000003
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02016212495000218,
+      "cpu_per_call_s": 0.02003493980000002
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01648170914995717,
+      "cpu_per_call_s": 0.0164815473
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015220048949959163,
+      "cpu_per_call_s": 0.015216504350000016
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.020301626399941597,
+      "cpu_per_call_s": 0.020299324849999946
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02909952660002091,
+      "cpu_per_call_s": 0.029093881549999968
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.023147697049989802,
+      "cpu_per_call_s": 0.02308012625
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02280175549994965,
+      "cpu_per_call_s": 0.022801054500000008
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.029145296050046454,
+      "cpu_per_call_s": 0.029137505949999996
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02978715530007321,
+      "cpu_per_call_s": 0.029605570449999962
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.023871028650046356,
+      "cpu_per_call_s": 0.023870121050000036
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02296127730005537,
+      "cpu_per_call_s": 0.022956681800000035
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02940336824995029,
+      "cpu_per_call_s": 0.029402478100000094
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.03013063950002106,
+      "cpu_per_call_s": 0.029946812250000045
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.022793732300033297,
+      "cpu_per_call_s": 0.02279344569999999
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02272382175005987,
+      "cpu_per_call_s": 0.02271944045000005
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02906558799995764,
+      "cpu_per_call_s": 0.029065181250000016
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.014173546750043897,
+      "cpu_per_call_s": 0.014170618300000016
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.011839057499946648,
+      "cpu_per_call_s": 0.011670751599999996
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.011160069250036032,
+      "cpu_per_call_s": 0.01116004385
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.015023337450020335,
+      "cpu_per_call_s": 0.015023277100000065
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.014174190149969946,
+      "cpu_per_call_s": 0.01417086215000012
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.011165126850028174,
+      "cpu_per_call_s": 0.01116460115000013
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.011156057199968927,
+      "cpu_per_call_s": 0.01115601435000002
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.014235065599950757,
+      "cpu_per_call_s": 0.014234918100000016
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.014897499900052935,
+      "cpu_per_call_s": 0.014895513349999945
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.011992399100017792,
+      "cpu_per_call_s": 0.011819263150000125
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.011160112299967296,
+      "cpu_per_call_s": 0.01116000279999998
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01419473920004748,
+      "cpu_per_call_s": 0.014194593000000033
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.022109429299962357,
+      "cpu_per_call_s": 0.02210523930000008
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.016954294799961644,
+      "cpu_per_call_s": 0.016954133599999997
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.01684078035004859,
+      "cpu_per_call_s": 0.016838959550000077
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.02187459829992804,
+      "cpu_per_call_s": 0.021695013949999974
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.021177107649964454,
+      "cpu_per_call_s": 0.021176846700000064
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.016740834600022937,
+      "cpu_per_call_s": 0.016739056800000006
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.016554727550010286,
+      "cpu_per_call_s": 0.01655458860000003
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.021993964099965523,
+      "cpu_per_call_s": 0.02199273625
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.021860658550031074,
+      "cpu_per_call_s": 0.021732603050000066
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.016893474100015737,
+      "cpu_per_call_s": 0.016889250949999914
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.016931690300043555,
+      "cpu_per_call_s": 0.016930460899999923
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.021280507649953505,
+      "cpu_per_call_s": 0.02127969740000015
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.001850056150033197,
+      "cpu_per_call_s": 0.001850051699999966
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 0.001170300200010388,
+      "cpu_per_call_s": 0.0011704155499998592
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0003915852999853087,
+      "cpu_per_call_s": 0.0003916337499999756
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0018525519500144582,
+      "cpu_per_call_s": 0.0018523510499999674
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0018427781999889703,
+      "cpu_per_call_s": 0.0018428353999999203
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0003914776499186701,
+      "cpu_per_call_s": 0.00039150054999996796
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0003909878999365901,
+      "cpu_per_call_s": 0.00039104834999985626
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0018022735500380805,
+      "cpu_per_call_s": 0.0018011583999999914
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0018374936999862256,
+      "cpu_per_call_s": 0.0018359812499999962
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0003973860999394674,
+      "cpu_per_call_s": 0.0003974578999999423
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0003906894499777991,
+      "cpu_per_call_s": 0.0003907529499999285
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 0.0018375442999968073,
+      "cpu_per_call_s": 0.0018375961000000273
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 2.4001250039873412e-05,
+      "cpu_per_call_s": 2.3977700000088477e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 1,
+      "repetitions": 20,
+      "wall_per_call_s": 1.858054993135738e-05,
+      "cpu_per_call_s": 1.8571150000035175e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 2.2392300070350758e-05,
+      "cpu_per_call_s": 2.241289999993512e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 2,
+      "repetitions": 20,
+      "wall_per_call_s": 2.4098900030367077e-05,
+      "cpu_per_call_s": 2.4094900000015686e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 2.5976750021072802e-05,
+      "cpu_per_call_s": 2.5989200000076096e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 3,
+      "repetitions": 20,
+      "wall_per_call_s": 1.834165004765964e-05,
+      "cpu_per_call_s": 1.8341799999888054e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 1.9120349952572725e-05,
+      "cpu_per_call_s": 1.911999999997249e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 4,
+      "repetitions": 20,
+      "wall_per_call_s": 2.3927149959490636e-05,
+      "cpu_per_call_s": 2.3923650000057252e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 2.4728849984967384e-05,
+      "cpu_per_call_s": 2.47322999999966e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 5,
+      "repetitions": 20,
+      "wall_per_call_s": 1.8063300012727267e-05,
+      "cpu_per_call_s": 1.8071450000078924e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "AFTER",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 1.9149899981130147e-05,
+      "cpu_per_call_s": 1.9155500000067603e-05
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "rep": 6,
+      "repetitions": 20,
+      "wall_per_call_s": 2.4704299994482427e-05,
+      "cpu_per_call_s": 2.470579999993561e-05
+    }
+  ],
+  "counts": [
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "string_parses": 4050
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "string_parses": 2430
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "string_parses": 7290
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "string_parses": 4860
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "string_parses": 6170
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "string_parses": 3702
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "string_parses": 11106
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "string_parses": 7404
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "string_parses": 4530
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "string_parses": 2718
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "string_parses": 8154
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "arm": "AFTER",
+      "string_parses": 5436
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "BEFORE",
+      "string_parses": 5
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "arm": "AFTER",
+      "string_parses": 3
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "BEFORE",
+      "string_parses": 9
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "arm": "AFTER",
+      "string_parses": 6
+    }
+  ],
+  "summary": [
+    {
+      "case": "Promedus_14--all",
+      "phase": "normalize",
+      "BEFORE": 0.012752026550015217,
+      "AFTER": 0.01007575694998195,
+      "ratio": 0.7901298597884371
+    },
+    {
+      "case": "Promedus_14--all",
+      "phase": "controller",
+      "BEFORE": 0.019084185974998037,
+      "AFTER": 0.01507629537500179,
+      "ratio": 0.7899889151548336
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "normalize",
+      "BEFORE": 0.0196592222000163,
+      "AFTER": 0.015424899374966116,
+      "ratio": 0.7846139190060799
+    },
+    {
+      "case": "Promedus_19--all",
+      "phase": "controller",
+      "BEFORE": 0.02927433214999837,
+      "AFTER": 0.02288151640000251,
+      "ratio": 0.781623856788951
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "normalize",
+      "BEFORE": 0.014214902399999119,
+      "AFTER": 0.011162619574997736,
+      "ratio": 0.785275850715544
+    },
+    {
+      "case": "Promedus_11--all",
+      "phase": "controller",
+      "BEFORE": 0.02186762842497956,
+      "AFTER": 0.016867127225032162,
+      "ratio": 0.7713286003051302
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "normalize",
+      "BEFORE": 0.0018401612499928887,
+      "AFTER": 0.0003915314749519894,
+      "ratio": 0.21277019878203743
+    },
+    {
+      "case": "Promedus_32--single",
+      "phase": "controller",
+      "BEFORE": 2.4401600012424754e-05,
+      "AFTER": 1.885044994196505e-05,
+      "ratio": 0.7725087671450569
+    }
+  ],
+  "outputs_identical": true,
+  "harness_sha256": "1eac4a105e5c4b0f61a667d14bbd41ce5716025275ea8a337cd089a8f7ca95f1"
+}

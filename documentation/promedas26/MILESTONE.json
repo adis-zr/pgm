@@ -1,0 +1,16 @@
+{
+  "schema": "pgm.promedas26-milestone/1",
+  "implementation": "COMPLETE for the bounded round",
+  "functional_qualification": "PASS",
+  "answer_preservation": "PASS",
+  "publication_work_reduction": "PROVED and MEASURED",
+  "easy_case_efficiency": "OPEN",
+  "merge_recommendation": "HOLD",
+  "summary": "The round is functionally qualified and retains all 192 candidate completions and every reference answer. Publication work is measurably lower. The easy-case efficiency milestone is still open because one review slowdown and four forced-route comparisons lack a complete causal closeout.",
+  "remaining_detail": "The easy-case efficiency milestone remains **OPEN**, with a specific shared-runtime\nquestion. The scored comparison contains one slowdown versus review (36/eight)\nand four versus forced block (18/single, 25/eight, 36/eight, 23/eight). These are\nfive comparisons across four cases, not five independent failures. There are no\ncompletion, answer-set or numerical-validation losses.\n\nThe 36/eight review comparison is concentrated in inspection: 125.46 ms versus\n29.77 ms, including 120.88 versus 29.78 ms of controller CPU. Its signed plan\nand recovery counts are unchanged, and optional graph search uses only 4.56 ms.\nIts full 129.30 ms end-to-end difference therefore cannot be justified merely\nby the exploration cap. The newly observed publication work is not its cause.\n\nA prespecified follow-up of eight automatic/forced pairs on each of the four\nnewly flagged cases completed 64/64 calls. Every pair consumed the same signed\nplan. Three cases had no diagnostic slow pair; 25/eight had one. In that observed\nrepeat, 55.0 ms of the 129.6 ms gap was alternative search. Worker adapter CPU\nwas 245.0 versus 208.5 ms: **39.2 ms more system CPU but 2.7 ms less user CPU**,\nwith 1,705 versus 1,707 minor faults. This is direct evidence of variation in\nsystem CPU while doing the same planned work. It is not proof of which kernel\noperation caused it, or retrospective proof about each older event.\n\nThe 36/eight inspection spike did not recur in those eight pairs (maximum\ninspection 30.20 ms). It stays open; disappearance is not a repair. The original\nround-25 spikes also remain in the historical record. The next investigation\nshould capture user/system CPU and subphase work in ordinary scored inspection\nand startup receipts, so a rare event has its own evidence. It should not add\nmodel-specific routing rules or chase a theoretically optimal path. No main\nmerge or performance waiver is part of this checkpoint.",
+  "not_required": [
+    "theoretically optimal route",
+    "general regret theorem",
+    "dense-graph or learning advance"
+  ]
+}

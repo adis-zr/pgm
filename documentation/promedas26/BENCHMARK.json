@@ -1,0 +1,265 @@
+{
+  "schema": "pgm.promedas26-closeout/1",
+  "tested_commit": "33298c4401e68e8de1e730fd75b9a23e4eb72fae",
+  "cells": 936,
+  "groups": {
+    "MAIN": {
+      "cells": 192,
+      "complete": 174,
+      "published": 59722,
+      "wall_s": 184.60696183300934,
+      "faults": 0
+    },
+    "REVIEW": {
+      "cells": 192,
+      "complete": 192,
+      "published": 61388,
+      "wall_s": 72.35420629600958,
+      "faults": 0
+    },
+    "CANDIDATE": {
+      "cells": 192,
+      "complete": 192,
+      "published": 61388,
+      "wall_s": 71.787490074983,
+      "faults": 0
+    },
+    "FORCED_BLOCK": {
+      "cells": 96,
+      "complete": 96,
+      "published": 30694,
+      "wall_s": 40.43892324200351,
+      "faults": 0
+    },
+    "FORCED_STRUCTURAL": {
+      "cells": 96,
+      "complete": 76,
+      "published": 24684,
+      "wall_s": 74.09485192900138,
+      "faults": 0
+    },
+    "LIBDAI_JT": {
+      "cells": 84,
+      "complete": 72,
+      "published": 0,
+      "wall_s": 58.82920362801451,
+      "faults": 0
+    },
+    "LIBDAI_BP": {
+      "cells": 84,
+      "complete": 84,
+      "published": 0,
+      "wall_s": 3.276944524997816,
+      "faults": 0
+    }
+  },
+  "comparisons": {
+    "MAIN": {
+      "gains": [
+        [
+          "Promedus_14--eight",
+          1
+        ],
+        [
+          "Promedus_14--single",
+          1
+        ],
+        [
+          "Promedus_24--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--single--loose",
+          1
+        ],
+        [
+          "Promedus_14--all",
+          1
+        ],
+        [
+          "Promedus_14--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--single--tight",
+          1
+        ],
+        [
+          "Promedus_37--single--exact",
+          1
+        ],
+        [
+          "Promedus_33--single--exact",
+          1
+        ],
+        [
+          "Promedus_14--eight",
+          2
+        ],
+        [
+          "Promedus_14--single",
+          2
+        ],
+        [
+          "Promedus_24--single--exact",
+          2
+        ],
+        [
+          "Promedus_14--single--loose",
+          2
+        ],
+        [
+          "Promedus_14--all",
+          2
+        ],
+        [
+          "Promedus_14--single--exact",
+          2
+        ],
+        [
+          "Promedus_14--single--tight",
+          2
+        ],
+        [
+          "Promedus_37--single--exact",
+          2
+        ],
+        [
+          "Promedus_33--single--exact",
+          2
+        ]
+      ],
+      "losses": [],
+      "coordinate_losses": [],
+      "slow_pairs": [],
+      "common_complete": 174,
+      "median_ratio": 0.8559377299472206
+    },
+    "REVIEW": {
+      "gains": [],
+      "losses": [],
+      "coordinate_losses": [],
+      "slow_pairs": [
+        {
+          "task": "Promedus_36--eight",
+          "rep": 1,
+          "ratio": 1.5618576892106084,
+          "extra_s": 0.12930163600140077
+        }
+      ],
+      "common_complete": 192,
+      "median_ratio": 0.9978860964218994
+    }
+  },
+  "raw_artifacts_rehashed": 5760,
+  "executed_signed_instructions": 149,
+  "executed_native_orders": 43,
+  "decisions": {
+    "priced_sole_plan": 128,
+    "compared_two": 64
+  },
+  "forced": {
+    "n": 96,
+    "median_ratio": 1.048770708391972,
+    "max_ratio": 1.5615062877407095,
+    "slow_pairs": [
+      {
+        "task": "Promedus_18--single",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.31277467100153444,
+        "auto_s": 0.41562877199976356,
+        "ratio": 1.3288440866035618
+      },
+      {
+        "task": "Promedus_25--eight",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.4486750590003794,
+        "auto_s": 0.6112830379988736,
+        "ratio": 1.3624181369937853
+      },
+      {
+        "task": "Promedus_36--eight",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.2301841489988874,
+        "auto_s": 0.35943399600000703,
+        "ratio": 1.5615062877407095
+      },
+      {
+        "task": "Promedus_23--eight",
+        "auto_complete": true,
+        "best": "FORCED_BLOCK",
+        "best_s": 0.6746580239996547,
+        "auto_s": 0.8529730169993854,
+        "ratio": 1.2643042647630647
+      }
+    ]
+  },
+  "search": {
+    "n": 192,
+    "max_seconds": 0.10405004100175574,
+    "median_seconds": 0.005721875000745058,
+    "max_deadline_overrun_s": 0.0018587674901996698
+  },
+  "forecast": {
+    "n": 192,
+    "median_error_s": -0.05728666454954651,
+    "max_underprediction_s": 0.39401229931517534,
+    "max_overprediction_s": 0.15913088018708754
+  },
+  "guarantees": {
+    "DETERMINISTIC": 184,
+    "EXACT": 8
+  },
+  "query": [
+    {
+      "arm": "CANDIDATE",
+      "scope": "single",
+      "n": 56,
+      "faster": 54,
+      "median_small_over_all": 0.7625424474209928,
+      "median_saved_s": 0.09050823800043872
+    },
+    {
+      "arm": "CANDIDATE",
+      "scope": "eight",
+      "n": 56,
+      "faster": 55,
+      "median_small_over_all": 0.762073813871233,
+      "median_saved_s": 0.07989333349996741
+    },
+    {
+      "arm": "FORCED_BLOCK",
+      "scope": "single",
+      "n": 28,
+      "faster": 28,
+      "median_small_over_all": 0.6376886766698513,
+      "median_saved_s": 0.14991584099971078
+    },
+    {
+      "arm": "FORCED_BLOCK",
+      "scope": "eight",
+      "n": 28,
+      "faster": 28,
+      "median_small_over_all": 0.6725384783573176,
+      "median_saved_s": 0.14054018900060328
+    }
+  ],
+  "libdai": {
+    "LIBDAI_JT": {
+      "n": 84,
+      "complete": 72,
+      "outside_epsilon": 0,
+      "max_error_lower": 4.994078921154141e-11
+    },
+    "LIBDAI_BP": {
+      "n": 84,
+      "complete": 84,
+      "outside_epsilon": 62,
+      "max_error_lower": 0.38235291743664923
+    }
+  },
+  "libdai_jt_median_cost_ratio": 6.737557841782518
+}

@@ -1,0 +1,13 @@
+{
+  "name": "PGM_PROMEDAS26_EVIDENCE.zip",
+  "bytes": 64301307,
+  "sha256": "c2fa0c75d118079e74fdcbe5849dfcfe62c14d24c5fd96afc3864b77b3da26c2",
+  "verified_members": 10366,
+  "uncompressed_bytes": 361053486,
+  "qualification_commit": "60b92a7f6801b482dfd92329673e2ff89ae7db15",
+  "campaign_commit": "33298c4401e68e8de1e730fd75b9a23e4eb72fae",
+  "runtime_source_tree": "7fbe5b5d4afeb5ae20c82dd499c4fdb026ba1c38",
+  "parent_review": "19bfc39a58645c55d3de4c736d4cb3fbfc7414f5",
+  "scope": "Frozen scored panel, diagnostics including failed harness invocation, full controls and reproduction inputs",
+  "prior_evidence_sha256": "7d47060c3ec5e092886c577e2dbd7c443432e75657120e18dd63f761bf624c6a"
+}

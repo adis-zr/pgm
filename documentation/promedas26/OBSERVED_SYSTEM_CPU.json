@@ -1,0 +1,282 @@
+{
+  "pair": {
+    "case": "Promedus_25--eight",
+    "rep": 5,
+    "auto_s": 0.6008555900007195,
+    "forced_s": 0.47130505200038897,
+    "search_difference_s": 0.05498438500035263,
+    "residual_s": 0.07456615299997793,
+    "same_plan": true,
+    "slow": true
+  },
+  "spans": {
+    "AUTO": {
+      "controller.inspect_model": {
+        "wall_s": 0.10850679200120794,
+        "cpu_s": 0.108496758,
+        "user_s": 0.10453299999999999,
+        "system_s": 0.003962,
+        "minor_faults": 610,
+        "involuntary_switches": 1
+      },
+      "controller.candidate_plan": {
+        "wall_s": 0.00015205999989120755,
+        "cpu_s": 0.00015206600000000625,
+        "user_s": 0.00015200000000001324,
+        "system_s": 0.0,
+        "minor_faults": 0,
+        "involuntary_switches": 0
+      },
+      "controller.run_attempt": {
+        "wall_s": 0.4140650339995773,
+        "cpu_s": 0.024016301000000018,
+        "user_s": 0.019442000000000015,
+        "system_s": 0.004573000000000001,
+        "minor_faults": 20,
+        "involuntary_switches": 0
+      },
+      "controller.assemble": {
+        "wall_s": 0.0001525899988337187,
+        "cpu_s": 0.00015261799999999326,
+        "user_s": 0.00015299999999998648,
+        "system_s": 0.0,
+        "minor_faults": 1,
+        "involuntary_switches": 0
+      },
+      "controller.solve": {
+        "wall_s": 0.5272436899995228,
+        "cpu_s": 0.13718413499999998,
+        "user_s": 0.128651,
+        "system_s": 0.008535000000000001,
+        "minor_faults": 642,
+        "involuntary_switches": 1
+      },
+      "worker.source_parse_s": {
+        "wall_s": 0.021008276999054942,
+        "cpu_s": 0.021007799999999993,
+        "user_s": 0.012933999999999994,
+        "system_s": 0.008070999999999998,
+        "minor_faults": 359,
+        "involuntary_switches": 0
+      },
+      "worker.query_problem_s": {
+        "wall_s": 0.005149921000338509,
+        "cpu_s": 0.005149945000000003,
+        "user_s": 0.005148,
+        "system_s": 0.0,
+        "minor_faults": 4,
+        "involuntary_switches": 0
+      },
+      "signed.recognition": {
+        "wall_s": 0.01403969899911317,
+        "cpu_s": 0.014039428000000007,
+        "user_s": 0.006415000000000004,
+        "system_s": 0.007623999999999999,
+        "minor_faults": 288,
+        "involuntary_switches": 0
+      },
+      "signed.normalizer": {
+        "wall_s": 0.13103072199919552,
+        "cpu_s": 0.13102827099999997,
+        "user_s": 0.102123,
+        "system_s": 0.028902999999999998,
+        "minor_faults": 1387,
+        "involuntary_switches": 0
+      },
+      "signed.recovery": {
+        "wall_s": 0.10464420900098048,
+        "cpu_s": 0.09546369099999999,
+        "user_s": 0.09287299999999998,
+        "system_s": 0.002588999999999994,
+        "minor_faults": 15,
+        "involuntary_switches": 16
+      },
+      "worker.adapter_s": {
+        "wall_s": 0.254141265000726,
+        "cpu_s": 0.24495738,
+        "user_s": 0.205803,
+        "system_s": 0.039154999999999995,
+        "minor_faults": 1705,
+        "involuntary_switches": 16
+      },
+      "worker.checkpoint_s": {
+        "wall_s": 0.0016738180001993896,
+        "cpu_s": 0.0016736920000000044,
+        "user_s": 0.0016740000000000088,
+        "system_s": 0.0,
+        "minor_faults": 3,
+        "involuntary_switches": 0
+      },
+      "worker.normalization_s": {
+        "wall_s": 1.1578000339795835e-05,
+        "cpu_s": 1.1507000000021694e-05,
+        "user_s": 1.0999999999983245e-05,
+        "system_s": 0.0,
+        "minor_faults": 0,
+        "involuntary_switches": 0
+      },
+      "worker.serialize": {
+        "wall_s": 0.00017002599997795187,
+        "cpu_s": 0.00017002299999996362,
+        "user_s": 0.00017000000000000348,
+        "system_s": 0.0,
+        "minor_faults": 0,
+        "involuntary_switches": 0
+      },
+      "worker.write": {
+        "wall_s": 0.00014889500016579404,
+        "cpu_s": 0.00014894199999998525,
+        "user_s": 0.00014900000000001024,
+        "system_s": 0.0,
+        "minor_faults": 2,
+        "involuntary_switches": 0
+      }
+    },
+    "FORCED": {
+      "controller.inspect_model": {
+        "wall_s": 0.04428031199859106,
+        "cpu_s": 0.04427355299999999,
+        "user_s": 0.044272,
+        "system_s": 0.0,
+        "minor_faults": 586,
+        "involuntary_switches": 1
+      },
+      "controller.candidate_plan": {
+        "wall_s": 0.00015475299915124197,
+        "cpu_s": 0.00015471999999999708,
+        "user_s": 0.00015500000000000236,
+        "system_s": 0.0,
+        "minor_faults": 0,
+        "involuntary_switches": 0
+      },
+      "controller.run_attempt": {
+        "wall_s": 0.35302541199962434,
+        "cpu_s": 0.012514741999999995,
+        "user_s": 0.005330000000000001,
+        "system_s": 0.007185,
+        "minor_faults": 27,
+        "involuntary_switches": 0
+      },
+      "controller.assemble": {
+        "wall_s": 0.00014708200069435406,
+        "cpu_s": 0.00014712900000000972,
+        "user_s": 0.00014700000000000824,
+        "system_s": 0.0,
+        "minor_faults": 1,
+        "involuntary_switches": 0
+      },
+      "controller.solve": {
+        "wall_s": 0.4016758130001108,
+        "cpu_s": 0.061157361,
+        "user_s": 0.053975,
+        "system_s": 0.007185,
+        "minor_faults": 627,
+        "involuntary_switches": 1
+      },
+      "worker.source_parse_s": {
+        "wall_s": 0.01613895899936324,
+        "cpu_s": 0.016138553999999992,
+        "user_s": 0.016138,
+        "system_s": 0.0,
+        "minor_faults": 363,
+        "involuntary_switches": 0
+      },
+      "worker.query_problem_s": {
+        "wall_s": 0.0032001620002120035,
+        "cpu_s": 0.0031999959999999966,
+        "user_s": 0.0032000000000000015,
+        "system_s": 0.0,
+        "minor_faults": 4,
+        "involuntary_switches": 0
+      },
+      "signed.recognition": {
+        "wall_s": 0.009864345000096364,
+        "cpu_s": 0.009863980000000008,
+        "user_s": 0.009863999999999998,
+        "system_s": 0.0,
+        "minor_faults": 287,
+        "involuntary_switches": 0
+      },
+      "signed.normalizer": {
+        "wall_s": 0.10571015799905581,
+        "cpu_s": 0.105708033,
+        "user_s": 0.10570700000000001,
+        "system_s": 0.0,
+        "minor_faults": 1388,
+        "involuntary_switches": 0
+      },
+      "signed.recovery": {
+        "wall_s": 0.08930916899953445,
+        "cpu_s": 0.089300776,
+        "user_s": 0.08929700000000002,
+        "system_s": 0.0,
+        "minor_faults": 17,
+        "involuntary_switches": 1
+      },
+      "worker.adapter_s": {
+        "wall_s": 0.2085143149997748,
+        "cpu_s": 0.20850285500000001,
+        "user_s": 0.20850299999999997,
+        "system_s": 0.0,
+        "minor_faults": 1707,
+        "involuntary_switches": 1
+      },
+      "worker.checkpoint_s": {
+        "wall_s": 0.0025135949999821605,
+        "cpu_s": 0.0025133129999999615,
+        "user_s": 0.0025140000000000162,
+        "system_s": 0.0,
+        "minor_faults": 2,
+        "involuntary_switches": 0
+      },
+      "worker.normalization_s": {
+        "wall_s": 1.2880000213044696e-05,
+        "cpu_s": 1.2859000000031706e-05,
+        "user_s": 1.2999999999985246e-05,
+        "system_s": 0.0,
+        "minor_faults": 0,
+        "involuntary_switches": 0
+      },
+      "worker.serialize": {
+        "wall_s": 0.00017017699974530842,
+        "cpu_s": 0.00017020400000000713,
+        "user_s": 0.00017099999999997673,
+        "system_s": 0.0,
+        "minor_faults": 0,
+        "involuntary_switches": 0
+      },
+      "worker.write": {
+        "wall_s": 9.215900172421243e-05,
+        "cpu_s": 9.2046999999984e-05,
+        "user_s": 9.300000000000974e-05,
+        "system_s": 0.0,
+        "minor_faults": 2,
+        "involuntary_switches": 0
+      }
+    }
+  },
+  "sources": {
+    "AUTO": {
+      "controller": {
+        "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/034-AUTO-r4/trace/160.json",
+        "sha256": "2dff793a1e5458317475e4fa55e1627d6241c2ac5e10631489ff06c9511636a3"
+      },
+      "worker": {
+        "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/034-AUTO-r4/trace/162.json",
+        "sha256": "d12e2ac017d4d51cf4533d2962f848848f54deef319ccbfd2e1965a5ef1a529c"
+      }
+    },
+    "FORCED": {
+      "controller": {
+        "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/035-FORCED-r4/trace/164.json",
+        "sha256": "2be382b5539e789e6f3bd691b7238f2401877d68fa31b5c26f2be459c4a96198"
+      },
+      "worker": {
+        "path": "/workspace/scratch/662f3b608041/flow26/probe-new-flags/cells/035-FORCED-r4/trace/166.json",
+        "sha256": "801caf374a301051c254f9da63791c82cc3e57a8ebcc5495a473398823e260d3"
+      }
+    }
+  },
+  "finding": "In this observed repeat, the identical signed plan spent 39.15 ms more system CPU in the adapter while user CPU was 2.70 ms lower; minor faults were 1705 versus 1707.",
+  "limitation": "This identifies a system-CPU component in this repeat, not the kernel event responsible or the exact cause of earlier uninstrumented scored spikes. It does not justify changing graph-specific routing."
+}

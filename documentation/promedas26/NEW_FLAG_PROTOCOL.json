@@ -1,0 +1,19 @@
+{
+  "question": "Do the four newly flagged cases show additional planned work, collection, cold compilation, waiting, or increased cost for the same operations in actual-process buffered traces?",
+  "cases": [
+    "Promedus_18--single",
+    "Promedus_25--eight",
+    "Promedus_36--eight",
+    "Promedus_23--eight"
+  ],
+  "repetitions": 8,
+  "arms": [
+    "AUTO",
+    "FORCED_BLOCK"
+  ],
+  "calls": 64,
+  "source": "33298c4401e68e8de1e730fd75b9a23e4eb72fae",
+  "prior": "paired",
+  "method": "Existing buffered probe and harness with only the case list changed",
+  "rule": "Diagnostic only; preserve all original scored findings. Do not repeat until clean or retune policy."
+}
