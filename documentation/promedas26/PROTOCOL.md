@@ -60,3 +60,25 @@ arm order, include all startup/publication/cleanup, and keep heavy unrelated wor
 outside timing. Keep every first failure and previous negative result. Deliver
 report, evidence, incremental bundle and review-update prompt; do not merge/push
 main. Dense methods, learning and an optimal-choice theorem remain outside scope.
+
+## Source-directed publication repair (before comparison)
+
+The source reparses full-source bounds when checking the simplex, scores width
+when an accepted coordinate has no incumbent, and parses the published point
+twice in its radius summary. Remove these duplicates inside each boundary,
+retaining independent worker/controller checks and full-source-before-projection
+validation. No cross-call cache or backend-supplied summary is trusted.
+
+Compare old/new functions on the identical saved result rows from 14/all,
+19/all, 11/all, and 32/single: six alternating pairs of 20 repetitions for
+normalization and controller acceptance/merge/radius. Require identical outputs.
+Count numeric string parses separately; the worker normalization bound changes
+from five to three per published input row, controller first insertion from two
+to zero, radius from four to three. The count tests must also fail on bad hidden
+rows, infeasible boxes, missing mass, overlapping conflicts, and stale mutation.
+No timing threshold makes a test pass. Full API timing remains the frozen panel.
+
+The first buffered observed call captured source-to-bytecode compilation in
+seven controller and two worker stack samples. That explains an actual cold
+import component, not all of its excess system CPU or older warm-run spikes.
+Keep those distinctions explicit in closeout.

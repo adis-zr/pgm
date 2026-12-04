@@ -58,6 +58,11 @@ def normalize_result(result: dict, inventory, binding, epsilon: F, *, publicatio
             raise AdapterRefused("CERTIFICATE_DEFECT", "publication demand is outside the original inventory or duplicated")
     got = {}
     valid = []
+    # Accumulate the box while its exact endpoints are already parsed. This
+    # summary is local to this validation call, never supplied by a backend or
+    # reused after rows can change. Withheld/missing states still contribute
+    # [0, 1], and projection still happens only after full-source validation.
+    groups = {}
     for raw in result.get("answers") or []:
         key = (raw.get("variable", raw.get("var")), raw.get("state"))
         if key not in expected or key in got:
@@ -89,14 +94,14 @@ def normalize_result(result: dict, inventory, binding, epsilon: F, *, publicatio
                 elif label != "EXACT":
                     row["guarantee"] = "DETERMINISTIC"
         valid.append(row)
+        lower, upper = groups.get(v, (0, 0))
+        if row["guarantee"] == "NOT_PUBLISHED":
+            groups[v] = (lower, upper + 1)
+        else:
+            groups[v] = (lower + lo, upper + hi)
     # Coordinatewise points need not sum to one in the inherited contract,
     # but the delivered interval box must admit a probability simplex.
-    groups = {}
-    for row in valid:
-        groups.setdefault(row["var"], []).append(row)
-    for rows in groups.values():
-        lower = sum((F(r["lo"]) for r in rows if r["guarantee"] != "NOT_PUBLISHED"), F(0))
-        upper = sum((F(r["hi"]) if r["guarantee"] != "NOT_PUBLISHED" else F(1) for r in rows), F(0))
+    for lower, upper in groups.values():
         if not lower <= 1 <= upper:
             raise AdapterRefused("CERTIFICATE_DEFECT", "probability interval box misses the simplex")
     mechanism = result.get("mechanism") or {}
@@ -219,13 +224,32 @@ def accepted_row(raw, mode, epsilon):
 
 
 def merge_row(chosen, key, row):
-    """keep the better-labelled / narrower certified enclosure; conflicting enclosures are a defect"""
+    """Merge already-validated rows; overlapping certificates must agree.
+
+    An empty slot requires no comparison. Numeric validity belongs to the
+    caller's independent validation boundary, not this selection operation.
+    """
     prior = chosen.get(key)
-    if prior is not None and max(F(prior["lo"]), F(row["lo"])) > min(F(prior["hi"]), F(row["hi"])):
+    if prior is None:
+        RANK[row["guarantee"]]  # still reject an unknown published label
+        chosen[key] = row
+        return
+    if max(F(prior["lo"]), F(row["lo"])) > min(F(prior["hi"]), F(row["hi"])):
         raise ValueError("conflicting certified coordinate enclosures")
     score = (RANK[row["guarantee"]], F(row["hi"])-F(row["lo"]))
-    if prior is None or score < (RANK[prior["guarantee"]], F(prior["hi"])-F(prior["lo"])):
+    if score < (RANK[prior["guarantee"]], F(prior["hi"])-F(prior["lo"])):
         chosen[key] = row
+
+
+def max_published_radius(rows):
+    """Summarize the current checked rows without parsing their point twice."""
+    radius = None
+    for row in rows:
+        if row["guarantee"] != "NOT_PUBLISHED":
+            lo, hi, point = (F(row[k]) for k in ("lo", "hi", "point"))
+            value = max(point - lo, hi - point)
+            radius = value if radius is None else max(radius, value)
+    return None if radius is None else float(radius)
 
 
 def assemble(inventory, chosen, cards, witness, outcome):

@@ -50,7 +50,7 @@ def _consistent_candidate(record):
     """the controller's own check of a returned candidate against its attempt record (the runtime applies the same predicate)"""
     return (record.get("accepted", True) is not False and record.get("outcome") not in _REFUSALS
             and not (record.get("cleanup") or {}).get("unresolved") and not (record.get("cleanup_final") or {}).get("unresolved"))
-from .validation.publication import accepted_row as _accepted_row, merge_row, assemble, empty_rows as _empty
+from .validation.publication import accepted_row as _accepted_row, merge_row, assemble, empty_rows as _empty, max_published_radius
 
 
 def solve(request: InferenceRequest) -> InferenceResult:
@@ -216,7 +216,7 @@ def solve(request: InferenceRequest) -> InferenceResult:
                   attempts=attempts, requested_budget_s=request.budget, memory_mib=request.memory_mib,
                   risk_allocations={k:str(v) for k,v in policy.risk_allocation(request).items()},
                   error=error, planning={k:v for k,v in meta.items() if not k.startswith('_') and k not in {"inventory","all_inventory","unobserved_inventory","cards","evidence","conditioned_scopes","scopes"}},
-                  max_published_radius=max((float(max(F(r["point"])-F(r["lo"]),F(r["hi"])-F(r["point"]))) for r in rows if r["guarantee"] != "NOT_PUBLISHED"), default=None))
+                  max_published_radius=max_published_radius(rows))
     result["dispatch"] = [dict(backend=c["backend"], reason=c.get("reason"),
                                allowance_fraction=c["allowance_fraction"],
                                structural_route=c["structural_route"], attempted=i in attempted_choices,
