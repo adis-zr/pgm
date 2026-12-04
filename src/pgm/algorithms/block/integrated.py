@@ -1552,9 +1552,10 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
     # ---- SIGNED EVIDENCE EXPANSION, step 1 (round 19): recognise the family on the ORIGINAL model before closure; the checked plan is immutable (closure may rewrite the model)
     if evidence_expansion is None: evidence_expansion = EVIDENCE_EXPANSION_DEFAULT
     se_plan = None; se_rec = dict(status='DISABLED')
+    se_queries = queries_orig if target_orig is None else [q for q in queries_orig if q[0] in target_orig]
     if evidence_expansion and route in ('auto', 'exact') and not force_approx and not construct_only:
         t0 = tnow()
-        try: se_plan = SE.recognize(model, queries_orig, binding, min(deadline, t0 + EVIDENCE_RECOGNITION_S)); se_rec = dict(status='RECOGNIZED', recognition_s=se_plan.recognition_s, **SE.estimate(se_plan))
+        try: se_plan = SE.recognize(model, se_queries, binding, min(deadline, t0 + EVIDENCE_RECOGNITION_S)); se_rec = dict(status='RECOGNIZED', recognition_s=se_plan.recognition_s, **SE.estimate(se_plan, K_orig))
         except SE.NotApplicable as e: se_rec = dict(status='NOT_APPLICABLE: ' + str(e)[:160], recognition_s=tnow() - t0)
         except SE.RecognitionRefused as e: se_rec = dict(status='RECOGNITION_REFUSED: ' + str(e)[:160], recognition_s=tnow() - t0)
         ph['evidence_recognition'] = tnow() - t0
@@ -1641,7 +1642,12 @@ def solve(model_path, budget, seed=1, table_cap=1 << 18, enum_cap=1 << 16, eps=F
         return res
     def finish_expansion_(masses):
         """the ORIGINAL-bound signed plan's finalizer: the masses refer to the original model and original queries, so the closure decoder and scalar are NOT applied (a type boundary, not a label)"""
-        rows = SE.dyadic_rows(masses, queries_orig, deadline=return_deadline)
+        exact_requested = query_problem is not None and query_problem.mode == 'exact'
+        grid = max(40, (eps.denominator // eps.numerator).bit_length())
+        selected_rows = SE.dyadic_rows(masses, se_queries, grid_log2=grid,
+                                      deadline=return_deadline, exact=exact_requested)
+        original_index = {q: j for j, q in enumerate(queries_orig)}
+        rows = {original_index[se_queries[j]]: row for j, row in selected_rows.items()}
         for j, r_ in rows.items():
             if (j & 255) == 0 and tnow() >= return_deadline: raise SE.DeadlineRefused('deadline while validating original answers (nothing published)')
             if not (valid_publication(r_['lo'], r_['hi'], eps) and r_['lo'] <= r_['point'] <= r_['hi']): raise AssertionError('evidence-expansion row %d fails the exact acceptance test' % j)
