@@ -71,7 +71,14 @@ def freeze(a):
     roots = {k: dict(base.source(root), cache=str(cache), natives=base.natives(cache))
              for k, root, cache in [('MAIN', a.main, a.main_cache), ('REVIEW', a.review, a.review_cache),
                                      ('CANDIDATE', a.candidate, a.candidate_cache)]}
-    if roots['MAIN']['commit'] != '8effacbba4db06de5fc7314fec25067b2b32d274': raise ValueError('not actual main')
+    main_sha = '8effacbba4db06de5fc7314fec25067b2b32d274'
+    if roots['MAIN']['commit'] != main_sha:
+        # The same observational CPU-receipt patch qualified in round 22.
+        patch = subprocess.check_output(['git', 'diff', '--binary', main_sha, 'HEAD'], cwd=a.main)
+        if hashlib.sha256(patch).hexdigest() != '9f7296fb5679be49a6d5f485ef6173ac17ba26cc0f242bd7a081069615ab47ef':
+            raise ValueError('not actual main plus the qualified CPU-only patch')
+        roots['MAIN']['logical_main'] = main_sha
+        roots['MAIN']['observational_patch_sha256'] = hashlib.sha256(patch).hexdigest()
     if roots['REVIEW']['commit'] != '8804cb45449608cf2cd8bd69cb60fb214cdab205': raise ValueError('wrong review parent')
     qualification = json.loads(a.libdai_qualification.read_text())
     if not qualification['all_ok'] or qualification['binary_sha256'] != sha(a.libdai): raise ValueError('unqualified libDAI')

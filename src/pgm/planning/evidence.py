@@ -14,7 +14,8 @@ def _digest(value):
 
 
 def source_identity(source):
-    return _digest((source.n, tuple(source.roots), tuple(sorted(source.priors.items())),
+    return _digest((source.n, tuple(source.roots), tuple(sorted(source.rid.items())),
+                    tuple(sorted(source.priors.items())),
                     tuple(source.findings), tuple(source.leaks),
                     tuple(tuple(c) for c in source.chains),
                     tuple(tuple(c) for c in source.coeff),
@@ -47,6 +48,28 @@ class EvidenceQueryPlan:
     def validate(self, source):
         if self.source != source_identity(source) or self.fingerprint != _digest(self.identity()):
             raise ValueError('signed evidence query plan/source identity changed')
+        # A digest binds bytes; it does not prove that the planner's prefix is
+        # a valid prefix of the recognized chain. Check those local semantics
+        # independently, without selecting another schedule.
+        if self.variables != tuple(sorted({v for v, _ in self.coordinates})):
+            raise ValueError('signed evidence query inventory differs')
+        wanted = frozenset(self.variables)
+        if any(v in source.ev or not 0 <= v < source.n for v in wanted):
+            raise ValueError('signed evidence query outside original inventory')
+        expected_roots = tuple(i for i, r in enumerate(source.roots) if r in wanted)
+        if self.root_indices != expected_roots:
+            raise ValueError('signed evidence root recovery differs')
+        recovered = {source.roots[i] for i in self.root_indices}; seen = set()
+        for j, chain, targets in self.prefixes:
+            if (type(j) is not int or not 0 <= j < len(source.chains) or j in seen
+                    or not chain or tuple(source.chains[j][:len(chain)]) != chain):
+                raise ValueError('invalid signed evidence chain prefix')
+            selected = tuple(g for g, _, _ in chain if g is not None and g in wanted)
+            if targets != selected or not targets or chain[-1][0] not in targets:
+                raise ValueError('invalid signed evidence prefix recovery')
+            seen.add(j); recovered.update(targets)
+        if recovered != wanted:
+            raise ValueError('signed evidence recovery omits requested variables')
 
     def record(self):
         return dict(schema='pgm.signed-evidence-query-plan/1', fingerprint=self.fingerprint,

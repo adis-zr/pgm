@@ -91,13 +91,24 @@ def test_empty_query_still_refuses_zero_mass_outside_requested_output():
     with pytest.raises(S.ZeroEvidence): S.execute(p, inf, 1 << 30)
 
 
-@pytest.mark.parametrize('mutation', ['source', 'schedule', 'binding'])
+@pytest.mark.parametrize('mutation', ['source', 'schedule', 'binding', 'root_map'])
 def test_executor_rejects_changed_plan_or_source(mutation):
     p = S.recognize(model(), [(2, 1)], {}, inf)
     if mutation == 'source': p.coeff[0][0] = F(1)
     elif mutation == 'binding': p.binding['different'] = 'source'
+    elif mutation == 'root_map': p.rid[0] = 1
     else: p.query_plan = replace(p.query_plan, prefixes=()) if p.query_plan.prefixes else replace(p.query_plan, root_indices=())
     with pytest.raises(S.InvariantFailure, match='identity'): S.execute(p, inf, 1 << 30)
+
+
+def test_self_consistent_digest_does_not_excuse_wrong_prefix():
+    from pgm.planning.evidence import _digest
+    p = S.recognize(model(), [(4, 1)], {}, inf)
+    j, chain, targets = p.query_plan.prefixes[0]
+    wrong = (*chain[:-1], (chain[-1][0], chain[-1][1], F(1)))
+    q = replace(p.query_plan, prefixes=((j, wrong, targets),))
+    p.query_plan = replace(q, fingerprint=_digest(q.identity()))
+    with pytest.raises(S.InvariantFailure, match='prefix'): S.execute(p, inf, 1 << 30)
 
 
 def test_resource_and_deadline_refusal_precede_evaluation():
