@@ -1,0 +1,9 @@
+{
+  "commit": "9f34aff4eb0c66f4dd250a79acd9f1fad3f5733e",
+  "src_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "tests_tree": "52a9d9bd50c23d199756ee0894a70c00966647f8",
+  "status": "",
+  "log": "final-pytest-owned/stdout.log",
+  "summary": "4152 passed, 1 warning, 47 subtests passed in 132.72s (0:02:12)",
+  "returncode": 0
+}

@@ -1,0 +1,9 @@
+{
+  "task": "Promedus_17--k907",
+  "arm": "AUTO",
+  "source_identity_unchanged": true,
+  "recorded_recovery_counts_unchanged": true,
+  "canonical_full_question": "ee847bb51bcca5ffa23d5821aa4514722d512c3d2eca190ac31c51b7698d97eb",
+  "explicit_nested_query_order": "c7262fd15a4421482c81aa008ea4e41f84dc4e876a37523e3e3f8d14400b3880",
+  "check": "Reconstructed both fingerprints with accepted-source S.recognize(model,None,binding,inf) and S.recognize(model,queries,binding,inf)."
+}

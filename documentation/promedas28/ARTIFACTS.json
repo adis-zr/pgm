@@ -1,0 +1,22 @@
+{
+  "plots": {
+    "name": "PROMEDAS_R28_PLOTS.zip",
+    "bytes": 3868705,
+    "sha256": "17e4560095675c3521ee71115b90e15ea98e4d72c0587cfa47aa1b6ffd38a257",
+    "files": 47
+  },
+  "evidence": {
+    "name": "PROMEDAS_R28_EVIDENCE.zip",
+    "bytes": 137196385,
+    "sha256": "0c211bb1ee2a397b7b9a9e52cb3216766d0778fb62f03b7d419ad65c5e8c9d16",
+    "files": 26420
+  },
+  "PROMEDAS_R28_REPORT.md": {
+    "bytes": 13134,
+    "sha256": "422fa6bbf6c75c1c4d410b278f66d036287b52ea63858464ee3f3fffe841d6c9"
+  },
+  "PROMEDAS_R28_PLOTS.pdf": {
+    "bytes": 342061,
+    "sha256": "a2e37495f774dcaabc4e3784fefd414037ad16a4fa27dcdf7b363973862a9f4b"
+  }
+}

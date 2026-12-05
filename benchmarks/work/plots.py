@@ -138,7 +138,7 @@ def native(directory,baseline,out):
                     for a in axes:a.scatter(r['x'],.04,transform=a.get_xaxis_transform(),marker='x',color=color,s=20)
     axes[0].set_yscale('log');axes[1].set_yscale('symlog',linthresh=1)
     for a in axes:a.set_xscale('log',base=2);a.grid(alpha=.15);a.set_xlabel('Requested variables (both states)');a.legend(fontsize=8)
-    axes[0].set(title='Python portion of each complete route',ylabel='Whole-request Python VM instructions')
+    axes[0].set(title='Python portion of each attempt',ylabel='Whole-request Python VM instructions')
     axes[1].set(title='Native contraction portion',ylabel='Native floating additions + multiplications')
     fig.suptitle('Forced routes • two work units, no fitted conversion\nCrosses show spent work on unsuccessful routes; missing ledgers are marked at the axis',fontsize=12)
     finish(fig,out,'native_comparison')

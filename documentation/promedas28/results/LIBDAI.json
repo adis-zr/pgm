@@ -1,0 +1,14 @@
+{
+  "JTREE": {
+    "cells": 28,
+    "complete": 20,
+    "outside_epsilon": 0,
+    "worst_error_lower_bound": 4.994078921154141e-11
+  },
+  "BP": {
+    "cells": 28,
+    "complete": 28,
+    "outside_epsilon": 25,
+    "worst_error_lower_bound": 0.38235291743664923
+  }
+}
