@@ -73,6 +73,59 @@ def test_forecasts_and_transport_copies_are_not_executed_work():
     assert numerical_work(dict(planning=d['planning']))==dict(signed=[],native=[])
 
 
+def test_signed_copy_volume_and_full_recovery_visit_identity(meter,tmp_path):
+    repo=Path(__file__).resolve().parents[1]
+    script='''import sys,json
+sys.path[:0]=['''+repr(str(repo/'src'))+','+repr(str(repo/'tests'))+''']
+from test_promedas23 import model
+from pgm.algorithms.block import signed_evidence as S
+from pgm_work_observer import start
+plan=S.recognize(model(),[(3,0),(4,1),(6,1)],{},float('inf'))
+start('''+repr(str(tmp_path))+''','test')
+masses=S.execute(plan,float('inf'),1<<30)
+print(json.dumps(masses.stats['executed_recovery']))'''
+    assert probe(meter,script)==dict(root_updates=0,prefix_steps=10,gate_updates=6,correction_updates=4)
+    p=next(p for p in tmp_path.glob('*.json') if not p.name.endswith('.start.json'))
+    d=json.loads(p.read_text())
+    # R=3, c=2, m=2: four actual list copies, 12 copied root references.
+    copies=d['c_call_boundaries']['numerical:builtins.list']
+    assert copies==dict(calls=4,sized_calls=4,first_arg_items=12)
+
+
+def test_union_work_is_submodular_and_counts_match_executions():
+    from itertools import combinations
+    from pgm.algorithms.block import signed_evidence as S
+    from test_promedas23 import model
+    ground=(0,1,2,3,4,6);values={}
+    for size in range(len(ground)+1):
+        for vs in combinations(ground,size):
+            p=S.recognize(model(),[(v,1) for v in vs],{},float('inf'));q=p.query_plan
+            actual=S.execute(p,float('inf'),1<<30).stats['executed_recovery']
+            assert actual==dict(root_updates=q.root_updates,prefix_steps=q.prefix_steps,
+                gate_updates=q.gate_updates,correction_updates=q.correction_updates)
+            g=sum(len(gs) for _,_,gs in q.prefixes)
+            values[frozenset(vs)]=sum(actual.values())+3*len(q.prefixes)*2+g
+    for a,va in values.items():
+        for b,vb in values.items():
+            assert values[a|b]+values[a&b]<=va+vb
+
+
+def test_controlled_coupling_keeps_graph_and_changes_numbers():
+    from benchmarks.work.derive_panel import coupling,prefix
+    from pgm.algorithms.block import signed_evidence as S
+    from test_promedas23 import model,oracle
+    m=model();d=coupling(m,2)
+    assert m['cards']==d['cards'] and m['evidence']==d['evidence']
+    assert [f['scope'] for f in m['factors']]==[f['scope'] for f in d['factors']]
+    assert m['factors']!=d['factors']
+    p=S.recognize(d,None,{},float('inf'));out=S.execute(p,float('inf'),1<<30)
+    from fractions import Fraction as F
+    assert F(out.Znum,out.D)==oracle(d)[0]
+    small=prefix(d,p,1);assert len(small['evidence'])==1
+    sp=S.recognize(small,None,{},float('inf'));sm=S.execute(sp,float('inf'),1<<30)
+    assert F(sm.Znum,sm.D)==oracle(small)[0]
+
+
 @pytest.mark.parametrize('bad',['wrong_binding','missing_answer','false_complete','bad_interval','weak_exact'])
 def test_panel_checker_rejects_false_completion(bad):
     t=dict(model_sha256='a',evidence_sha256='b',queries=[(0,1)],epsilon='1/100',mode='exact')

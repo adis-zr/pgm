@@ -17,8 +17,10 @@ struct Code { int phase=-1; int fraction=-1; std::string filename, name; PyObjec
 struct Frame { PyObject* code; int phase; };
 struct Op { uint64_t calls=0, operand_bits=0, limb_products=0, max_bits=0, result_bits=0, max_result_bits=0; std::array<uint64_t,32> bins{}; };
 struct Leaf { uint64_t calls=0, sized_calls=0, first_arg_items=0; };
+struct CLeaf { std::string name; Leaf phase[NP]; };
 std::unordered_map<PyObject*,Code> codes;
-std::unordered_map<std::string,Leaf> leaves;
+std::unordered_map<void*,CLeaf> cfunctions;
+std::unordered_map<PyObject*,CLeaf> ctypes;
 std::unordered_map<std::string,uint64_t> unmatched;
 thread_local std::vector<Frame> stack;
 uint64_t instructions[NP][256]={}, starts[NP]={}, gaps=0;
@@ -65,7 +67,7 @@ uint64_t bits(PyObject* x) {
     // Text has an encoded size, not an integer bit length. Its exact parsed
     // width is observed at the constructor's return instead.
     if(std::string(Py_TYPE(x)->tp_name)=="Fraction") {
-        PyObject *n=PyObject_GetAttrString(x,"numerator"),*d=PyObject_GetAttrString(x,"denominator");
+        PyObject *n=PyObject_GetAttrString(x,"_numerator"),*d=PyObject_GetAttrString(x,"_denominator");
         auto b=std::max(bits(n),bits(d));Py_XDECREF(n);Py_XDECREF(d);PyErr_Clear();return b;
     }
     return 0;
@@ -73,16 +75,16 @@ uint64_t bits(PyObject* x) {
 
 void operands(int phase,int op) {
     PyFrameObject* f=PyEval_GetFrame();if(!f)return;
-    PyObject* loc=PyFrame_GetLocals(f);if(!loc){PyErr_Clear();return;}
     const char *a=op==0?"numerator":"a",*b=op==0?"denominator":"b";
     if(op==5||op==7){a="a";b="b";}
-    uint64_t x=bits(PyDict_GetItemString(loc,a)), y=bits(PyDict_GetItemString(loc,b));
+    auto variable=[&](const char* name){PyObject* v=PyFrame_GetVarString(f,name);if(!v)PyErr_Clear();return v;};
+    PyObject *va=variable(a), *vb=variable(b);
+    uint64_t x=bits(va), y=bits(vb);Py_XDECREF(va);Py_XDECREF(vb);
     // _richcmp uses self/other. __pow__ uses a/b in supported CPython 3.12.
-    if(op==6){x=bits(PyDict_GetItemString(loc,"self"));y=bits(PyDict_GetItemString(loc,"other"));}
+    if(op==6){va=variable("self");vb=variable("other");x=bits(va);y=bits(vb);Py_XDECREF(va);Py_XDECREF(vb);}
     auto& v=rational[phase][op];v.calls++;v.operand_bits+=x+y;
     v.limb_products+=((x+29)/30)*((y+29)/30);v.max_bits=std::max(v.max_bits,std::max(x,y));
     unsigned j=0;auto z=std::max(x,y);while(z>1&&j<31){z>>=1;j++;}v.bins[j]++;
-    Py_DECREF(loc);
 }
 
 PyObject* start(PyObject*,PyObject* args) {
@@ -127,14 +129,26 @@ PyObject* call(PyObject*,PyObject* args){
     if(PyFunction_Check(fun)){calls_py++;Py_RETURN_NONE;}
     if(!PyCFunction_Check(fun)&&!PyType_Check(fun)){calls_other++;Py_RETURN_NONE;}
     calls_c++;
+    CLeaf* cached=nullptr;
+    if(PyCFunction_Check(fun)){
+        auto key=(void*)PyCFunction_GetFunction(fun);auto it=cfunctions.find(key);
+        if(it!=cfunctions.end())cached=&it->second;
+        else cached=&cfunctions.emplace(key,CLeaf{}).first->second;
+    }else{
+        auto it=ctypes.find(fun);if(it!=ctypes.end())cached=&it->second;
+        else {Py_INCREF(fun);cached=&ctypes.emplace(fun,CLeaf{}).first->second;}
+    }
+    if(cached->name.empty()){
     PyObject* name=PyObject_GetAttrString(fun,"__qualname__");
     if(!name){PyErr_Clear();name=PyObject_GetAttrString(fun,"__name__");}
     if(!name){PyErr_Clear();Py_RETURN_NONE;}
     PyObject* mod=PyObject_GetAttrString(fun,"__module__");
     std::string key=mod&&PyUnicode_Check(mod)?PyUnicode_AsUTF8(mod):"builtin";Py_XDECREF(mod);PyErr_Clear();
     key+=".";key+=PyUnicode_Check(name)?PyUnicode_AsUTF8(name):"unknown";Py_DECREF(name);
-    int p=stack.empty()?0:stack.back().phase;key=std::string(phases[p])+":"+key;
-    auto& v=leaves[key];v.calls++;
+    cached->name=key;
+    }
+    int p=stack.empty()?0:stack.back().phase;
+    auto& v=cached->phase[p];v.calls++;
     PyObject* x=PyTuple_GET_ITEM(args,3);Py_ssize_t n=-1;
     if(PyBytes_CheckExact(x))n=PyBytes_GET_SIZE(x);
     else if(PyUnicode_CheckExact(x))n=PyUnicode_GET_LENGTH(x);
@@ -161,8 +175,15 @@ PyObject* snapshot(PyObject*,PyObject*){
         PyDict_SetItemString(d,"rational",rs);Py_DECREF(rs);PyDict_SetItemString(ps,phases[p],d);Py_DECREF(d);
     }
     PyDict_SetItemString(out,"phases",ps);Py_DECREF(ps);
-    PyObject* ls=PyDict_New();for(auto& [k,v]:leaves){PyObject* q=PyDict_New();set(q,"calls",v.calls);
-        set(q,"sized_calls",v.sized_calls);set(q,"first_arg_items",v.first_arg_items);PyDict_SetItemString(ls,k.c_str(),q);Py_DECREF(q);}
+    PyObject* ls=PyDict_New();
+    auto leaf=[&](const CLeaf& item){for(int p=0;p<NP;p++){auto& v=item.phase[p];if(!v.calls)continue;
+        std::string k=std::string(phases[p])+":"+item.name;PyObject* q=PyDict_GetItemString(ls,k.c_str());
+        if(!q){q=PyDict_New();PyDict_SetItemString(ls,k.c_str(),q);Py_DECREF(q);}
+        auto add=[&](const char* key,uint64_t value){PyObject* prev=PyDict_GetItemString(q,key);
+            set(q,key,value+(prev?PyLong_AsUnsignedLongLong(prev):0));};
+        add("calls",v.calls);add("sized_calls",v.sized_calls);add("first_arg_items",v.first_arg_items);
+    }};
+    for(auto& [k,v]:cfunctions)leaf(v);for(auto& [k,v]:ctypes)leaf(v);
     PyDict_SetItemString(out,"c_call_boundaries",ls);Py_DECREF(ls);
     set(out,"python_calls",calls_py);set(out,"c_calls",calls_c);set(out,"other_calls",calls_other);
     set(out,"unmatched_frame_ends",gaps);set(out,"live_monitor_frames",stack.size());set(out,"code_objects",codes.size());
