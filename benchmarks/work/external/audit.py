@@ -64,9 +64,9 @@ def audit(a):
             if launch['binary_sha256']!=cfg['binary_hashes']['libdai_'+variant]:
                 raise ValueError('launch binary binding mismatch')
             command=launch['command']
-            expected=[a.build/('libdai_'+variant),resolve(t['model']),resolve(t['model']+'.evid'),dest/'answers.txt',dest/'side.json',j['algorithm'],query]
+            expected_command=[a.build/('libdai_'+variant),resolve(t['model']),resolve(t['model']+'.evid'),dest/'answers.txt',dest/'side.json',j['algorithm'],query]
             actual=[resolve(v) if i!=5 else v for i,v in enumerate(command)]
-            if actual!=expected:
+            if actual!=expected_command:
                 raise ValueError('command differs from frozen arm')
             receipts=[json.loads(s) for s in (dest/'RECEIPTS.jsonl').read_text().splitlines()]
             r=[r for r in receipts if r.get('kind')=='RECEIPT'][-1]
