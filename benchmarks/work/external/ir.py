@@ -169,7 +169,7 @@ def transform(text, cat):
     return transformed, manifests
 
 
-def read_ledger(path, cat):
+def read_ledger(path, cat, *, allow_partial=False):
     import struct
     b = Path(path).read_bytes()
     if len(b) != (8 + len(cat['columns']) * len(cat['phases'])) * 8:
@@ -180,13 +180,17 @@ def read_ledger(path, cat):
         raise ValueError('counter identity mismatch')
     counts = {name: dict(zip(cat['columns'], a[8 + i * cols:8 + (i + 1) * cols]))
               for i, name in enumerate(cat['phases'])}
-    for row in counts.values():
+    inconsistent = []
+    for name, row in counts.items():
         if row['ir_instructions'] != sum(row['ir_' + op] for op in OPS):
-            raise ValueError('instruction subtotal mismatch')
+            inconsistent.append(name + ': instruction subtotal mismatch')
         if row['opaque_calls'] < sum(row.get('external:' + s, 0) for s in cat['external']):
-            raise ValueError('external call subtotal mismatch')
+            inconsistent.append(name + ': external call subtotal mismatch')
+    if inconsistent and terminal and not allow_partial:
+        raise ValueError('; '.join(inconsistent))
     totals = Counter()
     for row in counts.values():
         totals.update(row)
     return dict(pid=pid, terminal=bool(terminal), overflow=bool(overflow), last_phase=cat['phases'][phase],
+                inconsistent_subtotals=inconsistent,
                 phases=counts, totals=dict(totals))

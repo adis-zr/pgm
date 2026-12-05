@@ -24,6 +24,9 @@ def build(a):
     a.out.mkdir(parents=True, exist_ok=False)
     here = Path(__file__).resolve().parent
     cxx = os.environ.get('CXX', 'clang++')
+    version = subprocess.check_output([cxx, '--version'], text=True)
+    if platform.system() != 'Linux' or 'clang version 21.1.5' not in version:
+        raise ValueError('this measurement build is qualified for Clang 21.1.5 on Linux')
     flags = ['-std=c++11', '-O2', '-ffp-contract=off', '-fno-vectorize', '-fno-slp-vectorize',
              '-fPIC', '-Wno-deprecated-declarations', '-D__defined_libdai_config_h', '-DDAI_WITH_BP', '-DDAI_WITH_JTREE',
              '-I' + str(a.source / 'include'), '-I' + str(a.boost)]
@@ -64,7 +67,7 @@ def build(a):
         suffix = '.counted.o' if counted else '.o'
         name = 'libdai_counted' if counted else 'libdai_plain'
         command([cxx, *[str(p.with_suffix(suffix)) for p in paths], str(counter), '-lgmpxx', '-lgmp', '-o', str(a.out / name)], a.out / (name + '.link.log'))
-    record = dict(schema='pgm.llvm-build/1', compiler=subprocess.check_output([cxx, '--version'], text=True),
+    record = dict(schema='pgm.llvm-build/1', compiler=version,
                   compiler_sha256=sha(cxx), platform=platform.platform(), flags=flags,
                   libdai_source={str(p.relative_to(a.source)):sha(p) for p in sorted(a.source.rglob('*'))
                                  if p.is_file() and p.suffix in ('.h','.cpp')},

@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import struct
+import sys
 import pytest
 from benchmarks.work.external import ir
 
@@ -13,6 +15,9 @@ def compiler():
     cxx = os.environ.get('CXX', 'clang++')
     if not shutil.which(cxx):
         pytest.skip('LLVM observer needs Clang')
+    version = subprocess.check_output([cxx,'--version'],text=True)
+    if sys.platform!='linux' or 'clang version 21.1.5' not in version:
+        pytest.skip('optional LLVM observer is qualified with Clang 21.1.5 on Linux')
     return cxx
 
 
@@ -145,3 +150,15 @@ def test_vector_lanes_are_not_vector_instruction_count():
     cat = ir.catalog([])
     w = ir.weights('fmul', '%v = fmul <4 x double> %a, %b', cat)
     assert w['fp_mul'] == 4 and w['ir_instructions'] == 1
+
+
+def test_interrupted_counter_transaction_cannot_claim_complete(tmp_path):
+    cat=ir.catalog([]);cols=len(cat['columns'])
+    values=[0x50474d4952574f52,1,123,0,0,cols,10,5]+[0]*(cols*10)
+    values[8+5*cols+cat['columns'].index('ir_instructions')]=7
+    path=tmp_path/'partial.irbin';path.write_bytes(struct.pack('<'+'Q'*len(values),*values))
+    d=ir.read_ledger(path,cat)
+    assert not d['terminal'] and d['inconsistent_subtotals']
+    values[3]=1;path.write_bytes(struct.pack('<'+'Q'*len(values),*values))
+    with pytest.raises(ValueError,match='subtotal'):ir.read_ledger(path,cat)
+    assert ir.read_ledger(path,cat,allow_partial=True)['inconsistent_subtotals']

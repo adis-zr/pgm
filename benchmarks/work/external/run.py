@@ -75,9 +75,13 @@ def audit_meter(folder, catalog, receipt):
     files = list((folder/'work').glob('*.irbin'))
     if len(files) != 1:
         return dict(accounting_complete=False, error='expected one solver ledger', files=[str(p) for p in files])
-    d = read_ledger(files[0],catalog)
+    try:
+        d = read_ledger(files[0],catalog,allow_partial=not ownership_closed(receipt))
+    except ValueError as error:
+        if ownership_closed(receipt):raise
+        return dict(accounting_complete=False,error='interrupted counter initialization: '+str(error),file_sha256=sha(files[0]))
     d['accounting_complete'] = bool(d['terminal'] and not d['overflow'] and ownership_closed(receipt)
-                                    and d['pid'] == receipt['pid'])
+                                    and not d['inconsistent_subtotals'] and d['pid'] == receipt['pid'])
     return d
 
 
