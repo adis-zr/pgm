@@ -38,3 +38,5 @@ Set REPO, EVIDENCE, INPUTS and RUNS to absolute paths. Use PYTHONPATH="$REPO/src
     python -m pytest -q
 
 The exploratory target campaign is paired (8 large requests), leaving at most four exploratory large requests for a repair. The fixed final automatic/controls/forced campaigns do not consume the exploratory allowance. Do not run a replacement merely for a different measured time. Archive failures and interrupted checkpoints. Candidate code/protocol commit precedes the first evaluation. Observer entry allowlist adds only research.promedas32.run; counter binary and observer source are retained. Acceptance does not require identical wall time or an oracle-choice threshold.
+
+Permitted repair execution detail: after six initial exploratory requests the first campaign stopped at a deadline-caused parity mismatch. The final exploratory rerun is TARGETS.json with `--variant counted`, four requests at unchanged limits. This uses ten exploratory requests total; it does not relax the final plain/count parity gate. REPAIR.md records the measured cause and the one repair. No failed-row tuning of inputs, numerical contract, costs or acceptance rules is allowed.

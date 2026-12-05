@@ -104,7 +104,7 @@ def test_workspace_deadline_and_empty_global_obligation():
     f=C.recognize(fixture(observed=0,deterministic=True));d=execute(f,compile(f,[],forced='three'))
     assert d['outcome']=='ZERO_EVIDENCE' and not d['positive_mass_witness']
 
-@pytest.mark.parametrize('after',[1,3,9,20,37])
+@pytest.mark.parametrize('after',[1,3,9,20,25])
 def test_interrupted_spend(monkeypatch,after):
     f=C.recognize(fixture());p=compile(f,forced='three');calls=0;ledger={}
     def stop(deadline):
@@ -139,3 +139,38 @@ def test_first_publication_survives_new_refusal(monkeypatch,failure):
     monkeypatch.setattr(three,'execute',fail);commits=[];d=execute(f,p,on_commit=lambda x:commits.append(deepcopy(x)))
     assert d['outcome']=='PARTIAL' and d['answers']==[dict(row,method='rare')] and d['work']['endpoint_operations']==10
     assert any(x['phase']=='before three' and x['answers'] for x in commits)
+
+@pytest.mark.parametrize('method',['add','sub','mul','div'])
+@pytest.mark.parametrize('endpoint',['lower','upper'])
+def test_repaired_pair_charges_exact_failed_calls(method,endpoint):
+    a=three.Arithmetic(280,10000)
+    class Fail:
+        def __getattr__(self,name):
+            def raise_error(*args):raise C.G.UnderflowResultError('injected')
+            return raise_error
+    if endpoint=='lower':a.d=Fail()
+    else:a.u=Fail()
+    with pytest.raises(C.G.UnderflowResultError):getattr(a,method)(a.one,a.one)
+    assert a.total==sum(a.counts.values())==(1 if endpoint=='lower' else 2)
+
+
+def test_repaired_arithmetic_identical_to_frozen_primitives():
+    a=three.Arithmetic(280,100000);b=C.Arithmetic(280)
+    for x,y in [(F(7,11),F(3,17)),(F(1,2**350),F(1,3)),(F(0),F(1)),(F(1),F(1))]:
+        ax,ay=a.value(x),a.value(y);bx,by=b.value(x),b.value(y)
+        for method in ('add','mul','div'):
+            assert getattr(a,method)(ax,ay)==getattr(b,method)(bx,by)
+        assert a.sub(ax,ay,nonnegative=False)==b.sub(bx,by,nonnegative=False)
+    assert a.counts==b.counts and a.total==sum(b.counts.values())
+
+@pytest.mark.parametrize('observed',[None,0,1])
+def test_four_random_causes_against_original_tables(observed):
+    m=mandatory(4)
+    for i in range(4):
+        p=F(i+1,100);m['factors'][i]['values']=[1-p,p]
+        m['factors'][4+i]['values']=[F(3,4),F(1,4),F(1,4),F(3,4)]
+    if observed is not None:m['evidence'][0]=observed
+    f=C.recognize(m);d=three.execute(f,compile(f,forced='three'));z,ns=oracle(m);z3,_=oracle(m,3)
+    assert d['outcome']=='COMPLETE'
+    assert rational(d['retained_normalizer'][0])<=z3<=rational(d['retained_normalizer'][1])
+    for r in d['answers']:assert F(r['lo'])<=ns[r['variable'],r['state']]/z<=F(r['hi'])

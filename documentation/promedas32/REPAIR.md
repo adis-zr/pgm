@@ -1,0 +1,9 @@
+# One repair after the initial target gate
+
+Initial freeze ba50b13cea000dbd9351659cc0b54e5de65f9f96. Both 32-cause questions completed plain/count paired. The 64-cause singleton completed plain in 27.54 seconds but counted reached its 120-second internal deadline during the retained-state sum. The wrapper preserved 23,346,458 spent endpoints including the failed prior action; no incorrect certificate was returned. The exploratory paired campaign stopped on that resource-caused parity failure after six large-target requests. The full 64-cause question had not run.
+
+One focused test asked for interruption at a 37th poll that the small fixture never reaches. The 84 other focused tests passed. The repair replaces that unreachable injection with poll 25 and retains the first failed log. This is a test-coverage defect, not a false inference certificate.
+
+The sole implementation repair removes nested Python endpoint dispatch from the new arithmetic's binary interval operations. It executes the same directed MPFR operations and retains the same prices and interval results. A lower-endpoint exception charges one call; after lower success, both are charged before upper entry. Dedicated fault-injection tests cover both endpoints of each primitive and compare the arithmetic stream's operation counts and results to the frozen primitives. No old kernel is modified.
+
+The next and last exploratory evaluation uses four counted requests, one per original target, at the unchanged limits. This is within the remaining six of twelve permitted exploratory requests. Its new driver option selects counted only; final campaign defaults remain alternating plain/count paired. Numerical parity is not claimed from a single counted run: if all four pass it must still be established by the final fixed campaign. If any target still fails, stop expansion and close NEGATIVE/PARTIAL. No third freeze or new mechanism is allowed.

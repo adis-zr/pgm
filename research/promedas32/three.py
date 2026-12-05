@@ -12,12 +12,56 @@ from research.promedas30.rare_causes import State, Refused, poll
 from research.promedas31.findings import encoded
 
 class Arithmetic(C.Arithmetic):
+    """Same directed operations, with one accounting transaction per pair.
+
+    The lower call is caught separately: if it throws, only that call is
+    charged. After lower success both calls are charged before upper entry.
+    Counts are observational and all inputs are nonnegative checked intervals.
+    """
     def __init__(self, precision, limit):
         super().__init__(precision); self.limit=limit; self.total=0
     def endpoint(self,kind,operation,*args):
         if self.total>=self.limit: raise ArithmeticError('order-three price exceeded')
-        self.total+=1
-        return super().endpoint(kind,operation,*args)
+        self.total+=1; self.counts[kind]+=1
+        return operation(*args)
+    def add(self,a,b):
+        if self.total+2>self.limit: raise ArithmeticError('order-three price exceeded')
+        try: lo=self.d.add(a[0],b[0])
+        except BaseException:
+            self.total+=1; self.counts['add']+=1
+            raise
+        self.total+=2; self.counts['add']+=2
+        hi=self.u.add(a[1],b[1])
+        return lo,hi
+    def sub(self,a,b,*,nonnegative=True):
+        if self.total+2>self.limit: raise ArithmeticError('order-three price exceeded')
+        try: lo=self.d.sub(a[0],b[1])
+        except BaseException:
+            self.total+=1; self.counts['subtract']+=1
+            raise
+        self.total+=2; self.counts['subtract']+=2
+        hi=self.u.sub(a[1],b[0])
+        return self.nonnegative((lo,hi)) if nonnegative else (lo,hi)
+    def mul(self,a,b):
+        if a[0]<0 or b[0]<0: raise ArithmeticError('nonnegative multiplication precondition')
+        if self.total+2>self.limit: raise ArithmeticError('order-three price exceeded')
+        try: lo=self.d.mul(a[0],b[0])
+        except BaseException:
+            self.total+=1; self.counts['multiply']+=1
+            raise
+        self.total+=2; self.counts['multiply']+=2
+        hi=self.u.mul(a[1],b[1])
+        return lo,hi
+    def div(self,a,b):
+        if a[0]<0 or b[0]<=0: raise Refused('NUMERIC: positive divisor not resolved at planned precision')
+        if self.total+2>self.limit: raise ArithmeticError('order-three price exceeded')
+        try: lo=self.d.div(a[0],b[1])
+        except BaseException:
+            self.total+=1; self.counts['divide']+=1
+            raise
+        self.total+=2; self.counts['divide']+=2
+        hi=self.u.div(a[1],b[0])
+        return lo,hi
 
 def count_tail(a,p0,p1,deadline=float('inf')):
     c0,c1,c2,c3,tail=a.one,a.zero,a.zero,a.zero,a.zero
