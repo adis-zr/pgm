@@ -101,6 +101,13 @@ incidence bounds and the conservative predeclared directed-endpoint envelope
     B(s) = 4096 + 256 s + 256 s^2,
     s = source entries + scope references + requested coordinates + 1.
 
+The scaling contract fixes epsilon=1/200 and delta=0. This is quadratic in
+the encoded graph/query size, not necessarily in the count of causes alone:
+the dense controls have S=Theta(R^2), and their measured arithmetic grows
+approximately cubically in R. Allowing arbitrarily long accuracy encodings
+would require including their bit length and the resulting publication width
+in the cost model; no bound independent of that input is claimed here.
+
 The constant is a conservative count of the fixed instruction sequences per
 scheduled visit, not a fitted timing coefficient. The plotted endpoint count
 does not include Python control instructions; the whole-process VM observer
