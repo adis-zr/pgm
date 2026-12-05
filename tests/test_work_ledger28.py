@@ -154,3 +154,13 @@ def test_audit_requires_terminal_and_worker_coverage(tmp_path):
     assert not ledger(tmp_path,dict(attempts=[dict(worker_commit=dict(worker_pid=8))]))['accounting_complete']
     d['phases']['control']['vm_instructions']=4;(trace/'7.json').write_text(json.dumps(d))
     with pytest.raises(ValueError,match='opcode total'):ledger(tmp_path,{})
+
+
+def test_a_staged_complete_file_cannot_override_a_killed_process_tree():
+    from benchmarks.external.promedas28 import clean_completed
+    r=dict(outcome='COMPLETED',returncode=0,wall_s=1,group_empty_at_receipt=True,
+           cleanup_unresolved=False,nested_groups_live_at_receipt=0)
+    assert clean_completed(r,8)
+    for change in [dict(outcome='TIMEOUT'),dict(returncode=-9),dict(wall_s=9),
+                   dict(group_empty_at_receipt=False),dict(cleanup_unresolved=True),dict(nested_groups_live_at_receipt=1)]:
+        assert not clean_completed(dict(r,**change),8)

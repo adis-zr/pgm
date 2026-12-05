@@ -115,6 +115,14 @@ def numerical_work(result):
     return dict(signed=records,native=native)
 
 
+def clean_completed(receipt,budget):
+    return (receipt.get('outcome')=='COMPLETED' and receipt.get('returncode')==0
+        and receipt.get('wall_s',float('inf'))<=budget
+        and receipt.get('group_empty_at_receipt') is True
+        and receipt.get('cleanup_unresolved') is False
+        and receipt.get('nested_groups_live_at_receipt')==0)
+
+
 def run(a):
     inv=json.loads(a.inventory.read_text())
     tasks=[x for x in inv['tasks'] if not a.panel or x['panel'] in a.panel.split(',')]
@@ -151,15 +159,18 @@ def run(a):
         with (folder/'stdout.log').open('w') as out,(folder/'stderr.log').open('w') as err:
             completed=subprocess.run(sup,cwd=a.root,env=env,stdout=out,stderr=err)
         d=json.loads((folder/'result.json').read_text()) if (folder/'result.json').exists() else {}
+        receipt=[json.loads(s) for s in (folder/'RECEIPTS.jsonl').read_text().splitlines()
+                 if json.loads(s).get('kind')=='RECEIPT'][-1]
+        outer_ok=clean_completed(receipt,a.outer if a.outer is not None else a.budget+2)
         err=None; published=[]
         if d:
             try:published=validate(d,t)
             except (ValueError,KeyError,TypeError) as error:err=str(error)
         row=dict(id=job['id'],task=t['name'],model=t['model_name'],panel=t['panel'],x=t['x'],arm=job['arm'],
-                 source=commit,complete=d.get('outcome')=='COMPLETE' and not err,
+                 source=commit,complete=d.get('outcome')=='COMPLETE' and not err and outer_ok,
                  outcome=d.get('outcome','KILLED_OR_NO_OUTPUT'),guarantee=d.get('guarantee'),
                  published=len(published),expected=len(t['queries']),validation_error=err,
-                 wall_s=time.monotonic()-started,backend=d.get('backend'),returncode=completed.returncode,
+                 wall_s=time.monotonic()-started,backend=d.get('backend'),returncode=completed.returncode,outer_complete=outer_ok,
                  work=numerical_work(d),attempts=len(d.get('attempts',[])))
         with (a.out/'CELLS.jsonl').open('a') as f:f.write(json.dumps(row)+'\n');f.flush()
         print(json.dumps(dict(done=i+1,total=len(jobs),task=t['name'],arm=job['arm'],complete=row['complete'],

@@ -5,7 +5,7 @@ import argparse
 import csv
 import json
 from pathlib import Path
-from benchmarks.external.promedas28 import save,sha,validate
+from benchmarks.external.promedas28 import save,sha,validate,clean_completed
 
 ARITH=('add','subtract','multiply','divide','power')
 
@@ -56,6 +56,9 @@ def analyze(directory):
         task=jobs[r['id']]['task'];folder=directory/r['id']
         result=json.loads((folder/'result.json').read_text()) if (folder/'result.json').exists() else {}
         if result:validate(result,task)
+        receipt=[json.loads(s) for s in (folder/'RECEIPTS.jsonl').read_text().splitlines() if json.loads(s).get('kind')=='RECEIPT'][-1]
+        outer_ok=clean_completed(receipt,cfg.get('outer_s',cfg['budget_s']+2))
+        if r['complete'] and not outer_ok:raise ValueError('success recorded after outer refusal: '+r['id'])
         item=dict(r,total_variables=task['total_variables'],mode=task['mode'],epsilon=task['epsilon'],delta=task['delta'],
             scope=task.get('scope'),parent=task.get('parent',task['model_name']),findings=task.get('findings'),
             count_ledger=ledger(folder,result) if cfg.get('meter') else None,
