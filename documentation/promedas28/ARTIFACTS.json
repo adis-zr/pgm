@@ -6,9 +6,9 @@
     "files": 47
   },
   "evidence": {
-    "name": "PROMEDAS_R28_EVIDENCE.zip",
-    "bytes": 137196385,
-    "sha256": "0c211bb1ee2a397b7b9a9e52cb3216766d0778fb62f03b7d419ad65c5e8c9d16",
+    "name": "PROMEDAS_R28_EVIDENCE.tar.xz",
+    "bytes": 30511700,
+    "sha256": "f959eda07ee24d5df5c165ad04882f5cdce51cd27f4271f70183217f528b720c",
     "files": 26420
   },
   "PROMEDAS_R28_REPORT.md": {
