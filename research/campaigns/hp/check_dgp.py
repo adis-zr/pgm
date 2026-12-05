@@ -2983,6 +2983,7 @@ def D87_summable_checkpoint_plan():
     """mechanism change B: (a) the revised plan N_j = ceil(rho^(j-1) N_1) is strictly increasing and finite; its risks delta_j = delta_sample / (j (j + 1)) sum to delta_sample J / (J + 1) < delta_sample for every J <= 64; the fixed
     plan's risks sum to exactly delta_sample; (b) on the weak n32 card-4 ER input at 2.5 s the revised runner completes MORE checkpoints than the fixed runner, its last completed count exceeds the fixed plan's N_max, the
     certificate's total failure probability stays <= delta and it stops by the work allowance (not by plan exhaustion); (c) the fixed runner reproduces the DGP8 policy (4 checkpoints, equal risks)"""
+    from research.campaigns.hp.checkpoint_control import deadline_preserved_checkpoint
     res = {}; ok = True; ds = F(1, 2000000)
     for J in (1, 4, 16, 64):
         rk = MC.checkpoint_risks('revised', ds, J); res['risk_sum_J%d' % J] = str(sum(rk)); ok = ok and sum(rk) == ds * J / (J + 1) and sum(rk) < ds
@@ -2991,7 +2992,12 @@ def D87_summable_checkpoint_plan():
     df, rcf, ef = _run_runner(_WEAK32, 3.0, 2.5, extra=['--policy', 'fixed']); dr, rcr, er = _run_runner(_WEAK32, 3.0, 2.5, extra=['--policy', 'revised']); mf = (df or {}).get('mechanism') or {}; mr = (dr or {}).get('mechanism') or {}
     res['fixed'] = dict(rc=rcf, completed=mf.get('checkpoints_completed'), declared=mf.get('checkpoints_declared'), N_max=(mf.get('checkpoint_plan') or {}).get('N_max'), radius=(mf.get('certificate') or {}).get('radius'), stop=mf.get('sampling_stop'), risks=(mf.get('checkpoint_plan') or {}).get('delta_j'))
     res['revised'] = dict(rc=rcr, completed=mr.get('checkpoints_completed'), declared=mr.get('checkpoints_declared'), last_N=(mr.get('certificate') or {}).get('N'), radius=(mr.get('certificate') or {}).get('radius'), stop=mr.get('sampling_stop'), total_failure=(mr.get('certificate') or {}).get('total_failure_probability'), risk_sum=(mr.get('checkpoint_plan') or {}).get('risk_sum'), wall=(dr or {}).get('wall_s'))
-    ok = ok and df is not None and dr is not None and res['fixed']['completed'] == 4 and len(set(res['fixed']['risks'] or [])) == 1 and (res['revised']['completed'] or 0) > 4 and (res['revised']['last_N'] or 0) > (res['fixed']['N_max'] or 0) and F(res['revised']['total_failure']) <= F(1, 10 ** 6) and 'allowance' in (res['revised']['stop'] or '')
+    # Both deadline paths are valid: before a checkpoint, or during its draw
+    # batch. The latter must retain the preceding completed certificate; an
+    # English substring cannot distinguish that invariant from corrupted state.
+    res['revised']['checkpoint_interrupted'] = mr.get('checkpoint_interrupted')
+    res['revised']['deadline_preserved_checkpoint'] = deadline_preserved_checkpoint(mr)
+    ok = ok and df is not None and dr is not None and res['fixed']['completed'] == 4 and len(set(res['fixed']['risks'] or [])) == 1 and (res['revised']['completed'] or 0) > 4 and (res['revised']['last_N'] or 0) > (res['fixed']['N_max'] or 0) and F(res['revised']['total_failure']) <= F(1, 10 ** 6) and res['revised']['deadline_preserved_checkpoint']
     rec('D87_summable_checkpoint_plan', ok, **res)
 
 

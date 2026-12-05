@@ -16,7 +16,7 @@ from .campaign import save
 
 def external_count(row):
     d=row['counted']['ledger']
-    return d.get('total',{}).get('ir_instructions',0)
+    return d.get('totals',{}).get('ir_instructions')
 
 
 def run(a):
