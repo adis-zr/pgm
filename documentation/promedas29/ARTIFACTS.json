@@ -1,0 +1,61 @@
+{
+  "evidence": {
+    "file": "PROMEDAS_R29_EVIDENCE.tar.xz",
+    "bytes": 8450564,
+    "sha256": "4da998da92d99481ca7df9970f5a2292164132e6b0ba81f5ca22be2651e892ed",
+    "manifest_sha256": "0e944377d03f3029d0da7e6b51bb00799db5af481625ca0fe61ed962da01cbf4",
+    "verified_files": 13772,
+    "uncompressed_bytes": 420219473,
+    "source_commit": "1efad96b4617cfcb96c6eb37884032a4616df7bf"
+  },
+  "plots": {
+    "plot_source": "b0fc5e4f5787d88a9397f2e17036734f152d93fe",
+    "files": {
+      "external_absolute_work.svg": "42840bb8735f51b03311b2c74f5174f0e5b965edba3fb3e33983a395a24e8fab",
+      "external_all_models.svg": "9911af4a903fa97277e88c0eb68d08d1a958f543639e60472e2a7bbc04f301bb",
+      "external_coupling_scaling.pdf": "7dbb3bd9aabadcd0e23982a0fd0a992119155d57557e878e6b4bd64e99a58a35",
+      "CURVES.json": "4add2ec3c45847e8cb1e4ca4411b5d104e89b3e82acf61263ebbdaac3b9c83ab",
+      "external_all_models.pdf": "ecee6cbf4fd3a1da17651696317d5877852390d7b2a1b44e310aca3f9a0eef5a",
+      "external_coupling_scaling.png": "84cffaf9e367d0d06f1d4e413fa638e229d50a9c07441969c191ade5351a9aba",
+      "external_absolute_work.png": "0f65150d96b1ca04878b6a45a09537307885ce898b014b27ca041b288e44167a",
+      "external_contract_scaling.svg": "9bcbb925774b41e4314069478cf48250d309f3ff653fae5973b58d0b06c2fc55",
+      "external_all_models.png": "c6f272716eb8d3fb1fd74ec010f876f0e92d86ce76646bb1de88aa10a96b3c62",
+      "external_contract_scaling.png": "9d6503999bc39eeafbc9b0f2ad7ac80b897a7f9abaf69650ecde2ae15edc6446",
+      "PROMEDAS_R29_PLOTS.pdf": "b4efaae7a50edede96592fe1b54025465f3f4e462a42e682307718170159146b",
+      "external_coupling_scaling.svg": "98f327b25154d9a5dc0bc913894cce18bcffe611eaff52de0ae4546f74d78e2b",
+      "external_findings_scaling.svg": "b8d5b485541ab44e34e256efe0e8e3143a61ca00384f5e8a35135757c7c9fc92",
+      "external_absolute_work.pdf": "743a27933ca6f6ea4d0ec0ad0317d7232866dd2d706455636c9658e51b9ffddf",
+      "external_scope_growth.pdf": "a1c92177b2f932422099cb7b1c5480e0187386a53da1febfdd6d30edd6b8471c",
+      "external_findings_scaling.pdf": "be3f655f527fdac008335c1b57326367f9209501e2bafb1dbf45dfed726b1c0f",
+      "external_contract_scaling.pdf": "1103667a8c4a9a743bf3d0290fc2ab85504b157bc7e680f03a8c01eea92c3e32",
+      "CURVES.csv": "319248e5bc41717bbea157f64f26e7ea824fac085f653f5b14b637d1fffba0b5",
+      "external_findings_scaling.png": "1b0dc27aa69ce4139acf6e2ecd1cc9a944e2b9dd60bb8d784d7ba52c1fad3d68",
+      "external_scope_growth.svg": "b147678e57c16f022e730f383cb91a5dc7157f470a9d69ed6148fe36d04f57cc",
+      "SUMMARY.json": "6e319e05853506c7ee5b928dce30464976303c647e78e27b285bce90f8bccaaf",
+      "external_scope_growth.png": "7012c199cd19b0fea68408539b5c23d238e679749dc4ec0ffcf81bebc3ac08eb"
+    }
+  },
+  "standalone": {
+    "PROMEDAS_R29_CURVES.csv": {
+      "bytes": 458696,
+      "sha256": "319248e5bc41717bbea157f64f26e7ea824fac085f653f5b14b637d1fffba0b5"
+    },
+    "PROMEDAS_R29_PLOTS.pdf": {
+      "bytes": 134008,
+      "sha256": "b4efaae7a50edede96592fe1b54025465f3f4e462a42e682307718170159146b"
+    },
+    "PROMEDAS_R29_PLOTS.zip": {
+      "bytes": 2545098,
+      "sha256": "f7fdc9614c6c8eacc21060f3173e48909b25cc0bf20179a8e24170a9da6c76fe"
+    },
+    "PROMEDAS_R29_REPORT.md": {
+      "bytes": 13319,
+      "sha256": "6234ec038ae69d9819e77e6a11ecd0c88ef31adb1737eb5f1f53a8fa56639339"
+    },
+    "external_scope_growth.png": {
+      "bytes": 322255,
+      "sha256": "7012c199cd19b0fea68408539b5c23d238e679749dc4ec0ffcf81bebc3ac08eb"
+    }
+  },
+  "note": "The final git bundle and branch tip are identified outside the bundle to avoid self-referential hashes. No inference-runtime source changed."
+}
