@@ -140,7 +140,33 @@ def native(directory,baseline,out):
     finish(fig,out,'native_comparison')
 
 
+def overview(baseline,derived,out):
+    original=[r for r in rows(baseline) if r['arm']=='BLOCK']
+    controlled=[r for r in rows(derived) if r['arm']=='BLOCK' and r['panel']=='findings']
+    fig,axes=plt.subplots(1,2,figsize=(12.5,4.8),layout='constrained')
+    norm=Normalize(min(r['findings'] for r in original),max(r['findings'] for r in original))
+    cmap=plt.colormaps['viridis']
+    for model in sorted({r['model'] for r in original}):
+        rs=sorted((r for r in original if r['model']==model),key=lambda r:r['x'])
+        axes[0].plot([r['x'] for r in rs],[r['count_ledger']['vm_total'] if valid(r) else np.nan for r in rs],
+                     color=cmap(norm(rs[0]['findings'])),lw=1.3,alpha=.8)
+    for scope,color,label in [('root','#247a9b','One root'),('all','#c06b37','All variables')]:
+        rs=sorted((r for r in controlled if r['scope']==scope),key=lambda r:r['x'])
+        axes[1].plot([r['x'] for r in rs],[r['count_ledger']['vm_total'] if valid(r) else np.nan for r in rs],
+                     color=color,marker='o',lw=1.6,label=label)
+        for r in rs:
+            if not valid(r):axes[1].scatter(r['x'],.04,transform=axes[1].get_xaxis_transform(),marker='x',color=color)
+    axes[0].set_xscale('log',base=2)
+    axes[0].set(title='Larger questions share work',xlabel='Requested variables (both states)')
+    axes[1].set(title='More findings retain an exponential cost',xlabel='Retained positive findings (derived models)')
+    for a in axes:a.set_yscale('log');a.grid(alpha=.15);a.set_ylabel('Whole-request Python VM instructions')
+    axes[1].legend()
+    fig.colorbar(plt.cm.ScalarMappable(norm=norm,cmap=cmap),ax=axes[0],label='Positive findings',shrink=.8)
+    fig.suptitle('Promedas baseline • two dimensions of inference demand\nAccepted main, fixed signed route · runtime unchanged · native arithmetic and integer widths reported separately',fontsize=12)
+    finish(fig,out,'baseline_overview')
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for key in ('baseline','candidate','derived','native','out'):p.add_argument('--'+key,type=Path,required=True)
-    a=p.parse_args();style();scope(a.baseline,a.candidate,a.out);difficulty(a.derived,a.out);contrasts(a.derived,a.out);native(a.native,a.baseline,a.out)
+    a=p.parse_args();style();scope(a.baseline,a.candidate,a.out);difficulty(a.derived,a.out);contrasts(a.derived,a.out);native(a.native,a.baseline,a.out);overview(a.baseline,a.derived,a.out)
