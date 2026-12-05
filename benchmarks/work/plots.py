@@ -166,7 +166,26 @@ def overview(baseline,derived,out):
     finish(fig,out,'baseline_overview')
 
 
+def automatic_scope(baseline,candidate,out):
+    data=[r for r in rows(baseline) if r['arm']=='AUTO']
+    confirmation=[r for r in rows(candidate) if r['arm']=='AUTO']
+    fig,axes=plt.subplots(1,2,figsize=(12.5,4.8),layout='constrained')
+    norm=Normalize(min(r['findings'] for r in data),max(r['findings'] for r in data));cmap=plt.colormaps['viridis']
+    for model in sorted({r['model'] for r in data}):
+        rs=sorted((r for r in data if r['model']==model),key=lambda r:r['x']);color=cmap(norm(rs[0]['findings']))
+        cs=[r for r in confirmation if r['model']==model and valid(r)]
+        for a,value in zip(axes,(lambda r:r['count_ledger']['vm_total'],lambda r:r['native_operations'])):
+            a.plot([r['x'] for r in rs],[value(r) if valid(r) else np.nan for r in rs],color=color,alpha=.8,lw=1.2)
+            a.scatter([r['x'] for r in cs],[value(r) for r in cs],s=16,facecolors='none',edgecolors=[color],linewidths=.8)
+    axes[0].set(title='Python portion: entire request',ylabel='Python VM instructions');axes[0].set_yscale('log')
+    axes[1].set(title='Native contraction portion',ylabel='Floating additions + multiplications');axes[1].set_yscale('symlog',linthresh=1)
+    for a in axes:a.set_xscale('log',base=2);a.set_xlabel('Requested variables (both states)');a.grid(alpha=.15)
+    fig.colorbar(plt.cm.ScalarMappable(norm=norm,cmap=cmap),ax=list(axes),label='Positive findings',shrink=.8)
+    fig.suptitle('Current automatic engine • separate work units\nLines: accepted main · circles: same-source confirmations · observation can change clock-dependent choices',fontsize=12)
+    finish(fig,out,'automatic_scope')
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for key in ('baseline','candidate','derived','native','out'):p.add_argument('--'+key,type=Path,required=True)
-    a=p.parse_args();style();scope(a.baseline,a.candidate,a.out);difficulty(a.derived,a.out);contrasts(a.derived,a.out);native(a.native,a.baseline,a.out);overview(a.baseline,a.derived,a.out)
+    a=p.parse_args();style();scope(a.baseline,a.candidate,a.out);difficulty(a.derived,a.out);contrasts(a.derived,a.out);native(a.native,a.baseline,a.out);overview(a.baseline,a.derived,a.out);automatic_scope(a.baseline,a.candidate,a.out)
