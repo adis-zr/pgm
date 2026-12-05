@@ -65,16 +65,19 @@ def validate(result, task):
     """Independent public geometry and inventory check, not a replacement proof."""
     if result.get('binding') != {k: task[k] for k in ('model_sha256','evidence_sha256')}:
         raise ValueError('source binding differs')
+    if any(Fraction(result[k])!=Fraction(task[k]) for k in ('epsilon','delta')) or result['mode']!=task['mode']:
+        raise ValueError('requested contract differs')
     expected = {tuple(x) for x in task['queries']}
     answers = result.get('answers',[])
     if len(answers) != len(expected): raise ValueError('inventory length differs')
-    seen, published = set(),set()
+    seen, published = set(),set(); groups={}
     eps=Fraction(task['epsilon'])
     for row in answers:
         q=(row.get('variable',row.get('var')),row['state'])
         if q not in expected or q in seen: raise ValueError('duplicate/foreign coordinate')
         seen.add(q)
         if row['guarantee']=='NOT_PUBLISHED': continue
+        if row['guarantee'] not in ('EXACT','DETERMINISTIC','PAC'):raise ValueError('unknown guarantee')
         lo,hi,point=(Fraction(row[k]) for k in ('lo','hi','point'))
         if not 0<=lo<=point<=hi<=1 or max(point-lo,hi-point)>eps:
             raise ValueError('invalid interval')
@@ -84,6 +87,9 @@ def validate(result, task):
             raise ValueError('deterministic contract weakened')
         if row['guarantee']=='EXACT' and lo!=hi: raise ValueError('inexact exact row')
         published.add(q)
+        low,high=groups.get(q[0],(Fraction(0),Fraction(2))) # binary family; omitted states stay [0,1]
+        groups[q[0]]=(low+lo,high-1+hi)
+    if any(not lo<=1<=hi for lo,hi in groups.values()):raise ValueError('infeasible binary simplex')
     if published and result.get('positive_mass_witness') is not True:
         raise ValueError('missing positive mass')
     if result.get('published') != len(published): raise ValueError('false published count')
@@ -119,7 +125,7 @@ def run(a):
     jobs=[dict(id=f'{i:04d}-{arm}',task=t,arm=arm) for i,t in enumerate(tasks) for arm in a.arms.split(',')]
     save(a.out/'FREEZE.json',dict(schema='pgm.promedas28-run/1',source=commit,root=str(a.root),
         inventory_sha256=sha(a.inventory),harness_sha256=sha(__file__),jobs=jobs,
-        budget_s=a.budget,memory_mib=3072,meter=str(a.meter) if a.meter else None,
+        budget_s=a.budget,outer_s=a.outer if a.outer is not None else a.budget+2,memory_mib=3072,meter=str(a.meter) if a.meter else None,
         cache=str(a.cache),python=sys.version,created_at=time.time()))
     for i,job in enumerate(jobs):
         t=job['task']; folder=a.out/job['id'];folder.mkdir()
@@ -139,7 +145,7 @@ def run(a):
         for v,s in t['queries']:command+=['--query',f'{v}:{s}']
         sup=[sys.executable,str(a.root/'benchmarks/external/strict_supervisor.py'),
             '--ledger',str((folder/'RECEIPTS.jsonl').resolve()),'--scope','promedas28','--job',job['id'],
-            '--timeout',str(a.budget+2),'--mem-gib','3','--interval','.02','--',*command]
+            '--timeout',str(a.outer if a.outer is not None else a.budget+2),'--mem-gib','3','--interval','.02','--',*command]
         save(folder/'launch.json',dict(command=command,supervisor=sup,source=commit))
         started=time.monotonic()
         with (folder/'stdout.log').open('w') as out,(folder/'stderr.log').open('w') as err:
@@ -166,5 +172,6 @@ if __name__=='__main__':
     p.add_argument('--out',type=Path,required=True);p.add_argument('--inventory',type=Path,required=True)
     p.add_argument('--root',type=Path);p.add_argument('--cache',type=Path);p.add_argument('--meter',type=Path)
     p.add_argument('--budget',type=float,default=30);p.add_argument('--arms',default='AUTO')
+    p.add_argument('--outer',type=float)
     p.add_argument('--panel');p.add_argument('--limit',type=int);p.add_argument('--ladder',default='full',choices=('full','short'))
     a=p.parse_args();globals()[a.action](a)

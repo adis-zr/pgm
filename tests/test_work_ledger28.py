@@ -128,12 +128,29 @@ def test_controlled_coupling_keeps_graph_and_changes_numbers():
 
 @pytest.mark.parametrize('bad',['wrong_binding','missing_answer','false_complete','bad_interval','weak_exact'])
 def test_panel_checker_rejects_false_completion(bad):
-    t=dict(model_sha256='a',evidence_sha256='b',queries=[(0,1)],epsilon='1/100',mode='exact')
+    t=dict(model_sha256='a',evidence_sha256='b',queries=[(0,1)],epsilon='1/100',delta='1/1000',mode='exact')
     r=dict(binding=dict(model_sha256='a',evidence_sha256='b'),published=1,outcome='COMPLETE',
+        epsilon=t['epsilon'],delta=t['delta'],mode=t['mode'],
         positive_mass_witness=True,answers=[dict(variable=0,state=1,lo='1/2',hi='1/2',point='1/2',guarantee='EXACT')])
+    assert validate(r,t)==[(0,1)]
     if bad=='wrong_binding':r['binding']['model_sha256']='c'
     if bad=='missing_answer':r['answers']=[]
     if bad=='false_complete':r['answers'][0]['guarantee']='NOT_PUBLISHED';r['published']=0
     if bad=='bad_interval':r['answers'][0]['hi']='1/3'
     if bad=='weak_exact':r['answers'][0]['guarantee']='PAC'
     with pytest.raises(ValueError):validate(r,t)
+
+
+def test_audit_requires_terminal_and_worker_coverage(tmp_path):
+    from benchmarks.work.analyze import ledger
+    trace=tmp_path/'work';trace.mkdir()
+    d=dict(terminal=True,argv=['python','-m','pgm'],source='fixed',meter_binary_sha256='meter',
+           phases=dict(control=dict(vm_instructions=3,opcodes={'1':3},rational={})),
+           c_calls=0,c_call_boundaries={},unmatched_frames={})
+    (trace/'7.start.json').write_text('{}')
+    assert not ledger(tmp_path,{})['accounting_complete']
+    (trace/'7.json').write_text(json.dumps(d))
+    assert ledger(tmp_path,{})['accounting_complete']
+    assert not ledger(tmp_path,dict(attempts=[dict(worker_commit=dict(worker_pid=8))]))['accounting_complete']
+    d['phases']['control']['vm_instructions']=4;(trace/'7.json').write_text(json.dumps(d))
+    with pytest.raises(ValueError,match='opcode total'):ledger(tmp_path,{})
