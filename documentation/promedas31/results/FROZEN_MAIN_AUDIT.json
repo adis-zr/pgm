@@ -1,0 +1,236 @@
+{
+  "verdict": "PASS",
+  "meaning": "Accepted source and all published points checked; noncompletions are retained.",
+  "arms": {
+    "plain": {
+      "cells": 12,
+      "complete": 4,
+      "numerical": {
+        "WITHIN": 4,
+        "NO_PUBLISHED_ROWS": 8
+      },
+      "checks": [
+        {
+          "id": "0000-AUTO",
+          "task": "dense-causes8-prior1--all",
+          "published": 128,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 9.569931334512343e-16,
+          "error_upper_bound": 9.569931334512343e-16,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0001-AUTO",
+          "task": "dense-causes8-prior4--all",
+          "published": 128,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 4.023537640135556e-15,
+          "error_upper_bound": 4.023537640135556e-15,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0002-AUTO",
+          "task": "dense-causes8-prior16--all",
+          "published": 128,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 2.059746548208806e-14,
+          "error_upper_bound": 2.059746548208806e-14,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0003-AUTO",
+          "task": "dense-causes16-prior1--all",
+          "published": 512,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 0.0,
+          "error_upper_bound": 0.0002777762703987735,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0004-AUTO",
+          "task": "dense-causes24-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0005-AUTO",
+          "task": "dense-causes32-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0006-AUTO",
+          "task": "dense-causes32-prior4--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0007-AUTO",
+          "task": "dense-causes32-prior16--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0008-AUTO",
+          "task": "dense-causes48-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0009-AUTO",
+          "task": "dense-causes64-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0010-AUTO",
+          "task": "dense-causes64-prior4--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0011-AUTO",
+          "task": "dense-causes64-prior16--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        }
+      ],
+      "complete_ledgers": 0
+    },
+    "counted": {
+      "cells": 12,
+      "complete": 4,
+      "numerical": {
+        "WITHIN": 4,
+        "NO_PUBLISHED_ROWS": 8
+      },
+      "checks": [
+        {
+          "id": "0000-AUTO",
+          "task": "dense-causes8-prior1--all",
+          "published": 128,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 9.569931334512343e-16,
+          "error_upper_bound": 9.569931334512343e-16,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0001-AUTO",
+          "task": "dense-causes8-prior4--all",
+          "published": 128,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 4.023537640135556e-15,
+          "error_upper_bound": 4.023537640135556e-15,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0002-AUTO",
+          "task": "dense-causes8-prior16--all",
+          "published": 128,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 2.059746548208806e-14,
+          "error_upper_bound": 2.059746548208806e-14,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0003-AUTO",
+          "task": "dense-causes16-prior1--all",
+          "published": 512,
+          "complete": true,
+          "numerical_status": "WITHIN",
+          "numerical_tolerance": "1/200",
+          "error_lower_bound": 0.0,
+          "error_upper_bound": 0.0002777762703987735,
+          "outside_coordinates": 0,
+          "guarantee": "NONE: comparison against certified reference, not a libDAI certificate"
+        },
+        {
+          "id": "0004-AUTO",
+          "task": "dense-causes24-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0005-AUTO",
+          "task": "dense-causes32-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0006-AUTO",
+          "task": "dense-causes32-prior4--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0007-AUTO",
+          "task": "dense-causes32-prior16--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0008-AUTO",
+          "task": "dense-causes48-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0009-AUTO",
+          "task": "dense-causes64-prior1--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0010-AUTO",
+          "task": "dense-causes64-prior4--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        },
+        {
+          "id": "0011-AUTO",
+          "task": "dense-causes64-prior16--all",
+          "published": 0,
+          "complete": false,
+          "numerical_status": "NO_PUBLISHED_ROWS"
+        }
+      ],
+      "complete_ledgers": 6
+    }
+  }
+}

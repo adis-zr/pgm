@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "numerical_sources_identical": [
+    {
+      "commit": "03bc551410e39b39ac760e3621039c7b10a897c6",
+      "files_identical": true
+    },
+    {
+      "commit": "cad8ac8731c44934c9a952d56265dbed7b913930",
+      "files_identical": true
+    },
+    {
+      "commit": "7d20219cf5681eff54d3ba6e055d200580c7fd12",
+      "files_identical": true
+    }
+  ],
+  "files": {
+    "research/promedas31/plan.py": "38d89f56533edb3d1bbe1e8a3e9ea5f04fb47651358c06ff1b8fece720c6d7ea",
+    "research/promedas31/findings.py": "229ae3f8558280ba9235fb77424be15a4884982b9d7d74bfafdccc40c9f8c98c",
+    "research/promedas31/execute.py": "0bc732e21347621902872f44f822be6a51a46c2cc4aa5bf54b6d95cb8ce99d05",
+    "research/promedas31/run.py": "593cd122c5db3cd7297a03438da0a1281865dcc75be0a0ae3fb898f698f1a270",
+    "research/promedas30/rare_causes.py": "f6c9ea8361d915d8fbf6b90549ee70518db909501ffbd4e855f465c38e1357a7",
+    "tests/test_promedas31_bounded_plan.py": "c6884f803a3c8823fa015e42d958d638c4e00fc222d5bf0e0f0de5f9b99abba9"
+  },
+  "production_runtime_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "production_runtime_changed": false
+}

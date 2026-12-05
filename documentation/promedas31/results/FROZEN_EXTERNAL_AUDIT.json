@@ -1,0 +1,32 @@
+{
+  "verdict": "PASS",
+  "meaning": "Raw records and summaries agree; failures and censored counters remain failures/censored.",
+  "scheduled": 48,
+  "raw_runs": 96,
+  "counts": {
+    "JTREE/complete": 8,
+    "JTREE/WITHIN": 8,
+    "JTREE/complete_ledgers": 16,
+    "BP/complete": 24,
+    "BP/WITHIN": 20,
+    "BP/complete_ledgers": 24,
+    "BP/OUTSIDE": 4,
+    "JTREE/no_answer": 16,
+    "JTREE/NO_ANSWER": 16
+  },
+  "parity_mismatches": [
+    "0016-JTREE",
+    "0017-JTREE"
+  ],
+  "censored_ir": [
+    "0016-JTREE",
+    "0017-JTREE",
+    "0018-JTREE",
+    "0019-JTREE",
+    "0020-JTREE",
+    "0021-JTREE",
+    "0022-JTREE",
+    "0023-JTREE"
+  ],
+  "ownership_closed": true
+}

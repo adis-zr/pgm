@@ -61,9 +61,9 @@ def run(a):
                 np.array([int(r['native_operations']) for r in native])/int(native[0]['native_operations']),'-P',
                 color='#A65D9E',label='Frozen main native adds + multiplies')
     ax.set(xlabel='Encoded source + requested coordinates (+1)',ylabel='Work / same engine and unit at first size',
-           title='Growing mechanism control: easy-case curve retained')
+           title='Growing mechanism control: planning overhead is charged')
     ax.legend(fontsize=8,loc='upper left');ax.grid(True,which='both',alpha=.16)
-    finish(fig,'PROMEDAS_R31_GROWTH','Each series uses its own unit; these are growth factors, not cross-language speed ratios.\nCompletion curves end at refusals/censoring. The dotted empirical guide is separate from the proved arithmetic budget.')
+    finish(fig,'PROMEDAS_R31_GROWTH','Each series uses its own unit; these are growth factors, not cross-language speed ratios.\nCompletion curves end at refusals/censoring. The guide is separate from the proved arithmetic budget.\nNew planning/checkpoints add 7–22% VM on these six sizes; numerical endpoint counts are unchanged.')
 
     fig,ax=plt.subplots(figsize=(10,6))
     for panel,marker,label in [('scope','o','Real exposed questions'),('growth','s','Growing controls'),('hidden-difficulty','^','Hidden-difficulty controls')]:

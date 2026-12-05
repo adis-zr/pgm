@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "scheduled": 80,
+  "raw_runs": 80,
+  "outcomes": {
+    "COMPLETE": 64,
+    "DEADLINE": 1,
+    "NO_ADMITTED_PATH": 15
+  },
+  "contracts": true,
+  "source_identities": true,
+  "independent_references": true,
+  "planned_actions_only": true,
+  "all_attempts_charged": true,
+  "whole_path_quadratic_bound": true,
+  "ownership_closed": true,
+  "observation_parity": null,
+  "vm_accounting_complete": null,
+  "method_attempts": {
+    "findings": 65
+  },
+  "max_actual_over_declared": 0.9992547112185186
+}

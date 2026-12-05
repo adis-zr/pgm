@@ -112,6 +112,22 @@ it does not prove strict quadratic bit complexity or the public engine's
 end-to-end cost. The source checks, planning, Python control, recovery and
 publication also appear in the whole-process measurement ledger.
 
+If both routes are reserved, their prices satisfy P1 <= P2. A failed first
+route spends at most P1, so a successful second route costs at most P1+P2 <=
+2 P2, including that failure. If the first completes, its cost is at most P1.
+This is a bound relative to declared complete-work prices, not a constant
+regret theorem against the cheapest actual execution. Individually affordable
+routes need not both be reserved if their sum exceeds B; conditional completion
+always refers to the recorded complete path.
+
+The extra wrapper adds a fixed number of source/query passes, validations and
+checkpoint serializations, not a growing search over methods. Root-target
+sorting already present in query validation costs O(R log R); the remaining
+container visits are O(S+q) under the usual unit-cost model. Integer/string bit
+costs and the source recognizer itself are outside this statement. Empirical
+whole-process VM deltas are reported separately, rather than calling the extra
+planning/publication work free.
+
 ## Continuations, guarantees and scope
 
 Previously checked coordinates survive later numeric or deadline refusals.
