@@ -194,3 +194,21 @@ def test_refusal_keeps_already_spent_arithmetic(monkeypatch):
     monkeypatch.setattr(C,'poll',stop)
     with pytest.raises(C.Refused):C.execute(f,p,ledger=ledger)
     assert sum(ledger['arithmetic'].values())>0
+
+
+def test_failed_endpoint_does_not_charge_an_unexecuted_endpoint():
+    a=C.Arithmetic(64);calls=[]
+    def fail(*args):
+        calls.append(args);raise C.G.UnderflowResultError('injected')
+    with pytest.raises(C.G.UnderflowResultError):a.endpoint('multiply',fail,a.one[0],a.one[0])
+    assert len(calls)==1 and a.counts['multiply']==1
+
+
+def test_mpfr_range_error_is_a_typed_numeric_refusal(monkeypatch):
+    original=C.Arithmetic.__init__
+    def narrow(self,precision):
+        original(self,precision);self.d.emin=-5;self.u.emin=-5
+    monkeypatch.setattr(C.Arithmetic,'__init__',narrow)
+    f=C.recognize(fixture());p=C.compile_query(f);ledger={}
+    with pytest.raises(C.Refused,match='NUMERIC'):C.execute(f,p,ledger=ledger)
+    assert sum(ledger['arithmetic'].values())>0

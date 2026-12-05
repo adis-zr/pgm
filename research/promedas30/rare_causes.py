@@ -45,6 +45,8 @@ def recognize(model, deadline=float('inf')):
     poll(deadline)
     cards, fs, ev = model['cards'], model['factors'], model.get('evidence', {})
     n = len(cards)
+    source_entries = sum(len(f['values']) + len(f['scope']) for f in fs)
+    input_bit_limit = 512 + (source_entries + n + 1).bit_length()
     if any(c != 2 for c in cards) or len(fs) != n:
         raise Refused('NOT_APPLICABLE: binary one-child-factor representation required')
     priors, gates, terminals, children, uses = {}, {}, {}, set(), Counter()
@@ -58,8 +60,8 @@ def recognize(model, deadline=float('inf')):
                 or len(vs) != 2 ** len(sc) or any(not 0 <= x <= 1 for x in vs)):
             raise Refused('NOT_APPLICABLE: malformed binary conditional table')
         maximum_bits = max(maximum_bits, *(max(x.numerator.bit_length(), x.denominator.bit_length()) for x in vs))
-        if maximum_bits > 512:
-            raise Refused('INPUT_PRECISION: research domain permits at most 512 input bits per scalar')
+        if maximum_bits > input_bit_limit:
+            raise Refused('INPUT_PRECISION: scalar exceeds the logarithmic input-width domain')
         child = sc[0]
         if child in children:
             raise Refused('NOT_APPLICABLE: repeated child')
@@ -113,7 +115,7 @@ def recognize(model, deadline=float('inf')):
     ident = digest((tuple(cards), tuple(source), tuple(sorted(ev.items()))))
     return Family(n, tuple((r, *ab) for r, ab in sorted(priors.items())),
                   tuple(findings), tuple(chains), tuple(sorted(ev.items())),
-                  ident, sum(len(f['values']) + len(f['scope']) for f in fs), maximum_bits)
+                  ident, source_entries, maximum_bits)
 
 
 @dataclass(frozen=True)
@@ -193,20 +195,26 @@ class Arithmetic:
         self.counts = Counter(); self.precision = precision
         self.zero = (G.mpfr(0), G.mpfr(0)); self.one = (G.mpfr(1), G.mpfr(1))
 
+    def endpoint(self, kind, operation, *args):
+        # Charge each actual call immediately before entry. In particular, an
+        # exception in the lower endpoint must not charge an uncalled upper one.
+        self.counts[kind] += 1
+        return operation(*args)
+
     def value(self, x):
         x = F(x); q = G.mpq(x.numerator, x.denominator)
-        self.counts['convert'] += 2
         # An integer zero would keep this operation in mpq arithmetic. Force
         # MPFR conversion under each endpoint's explicit rounding context.
-        return self.d.add(q, self.zero[0]), self.u.add(q, self.zero[1])
+        return (self.endpoint('convert', self.d.add, q, self.zero[0]),
+                self.endpoint('convert', self.u.add, q, self.zero[1]))
 
     def add(self, a, b):
-        self.counts['add'] += 2
-        return self.d.add(a[0], b[0]), self.u.add(a[1], b[1])
+        return (self.endpoint('add', self.d.add, a[0], b[0]),
+                self.endpoint('add', self.u.add, a[1], b[1]))
 
     def sub(self, a, b, *, nonnegative=True):
-        self.counts['subtract'] += 2
-        c = (self.d.sub(a[0], b[1]), self.u.sub(a[1], b[0]))
+        c = (self.endpoint('subtract', self.d.sub, a[0], b[1]),
+             self.endpoint('subtract', self.u.sub, a[1], b[0]))
         return self.nonnegative(c) if nonnegative else c
 
     def nonnegative(self, a):
@@ -217,14 +225,14 @@ class Arithmetic:
     def mul(self, a, b):
         if a[0] < 0 or b[0] < 0:
             raise ArithmeticError('nonnegative multiplication precondition')
-        self.counts['multiply'] += 2
-        return self.d.mul(a[0], b[0]), self.u.mul(a[1], b[1])
+        return (self.endpoint('multiply', self.d.mul, a[0], b[0]),
+                self.endpoint('multiply', self.u.mul, a[1], b[1]))
 
     def div(self, a, b):
         if a[0] < 0 or b[0] <= 0:
             raise Refused('NUMERIC: positive divisor not resolved at planned precision')
-        self.counts['divide'] += 2
-        return self.d.div(a[0], b[1]), self.u.div(a[1], b[0])
+        return (self.endpoint('divide', self.d.div, a[0], b[1]),
+                self.endpoint('divide', self.u.div, a[1], b[0]))
 
 
 @dataclass
@@ -241,7 +249,15 @@ def rational(x):
     return F(int(a), int(b))
 
 
-def execute(f, plan, *, epsilon=F(1, 200), deadline=float('inf'), memory_bytes=2 << 30, ledger=None):
+def execute(f, plan, **kwargs):
+    try:
+        return _execute(f, plan, **kwargs)
+    except (G.UnderflowResultError, G.OverflowResultError, G.InvalidOperationError,
+            G.DivisionByZeroError, G.RangeError) as error:
+        raise Refused('NUMERIC: MPFR range/operation refusal: '+type(error).__name__) from error
+
+
+def _execute(f, plan, *, epsilon=F(1, 200), deadline=float('inf'), memory_bytes=2 << 30, ledger=None):
     """Return only independently enclosed original coordinates, or a refusal."""
     plan.validate(f); poll(deadline)
     epsilon = F(epsilon)
@@ -426,23 +442,24 @@ def execute(f, plan, *, epsilon=F(1, 200), deadline=float('inf'), memory_bytes=2
     grid = max(40, (epsilon.denominator // epsilon.numerator).bit_length()+2)
     grid_scale = 1 << grid
     if Z[0] > 0:
-        denominator_lo = a.d.add(Z[0], cap); denominator_hi = a.u.add(Z[1], cap)
-        a.counts['add'] += 2
+        denominator_lo = a.endpoint('add', a.d.add, Z[0], cap)
+        denominator_hi = a.endpoint('add', a.u.add, Z[1], cap)
         for var, state in plan.coordinates:
             poll(deadline)
             if var in ev:
                 lo = hi = F(int(state == ev[var]))
             else:
                 nlo, nhi = numerator[var]
-                lo0 = a.d.div(nlo, denominator_hi)
-                hi0 = min(a.one[1], a.u.div(a.u.add(nhi, cap), denominator_lo))
-                a.counts['divide'] += 2; a.counts['add'] += 1
+                lo0 = a.endpoint('divide', a.d.div, nlo, denominator_hi)
+                hi0 = min(a.one[1], a.endpoint('divide', a.u.div,
+                          a.endpoint('add', a.u.add, nhi, cap), denominator_lo))
                 # Bound publication size by the requested precision, instead
                 # of printing an exponentially small numerator's full exponent
                 # as a separate huge rational for every queried coordinate.
-                lo = F(int(a.d.floor(a.d.mul(lo0, grid_scale))), grid_scale)
-                hi = F(int(a.u.ceil(a.u.mul(hi0, grid_scale))), grid_scale)
-                a.counts['multiply'] += 2; a.counts['round_to_integer'] += 2
+                lo = F(int(a.endpoint('round_to_integer', a.d.floor,
+                           a.endpoint('multiply', a.d.mul, lo0, grid_scale))), grid_scale)
+                hi = F(int(a.endpoint('round_to_integer', a.u.ceil,
+                           a.endpoint('multiply', a.u.mul, hi0, grid_scale))), grid_scale)
                 if not state: lo, hi = 1-hi, 1-lo
             point = (lo+hi)/2
             if (hi-lo)/2 <= epsilon:

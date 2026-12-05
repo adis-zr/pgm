@@ -3,6 +3,7 @@ import argparse
 from fractions import Fraction as F
 import json
 from pathlib import Path
+from math import prod
 
 from pgm.model.uai import read_uai
 from pgm.algorithms.block import signed_evidence as S
@@ -20,10 +21,10 @@ def run(a):
         exact=F(mass.Znum,mass.D);lo,hi=map(F,d['retained_Z'])
         if lo>exact:raise ValueError('retained mass exceeds total mass')
         missed_lo=max(F(0),1-hi/exact);missed_hi=max(F(0),1-lo/exact)
-        # Original exposed panel has terminal evidence only; normalized tail
-        # and original evidence therefore share the same original root mass.
-        if set(m['evidence']) & set(p.roots):raise ValueError('need observed-root mass correction')
-        cap=F(d['tail_bound']);tight=cap/max(F(1,10**1000),exact-lo)
+        # Some original cases also observe an independent root. The candidate
+        # tail is conditional on those roots; restore their original mass.
+        root_mass=prod((sum(p.priors[r]) for r in p.roots),start=F(1))
+        cap=root_mass*F(d['tail_bound']);tight=cap/max(F(1,10**1000),exact-lo)
         kind=('CERTIFIED' if d['outcome']=='COMPLETE' else
               'RETAINED_REGION_TOO_SMALL' if missed_lo>2*F(t['epsilon']) else
               'TAIL_BOUND_TOO_LOOSE' if missed_hi<=2*F(t['epsilon']) else 'BORDERLINE')

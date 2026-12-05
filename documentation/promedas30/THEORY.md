@@ -116,7 +116,8 @@ Source conversion, prefix setup, publication and the four-bin recurrence add
 linear terms. These bounds fit the displayed conservative 256 s^2 envelope.
 
 Precision is planned as p=256+2 bit_length(S+2n+1), independently of query scope.
-Input scalars are checked to have <=512 numerator/denominator bits. All interval
+Input scalars are checked to have <=512+bit_length(S+n+1) numerator/denominator
+bits, so the domain accommodates probabilities such as 1/R as size grows. All interval
 endpoints are MPFR values at p bits; rational inputs are explicitly converted
 outward into MPFR before any arithmetic. Exponents, underflow and overflow remain
 checked. With O(log s)-bit words and the stated bounded-input domain, p occupies
