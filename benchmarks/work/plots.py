@@ -36,12 +36,15 @@ def scope(baseline,candidate,out):
     for (name,arm),rs in by.items():
         if arm!='BLOCK':continue
         rs.sort(key=lambda r:r['x']);color=cmap(norm(rs[0]['findings']))
-        series=[r for r in rs if valid(r)]
-        if not series:continue
-        x=[r['x'] for r in series];ls=[r['count_ledger'] for r in series]
-        y=[[z['vm_total'] for z in ls],[z['vm_numerical'] for z in ls],
-           [z['rational_arithmetic'] for z in ls],[z['vm_total']/r['x'] for z,r in zip(ls,series)]]
-        for a,values in zip(ax.flat,y):a.plot(x,values,color=color,lw=1.15,alpha=.7)
+        if not any(valid(r) for r in rs):continue
+        x=[r['x'] for r in rs]
+        y=[[r['count_ledger'][key] if valid(r) else np.nan for r in rs]
+           for key in ('vm_total','vm_numerical','rational_arithmetic')]
+        y.append([r['count_ledger']['vm_total']/r['x'] if valid(r) else np.nan for r in rs])
+        for a,values in zip(ax.flat,y):
+            a.plot(x,values,color=color,lw=1.15,alpha=.7)
+            for r in rs:
+                if not valid(r):a.scatter(r['x'],.04,transform=a.get_xaxis_transform(),marker='x',color=color,s=20)
         cs=sorted((r for r in checks[name,arm] if valid(r)),key=lambda r:r['x'])
         cy=[[r['count_ledger']['vm_total'] for r in cs],[r['count_ledger']['vm_numerical'] for r in cs],
             [r['count_ledger']['rational_arithmetic'] for r in cs],[r['count_ledger']['vm_total']/r['x'] for r in cs]]
