@@ -46,6 +46,12 @@ def run(a):
         base=valid[0]['count_ledger']['vm_total']
         ax.loglog([by_model[r['model']]['work']['size'] for r in valid],
                   [r['count_ledger']['vm_total']/base for r in valid],'-s',color='#6450A1',label='Frozen main: certified; Python VM')
+        native=[r for r in valid if r.get('native_operations')]
+        if native:
+            base=native[0]['native_operations']
+            ax.loglog([by_model[r['model']]['work']['size'] for r in native],
+                      [r['native_operations']/base for r in native],'-P',color='#9A5793',
+                      label='Frozen main: native adds + multiplies')
     for arm,color,marker in [('JTREE','#286DA8','D'),('BP','#B36622','^')]:
         rs=[r for r in external if r['panel']=='growth' and r['scope']=='all' and r['arm']==arm]
         rs.sort(key=lambda r:r['x'])
@@ -60,10 +66,10 @@ def run(a):
         wrong=[r for r in complete if r['counted'].get('numerical_status')!='WITHIN']
         if wrong:ax.scatter([by_model[r['model']]['work']['size'] for r in wrong],
                             [external_count(r)/denom for r in wrong],marker='x',s=95,color='#B62935',zorder=5)
-    ax.set(xlabel='Source entries + scope references + requested coordinates',ylabel='Instruction count / same engine at first size',
+    ax.set(xlabel='Source entries + scope references + requested coordinates (+1)',ylabel='Work count / same engine and unit at first size',
            title='Growing Promedas mechanism control: completed inference')
     ax.grid(True,which='both',alpha=.16);ax.legend(loc='upper left',fontsize=8.5)
-    fig.text(.12,.015,'Each engine is normalized in its own unit. The dotted guide is not an asymptotic proof.\nRefused or censored attempts are omitted from completion curves; all spent work remains in the CSV.',fontsize=8.5)
+    fig.text(.12,.015,'Each series is normalized in its own unit; Python excludes native interiors. The dotted guide is not a proof.\nRefused or censored attempts leave the completion curves; their recorded spent work remains in the CSV.',fontsize=8.5)
     fig.subplots_adjust(bottom=.19);finish(fig,'PROMEDAS_R30_GROWTH')
 
     fig,ax=plt.subplots(figsize=(10,6))
@@ -72,7 +78,7 @@ def run(a):
     ax.loglog(s,ops,'-o',lw=2.4,color='#126C65',label='Executed directed endpoint operations')
     ax.loglog(s,bound,':',lw=2.5,color='#30343B',label='Proved schedule envelope: 4096 + 256s + 256s²')
     for x,y,r in zip(s,ops,growth):ax.annotate(str(r['work']['precision_bits'])+' bits',(x,y),xytext=(0,-18),textcoords='offset points',ha='center',fontsize=8)
-    ax.set(xlabel='Source entries + scope references + requested coordinates',ylabel='Directed MPFR endpoint operations',
+    ax.set(xlabel='Source entries + scope references + requested coordinates (+1)',ylabel='Directed MPFR endpoint operations',
            title='Quadratic numerical schedule: a scoped theorem')
     ax.grid(True,which='both',alpha=.16);ax.legend(fontsize=9)
     fig.text(.12,.02,'This bound covers the numerical schedule. Source checks, Python control and publication are also\nmeasured in the whole-process ledger; a full public-engine bound and broad real-family coverage remain open.',fontsize=8.5)
