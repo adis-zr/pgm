@@ -131,12 +131,16 @@ def native(directory,baseline,out):
         axes[1].scatter([r['x'] for r in good],[r['native_operations'] for r in good],s=20,alpha=.65,label=arm,color=color)
         for r in rs:
             if not valid(r):
-                for a in axes:a.scatter(r['x'],.04,transform=a.get_xaxis_transform(),marker='x',color=color,s=20)
+                if r['count_ledger'] and r['count_ledger']['accounting_complete']:
+                    for a,value in zip(axes,(r['count_ledger']['vm_total'],r['native_operations'])):
+                        a.scatter(r['x'],value,marker='x',color=color,s=24)
+                else:
+                    for a in axes:a.scatter(r['x'],.04,transform=a.get_xaxis_transform(),marker='x',color=color,s=20)
     axes[0].set_yscale('log');axes[1].set_yscale('symlog',linthresh=1)
     for a in axes:a.set_xscale('log',base=2);a.grid(alpha=.15);a.set_xlabel('Requested variables (both states)');a.legend(fontsize=8)
     axes[0].set(title='Python portion of each complete route',ylabel='Whole-request Python VM instructions')
     axes[1].set(title='Native contraction portion',ylabel='Native floating additions + multiplications')
-    fig.suptitle('Forced routes • two work units, no fitted conversion\nA route with less Python work can perform more native arithmetic · crosses mark incomplete points',fontsize=12)
+    fig.suptitle('Forced routes • two work units, no fitted conversion\nCrosses show spent work on unsuccessful routes; missing ledgers are marked at the axis',fontsize=12)
     finish(fig,out,'native_comparison')
 
 
