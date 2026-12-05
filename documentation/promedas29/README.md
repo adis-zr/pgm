@@ -77,6 +77,14 @@ IR, binaries, counter catalog, queries, observations, and source commits.
 Source paths and compiler versions are part of the instruction-count context;
 cross-host wall-time equality is neither expected nor an acceptance gate.
 
+For an **offline audit of the archived observations**, do not rewrite its JSON
+files. Extract the evidence and pass `--relocate OLD_ROOT=EXTRACTED_ROOT` to the
+auditor; the frozen original root is recorded in the archive's reproduction
+note. This changes only filesystem resolution. Original inventory, query,
+answer, binary and receipt bytes retain their hashes. Use the restored
+`flow29/external-work`, `flow29/libdai-ir-v1`, `flow28/baseline-work` and
+`flow28/derived-work` paths for the auditor's directory arguments.
+
 ## Reading the plots
 
 Complete libDAI output is classified against certified PGM intervals for exactly

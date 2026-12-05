@@ -1,0 +1,23 @@
+{
+  "JTREE": {
+    "cells": 367,
+    "complete": 271,
+    "numerical": {
+      "WITHIN": 268,
+      "NO_ANSWER": 96,
+      "OUTSIDE": 3
+    },
+    "accounting_complete": 367,
+    "parity": 367
+  },
+  "BP": {
+    "cells": 367,
+    "complete": 367,
+    "numerical": {
+      "OUTSIDE": 270,
+      "WITHIN": 97
+    },
+    "accounting_complete": 367,
+    "parity": 367
+  }
+}

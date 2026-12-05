@@ -6,6 +6,7 @@ import subprocess
 import pytest
 from benchmarks.work.external.run import read_answers, compare, audit_meter
 from benchmarks.work.external.ir import read_ledger
+from benchmarks.work.external.audit import path_mapper
 
 
 def test_query_parser_rejects_reordering_and_missing_rows(tmp_path):
@@ -28,6 +29,14 @@ def test_accuracy_brackets_do_not_turn_uncertainty_into_success():
     assert compare({(0,0):F(1,2)},ref,task)['numerical_status']=='UNRESOLVED'
     ref['answers'][0]['guarantee']='PAC'
     with pytest.raises(ValueError): compare({(0,0):F(1,2)},ref,task)
+
+
+def test_archive_relocation_preserves_prefix_boundaries():
+    resolve=path_mapper(['/original=/restored','/original/deeper=/specific'])
+    assert resolve('/original/deeper/input.uai')==Path('/specific/input.uai')
+    assert resolve('/original/input.uai')==Path('/restored/input.uai')
+    assert resolve('/original-sibling/input.uai')==Path('/original-sibling/input.uai')
+    with pytest.raises(ValueError):path_mapper(['relative=/absolute'])
 
 
 @pytest.mark.parametrize('rational',['1/3','1/10','9007199254740993/18014398509481984','9007199254740995/18014398509481984'])

@@ -8,7 +8,25 @@ from benchmarks.external.promedas28 import save,sha
 from .run import read_answers,compare,refs,audit_meter,ownership_closed,ALGORITHMS
 
 
+def path_mapper(specs):
+    mappings=[]
+    for spec in specs:
+        old,new=spec.split('=',1)
+        if not Path(old).is_absolute() or not Path(new).is_absolute():
+            raise ValueError('relocation roots must be absolute')
+        mappings.append((Path(old),Path(new)))
+    mappings.sort(key=lambda p:len(p[0].parts),reverse=True)
+    def resolve(value):
+        p=Path(value)
+        for old,new in mappings:
+            if p.is_relative_to(old):return new/p.relative_to(old)
+        return p
+    return resolve
+
+
 def audit(a):
+    a.directory=a.directory.resolve();a.build=a.build.resolve()
+    resolve=path_mapper(a.relocate)
     cfg=json.loads((a.directory/'FREEZE.json').read_text())
     cat=json.loads((a.build/'CATALOG.json').read_text())
     build=json.loads((a.build/'BUILD.json').read_text())
@@ -18,8 +36,8 @@ def audit(a):
         if sha(a.build/name)!=h:raise ValueError('binary changed')
     tasks=[]
     for inv in cfg['inventory']:
-        if sha(inv['path'])!=inv['sha256']:raise ValueError('inventory changed')
-        tasks.extend(json.loads(Path(inv['path']).read_text())['tasks'])
+        if sha(resolve(inv['path']))!=inv['sha256']:raise ValueError('inventory changed')
+        tasks.extend(json.loads(resolve(inv['path']).read_text())['tasks'])
     expected=[dict(id=f'{i:04d}-{arm}',task=t,arm=arm,algorithm=alg) for i,t in enumerate(tasks) for arm,alg in ALGORITHMS.items()]
     if expected!=cfg['jobs']:raise ValueError('frozen schedule differs from source inventories')
     rows=[json.loads(s) for s in (a.directory/'CELLS.jsonl').read_text().splitlines()]
@@ -31,7 +49,7 @@ def audit(a):
     checked=[]
     for row,j in zip(rows,expected):
         t=j['task'];folder=a.directory/j['id'];pair={}
-        if sha(t['model'])!=t['model_sha256'] or sha(t['model']+'.evid')!=t['evidence_sha256']:
+        if sha(resolve(t['model']))!=t['model_sha256'] or sha(resolve(t['model']+'.evid'))!=t['evidence_sha256']:
             raise ValueError('source changed')
         query=folder/'query.txt'
         if query.read_text()!=str(len(t['queries']))+'\n'+'\n'.join(f'{v} {s}' for v,s in t['queries'])+'\n':
@@ -46,7 +64,9 @@ def audit(a):
             if launch['binary_sha256']!=cfg['binary_hashes']['libdai_'+variant]:
                 raise ValueError('launch binary binding mismatch')
             command=launch['command']
-            if command!=[str(a.build/('libdai_'+variant)),t['model'],t['model']+'.evid',str(dest/'answers.txt'),str(dest/'side.json'),j['algorithm'],str(query)]:
+            expected=[a.build/('libdai_'+variant),resolve(t['model']),resolve(t['model']+'.evid'),dest/'answers.txt',dest/'side.json',j['algorithm'],query]
+            actual=[resolve(v) if i!=5 else v for i,v in enumerate(command)]
+            if actual!=expected:
                 raise ValueError('command differs from frozen arm')
             receipts=[json.loads(s) for s in (dest/'RECEIPTS.jsonl').read_text().splitlines()]
             r=[r for r in receipts if r.get('kind')=='RECEIPT'][-1]
@@ -73,7 +93,7 @@ def audit(a):
         numeric=dict(Counter(r['numerical'] for r in checked)),
         all_ok=all(r['parity'] and r['accounting'] for r in checked),
         exceptions=[r for r in checked if not r['parity'] or not r['accounting']],
-        freeze_sha256=sha(a.directory/'FREEZE.json'),rows_sha256=sha(a.directory/'WORK.json'))
+        freeze_sha256=sha(a.directory/'FREEZE.json'),rows_sha256=sha(a.directory/'WORK.json'),relocation=a.relocate)
     save(a.out,result);print(json.dumps(result,indent=2))
     return result
 
@@ -82,4 +102,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     for n in ('directory','build','out'):p.add_argument('--'+n,type=Path,required=True)
     p.add_argument('--reference',type=Path,action='append',required=True)
+    p.add_argument('--relocate',action='append',default=[],metavar='OLD_ROOT=RESTORED_ROOT',
+                   help='Resolve archived paths without rewriting any hashed evidence file')
     if not audit(p.parse_args())['all_ok']:raise SystemExit(1)

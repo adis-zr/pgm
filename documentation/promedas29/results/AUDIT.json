@@ -1,0 +1,18 @@
+{
+  "schema": "pgm.promedas29-audit/1",
+  "source": "204dbd6f5dbeb5db31c02357732fa7532c90b098",
+  "auditor_sha256": "d3db7e107ea852566730fd34a844a47e34e18bba14da93c6654dbd0db7859998",
+  "rows": 734,
+  "expected": 734,
+  "parity": 734,
+  "complete_accounting": 734,
+  "numeric": {
+    "WITHIN": 365,
+    "OUTSIDE": 273,
+    "NO_ANSWER": 96
+  },
+  "all_ok": true,
+  "exceptions": [],
+  "freeze_sha256": "3b397a48b10742b9ac2e96080a9b712c92f95052e17984f95d260e6cfdeac4b4",
+  "rows_sha256": "d403e55382d03b77ff587c32e32f170c04a60b313bba0a37be69a56b89c93ad7"
+}

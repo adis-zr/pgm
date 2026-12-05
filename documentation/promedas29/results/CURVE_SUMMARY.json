@@ -1,0 +1,112 @@
+{
+  "PGM signed": {
+    "cells": 367,
+    "completed": 367,
+    "original": {
+      "cells": 279,
+      "completed": 279,
+      "numerical": {
+        "CERTIFIED": 279
+      }
+    },
+    "paired_models": 28,
+    "all_singleton_growth": {
+      "median": 3.578252615129429,
+      "minimum": 2.173684083873861,
+      "maximum": 7.315130888522287
+    },
+    "arithmetic_growth": {
+      "median": 2.572060353130112,
+      "minimum": 1.7177887205703617,
+      "maximum": 3.0388094847757725
+    },
+    "numerical_instruction_growth": {
+      "median": 2.209452190877113,
+      "minimum": 1.5399666359366082,
+      "maximum": 3.372921583482875
+    }
+  },
+  "PGM automatic": {
+    "cells": 367,
+    "completed": 367,
+    "original": {
+      "cells": 279,
+      "completed": 279,
+      "numerical": {
+        "CERTIFIED": 279
+      }
+    },
+    "paired_models": 28,
+    "all_singleton_growth": {
+      "median": 2.7650085310117314,
+      "minimum": 1.2674780414075706,
+      "maximum": 4.390242119454669
+    },
+    "arithmetic_growth": {
+      "median": 2.6042292700655225,
+      "minimum": 0.37014622411006276,
+      "maximum": 8.435430463576159
+    },
+    "numerical_instruction_growth": {
+      "median": 2.209452190877113,
+      "minimum": 0.43846294082873427,
+      "maximum": 3.372921583482875
+    }
+  },
+  "libDAI JTREE": {
+    "cells": 367,
+    "completed": 271,
+    "original": {
+      "cells": 279,
+      "completed": 199,
+      "numerical": {
+        "NO_ANSWER": 80,
+        "WITHIN": 199
+      }
+    },
+    "paired_models": 20,
+    "all_singleton_growth": {
+      "median": 1.0223270135900717,
+      "minimum": 1.00240297866418,
+      "maximum": 1.0404240565329879
+    },
+    "arithmetic_growth": {
+      "median": 1.0308399451542143,
+      "minimum": 1.002190013262183,
+      "maximum": 1.1964912280701754
+    },
+    "numerical_instruction_growth": {
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0
+    }
+  },
+  "libDAI BP": {
+    "cells": 367,
+    "completed": 367,
+    "original": {
+      "cells": 279,
+      "completed": 279,
+      "numerical": {
+        "OUTSIDE": 226,
+        "WITHIN": 53
+      }
+    },
+    "paired_models": 28,
+    "all_singleton_growth": {
+      "median": 1.0181743386975897,
+      "minimum": 1.00483143665572,
+      "maximum": 1.0635779996171062
+    },
+    "arithmetic_growth": {
+      "median": 1.0015559504115168,
+      "minimum": 1.0004093976700312,
+      "maximum": 1.0066205135098805
+    },
+    "numerical_instruction_growth": {
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0
+    }
+  }
+}
