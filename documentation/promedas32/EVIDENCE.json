@@ -1,0 +1,104 @@
+{
+  "file": "PROMEDAS_FM32_EVIDENCE.tar.xz",
+  "bytes": 306624,
+  "sha256": "af1a51ff732d28f1293e434c22546dcb3c7b8d9efad425c150c9f7c702dbf6d2",
+  "manifest_sha256": "9dcc4fe69dac809a17a1892ec06201c96579fafd9ee1facbf850b75163b25e2c",
+  "verified_members": 169,
+  "bad": [],
+  "library_file_id": "libfile_fde3_f-f62c680457488191af961c7de092395a_bbb2ea79caf88191a80b78b93d03e4c5",
+  "file_id": "file_00000000721c81fdb5b6b7e7b41a3bf2",
+  "version": 0,
+  "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-f62c680457488191af961c7de092395a_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+  "restored_receipt_audit": {
+    "verdict": "PASS_FOR_COMPLETED_RECEIPTS_ONLY",
+    "scope": "source/plan/reference, actual/reserved ledger, fixed numerical contract and process closure; not a completion or plain/count parity verdict",
+    "rows": [
+      {
+        "campaign": "targets-freeze1",
+        "index": 0,
+        "variant": "plain",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 2.015843164999751
+      },
+      {
+        "campaign": "targets-freeze1",
+        "index": 0,
+        "variant": "counted",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 14.449169027000607
+      },
+      {
+        "campaign": "targets-freeze1",
+        "index": 1,
+        "variant": "plain",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 6.107000870000775
+      },
+      {
+        "campaign": "targets-freeze1",
+        "index": 1,
+        "variant": "counted",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 46.146986186000504
+      },
+      {
+        "campaign": "targets-freeze1",
+        "index": 2,
+        "variant": "plain",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 27.54135463000057
+      },
+      {
+        "campaign": "targets-freeze1",
+        "index": 2,
+        "variant": "counted",
+        "outcome": "DEADLINE",
+        "checked": true,
+        "elapsed_s": 120.0127455490001
+      },
+      {
+        "campaign": "targets-freeze2",
+        "index": 0,
+        "variant": "counted",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 8.7155740829985
+      },
+      {
+        "campaign": "targets-freeze2",
+        "index": 1,
+        "variant": "counted",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 25.035019676000957
+      },
+      {
+        "campaign": "targets-freeze2",
+        "index": 2,
+        "variant": "counted",
+        "outcome": "COMPLETE",
+        "checked": true,
+        "elapsed_s": 111.06595496900081
+      },
+      {
+        "campaign": "targets-freeze2",
+        "index": 3,
+        "variant": "counted",
+        "outcome": "DEADLINE",
+        "checked": true,
+        "elapsed_s": 120.45911693800008
+      }
+    ]
+  },
+  "final_live_refs": [
+    "46379545caa7bcb6cd6fbff7fbb8b220008ea538\trefs/heads/main",
+    "f9bf0cddfa9a3512b75fc437bb640338a11ec925\trefs/heads/research/promedas-smoothsort"
+  ],
+  "prerequisite_archive": "PROMEDAS_R31_EVIDENCE.tar.xz",
+  "archive_snapshot_note": "Closeout files in source_snapshot are the exact pre-upload snapshot hashed in MANIFEST.json; final delivery metadata is in the git bundle."
+}
