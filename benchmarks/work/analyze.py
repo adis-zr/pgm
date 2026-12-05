@@ -94,6 +94,8 @@ def analyze(directory):
 
 
 def compare(reference,candidate,out):
+    acfg=json.loads((reference/'FREEZE.json').read_text());bcfg=json.loads((candidate/'FREEZE.json').read_text())
+    if acfg['python']!=bcfg['python']:raise ValueError('VM counts require the same Python runtime')
     a={(r['task'],r['arm']):r for r in json.loads((reference/'WORK.json').read_text())}
     b={(r['task'],r['arm']):r for r in json.loads((candidate/'WORK.json').read_text())}
     report=dict(common=len(a.keys()&b.keys()),completion_losses=[],answer_losses=[],interval_conflicts=[],
@@ -116,6 +118,7 @@ def compare(reference,candidate,out):
             report['common_signed']+=1;report['signed_schedule_matches']+=x['executed_plan_ids']==y['executed_plan_ids']
         lx,ly=x['count_ledger'],y['count_ledger']
         if lx and ly and lx['accounting_complete'] and ly['accounting_complete'] and x['complete'] and y['complete']:
+            if lx['meter_binary_hashes']!=ly['meter_binary_hashes']:raise ValueError('work-unit observer changed; regenerate reference')
             report['vm_ratios'].append(ly['vm_total']/lx['vm_total'])
             if lx['vm_numerical'] and x['executed_plan_ids']==y['executed_plan_ids']:
                 report['numerical_vm_ratios'].append(ly['vm_numerical']/lx['vm_numerical'])
