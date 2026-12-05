@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "scheduled": 80,
+  "raw_runs": 160,
+  "contracts": true,
+  "source_identities": true,
+  "independent_references": true,
+  "observation_parity": true,
+  "ownership_closed": true,
+  "vm_accounting_complete": true
+}

@@ -1,0 +1,59 @@
+{
+  "cells": 12,
+  "completed": 4,
+  "valid_count_ledgers": 0,
+  "backends": {
+    "structural": 4,
+    "null": 8
+  },
+  "outcomes": {
+    "COMPLETE": 4,
+    "DEADLINE": 4,
+    "BACKEND_REFUSED": 4
+  },
+  "validation_errors": [],
+  "uncompleted": [
+    {
+      "id": "0004-AUTO",
+      "task": "dense-causes24-prior1--all",
+      "outcome": "DEADLINE"
+    },
+    {
+      "id": "0005-AUTO",
+      "task": "dense-causes32-prior1--all",
+      "outcome": "DEADLINE"
+    },
+    {
+      "id": "0006-AUTO",
+      "task": "dense-causes32-prior4--all",
+      "outcome": "DEADLINE"
+    },
+    {
+      "id": "0007-AUTO",
+      "task": "dense-causes32-prior16--all",
+      "outcome": "DEADLINE"
+    },
+    {
+      "id": "0008-AUTO",
+      "task": "dense-causes48-prior1--all",
+      "outcome": "BACKEND_REFUSED"
+    },
+    {
+      "id": "0009-AUTO",
+      "task": "dense-causes64-prior1--all",
+      "outcome": "BACKEND_REFUSED"
+    },
+    {
+      "id": "0010-AUTO",
+      "task": "dense-causes64-prior4--all",
+      "outcome": "BACKEND_REFUSED"
+    },
+    {
+      "id": "0011-AUTO",
+      "task": "dense-causes64-prior16--all",
+      "outcome": "BACKEND_REFUSED"
+    }
+  ],
+  "source": "46379545caa7bcb6cd6fbff7fbb8b220008ea538",
+  "meter": null
+}

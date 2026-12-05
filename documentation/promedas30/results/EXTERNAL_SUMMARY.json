@@ -1,0 +1,22 @@
+{
+  "JTREE": {
+    "cells": 24,
+    "complete": 8,
+    "numerical": {
+      "WITHIN": 8,
+      "NO_ANSWER": 16
+    },
+    "parity": 22,
+    "accounting": 16
+  },
+  "BP": {
+    "cells": 24,
+    "complete": 24,
+    "numerical": {
+      "WITHIN": 20,
+      "OUTSIDE": 4
+    },
+    "parity": 24,
+    "accounting": 24
+  }
+}

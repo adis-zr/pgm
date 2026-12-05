@@ -1,0 +1,54 @@
+{
+  "status": "RESEARCH_CANDIDATE_QUALIFIED; FAMILY_MILESTONE_OPEN",
+  "accepted_main": "46379545caa7bcb6cd6fbff7fbb8b220008ea538",
+  "numerical_freeze": "001068d",
+  "regression_freeze": "20802b55b891fc52c97cb9489db785d46d48c25d",
+  "runtime_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "runtime_changed": false,
+  "candidate": {
+    "real_models_certified": 10,
+    "real_models": 28,
+    "growth_sizes_certified": 6,
+    "growth_sizes": 6,
+    "hidden_plus_growth_certified": 9,
+    "hidden_plus_growth": 12,
+    "attempts": 80,
+    "raw_runs": 160,
+    "complete": 38,
+    "uncertified": 42,
+    "parity": 80,
+    "complete_ledgers": 80
+  },
+  "new_qualified_raw_executions": 280,
+  "work_claim": {
+    "size": "source entries + scope references + requested coordinates + 1",
+    "epsilon": "1/200",
+    "delta": "0",
+    "arithmetic_schedule": "quadratic",
+    "bit_complexity": "strict quadratic bound not proved",
+    "public_engine_end_to_end": "not proved",
+    "counts_units": [
+      "Python VM",
+      "directed MPFR endpoints with precision",
+      "native adds/multiplies",
+      "LLVM IR"
+    ]
+  },
+  "root_causes": {
+    "loose_bound": 3,
+    "retained_region_too_small_for_uniform_enclosure": 15
+  },
+  "core_sha256": {
+    "research/promedas30/rare_causes.py": "f6c9ea8361d915d8fbf6b90549ee70518db909501ffbd4e855f465c38e1357a7",
+    "research/promedas30/run.py": "b0230d05f7afb0fc844b3e51ac3ba69d67f94dcddb4dc242ecc402420f668e95",
+    "tests/test_promedas30_rare_causes.py": "4689539c18ea8e329a034dc3a17435e109ef3d62c60961b1a082de1a612ac94a",
+    "research/campaigns/hp/check_dgp.py": "c900f5b87f58873cb847ccc3d7cb66b41eadee622af3f705305144dfe83cf298",
+    "research/campaigns/hp/checkpoint_control.py": "8eb59c71523cdbc7c223aaacbdb0a20a5bf38ca30b0a92efc174c1f8fd9e58b0",
+    "tests/test_historical_checkpoint_control.py": "b9e3155ae582d3e793070d5f6924877aa26bfb74e865938377fbf367b79a8a28"
+  },
+  "remaining": [
+    "Richer bounded representation or query-specific remainder for many-cause explanations",
+    "Complete-path pricing/admission with easy-case preservation",
+    "Untouched real-family scaling evidence"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "cause": "The historical test accepted only the before-checkpoint stop message, despite a valid last certificate after an inside-checkpoint deadline.",
+  "runtime_changed": false,
+  "before": {
+    "status": "FAILED",
+    "classification_basis": "failed with declared dependencies present",
+    "seconds": 3.97,
+    "returncode": 0,
+    "declared_private_dependencies": [
+      "/workspace/scratch/662f3b608041/flow25/records/code/runs/mdi_2026-10-28/DENSE_GENERIC_PAC_INTEGRATION_1/inputs_eval/dg_n32_c4_er50_half.uai"
+    ],
+    "preflight_missing": [],
+    "validated_missing_evidence": [],
+    "error_tail": "",
+    "control_record": {
+      "control": "D87_summable_checkpoint_plan",
+      "ok": false,
+      "risk_sum_J1": "1/4000000",
+      "risk_sum_J4": "1/2500000",
+      "risk_sum_J16": "1/2125000",
+      "risk_sum_J64": "1/2031250",
+      "plan": {
+        "length": 64,
+        "strictly_increasing": true,
+        "head": [
+          1000,
+          1250,
+          1563,
+          1954,
+          2442
+        ],
+        "tail": [
+          1019578824,
+          1274473529
+        ]
+      },
+      "fixed": {
+        "rc": 0,
+        "completed": 4,
+        "declared": 4,
+        "N_max": 2969077,
+        "radius": 0.07976597920644372,
+        "stop": "plan exhausted",
+        "risks": [
+          "1/8000000",
+          "1/8000000",
+          "1/8000000",
+          "1/8000000"
+        ]
+      },
+      "revised": {
+        "rc": 0,
+        "completed": 18,
+        "declared": 64,
+        "last_N": 16772406,
+        "radius": 0.03687836966541781,
+        "stop": "work clock expired inside checkpoint 19",
+        "total_failure": "129/130000000",
+        "risk_sum": "1/2031250",
+        "wall": 2.514064538
+      }
+    }
+  },
+  "after": {
+    "status": "PORTABLE",
+    "classification_basis": "passed",
+    "seconds": 3.56,
+    "returncode": 0,
+    "declared_private_dependencies": [
+      "/workspace/scratch/662f3b608041/flow25/records/code/runs/mdi_2026-10-28/DENSE_GENERIC_PAC_INTEGRATION_1/inputs_eval/dg_n32_c4_er50_half.uai"
+    ],
+    "preflight_missing": [],
+    "validated_missing_evidence": [],
+    "error_tail": null,
+    "control_record": {
+      "control": "D87_summable_checkpoint_plan",
+      "ok": true,
+      "risk_sum_J1": "1/4000000",
+      "risk_sum_J4": "1/2500000",
+      "risk_sum_J16": "1/2125000",
+      "risk_sum_J64": "1/2031250",
+      "plan": {
+        "length": 64,
+        "strictly_increasing": true,
+        "head": [
+          1000,
+          1250,
+          1563,
+          1954,
+          2442
+        ],
+        "tail": [
+          1019578824,
+          1274473529
+        ]
+      },
+      "fixed": {
+        "rc": 0,
+        "completed": 4,
+        "declared": 4,
+        "N_max": 2988518,
+        "radius": 0.0795061078248564,
+        "stop": "plan exhausted",
+        "risks": [
+          "1/8000000",
+          "1/8000000",
+          "1/8000000",
+          "1/8000000"
+        ]
+      },
+      "revised": {
+        "rc": 0,
+        "completed": 18,
+        "declared": 64,
+        "last_N": 16127189,
+        "radius": 0.037608850432952624,
+        "stop": "work allowance reached before checkpoint 19",
+        "total_failure": "129/130000000",
+        "risk_sum": "1/2031250",
+        "wall": 2.183010889,
+        "checkpoint_interrupted": null,
+        "deadline_preserved_checkpoint": true
+      }
+    }
+  }
+}
