@@ -105,7 +105,12 @@ def _execute(f,plan,quote,deadline,ledger):
         visits['theta_updates']+=R
         walk(j+1,mask|(1<<j),changed,a.mul(leak,leaks[j]),1-parity)
 
-    walk(0,0,[a.one]*R,a.one,0)
+    try:
+        walk(0,0,[a.one]*R,a.one,0)
+    finally:
+        # Break the recursive closure's self-reference before a fallback can
+        # launch. Its coefficient/workspace lifetime must not depend on GC.
+        walk=None
     Z=a.sub(*totals);numerators={}
     for root,pair in roots.items():numerators[root]=(1,a.sub(*pair))
     for j,_,targets in q.prefixes:
