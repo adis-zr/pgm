@@ -152,6 +152,17 @@ def test_audit_requires_terminal_and_worker_coverage(tmp_path):
     (trace/'7.json').write_text(json.dumps(d))
     assert ledger(tmp_path,{})['accounting_complete']
     assert not ledger(tmp_path,dict(attempts=[dict(worker_commit=dict(worker_pid=8))]))['accounting_complete']
+    for pid,role in [(8,'pgm.backends.worker'),(9,'pgm.supervision')]:
+        (trace/f'{pid}.start.json').write_text('{}')
+        (trace/f'{pid}.json').write_text(json.dumps(dict(d,argv=['python','-m',role])))
+    result=dict(attempts=[dict(worker_commit=dict(worker_pid=8),supervisor_receipt=dict(pid=8,supervisor_pid=9))])
+    (tmp_path/'RECEIPTS.jsonl').write_text(json.dumps(dict(kind='RECEIPT',pid=7))+'\n')
+    assert ledger(tmp_path,result)['accounting_complete']
+    # Removing BOTH start and terminal files must not make an owned supervisor
+    # disappear from the expected population. Receipts establish that population.
+    (trace/'9.start.json').unlink();(trace/'9.json').unlink()
+    audited=ledger(tmp_path,result)
+    assert not audited['accounting_complete'] and audited['missing_owned_pids']==['9']
     d['phases']['control']['vm_instructions']=4;(trace/'7.json').write_text(json.dumps(d))
     with pytest.raises(ValueError,match='opcode total'):ledger(tmp_path,{})
 

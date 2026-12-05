@@ -31,14 +31,24 @@ def ledger(folder,result):
         for where,n in d.get('unmatched_frames',{}).items():
             if '/pgm/' in where or '/fractions.py:' in where:gaps.append([pid,where,n])
     # A published worker commit supplies its actual PID independently of the observer.
-    missing_workers=[]
+    missing_workers=[];expected_owned=set()
     for a in result.get('attempts',[]):
         pid=(a.get('worker_commit') or {}).get('worker_pid')
         if pid is not None and str(pid) not in ends:missing_workers.append(pid)
+        receipt=a.get('supervisor_receipt') or {}
+        for key in ('pid','supervisor_pid'):
+            if receipt.get(key) is not None:expected_owned.add(str(receipt[key]))
+    outer=folder/'RECEIPTS.jsonl'
+    if outer.exists():
+        receipts=[json.loads(line) for line in outer.read_text().splitlines()]
+        terminal_receipts=[r for r in receipts if r.get('kind')=='RECEIPT']
+        if terminal_receipts and terminal_receipts[-1].get('pid') is not None:
+            expected_owned.add(str(terminal_receipts[-1]['pid']))
+    missing_owned=sorted(expected_owned-set(ends))
     controller=roles['pgm']+roles['benchmarks.external.force_complete24']
-    complete=terminal and controller==1 and not missing_workers and not gaps and len(binary_hashes)==1 and len(source_roots)==1
+    complete=terminal and controller==1 and not missing_workers and not missing_owned and not gaps and len(binary_hashes)==1 and len(source_roots)==1
     return dict(accounting_complete=complete,processes=len(starts),terminal_processes=len(ends),
-        missing_terminals=sorted(set(starts)-set(ends)),missing_workers=missing_workers,
+        missing_terminals=sorted(set(starts)-set(ends)),missing_workers=missing_workers,missing_owned_pids=missing_owned,
         unexpected_frame_gaps=gaps,meter_binary_hashes=sorted(binary_hashes),source_roots=sorted(source_roots),
         roles=dict(roles),phase_vm=dict(phases),vm_total=sum(phases.values()),vm_numerical=phases['numerical'],
         rational_calls=dict(rational),rational_arithmetic=sum(rational[x] for x in ARITH),
