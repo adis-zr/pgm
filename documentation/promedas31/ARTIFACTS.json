@@ -1,0 +1,67 @@
+{
+  "schema": "pgm.promedas31-delivery/1",
+  "archive_source_commit": "bd7db31b7853b124f82df6bbcac69b99fd930753",
+  "accepted_main": "46379545caa7bcb6cd6fbff7fbb8b220008ea538",
+  "parent_round30": "38e10e7933e5c604af3ce73c9b5d7ab68c410cd0",
+  "branch": "research/promedas-bounded31",
+  "runtime_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "production_runtime_changed": false,
+  "status": "Research candidate qualified: 76/80 certified, no losses; broad milestone remains open. No remote publication or merge.",
+  "artifacts": {
+    "CHOICES.csv": {
+      "bytes": 18689,
+      "sha256": "73d5f9c361459064b853e7d367f8e33617b69c767eba2292df5c4bd09273dfda"
+    },
+    "PROMEDAS_R31_CURVES.csv": {
+      "bytes": 36601,
+      "sha256": "e7cb035fbb69a0193305cca4fb11df83334098598c736a3a9613c1245f900bbe"
+    },
+    "PROMEDAS_R31_EVIDENCE.tar.xz": {
+      "bytes": 9591624,
+      "sha256": "906c3c9ff8cdef3e0ed2d94670ed9cbb876e7b5336b545d3a9226389b02b2268"
+    },
+    "PROMEDAS_R31_GROWTH.png": {
+      "bytes": 209888,
+      "sha256": "9ee27bd5b8558c00afcdb59724229c9e750b65777807df3659e42674ff9a9388"
+    },
+    "PROMEDAS_R31_PLOTS.pdf": {
+      "bytes": 54222,
+      "sha256": "722aef6d049ee50f0803236a0e5ed3e0907df89bfa4be72094bbefcae8e82227"
+    },
+    "PROMEDAS_R31_PLOTS.zip": {
+      "bytes": 956640,
+      "sha256": "6712f8cfc75a7251c7a2537da8459f255742f50b57e126bcd3bd312c36caee7f"
+    },
+    "PROMEDAS_R31_PROTOCOL.md": {
+      "bytes": 3520,
+      "sha256": "323b384e735ca338a79e0fcdcee02158bd942050015387c210f7db958770f3a1"
+    },
+    "PROMEDAS_R31_REAL.png": {
+      "bytes": 299123,
+      "sha256": "16db30d599e9636193743e1fa8c8f53c53139fc5190a8b055a947aae4fdc2a28"
+    },
+    "PROMEDAS_R31_REPORT.md": {
+      "bytes": 16003,
+      "sha256": "e79e77cb4733acea537062a8808af55bf2d729a3b48f3e7601134bfd88cebaa9"
+    },
+    "PROMEDAS_R31_REPRODUCTION.md": {
+      "bytes": 4886,
+      "sha256": "8092a3c40f985a9a525da465f971f01a3f7e2650d3530bbc02907b5b12f24f06"
+    },
+    "PROMEDAS_R31_THEORY.md": {
+      "bytes": 8679,
+      "sha256": "93be2b8eb5bee76115839b1d6255263b674b29eb3414e193295423c4af3a0870"
+    }
+  },
+  "portable_replay": {
+    "verdict": "PASS",
+    "manifest_files": 5196,
+    "automatic_runs": 160,
+    "forced_runs": 80,
+    "external_pairs": 48,
+    "baseline_attempts": 24,
+    "numerical_analysis_identical": true,
+    "plots_regenerated": 5,
+    "immutable_after_replay": true
+  }
+}
