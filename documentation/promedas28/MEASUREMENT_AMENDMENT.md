@@ -14,8 +14,7 @@ constructed rationals are measured at return; textual input lengths are not
 called numeric bit lengths. A targeted diagnostic on the earlier refusal and
 the largest evidence expansion preceded the qualified campaign. Its native
 fallback also exposed an omitted compiler environment; the qualified campaigns
-use the recorded existing toolchain and prebuilt isolated caches. The initial
-unmetered panel used signed execution throughout and did not suffer that failure.
+use the recorded existing toolchain and prebuilt isolated caches.
 
 The accepted source and candidate have identical `src` trees: this round only
 adds benchmarking, observation, tests and documentation. Consequently the first
@@ -39,3 +38,17 @@ coupling variants and 40 accuracy/confidence/exact-contract cases. Run AUTO and
 BLOCK on candidate; its source-identity equality with accepted main is recorded.
 Forced STRUCTURAL covers the original 84-question ladder. Native floating work
 is reported separately from Python VM work, never converted by fitted weights.
+
+## Post-run audit correction
+
+The first exploratory unmetered panel did suffer the omitted compiler setting:
+62 structural attempts refused before a signed fallback completed. The previous
+sentence claiming otherwise was wrong; inspecting only final backends hid these
+attempts. Preserve `initial-baseline` and its original plot as an excluded setup
+diagnostic. They are not the qualified automatic baseline. The correctly
+configured `baseline-unmetered` panel completed all 279 questions with no failed
+attempts (215 signed and 64 structural final routes). The qualified counted panel
+also contains no refused attempts. Its forced signed arm supplies the comparable
+fixed-route operation curve and the available-counter recovery plot. Runtime
+source still equals accepted main, so these are measurements before any inference
+optimization, although the instrumentation was developed before their capture.

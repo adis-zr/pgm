@@ -36,6 +36,11 @@ Subsystem attribution is exclusive: source, planning, representation
 recognition, numerical execution, validation, publication, supervision/control,
 and startup/imports. Standard-library Python inherits the calling subsystem.
 This is attribution by code responsibility, not chronological timer spans.
+The startup bucket also contains entry scaffolding that has no more specific
+owner, including argument parsing in the existing forced-route wrapper. It is
+not a measurement of fixed interpreter-import cost alone. Forced-route totals
+include that wrapper; automatic totals use the ordinary CLI. Compare like entry
+points across revisions and use numerical counters to isolate algorithmic work.
 Supervision work depends on polls and therefore can vary with elapsed time.
 Both total and numerical work are shown; polling is never discarded from the
 end-to-end ledger. The observer changes no clocks, budgets, certificates, plans

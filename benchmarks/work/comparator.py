@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
-from benchmarks.external.promedas28 import save,sha
+from benchmarks.external.promedas28 import save,sha,clean_completed
 from pgm.model.uai import read_uai
 
 
@@ -34,7 +34,7 @@ def run(a):
             receipts=[json.loads(s) for s in (folder/'RECEIPTS.jsonl').read_text().splitlines()]
             receipt=[r for r in receipts if r.get('kind')=='RECEIPT'][-1]
             record=dict(model=name,arm=arm,returncode=p.returncode,complete=False,receipt=receipt)
-            if mar.exists() and p.returncode==0 and receipt['outcome']=='COMPLETED':
+            if mar.exists() and p.returncode==0 and clean_completed(receipt,8):
                 ts=mar.read_text().split();cursor=2
                 if ts[0]!='MAR' or int(ts[1])!=len(cards):raise ValueError('bad comparator inventory')
                 lower=upper=F(0)

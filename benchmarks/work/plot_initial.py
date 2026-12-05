@@ -1,4 +1,4 @@
-"""The unchanged engine's first curve, before expanding the operation ledger."""
+"""Recovery counters from qualified accepted-source fixed-route observations."""
 import argparse
 from collections import defaultdict
 import json
@@ -10,7 +10,7 @@ from matplotlib.colors import Normalize
 
 
 def plot(source,out):
-    rows=[json.loads(s) for s in (source/'CELLS.jsonl').read_text().splitlines()]
+    rows=[r for r in json.loads((source/'WORK.json').read_text()) if r['arm']=='BLOCK']
     groups=defaultdict(list)
     for r in rows:groups[r['model']].append(r)
     plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False,
@@ -22,7 +22,7 @@ def plot(source,out):
     for name,series in sorted(groups.items()):
         series.sort(key=lambda r:r['x']);xs=[];ys=[];gs=[]
         for r in series:
-            if not r['work']['signed']:continue
+            if not r['complete'] or not r['work']['signed']:continue
             w=r['work']['signed'][0]
             recover=sum(w['executed_recovery'].values())
             xs.append(r['x']);ys.append(recover);gs.append(w['subsets'])
@@ -39,11 +39,12 @@ def plot(source,out):
     axes[1].set(title='Global evidence work remains',ylabel='Evidence subsets visited')
     axes[2].set(title='Shared work per answer variable',ylabel='Recovery visits / requested variable')
     fig.colorbar(plt.cm.ScalarMappable(norm=norm,cmap=cmap),ax=list(axes),label='Positive findings',shrink=.8)
-    fig.suptitle('Accepted main • initial Promedas baseline\n279 / 279 questions completed · recovery visits are not total operations',fontsize=14)
+    fig.suptitle('Accepted main • qualified fixed signed route\n'
+                 f'{sum(r["complete"] for r in rows)} / {len(rows)} questions completed · legacy recovery visits are not total operations',fontsize=14)
     out.mkdir(parents=True,exist_ok=True)
-    for ext in ('png','svg','pdf'):fig.savefig(out/('initial_baseline.'+ext),dpi=180)
+    for ext in ('png','svg','pdf'):fig.savefig(out/('recovery_baseline.'+ext),dpi=180)
     plt.close(fig)
-    (out/'initial_baseline_data.json').write_text(json.dumps(table,indent=2)+'\n')
+    (out/'recovery_baseline_data.json').write_text(json.dumps(table,indent=2)+'\n')
 
 
 if __name__=='__main__':

@@ -97,15 +97,19 @@ def contrasts(directory,out):
     models=sorted({r['parent'] for r in data if r['panel']=='coupling'});colors=dict(zip(models,plt.colormaps['tab10'].colors))
     for name in models:
         rs=sorted((r for r in data if r['parent']==name and r['panel']=='coupling' and r['scope']=='single' and r['arm']=='BLOCK'),key=lambda r:r['x'])
-        good=[r for r in rs if valid(r)]
-        axes[0,0].plot([r['x'] for r in good],[r['count_ledger']['vm_numerical'] for r in good],marker='o',color=colors[name],label=name)
-        axes[0,1].plot([r['x'] for r in good],[r['signed_max_denominator_bits'] for r in good],marker='o',color=colors[name])
+        axes[0,0].plot([r['x'] for r in rs],[r['count_ledger']['vm_numerical'] if valid(r) else np.nan for r in rs],marker='o',color=colors[name],label=name)
+        axes[0,1].plot([r['x'] for r in rs],[r['signed_max_denominator_bits'] if valid(r) else np.nan for r in rs],marker='o',color=colors[name])
+        for r in rs:
+            if not valid(r):
+                for a in axes[0]:a.scatter(r['x'],.04,transform=a.get_xaxis_transform(),marker='x',color=colors[name])
         for a,field,fixed in [(axes[1,0],'epsilon',dict(delta='1/1000000')),(axes[1,1],'delta',dict(epsilon='1/200'))]:
             rs=[r for r in data if r['parent']==name and r['panel']=='contract' and r['mode']=='auto' and r['arm']=='BLOCK'
-                and all(r[k]==v for k,v in fixed.items()) and valid(r)]
+                and all(r[k]==v for k,v in fixed.items())]
             from fractions import Fraction as F
             rs.sort(key=lambda r:1/F(r[field]))
-            a.plot([float(1/F(r[field])) for r in rs],[r['count_ledger']['vm_numerical'] for r in rs],marker='o',color=colors[name])
+            a.plot([float(1/F(r[field])) for r in rs],[r['count_ledger']['vm_numerical'] if valid(r) else np.nan for r in rs],marker='o',color=colors[name])
+            for r in rs:
+                if not valid(r):a.scatter(float(1/F(r[field])),.04,transform=a.get_xaxis_transform(),marker='x',color=colors[name])
     axes[0,0].set(title='Same graph, changing inhibition',xlabel='Inhibition power',ylabel='Numerical Python VM instructions')
     axes[0,1].set(title='Integer size grows despite similar visits',xlabel='Inhibition power',ylabel='Common-denominator bits')
     axes[1,0].set(title='Accuracy demand',xlabel='1 / epsilon (stricter →)',ylabel='Numerical Python VM instructions')
@@ -113,7 +117,7 @@ def contrasts(directory,out):
     axes[1,0].set_xscale('log');axes[1,1].set_xscale('log')
     for a in axes.flat:a.set_yscale('log');a.grid(alpha=.15)
     axes[0,0].legend(fontsize=8)
-    fig.suptitle('Hidden numerical difficulty and guarantee demand\nForced signed route · four source-hash-selected models · complete points only',fontsize=13)
+    fig.suptitle('Hidden numerical difficulty and guarantee demand\nForced signed route · four source-hash-selected models · crosses mark incomplete points',fontsize=13)
     finish(fig,out,'coupling_contracts')
 
 
@@ -125,11 +129,14 @@ def native(directory,baseline,out):
         good=[r for r in rs if valid(r)]
         axes[0].scatter([r['x'] for r in good],[r['count_ledger']['vm_total'] for r in good],s=20,alpha=.65,label=arm,color=color)
         axes[1].scatter([r['x'] for r in good],[r['native_operations'] for r in good],s=20,alpha=.65,label=arm,color=color)
+        for r in rs:
+            if not valid(r):
+                for a in axes:a.scatter(r['x'],.04,transform=a.get_xaxis_transform(),marker='x',color=color,s=20)
     axes[0].set_yscale('log');axes[1].set_yscale('symlog',linthresh=1)
     for a in axes:a.set_xscale('log',base=2);a.grid(alpha=.15);a.set_xlabel('Requested variables (both states)');a.legend(fontsize=8)
     axes[0].set(title='Python portion of each complete route',ylabel='Whole-request Python VM instructions')
     axes[1].set(title='Native contraction portion',ylabel='Native floating additions + multiplications')
-    fig.suptitle('Forced routes • two work units, no fitted conversion\nA route with less Python work can perform more native arithmetic',fontsize=13)
+    fig.suptitle('Forced routes • two work units, no fitted conversion\nA route with less Python work can perform more native arithmetic · crosses mark incomplete points',fontsize=12)
     finish(fig,out,'native_comparison')
 
 
