@@ -1,0 +1,51 @@
+{
+  "schema": "pgm.promedas30-delivery/1",
+  "archive_source_commit": "716fa43148aaa64e4bf2c68682d4a1e07f33c3a1",
+  "accepted_main": "46379545caa7bcb6cd6fbff7fbb8b220008ea538",
+  "branch": "research/promedas-quadratic30",
+  "runtime_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "production_runtime_changed": false,
+  "status": "Research candidate qualified; family-wide milestone remains open; no publication or merge performed.",
+  "artifacts": {
+    "PROMEDAS_R30_CURVES.csv": {
+      "bytes": 26078,
+      "sha256": "69d2cdd862d39bd08343dd597100420c0d42cb7dec16a611c9d2434a04be81d5"
+    },
+    "PROMEDAS_R30_EVIDENCE.tar.xz": {
+      "bytes": 5800088,
+      "sha256": "043dcdc7768624defda9da5c691ca6635d5170cce5ee1018e4123e1696834e99"
+    },
+    "PROMEDAS_R30_GROWTH.png": {
+      "bytes": 200208,
+      "sha256": "1b1115cc8896d9591b8daafc1bde11fca1981abce63e14cf543fbef4dddd8ca0"
+    },
+    "PROMEDAS_R30_PLOTS.pdf": {
+      "bytes": 47287,
+      "sha256": "420d18e91d2c9e82c2bdf40ce9e205f276f978eccfaf0a946797a79935f744a3"
+    },
+    "PROMEDAS_R30_PLOTS.zip": {
+      "bytes": 862863,
+      "sha256": "bf6ceeb5a6eb9bc7b6aa07bbf688b367672522e4a5dfdfee0e4a98397224be76"
+    },
+    "PROMEDAS_R30_REPORT.md": {
+      "bytes": 13919,
+      "sha256": "42e1fbd0f63d12001efee298f2e6895ddb47da6b26436488eccbf6a974390593"
+    },
+    "PROMEDAS_R30_REPRODUCTION.md": {
+      "bytes": 6889,
+      "sha256": "135703e6c2f75178aea0c2449528faf0b9477cd4523e8ab69766ce26219cc19f"
+    },
+    "PROMEDAS_R30_THEORY.md": {
+      "bytes": 9197,
+      "sha256": "57b34a7689295d9be2525674dbd0cfd7bb8042d9b6e345fe0a9d276fc5c13825"
+    }
+  },
+  "portable_replay": {
+    "verdict": "PASS",
+    "files": 3111,
+    "candidate_pairs": 80,
+    "external_pairs": 48,
+    "baseline_attempts": 24,
+    "immutable_after_replay": true
+  }
+}
