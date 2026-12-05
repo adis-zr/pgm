@@ -11,6 +11,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.ticker import FixedLocator,FuncFormatter
 
 COLORS={'PGM signed':'#176b89','PGM automatic':'#48a899','libDAI JTREE':'#a95519','libDAI BP':'#9461ad'}
 FP=('fp_add','fp_sub','fp_mul','fp_div','fp_rem')
@@ -90,6 +91,8 @@ def scope(rows,out,pdf):
     ax[0].set(xticks=range(len(levels)),xticklabels=levels,xlabel='Requested variables (both states)',
               ylabel='Recorded work / singleton work',title='Query growth, normalized within each engine')
     ax[0].set_yscale('log');ax[0].grid(alpha=.16);ax[0].legend(fontsize=8)
+    ax[0].yaxis.set_major_locator(FixedLocator([.5,1,2,4,8]))
+    ax[0].yaxis.set_major_formatter(FuncFormatter(lambda x,p:f'{x:g}×'))
     # Output accuracy and answer availability are inseparable from work claims.
     names=['PGM automatic','PGM signed','libDAI JTREE','libDAI BP']
     statuses=['CERTIFIED','WITHIN','OUTSIDE','UNRESOLVED','NO_ANSWER','CENSORED']
@@ -98,6 +101,7 @@ def scope(rows,out,pdf):
     bottom=np.zeros(len(names))
     for s,c in zip(statuses,cs):
         values=np.array([counts[e][s] for e in names])
+        if not values.any():continue
         ax[1].barh(names,values,left=bottom,color=c,label=s.replace('_',' ').title())
         for i,v in enumerate(values):
             if v>=10:ax[1].text(bottom[i]+v/2,i,str(v),ha='center',va='center',fontsize=9)
@@ -105,7 +109,7 @@ def scope(rows,out,pdf):
     ax[1].set(xlabel='Original nested questions (279 per arm)',title='An answer returned is not an accuracy guarantee')
     ax[1].invert_yaxis();ax[1].legend(fontsize=8,loc='lower right');ax[1].grid(axis='x',alpha=.15)
     fig.suptitle('Promedas • PGM and external operation baselines\nThin lines: individual models · thick lines: medians · BP dashed includes inaccurate answers',fontsize=13)
-    fig.text(.01,-.04,'PGM total = Python VM; libDAI total = C++ LLVM IR. Only within-engine growth ratios share an axis.\nWITHIN means verified against PGM intervals at ε = 0.005 on these queries; it gives libDAI no certificate.',fontsize=9)
+    fig.text(.01,-.07,'PGM total = Python VM; libDAI total = C++ LLVM IR. Only within-engine growth ratios share an axis.\nThe all endpoint uses each model’s full query (196–1,035 variables).\nWITHIN means verified against PGM intervals at ε = 0.005 on these queries; it gives libDAI no certificate.',fontsize=9)
     finish(fig,out,'external_scope_growth',pdf)
 
 
@@ -121,6 +125,9 @@ def absolute(rows,out,pdf):
         axes[2].plot(x,[r['arithmetic'] if usable(r) else np.nan for r in rs],color=COLORS[e],alpha=.35,lw=1,
                     ls='--' if e=='libDAI BP' else '-')
         for r in rs:
+            if usable(r) and r['numerical']=='OUTSIDE':
+                target.scatter(r['x'],r['instructions'],marker='x',color='#b52828',s=14,alpha=.4)
+                axes[2].scatter(r['x'],r['arithmetic'],marker='x',color='#b52828',s=14,alpha=.4)
             if not usable(r):
                 if r['accounting'] and r['instructions']:
                     target.scatter(r['x'],r['instructions'],marker='x',color=COLORS[e],s=14,alpha=.4)
@@ -133,7 +140,7 @@ def absolute(rows,out,pdf):
         a.set(title=title,xlabel='Requested variables',ylabel=label);a.set_xscale('log',base=2);a.set_yscale('log');a.grid(alpha=.15)
     axes[1].legend(handles=[Line2D([],[],color=COLORS[e],ls='--' if e.endswith('BP') else '-',label=e) for e in ('libDAI JTREE','libDAI BP')],fontsize=8)
     axes[2].legend(handles=[Line2D([],[],color=COLORS[e],ls='--' if e.endswith('BP') else '-',label=e+(' • exact rational' if e=='PGM signed' else ' • floating (24/53 bits)')) for e in ('PGM signed','libDAI JTREE','libDAI BP')],fontsize=8)
-    fig.suptitle('Absolute work counts • every original query curve\nCrosses: work spent before refusal, no answer · arithmetic ratios are not runtime speedups',fontsize=13)
+    fig.suptitle('Absolute work counts • every original query curve\nBrown crosses: work before refusal · red crosses: inaccurate answers · precision differs',fontsize=13)
     finish(fig,out,'external_absolute_work',pdf)
 
 
@@ -146,11 +153,14 @@ def all_models(rows,out,pdf):
             if usable(first):
                 ax.plot([r['x'] for r in rs],[r['instructions']/first['instructions'] if usable(r) else np.nan for r in rs],
                         color=COLORS[e],lw=1.25,ls='--' if e.endswith('BP') else '-',label=e)
+                for r in rs:
+                    if usable(r) and r['numerical']=='OUTSIDE':
+                        ax.scatter(r['x'],r['instructions']/first['instructions'],color='#b52828',marker='x',s=12)
             else:ax.scatter([r['x'] for r in rs],[.02]*len(rs),transform=ax.get_xaxis_transform(),marker='x',s=10,color=COLORS[e],label=e+' refused')
         ax.set(title=name,xlabel='Requested variables');ax.set_xscale('log',base=2);ax.set_yscale('log');ax.grid(alpha=.15);ax.tick_params(labelsize=8)
     axes[0,0].legend(fontsize=6.5)
     fig.supylabel('Recorded work / singleton work, each engine in its own instruction unit')
-    fig.suptitle('Every Promedas model • normalized query curves\nDashed BP curves can return inaccurate answers; crosses on the axis mean no completed answer',fontsize=14)
+    fig.suptitle('Every Promedas model • normalized query curves\nRed crosses: inaccurate answers · brown crosses on the axis: no completed answer',fontsize=14)
     finish(fig,out,'external_all_models',pdf)
 
 
@@ -166,6 +176,9 @@ def findings(rows,out,pdf):
             if e!='PGM automatic':
                 axes[2].plot([r['x'] for r in rs],[r['arithmetic'] if usable(r) else np.nan for r in rs],color=COLORS[e],ls=ls,marker=marker,ms=3,label=e+' / '+scope)
             for r in rs:
+                if usable(r) and r['numerical']=='OUTSIDE':
+                    target.scatter(r['x'],r['instructions'],marker='x',color='#b52828',s=35,zorder=5)
+                    if e!='PGM automatic':axes[2].scatter(r['x'],r['arithmetic'],marker='x',color='#b52828',s=35,zorder=5)
                 if not usable(r):
                     if r['accounting'] and r['instructions']:
                         target.scatter(r['x'],r['instructions'],marker='x',color=COLORS[e],s=35)
@@ -174,27 +187,33 @@ def findings(rows,out,pdf):
     for a,title,ylabel in zip(axes,['PGM total Python work','libDAI total compiled work','Arithmetic: rational vs floating'],
                 ['Python VM instructions','LLVM IR instructions','Arithmetic operations; precision differs']):
         a.set(title=title,xlabel='Retained positive findings',ylabel=ylabel);a.set_yscale('log');a.grid(alpha=.15);a.legend(fontsize=7)
-    fig.suptitle('Structural scaling • finding-chain prefixes of Promedus_30\nAll roots retained; derived models · all outputs (solid) vs one root (dashed)',fontsize=13)
+    fig.suptitle('Structural scaling • finding-chain prefixes of Promedus_30\nAll roots retained · all outputs (solid), one root (dashed) · red crosses: inaccurate answers',fontsize=13)
     finish(fig,out,'external_findings_scaling',pdf)
 
 
 def coupling(rows,out,pdf):
     rows=[r for r in rows if r['panel']=='coupling' and r['scope']=='single']
-    models=sorted({r['parent'] for r in rows});fig,axes=plt.subplots(1,4,figsize=(15,4.8),layout='constrained')
+    models=sorted({r['parent'] for r in rows});fig,axes=plt.subplots(1,4,figsize=(15,4.8),layout='constrained',sharey=True)
+    values=[]
     for a,name in zip(axes,models):
         for e in COLORS:
             rs=sorted((r for r in rows if r['parent']==name and r['engine']==e),key=lambda r:r['x'])
             start=rs[0]
             if usable(start):
+                values.extend(r['instructions']/start['instructions'] for r in rs if usable(r))
                 a.plot([r['x'] for r in rs],[r['instructions']/start['instructions'] if usable(r) else np.nan for r in rs],
                        color=COLORS[e],marker='o',label=e,ls='--' if e.endswith('BP') else '-')
             for r in rs:
+                if usable(r) and usable(start) and r['numerical']=='OUTSIDE':
+                    a.scatter(r['x'],r['instructions']/start['instructions'],marker='x',color='#b52828',s=45,zorder=5)
                 if not usable(r):a.scatter(r['x'],.03,transform=a.get_xaxis_transform(),marker='x',color=COLORS[e],s=35)
                 elif e.endswith('BP'):
                     a.annotate(str(r['iterations'])+' it.',(r['x'],r['instructions']/start['instructions']),xytext=(0,6),textcoords='offset points',fontsize=7,ha='center',color=COLORS[e])
-        a.set(title=name,xlabel='Inhibition power',ylabel='Work / power-1 work',xticks=[1,2,4]);a.set_yscale('log');a.grid(alpha=.15)
+        a.set(title=name,xlabel='Inhibition power',xticks=[1,2,4]);a.grid(alpha=.15)
+    axes[0].set(ylabel='Work / power-1 work',ylim=(min(values)*.95,max(values)*1.05))
+    axes[0].yaxis.set_major_formatter(FuncFormatter(lambda x,p:f'{x:g}×'))
     axes[0].legend(fontsize=7)
-    fig.suptitle('Hidden difficulty • same graph and same singleton question\nBP iteration counts shown; numerical accuracy is audited independently for every point',fontsize=13)
+    fig.suptitle('Hidden difficulty • same graph and same singleton question\nBP iteration counts shown · red crosses: inaccurate answers · brown crosses: refusal',fontsize=13)
     finish(fig,out,'external_coupling_scaling',pdf)
 
 
@@ -202,17 +221,26 @@ def contracts(rows,out,pdf):
     rows=[r for r in rows if r['panel']=='contract' and r['mode']=='auto'];models=sorted({r['parent'] for r in rows})
     fig,axes=plt.subplots(2,2,figsize=(12,8),layout='constrained')
     for col,(field,fixed) in enumerate([('epsilon',dict(delta='1/1000000')),('delta',dict(epsilon='1/200'))]):
+        growth=[]
         for e in ('PGM signed','libDAI JTREE','libDAI BP'):
             for name in models:
                 rs=sorted((r for r in rows if r['engine']==e and r['parent']==name and all(r[k]==v for k,v in fixed.items())),key=lambda r:1/F(r[field]))
                 start=rs[0]
                 if not usable(start):continue
+                growth.extend(r['instructions']/start['instructions'] for r in rs if usable(r))
                 x=[float(1/F(r[field])) for r in rs]
                 axes[0,col].plot(x,[r['instructions']/start['instructions'] if usable(r) else np.nan for r in rs],color=COLORS[e],alpha=.7,marker='o',ls='--' if e.endswith('BP') else '-')
                 axes[1,col].plot(x,[r['error_lower_bound'] if usable(r) and r['error_lower_bound'] is not None else np.nan for r in rs],color=COLORS[e],alpha=.7,marker='o',ls='--' if e.endswith('BP') else '-')
         for a in axes[:,col]:a.set_xscale('log');a.set_xlabel('1 / '+field+' (stricter →)');a.grid(alpha=.15)
-        axes[0,col].set(title=('Accuracy demand' if field=='epsilon' else 'Confidence demand'),ylabel='Work / least-strict work')
+        axes[0,col].set(title=('Accuracy demand' if field=='epsilon' else 'Confidence demand'),ylabel='Work / least-strict work',
+                        ylim=(min(.95,min(growth)*.98),max(1.05,max(growth)*1.02)))
         axes[1,col].set(ylabel='Certified lower bound on absolute error');axes[1,col].set_yscale('symlog',linthresh=1e-5)
+        if field=='epsilon':
+            xs=sorted({float(1/F(r['epsilon'])) for r in rows})
+            axes[1,col].plot(xs,[1/x for x in xs],ls=':',color='black',label='Requested epsilon')
+        else:axes[1,col].axhline(.005,ls=':',color='black',label='Requested epsilon')
+        axes[1,col].legend(fontsize=8)
+        axes[1,col].set_ylim(bottom=0)
     from matplotlib.lines import Line2D
     axes[0,0].legend(handles=[Line2D([],[],color=COLORS[e],ls='--' if e.endswith('BP') else '-',label=e) for e in ('PGM signed','libDAI JTREE','libDAI BP')],fontsize=8)
     fig.suptitle('Contract scaling • fixed external arms are not retuned to the requested guarantee\nFlat work does not imply the request is met; exact-mode rows are included in the data tables',fontsize=13)
