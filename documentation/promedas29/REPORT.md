@@ -36,6 +36,12 @@ nonreturning calls, interrupted counters, exact input rounding, coordinate
 validation and PID ownership. Both libDAI builds pass the existing 11 independent
 enumeration/evidence controls. No inference source file changed.
 
+After the full suite, one archive-path test was added. The final focused
+observer/artifact subset passes 15/15, and a relocated offline replay again
+audits all 734 pairs without rewriting any frozen evidence bytes. These are
+supplemental artifact checks, not a second claim that the full suite ran at a
+later documentation-only tip.
+
 ## Numerical outcomes belong beside the work counts
 
 Original panel, epsilon 0.005:
@@ -198,6 +204,13 @@ BUILD.json has always recorded Clang 21.1.5 and its compiler hash. This was a
 documentation correction, with no rebuilt binary or changed measurements.
 The later source commits add auditing, figure labels and this report; the
 qualified inference and observer implementations are unchanged.
+
+The first relocated audit had a summary-variable shadowing bug: it printed
+expected=7 (command argument count), although its original schedule checks
+validated 734 rows. That diagnostic is retained as PORTABLE_AUDIT_initial.json
+and is not the qualified replay receipt. After the repair, the final
+PORTABLE_AUDIT.json records expected=734, rows=734, 734 parity matches and 734
+complete ledgers. No solver measurement or numerical result changed.
 
 Deliverables are the six-page `PROMEDAS_R29_PLOTS.pdf`, individual PNG/SVG/PDF
 figures plus CSV/JSON in `PROMEDAS_R29_PLOTS.zip`, this report, a compact git

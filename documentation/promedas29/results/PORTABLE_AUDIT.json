@@ -1,0 +1,21 @@
+{
+  "schema": "pgm.promedas29-audit/1",
+  "source": "64092cbaf94e9e8cd88b956fd217ba7e59b34611",
+  "auditor_sha256": "aa20c66635f3a5a45dd40a7f87038afc98fa90444230e48a3f63edf482563797",
+  "rows": 734,
+  "expected": 734,
+  "parity": 734,
+  "complete_accounting": 734,
+  "numeric": {
+    "WITHIN": 365,
+    "OUTSIDE": 273,
+    "NO_ANSWER": 96
+  },
+  "all_ok": true,
+  "exceptions": [],
+  "freeze_sha256": "3b397a48b10742b9ac2e96080a9b712c92f95052e17984f95d260e6cfdeac4b4",
+  "rows_sha256": "d403e55382d03b77ff587c32e32f170c04a60b313bba0a37be69a56b89c93ad7",
+  "relocation": [
+    "/workspace/scratch/662f3b608041=/workspace/scratch/662f3b608041/flow29/evidence-stage"
+  ]
+}
