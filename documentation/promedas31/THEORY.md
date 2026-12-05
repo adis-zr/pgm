@@ -73,6 +73,30 @@ incidence count, O is observed roots and Lc is all source chain steps. All 80
 frozen Round30 arithmetic records satisfy this tighter bound. The old executor
 and its independent certificate remain unchanged.
 
+The rare-route bound follows by partitioning its loops, not by fitting those
+records. Each retained state has at most two active roots. A root occurs in
+exactly R retained nonempty states, so both likelihood and recovery incidence
+visits are at most R E. Each incidence participates in at most M singleton/pair
+tail transforms, and each prefix step touches at most R retained states.
+
+| Work | Endpoint allowance |
+|---|---:|
+| Prior setup and positive prior-tail recurrence | 40 R |
+| Finding baselines, observed-root mass, source coefficient conversion | 6 M + 4 O + 4 Lc |
+| Retained states, root recovery and zero-likelihood bookkeeping | 16 Kr |
+| Likelihood updates and query-chain recovery incidence visits | 22 R E |
+| Tail transform overhead and incidence visits | 28 J + 24 M E |
+| Prefix setup/updates and gate recovery | 6 L + 6 R L + 4 G |
+| Publication and fixed overhead | 7 q + 64 |
+
+For the finding route, the binary subset traversal has K leaves and K-1
+changed branches. Each changed branch costs 2 R+2 endpoints. Each leaf costs
+6 R+4 plus 6 per requested random root. For each requested chain, exactly K/2
+leaves contain its finding (one two-endpoint correction); the other half
+perform its planned prefix walk, costing at most 10 endpoints per step and
+6 per requested gate. Setup and finalization use the remaining displayed
+terms. These combinatorial counts also bound any interrupted prefix of a run.
+
 The shared planner admits only prices fitting the original envelope
 B(s)=4096+256s+256s², s=S+q+1. An obviously unaffordable 2^M is rejected by bit
 length before constructing exponential metadata. It checks complete workspace
