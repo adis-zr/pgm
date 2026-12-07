@@ -1,0 +1,315 @@
+[
+  {
+    "R": 32,
+    "all_L": 1024,
+    "all_methods": [
+      "rare"
+    ],
+    "all_q": 2048,
+    "both_complete": true,
+    "both_validated": true,
+    "focused_L": 32,
+    "focused_methods": [
+      "rare"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 1.6611154106133486,
+    "full_to_focused_time": 1.3373134037807588,
+    "model": "A032",
+    "profile": "A",
+    "same_methods": true
+  },
+  {
+    "R": 32,
+    "all_L": 1024,
+    "all_methods": [
+      "rare",
+      "three"
+    ],
+    "all_q": 2048,
+    "both_complete": true,
+    "both_validated": false,
+    "focused_L": 32,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 2.9011380870485866,
+    "full_to_focused_time": 1.9538673122604406,
+    "model": "B032",
+    "profile": "B",
+    "same_methods": true
+  },
+  {
+    "R": 32,
+    "all_L": 512,
+    "all_methods": [
+      "rare",
+      "three"
+    ],
+    "all_q": 1024,
+    "both_complete": true,
+    "both_validated": true,
+    "focused_L": 15,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 2.639467706988841,
+    "full_to_focused_time": 1.82175717039823,
+    "model": "C032",
+    "profile": "C",
+    "same_methods": true
+  },
+  {
+    "R": 32,
+    "all_L": 1024,
+    "all_methods": [
+      "rare",
+      "three"
+    ],
+    "all_q": 2048,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 32,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 2.9011380870485866,
+    "full_to_focused_time": 1.256038123889121,
+    "model": "D032",
+    "profile": "D",
+    "same_methods": true
+  },
+  {
+    "R": 64,
+    "all_L": 4096,
+    "all_methods": [
+      "rare"
+    ],
+    "all_q": 8192,
+    "both_complete": true,
+    "both_validated": true,
+    "focused_L": 64,
+    "focused_methods": [
+      "rare"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 1.6833529823330173,
+    "full_to_focused_time": 1.9050052778485551,
+    "model": "A064",
+    "profile": "A",
+    "same_methods": true
+  },
+  {
+    "R": 64,
+    "all_L": 4096,
+    "all_methods": [
+      "rare",
+      "three"
+    ],
+    "all_q": 8192,
+    "both_complete": true,
+    "both_validated": true,
+    "focused_L": 64,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 3.226207514217372,
+    "full_to_focused_time": 3.085545241025909,
+    "model": "B064",
+    "profile": "B",
+    "same_methods": true
+  },
+  {
+    "R": 64,
+    "all_L": 2048,
+    "all_methods": [
+      "rare",
+      "three"
+    ],
+    "all_q": 4096,
+    "both_complete": true,
+    "both_validated": true,
+    "focused_L": 32,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 2.918988617827887,
+    "full_to_focused_time": 2.7195917120789597,
+    "model": "C064",
+    "profile": "C",
+    "same_methods": true
+  },
+  {
+    "R": 64,
+    "all_L": 4096,
+    "all_methods": [
+      "rare",
+      "three"
+    ],
+    "all_q": 8192,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 64,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": 3.226207514217372,
+    "full_to_focused_time": 2.1262357689375855,
+    "model": "D064",
+    "profile": "D",
+    "same_methods": true
+  },
+  {
+    "R": 96,
+    "all_L": 9216,
+    "all_methods": [],
+    "all_q": 18432,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 96,
+    "focused_methods": [
+      "rare"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": 0.17919151515082427,
+    "model": "A096",
+    "profile": "A",
+    "same_methods": false
+  },
+  {
+    "R": 96,
+    "all_L": 9216,
+    "all_methods": [],
+    "all_q": 18432,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 96,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": 0.018870367790270775,
+    "model": "B096",
+    "profile": "B",
+    "same_methods": false
+  },
+  {
+    "R": 96,
+    "all_L": 4608,
+    "all_methods": [],
+    "all_q": 9216,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 48,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": 2.1560237252696313,
+    "model": "C096",
+    "profile": "C",
+    "same_methods": false
+  },
+  {
+    "R": 96,
+    "all_L": 9216,
+    "all_methods": [],
+    "all_q": 18432,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 96,
+    "focused_methods": [
+      "rare",
+      "three"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": 0.0139333073332839,
+    "model": "D096",
+    "profile": "D",
+    "same_methods": false
+  },
+  {
+    "R": 128,
+    "all_L": 16384,
+    "all_methods": [],
+    "all_q": 32768,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 128,
+    "focused_methods": [
+      "rare"
+    ],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": 0.13757889952272548,
+    "model": "A128",
+    "profile": "A",
+    "same_methods": false
+  },
+  {
+    "R": 128,
+    "all_L": 16384,
+    "all_methods": [],
+    "all_q": 32768,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 128,
+    "focused_methods": [],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": null,
+    "model": "B128",
+    "profile": "B",
+    "same_methods": true
+  },
+  {
+    "R": 128,
+    "all_L": 8192,
+    "all_methods": [],
+    "all_q": 16384,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 63,
+    "focused_methods": [],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": null,
+    "model": "C128",
+    "profile": "C",
+    "same_methods": true
+  },
+  {
+    "R": 128,
+    "all_L": 16384,
+    "all_methods": [],
+    "all_q": 32768,
+    "both_complete": false,
+    "both_validated": false,
+    "focused_L": 128,
+    "focused_methods": [],
+    "focused_q": 8,
+    "full_to_focused_endpoints": null,
+    "full_to_focused_time": null,
+    "model": "D128",
+    "profile": "D",
+    "same_methods": true
+  }
+]

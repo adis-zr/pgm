@@ -1,0 +1,7 @@
+{
+  "freeze_file_count": 180,
+  "reporting_rows": 44,
+  "independent_status_checks": 4,
+  "all_pass": true,
+  "no_inference": true
+}
