@@ -1,0 +1,58 @@
+{
+  "archive": {
+    "sha256": "70f3e958d41c880ce955d24b7231ca314c29685384b5629dc9f6c79f392ef4f0",
+    "bytes": 2881028,
+    "regular_files_verified": 150,
+    "symlink_targets_verified_without_materialization": 2
+  },
+  "sealed_files_verified": 48,
+  "git_source_files_verified": {
+    "2734a067e32eb51c9935bb55ef892d836c865eb3": 1971,
+    "b26959890dcf75c1fa72f822d31482655d4dad39": 1335,
+    "00e3c24e82e0f2aded73a0cdc6550bf9435c6067": 1387
+  },
+  "prior_fm34_files_verified": 5393,
+  "test_accounting": {
+    "original_distinct_passes": 4454,
+    "new_distinct_passes": 10,
+    "combined_distinct_required_passes": 4464,
+    "remaining_documented_optional_exclusions": 10,
+    "original_subtests_passed": 47,
+    "failures": 0,
+    "errors": 0,
+    "supplement_skips": 0,
+    "new_full_suite_run": false,
+    "reviewer_reran_tests": false,
+    "executed_nodes": [
+      "tests/specialists/test_cbi_conformance.py::test_review_counterexamples_contained_and_verified",
+      "tests/specialists/test_h4a_review2.py::test_small_fixtures_through_all_four_kernel_paths[0]",
+      "tests/specialists/test_h4a_review2.py::test_small_fixtures_through_all_four_kernel_paths[1]",
+      "tests/specialists/test_h4a_review2.py::test_verifier_rejects_duplicate_response_and_false_probe_and_empty_certificates",
+      "tests/specialists/test_h4a_review2.py::test_accepted_and_weighted_counts_replay_independently",
+      "tests/specialists/test_h4a_review2.py::test_rect_arm_consumes_true_enclosures_not_quantized_points",
+      "tests/test_core_crossover7.py::test_designated_core_origin_and_consumer_identity",
+      "tests/test_core_crossover7.py::test_tiny_construction_and_arithmetic_identical_across_all_four",
+      "tests/test_core_crossover7.py::test_instrumentation_preserves_plain_fixed_work_tiny_state",
+      "tests/test_core_crossover7.py::test_preimported_core_is_refused"
+    ]
+  },
+  "owned_execution": {
+    "wall_s": 28.581086627999866,
+    "returncode": 0,
+    "outcome": "COMPLETED",
+    "signals_sent": 0,
+    "group_empty_at_receipt": true,
+    "peak_tree_rss_bytes": 242524160
+  },
+  "environment_matches_original": true,
+  "crossover_identity_records_verified": 4,
+  "tested_commit": "2734a067e32eb51c9935bb55ef892d836c865eb3",
+  "production_src_tree": "1c4ee1b3773b9d34d0613b48a45c186eecf117a0",
+  "research_promedas32_tree": "a00179df88e98bbf7873ff55eae38cdac9577646",
+  "decision": "ACCEPT_FM34_Q_AND_COMBINED_REPOSITORY_QUALIFICATION",
+  "limitations": [
+    "Combined full-run plus targeted supplement, not a new full-suite run.",
+    "Ten documented optional LLVM/libDAI exclusions remain.",
+    "Public pgm.infer adoption, growing fixed-precision completion and fresh large-model reach remain open."
+  ]
+}
