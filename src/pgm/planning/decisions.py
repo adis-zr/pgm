@@ -75,6 +75,15 @@ def _configuration(choice, problem, request):
         _refuse("backend configuration must be an object")
     native = config.get("native_exact")
     signed = config.get('signed_evidence')
+    portfolio = config.get('promedas_portfolio')
+    if portfolio is not None:
+        if (choice['backend'] != 'block' or request.policy != 'automatic'
+                or request.mode == 'exact' or signed is not None
+                or not isinstance(portfolio, Mapping)
+                or portfolio.get('schema') != 'pgm.promedas-instructions/1'
+                or portfolio.get('problem') != problem.fingerprint
+                or portfolio.get('binding') != dict(problem.binding)):
+            _refuse('Promedas instructions incompatible with this source-bound request')
     if signed is not None:
         if (choice['backend'] != 'block' or request.policy != 'automatic'
                 or not isinstance(signed, Mapping)
@@ -111,6 +120,8 @@ def _query_work(choice, problem, request):
     if choice["backend"] == "response":
         return "requested response observers; global chain and normalization retained"
     if choice["backend"] == "block":
+        if (choice.get('configuration') or {}).get('promedas_portfolio') is not None:
+            return 'source-bound root and prefix recovery; all evidence, priors, normalizer and tail obligations retained'
         return "requested response recovery and eligible conditional bounds; global model retained"
     config = choice.get("configuration") or {}
     if (request.policy == "automatic" and request.mode != "exact"
@@ -122,6 +133,8 @@ def _query_work(choice, problem, request):
 
 
 def _deferred_computation(choice):
+    if (choice.get('configuration') or {}).get('promedas_portfolio') is not None:
+        return None
     if (choice.get('configuration') or {}).get('signed_evidence') is not None:
         return None
     if choice["backend"] != "block":

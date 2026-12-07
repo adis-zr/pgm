@@ -109,6 +109,8 @@ def solve(request: InferenceRequest) -> InferenceResult:
         phase_start = time.perf_counter(); phase_cpu_start = time.process_time()
         resource_start = resources.sample()
         choices = candidate_plan(meta, request, max(0, work_deadline-time.monotonic()))          # dispatches to the request's policy (tests may substitute the plan)
+        from .planning.promedas import select as select_promedas
+        choices = select_promedas(meta, problem, request, choices, deadline=work_deadline)
         choices = validate_plan(meta, problem, request, choices,
                                 remaining=max(0, work_deadline-time.monotonic()), deadline=work_deadline)
         execution_plan = ExecutionPlan.create(problem, policy.NAME, choices,

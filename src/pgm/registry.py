@@ -13,7 +13,7 @@ CAPABILITIES = {
                    "policies": ["automatic"], "reference_policies": ["experimental"], "evidence": ["research/campaigns/structural/*.json qualification records", "tests/parity/reference_f8197e6.json"]},
     "block": {"status": "selectable", "owner": "pgm.algorithms.block", "entrypoint": "integrated.solve(path, budget, ..., model=, binding=)", "adapter": "pgm.backends.block",
               "representation": "UAI file + adjacent .evid (exact rational)", "guarantees": ["EXACT", "DETERMINISTIC", "PAC"],
-              "methods": ["support closure", "signed evidence", "layered contraction", "ancestral response", "block contraction", "importance sampling"],
+              "methods": ["support closure", "signed evidence", "bounded Promedas portfolio", "layered contraction", "ancestral response", "block contraction", "importance sampling"],
               "admission": "any nonnegative rational model; exact route when affordable, certified PAC residual stream otherwise (typed refusals)",
               "policies": ["automatic"], "reference_policies": ["accepted", "experimental"], "evidence": ["benchmarks/external/reference/previous_accepted_cells.json", "documentation/reviews/QUALIFICATION.json"]},
     "quotient": {"status": "selectable", "owner": "pgm.algorithms.quotient", "entrypoint": "unified_pac_planner.UPlanner(model, binding, budget, ...).run()", "adapter": "pgm.backends.quotient",

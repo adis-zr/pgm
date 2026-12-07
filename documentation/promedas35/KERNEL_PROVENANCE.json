@@ -1,0 +1,38 @@
+{
+  "rare_causes.py": {
+    "source": "research/promedas30/rare_causes.py",
+    "source_sha256": "f6c9ea8361d915d8fbf6b90549ee70518db909501ffbd4e855f465c38e1357a7",
+    "promoted_sha256": "f6c9ea8361d915d8fbf6b90549ee70518db909501ffbd4e855f465c38e1357a7",
+    "change": "relative package imports only"
+  },
+  "findings.py": {
+    "source": "research/promedas31/findings.py",
+    "source_sha256": "229ae3f8558280ba9235fb77424be15a4884982b9d7d74bfafdccc40c9f8c98c",
+    "promoted_sha256": "d20c96f9c3a93d67d5ab4345095a6d60d6d2599d24d8127b2c0823bdbda22324",
+    "change": "relative package imports only"
+  },
+  "prior_plan.py": {
+    "source": "research/promedas31/plan.py",
+    "source_sha256": "38d89f56533edb3d1bbe1e8a3e9ea5f04fb47651358c06ff1b8fece720c6d7ea",
+    "promoted_sha256": "09b2c07e14ded6d039a712d7bc1eaf15c482caf08f150b0194becbca9cd4bf02",
+    "change": "relative package imports only"
+  },
+  "plan.py": {
+    "source": "research/promedas32/plan.py",
+    "source_sha256": "3009a8a015a2f6abee14fa4c6742efce417db5665223da9244d599fcda1d27d1",
+    "promoted_sha256": "2c4dc11e60b7816718eb58db33b14562cc8afd3489ca9cf6996bc20f46d8fe22",
+    "change": "relative package imports only"
+  },
+  "execute.py": {
+    "source": "research/promedas32/execute.py",
+    "source_sha256": "124de5820217c0ba35c9abca54320683dd40644a93e69b8a9342b72c799491cc",
+    "promoted_sha256": "894856e4a3698485c42d853db8402307c5653c48c7f0e605d974f7e9a19529c6",
+    "change": "relative package imports only"
+  },
+  "three.py": {
+    "source": "research/promedas32/three.py",
+    "source_sha256": "a5c087a95fc518d3f816c9025ac5d29452a77495c9de073e7eb16cdac6ed8fda",
+    "promoted_sha256": "3d513156f7257983af7b6565eae289b3286301a3b6d79ead80ed97ff847b70b8",
+    "change": "relative package imports only"
+  }
+}

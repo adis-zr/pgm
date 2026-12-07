@@ -315,7 +315,13 @@ def run_attempt(choice, request, deadline, directory, number):
     if setup is not None:
         worker += ['--setup-allocation', json.dumps(setup.packet(), sort_keys=True)]
     if choice.get('_execution_plan'):
-        worker += ['--execution-plan', choice['_execution_plan']]
+        packet = choice['_execution_plan']
+        if len(packet.encode()) > 32768:
+            plan_path = directory / (str(number) + '-execution-plan.json')
+            plan_path.write_text(packet)
+            worker += ['--execution-plan-file', str(plan_path)]
+        else:
+            worker += ['--execution-plan', packet]
     elif choice.get("configuration"):
         worker += ["--configuration", json.dumps(choice["configuration"], sort_keys=True)]
     if request.queries is not None:

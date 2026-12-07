@@ -181,6 +181,11 @@ def run(args) -> dict:
             raise AdapterRefused("BINDING", "controller and worker query problems disagree")
         configuration = args.configuration
         packet = getattr(args, 'execution_plan', None)
+        plan_file = getattr(args, 'execution_plan_file', None)
+        if plan_file is not None:
+            if packet is not None or Path(plan_file).stat().st_size > args.memory_bytes // 8:
+                raise AdapterRefused('BINDING', 'invalid or unadmitted execution-plan transport')
+            packet = Path(plan_file).read_text()
         if packet is not None:
             try:
                 execution_plan = PlannedAttempt.from_packet(packet)
@@ -214,6 +219,8 @@ def run(args) -> dict:
                 seed=args.seed,memory_mib=args.memory_mib,deadline_monotonic=args.deadline,
                 policy=args.policy,mode=args.mode,compute_deadline_monotonic=compute_deadline,
                 compute_stage=compute_stage)
+            if execution_plan is not None:
+                metadata['execution_plan_fingerprint'] = execution_plan.fingerprint
             progress.bind(bound,problem,commit_context,metadata)
         context.remaining()
         if numerical_deadline is not None:
@@ -309,6 +316,8 @@ def main(argv=None):
     ap.add_argument("--policy", default="accepted", help="the public policy that selected this attempt (recorded)")
     ap.add_argument("--configuration", default=None, help="JSON: the explicit backend configuration selected by the policy")
     ap.add_argument('--execution-plan', default=None, help='immutable query-bound instruction selected by the planner')
+    ap.add_argument('--execution-plan-file', type=Path, default=None,
+                    help='owned file transport for a large immutable execution instruction')
     ap.add_argument("--queries", default=None, help="JSON: original (variable, state) pairs; omitted means all nonobserved coordinates; [] is an empty request")
     ap.add_argument("--expected-binding", default=None, help="JSON: the controller's source binding (model_sha256 / evidence_sha256); a mismatch is a typed BINDING refusal")
     ap.add_argument("--expected-problem", default=None, help="controller's source-and-contract-bound query problem digest")

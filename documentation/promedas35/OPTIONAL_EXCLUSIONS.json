@@ -1,0 +1,72 @@
+[
+  {
+    "classname": "tests.benchmark_legacy.test_bench_adapters",
+    "name": "test_libdai_driver_zero_evidence_witness",
+    "reason": "libDAI driver not built",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/benchmark_legacy/test_bench_adapters.py:258: libDAI driver not built",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_EXTERNAL_LIBDAI"
+  },
+  {
+    "classname": "tests.work.test_external_ir29",
+    "name": "test_known_loop_branches_and_phi_counts",
+    "reason": "optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_ir29.py:74: optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_PLATFORM_COMPILER"
+  },
+  {
+    "classname": "tests.work.test_external_ir29",
+    "name": "test_noreturn_does_not_charge_unexecuted_suffix",
+    "reason": "optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_ir29.py:82: optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_PLATFORM_COMPILER"
+  },
+  {
+    "classname": "tests.work.test_external_ir29",
+    "name": "test_dynamic_bulk_volume_and_nested_gep",
+    "reason": "optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_ir29.py:97: optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_PLATFORM_COMPILER"
+  },
+  {
+    "classname": "tests.work.test_external_ir29",
+    "name": "test_no_terminal_is_spent_work_only",
+    "reason": "optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_ir29.py:113: optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_PLATFORM_COMPILER"
+  },
+  {
+    "classname": "tests.work.test_external_ir29",
+    "name": "test_exception_segments_and_numeric_parity",
+    "reason": "optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_ir29.py:126: optional LLVM observer is qualified with Clang 21.1.5 on Linux",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_PLATFORM_COMPILER"
+  },
+  {
+    "classname": "tests.work.test_external_panel29",
+    "name": "test_rational_adapter_rounding_query_subset_and_meter_parity[1/3]",
+    "reason": "optional libDAI LLVM build required",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_panel29.py:45: optional libDAI LLVM build required",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_EXTERNAL_LIBDAI"
+  },
+  {
+    "classname": "tests.work.test_external_panel29",
+    "name": "test_rational_adapter_rounding_query_subset_and_meter_parity[1/10]",
+    "reason": "optional libDAI LLVM build required",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_panel29.py:45: optional libDAI LLVM build required",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_EXTERNAL_LIBDAI"
+  },
+  {
+    "classname": "tests.work.test_external_panel29",
+    "name": "test_rational_adapter_rounding_query_subset_and_meter_parity[9007199254740993/18014398509481984]",
+    "reason": "optional libDAI LLVM build required",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_panel29.py:45: optional libDAI LLVM build required",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_EXTERNAL_LIBDAI"
+  },
+  {
+    "classname": "tests.work.test_external_panel29",
+    "name": "test_rational_adapter_rounding_query_subset_and_meter_parity[9007199254740995/18014398509481984]",
+    "reason": "optional libDAI LLVM build required",
+    "detail": "/workspace/scratch/54ed32e69296/fm34/repo/tests/work/test_external_panel29.py:45: optional libDAI LLVM build required",
+    "classification": "EXCLUDED_DOCUMENTED_OPTIONAL_EXTERNAL_LIBDAI"
+  }
+]

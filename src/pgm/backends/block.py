@@ -20,6 +20,9 @@ def module():
 def run(bound, context: AdapterContext) -> dict:
     problem = context.bound_problem(bound)
     cfg = dict(context.configuration or {})
+    if cfg.get('promedas_portfolio') is not None:
+        from .promedas import run as execute_promedas
+        return execute_promedas(bound, context, problem, cfg['promedas_portfolio'])
     if cfg.get('signed_evidence') is not None:
         from .signed import run as execute_signed
         return execute_signed(bound, context, problem, cfg['signed_evidence'])
