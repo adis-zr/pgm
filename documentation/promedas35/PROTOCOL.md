@@ -104,3 +104,16 @@ The affected modules plus focused integration/kernel checks then passed all 299
 nodes. Retain the first failure records and combine distinct passing nodes; do not
 call this a second full run. Rebuild the wheel and re-freeze the repaired commit
 before any final supervised inference. The earlier freeze remains archived.
+
+## Environment restart recovery
+
+The execution environment restarted after 141 naturally closed preservation
+launches (58.742545195 charged seconds). Launch preserve-1-0070-base was interrupted
+with START/SPAWNED records and no result or terminal receipt. Preserve that folder
+under interrupted/, charge its entire 8-second allowance as unknown spent work,
+and resume only missing jobs in the same frozen order. No solver, test, wheel,
+input, request, clock or comparison rule changes. A committed harness-only
+recovery verifies original freeze/harness identities and unchanged src/tests,
+retains a pre-resume ledger hash, and adds the interruption charge before the next
+reservation. This exception repairs an infrastructure interruption; it never
+selects a better numerical result or replays a completed request.

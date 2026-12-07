@@ -171,14 +171,43 @@ def public_numeric(d):
 
 def run(a):
     out=a.out.resolve();cfg=read(out/'FREEZE.json');inv=read(out/'INVENTORY.json')
-    assert sha(__file__)==cfg['harness_sha256'] and sha(out/'INVENTORY.json')==cfg['inventory_sha256']
-    assert git(cfg['repo'],'rev-parse','HEAD')==cfg['candidate'] and git(cfg['repo'],'status','--porcelain')==''
+    assert sha(out/'INVENTORY.json')==cfg['inventory_sha256']
+    assert git(cfg['repo'],'status','--porcelain')==''
+    if not a.resume:
+        assert sha(__file__)==cfg['harness_sha256'] and git(cfg['repo'],'rev-parse','HEAD')==cfg['candidate']
+    else:
+        assert git(cfg['repo'],'rev-parse','HEAD:src')==cfg['src']
+        assert git(cfg['repo'],'rev-parse','HEAD:tests')==cfg['tests']
+        original=subprocess.check_output(['git','show',cfg['candidate']+':benchmarks/fm35/campaign.py'],cwd=cfg['repo'])
+        assert hashlib.sha256(original).hexdigest()==cfg['harness_sha256']
     for name,h in cfg['files'].items():assert sha(out/name)==h,name
-    ledger=out/'LAUNCH_RECEIPTS.jsonl';assert not ledger.exists(),'do not overwrite a campaign'
-    ledger.touch();spent=0;stopped=False
-    save(out/'STARTED.json',dict(time=time.time(),freeze_sha256=sha(out/'FREEZE.json')))
+    ledger=out/'LAUNCH_RECEIPTS.jsonl';stopped=False;done=set()
+    if not a.resume:
+        assert not ledger.exists(),'do not overwrite a campaign'
+        ledger.touch();spent=0
+        save(out/'STARTED.json',dict(time=time.time(),freeze_sha256=sha(out/'FREEZE.json')))
+    else:
+        previous=[json.loads(x) for x in ledger.read_text().splitlines()]
+        done={x['job']['id'] for x in previous};spent=sum(x['owned_wall_s'] for x in previous)
+        recovery=out/'RECOVERY_CHARGES.jsonl'
+        if recovery.exists():spent+=sum(json.loads(x)['charged_s'] for x in recovery.read_text().splitlines())
+        snapshot=dict(time=time.time(),head=git(cfg['repo'],'rev-parse','HEAD'),source=cfg['src'],tests=cfg['tests'],original_freeze_sha256=sha(out/'FREEZE.json'),previous_ledger_sha256=sha(ledger),completed=len(done),prior_spent_s=spent,reason='execution environment restart; resume only missing jobs in original order')
+        save(out/('RESUME-'+str(len(done))+'.json'),snapshot)
     for position,job in enumerate(cfg['jobs']):
-        folder=out/'runs'/job['id'];folder.mkdir(parents=True)
+        if job['id'] in done:continue
+        folder=out/'runs'/job['id']
+        if folder.exists():
+            assert a.resume
+            if (folder/'SKIPPED.json').exists() or (folder/'UNRUN_BUDGET.json').exists():continue
+            raw=[json.loads(x) for x in (folder/'OWNED.jsonl').read_text().splitlines()] if (folder/'OWNED.jsonl').exists() else []
+            assert not any(r.get('kind')=='RECEIPT' for r in raw),'completed receipt needs explicit reconciliation'
+            charge=job['outer'] if (folder/'LAUNCH.json').exists() else 0
+            interrupted=out/'interrupted'/job['id'];interrupted.parent.mkdir(exist_ok=True)
+            assert not interrupted.exists(),'do not overwrite earlier interruption'
+            folder.rename(interrupted);spent+=charge
+            with (out/'RECOVERY_CHARGES.jsonl').open('a') as f:
+                f.write(json.dumps(dict(job=job['id'],charged_s=charge,reason='environment terminated before terminal ownership receipt; full allowed charge',evidence=str(interrupted)))+'\n');f.flush();os.fsync(f.fileno())
+        folder.mkdir(parents=True)
         task=dict(inv[job['group']][job['index']],seed=job['seed'])
         save(folder/'task.json',task)
         plan=None
@@ -230,7 +259,7 @@ def run(a):
             save(out/'LAUNCH_FAILURE.json',entry)
             break
     save(out/'FINISHED.json',dict(owned_wall_s=spent,limit=cfg['limit'],budget_stopped=stopped,
-        candidate_unchanged=git(cfg['repo'],'rev-parse','HEAD')==cfg['candidate'] and git(cfg['repo'],'status','--porcelain')==''))
+        candidate_source_unchanged=git(cfg['repo'],'rev-parse','HEAD:src')==cfg['src'] and git(cfg['repo'],'rev-parse','HEAD:tests')==cfg['tests'] and git(cfg['repo'],'status','--porcelain')==''))
 
 
 def validate(task,d):
@@ -326,7 +355,7 @@ def analyze(a):
         replays=sum(r['kind']=='replay' for r in rows),
         observer_missing=[c['job'] for c in checks if c.get('observer_terminal') is False],
         unrun_budget=len(list((out/'runs').glob('*/UNRUN_BUDGET.json'))),
-        total_owned_s=sum(r['owned_wall_s'] for r in rows),limit=cfg['limit'])
+        total_owned_s=sum(r['owned_wall_s'] for r in rows)+sum(json.loads(x)['charged_s'] for x in (out/'RECOVERY_CHARGES.jsonl').read_text().splitlines()) if (out/'RECOVERY_CHARGES.jsonl').exists() else sum(r['owned_wall_s'] for r in rows),limit=cfg['limit'])
     save(out/'validation/REFERENCE_AND_PARITY_CHECKS.json',checks)
     save(out/'validation/PRESERVATION_PAIRS.json',pairs)
     save(out/'RESULT_ROWS.json',rows);save(out/'SUMMARY.json',summary)
@@ -335,5 +364,5 @@ def analyze(a):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('action',choices=['prepare','freeze','run','analyze'])
-    p.add_argument('--out',type=Path,required=True);p.add_argument('--repo',type=Path,default=Path.cwd())
+    p.add_argument('--resume',action='store_true');p.add_argument('--out',type=Path,required=True);p.add_argument('--repo',type=Path,default=Path.cwd())
     a=p.parse_args();globals()[a.action](a)
