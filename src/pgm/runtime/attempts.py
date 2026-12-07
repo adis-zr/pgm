@@ -23,6 +23,7 @@ import psutil
 from .. import policies
 from .envelope import AttemptEnvelope, finite_time, native_forecast_fits
 from .completion import CompletionRefused, clean_observation_cleanup, validate_completion
+from .query_transport import QueryTransportRefused, write_queries
 from ..planning.setup import SetupAllocation
 
 
@@ -324,8 +325,10 @@ def run_attempt(choice, request, deadline, directory, number):
             worker += ['--execution-plan', packet]
     elif choice.get("configuration"):
         worker += ["--configuration", json.dumps(choice["configuration"], sort_keys=True)]
+    query_path = None
     if request.queries is not None:
-        worker += ["--queries", json.dumps(request.queries, separators=(",", ":"))]
+        query_path = directory / (str(number) + '-queries.json')
+        worker += ['--queries-file', str(query_path)]
     if binding:
         worker += ["--expected-binding", json.dumps(binding, sort_keys=True)]
     if choice.get("expected_problem") is not None:
@@ -376,6 +379,10 @@ def run_attempt(choice, request, deadline, directory, number):
         return None, record
     process = None; candidate = None; supervisor_create_time = None
     try:
+        if query_path is not None:
+            record['query_transport'] = write_queries(query_path, request.queries,
+                deadline=compute_deadline if compute_deadline is not None else work_deadline,
+                memory_bytes=request.memory_mib << 20)
         cmd = [sys.executable, "-m", "pgm.supervision", "--ledger", str(ledger),
                "--scope", "public-api", "--job", job,
                "--timeout", repr(max(0.0, work_deadline-start)), "--interval", "0.01",
@@ -483,6 +490,8 @@ def run_attempt(choice, request, deadline, directory, number):
                     record['worker_engine_phases_s'] = phases
                     record['worker_engine_phases_scope'] = (
                         'Reported engine phases only; may overlap and are not an exhaustive clock decomposition.')
+    except QueryTransportRefused as e:
+        record.update(outcome=e.kind, reason=e.reason); candidate = None
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         record.update(outcome="BACKEND_EXIT", reason=str(e)[:250]); candidate = None
     # ---- TERMINAL ACCEPTANCE: final cleanup and final accounting are known before the ONE acceptance decision.

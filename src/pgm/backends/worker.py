@@ -77,7 +77,7 @@ def read_inventory(path: Path, memory_bytes: int):
     return bound.inventory, bound.binding
 
 
-def _validated_queries(raw, cards):
+def _validated_queries(raw, cards, deadline=None):
     """Validate the transported request independently against the original model.
 
     The worker validates its FULL nonobserved inventory before emitting the
@@ -90,12 +90,14 @@ def _validated_queries(raw, cards):
     if isinstance(raw, str):
         try:
             raw = json.loads(raw)
-        except (ValueError, TypeError) as error:
+        except (ValueError, TypeError, RecursionError) as error:
             raise AdapterRefused("INVALID_TASK", "queries must be a JSON array of integer pairs") from error
     if not isinstance(raw, (tuple, list)) or len(raw) > sum(cards):
         raise AdapterRefused("INVALID_TASK", "queries must be a bounded array of original coordinates")
     queries, seen = [], set()
     for pair in raw:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise AdapterRefused('DEADLINE', 'while validating transported queries')
         if not isinstance(pair, (tuple, list)) or len(pair) != 2 or any(type(x) is not int for x in pair):
             raise AdapterRefused("INVALID_TASK", "queries must be (variable, state) integer pairs")
         variable, state = pair
@@ -158,7 +160,22 @@ def run(args) -> dict:
         inventory, binding = bound.inventory, bound.binding
         emission_inventory = inventory
         result["binding"] = binding
-        queries = _validated_queries(getattr(args, "queries", None), bound.cards)
+        from ..runtime.query_transport import QueryTransportRefused, read_queries
+        raw_queries = getattr(args, 'queries', None)
+        query_file = getattr(args, 'queries_file', None)
+        query_deadline = compute_deadline if compute_deadline is not None else args.deadline
+        with _record_stage(timings, 'query_transport_s', cpu_timings, resource_usage):
+            if query_file is not None:
+                if raw_queries is not None:
+                    raise AdapterRefused('INVALID_TASK', 'query transports are mutually exclusive')
+                try:
+                    raw_queries = read_queries(query_file, deadline=query_deadline, memory_bytes=args.memory_bytes)
+                except QueryTransportRefused as error:
+                    raise AdapterRefused(error.kind, error.reason) from error
+            queries = _validated_queries(raw_queries, bound.cards, query_deadline)
+            # Do not keep the serialized payload alive during plan compilation
+            # or inference. Coordinate copies remain in the existing descriptor.
+            del raw_queries
         # The public controller transports the total request allowance separately
         # from the prospective share spent by this worker. Legacy direct worker
         # callers still compile the common problem but have no external digest.
@@ -319,6 +336,8 @@ def main(argv=None):
     ap.add_argument('--execution-plan-file', type=Path, default=None,
                     help='owned file transport for a large immutable execution instruction')
     ap.add_argument("--queries", default=None, help="JSON: original (variable, state) pairs; omitted means all nonobserved coordinates; [] is an empty request")
+    ap.add_argument('--queries-file', type=Path, default=None,
+                    help='owned regular file containing the explicit original-coordinate JSON array')
     ap.add_argument("--expected-binding", default=None, help="JSON: the controller's source binding (model_sha256 / evidence_sha256); a mismatch is a typed BINDING refusal")
     ap.add_argument("--expected-problem", default=None, help="controller's source-and-contract-bound query problem digest")
     ap.add_argument("--request-delta", type=F, default=None, help="total request risk; --delta is this attempt's policy share")

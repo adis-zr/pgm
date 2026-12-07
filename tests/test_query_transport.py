@@ -53,9 +53,11 @@ def test_attempt_transports_none_empty_and_ordered_subset_distinctly(tmp_path, m
     result, record = attempts.run_attempt(choice, request, time.monotonic() + 10, tmp_path, 0)
     command = seen[0][seen[0].index('--') + 1:]
     if queries is None:
-        assert '--queries' not in command
+        assert '--queries' not in command and '--queries-file' not in command
     else:
-        assert json.loads(command[command.index('--queries') + 1]) == [list(q) for q in queries]
+        from pathlib import Path
+        assert '--queries' not in command
+        assert json.loads(Path(command[command.index('--queries-file') + 1]).read_text()) == [list(q) for q in queries]
     assert result is None and record['accepted'] is False
 
 
