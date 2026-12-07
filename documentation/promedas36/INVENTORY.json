@@ -1,0 +1,1082 @@
+{
+  "controls": [
+    {
+      "E": 36,
+      "R": 6,
+      "S": 384,
+      "binding": {
+        "evidence_sha256": "a595bcb7f32cbe363522187a21f0ba2b38b86fbb1626307326bd3921ba7c11b7",
+        "model_sha256": "c3e9eca54b17c158e3d34c8a22ba588dc948e2a0123053c282247e9cb41e1db2"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/A006.uai",
+      "n": 42,
+      "name": "A006",
+      "profile": "A",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/A006.semantic.json"
+    },
+    {
+      "E": 36,
+      "R": 6,
+      "S": 384,
+      "binding": {
+        "evidence_sha256": "a595bcb7f32cbe363522187a21f0ba2b38b86fbb1626307326bd3921ba7c11b7",
+        "model_sha256": "76c82ed00754622d4d494e6314df3b9ba4bd1ba2e88cf25f95fad16280b92617"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/B006.uai",
+      "n": 42,
+      "name": "B006",
+      "profile": "B",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/B006.semantic.json"
+    },
+    {
+      "E": 18,
+      "R": 6,
+      "S": 186,
+      "binding": {
+        "evidence_sha256": "b0ec8c7731dd9ad8989806f0b2cae4cc18fc29dece6ab37a9094e1fbdd55f84a",
+        "model_sha256": "bddd668eefa202405ea7976ac028ccce3e82152f9ad64ae2baf67ee95d67a67c"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/C006.uai",
+      "n": 24,
+      "name": "C006",
+      "profile": "C",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/C006.semantic.json"
+    },
+    {
+      "E": 36,
+      "R": 6,
+      "S": 384,
+      "binding": {
+        "evidence_sha256": "a595bcb7f32cbe363522187a21f0ba2b38b86fbb1626307326bd3921ba7c11b7",
+        "model_sha256": "5e51640a2a8534c98981fd8b695ae44963709b05a3394b4b7200d7f53162fb76"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/D006.uai",
+      "n": 42,
+      "name": "D006",
+      "profile": "D",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/D006.semantic.json"
+    },
+    {
+      "E": 64,
+      "R": 8,
+      "S": 688,
+      "binding": {
+        "evidence_sha256": "5fb4db1c4fabd66d6d2623a269ca222c784cb85c024380130d99088a0b4eaa65",
+        "model_sha256": "0c3396ee81846ba00702ea60d8e3323cf4c679f757edc636d6021cfb332b67e3"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/A008.uai",
+      "n": 72,
+      "name": "A008",
+      "profile": "A",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/A008.semantic.json"
+    },
+    {
+      "E": 64,
+      "R": 8,
+      "S": 688,
+      "binding": {
+        "evidence_sha256": "5fb4db1c4fabd66d6d2623a269ca222c784cb85c024380130d99088a0b4eaa65",
+        "model_sha256": "7087a82479c00da800fda407d1217b7b65f883f3f3c4b5a47b014e2ecf26bc4e"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/B008.uai",
+      "n": 72,
+      "name": "B008",
+      "profile": "B",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/B008.semantic.json"
+    },
+    {
+      "E": 32,
+      "R": 8,
+      "S": 336,
+      "binding": {
+        "evidence_sha256": "34dea135d1f07b933f7462386ec3f9242f4a716f226505f0bd0e100de4683567",
+        "model_sha256": "b5ce0c2373037117a15ec56215fba82a2c3e42c23e1e4ba7395973f767937053"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/C008.uai",
+      "n": 40,
+      "name": "C008",
+      "profile": "C",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/C008.semantic.json"
+    },
+    {
+      "E": 64,
+      "R": 8,
+      "S": 688,
+      "binding": {
+        "evidence_sha256": "5fb4db1c4fabd66d6d2623a269ca222c784cb85c024380130d99088a0b4eaa65",
+        "model_sha256": "ee9d1fd02f4ccc428fd675fdab60e4f988ead15428932defbd5fa45505843c2c"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/controls/D008.uai",
+      "n": 72,
+      "name": "D008",
+      "profile": "D",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/controls/D008.semantic.json"
+    }
+  ],
+  "domain": "PGM-FM36-fresh-v1",
+  "models": [
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "418b860dfee8da83bea1a0b82b36d93df94b8bd6d92f70adee35abfd85a6d5cd"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.uai",
+      "n": 1056,
+      "name": "A032",
+      "profile": "A",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.semantic.json"
+    },
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "846dece56f904bf1063b423be0654acc0dd20b562b0854371b452e64314c55e9"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.uai",
+      "n": 1056,
+      "name": "B032",
+      "profile": "B",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.semantic.json"
+    },
+    {
+      "E": 512,
+      "R": 32,
+      "S": 5568,
+      "binding": {
+        "evidence_sha256": "cf3f59ca9a556b978dd28c1c8e7dd2d5e11db4376ebea30c4b9e2ac6636e9b29",
+        "model_sha256": "17925a87525bd9447e552f1c81082d977a2472611543f6b85b12d6868ed71010"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.uai",
+      "n": 544,
+      "name": "C032",
+      "profile": "C",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.semantic.json"
+    },
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "5c4081abf014ed4fd09fef4ba44aadc15655a2457def633d60fe542e4edf4800"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.uai",
+      "n": 1056,
+      "name": "D032",
+      "profile": "D",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "5853fa9bf34e4ec343a5286b0a8bf605d75c9d33d9679096553b8d88a971e7a2"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.uai",
+      "n": 4160,
+      "name": "A064",
+      "profile": "A",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "3c475868099b3520e576bd3f7409cc990dd568af4e8aebe410089b05331b4d75"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.uai",
+      "n": 4160,
+      "name": "B064",
+      "profile": "B",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.semantic.json"
+    },
+    {
+      "E": 2048,
+      "R": 64,
+      "S": 22400,
+      "binding": {
+        "evidence_sha256": "4ed6bda4c673ce0fd2cf8f6bda6757c3913fd4ae1bbe0a4e5d3c3c254691e754",
+        "model_sha256": "eb5602dde80daa85cc529e1dc1f95417de41b040c7d02144e25b6df324079ec2"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.uai",
+      "n": 2112,
+      "name": "C064",
+      "profile": "C",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "af39a00153443a2a68aa005b505005e41f05b2ec7ad698f975dae805b30dc39b"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.uai",
+      "n": 4160,
+      "name": "D064",
+      "profile": "D",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "ca9fe506d7a34a5f320055e848c5995b458a6de818139acd8753ceac5241ac91"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.uai",
+      "n": 9312,
+      "name": "A096",
+      "profile": "A",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "58a0a8bd4dff417ecbdf6d9b50d8776b32e206ea3aad38f58cf87e20c1c95e97"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.uai",
+      "n": 9312,
+      "name": "B096",
+      "profile": "B",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.semantic.json"
+    },
+    {
+      "E": 4608,
+      "R": 96,
+      "S": 50496,
+      "binding": {
+        "evidence_sha256": "217211eebecfe4f25f3e7218ba6e5afacd7f88450893b4b95c178e21253c77ce",
+        "model_sha256": "dd73fd0262e717e85c9000019282b1540677e6639bfd57d55fbaeeeef052436b"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.uai",
+      "n": 4704,
+      "name": "C096",
+      "profile": "C",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "2ddbc7787c13cf90c56c3562cfc1be75b299566a011a0afa8cb05ac8f02402d1"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.uai",
+      "n": 9312,
+      "name": "D096",
+      "profile": "D",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "43bb9fa32e23fd8f642a6f15390b27ab60c8095888ebdeee9e69651c11c26a07"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.uai",
+      "n": 16512,
+      "name": "A128",
+      "profile": "A",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "818f8d048ed0ed4bea53c9dd80542fe6d4519b51fc80460e473954ac92c8b4b8"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.uai",
+      "n": 16512,
+      "name": "B128",
+      "profile": "B",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.semantic.json"
+    },
+    {
+      "E": 8192,
+      "R": 128,
+      "S": 89856,
+      "binding": {
+        "evidence_sha256": "169f33540d1cb0211a6110cf5fb2c822f4baaeae058391cd6b0c73f48a17c39f",
+        "model_sha256": "a8f31654cbdfeb0a66be4b6fec3fb951735cdc98365b34682678f7c247b973d6"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.uai",
+      "n": 8320,
+      "name": "C128",
+      "profile": "C",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "1ec81ce0a7463e18433ec874e06bb0c96895b9e76c0104c0688e706640a2aac2"
+      },
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.uai",
+      "n": 16512,
+      "name": "D128",
+      "profile": "D",
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.semantic.json"
+    }
+  ],
+  "seed": 1701,
+  "tasks": [
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "418b860dfee8da83bea1a0b82b36d93df94b8bd6d92f70adee35abfd85a6d5cd"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A032-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.uai",
+      "n": 1056,
+      "name": "A032",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.FOCUSED.json",
+      "query_sha256": "92db83bc79e19aa36ebfcf364f6070cf9d2cf816af35e58fa636a38c89d6134d",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.semantic.json"
+    },
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "418b860dfee8da83bea1a0b82b36d93df94b8bd6d92f70adee35abfd85a6d5cd"
+      },
+      "coordinate_count": 2048,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A032-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.uai",
+      "n": 1056,
+      "name": "A032",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.ALL.json",
+      "query_sha256": "859189be6c538b787ec92eb8e6fc5cc0975ea22e964723405d1451bd24ec3d00",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A032.semantic.json"
+    },
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "846dece56f904bf1063b423be0654acc0dd20b562b0854371b452e64314c55e9"
+      },
+      "coordinate_count": 2048,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B032-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.uai",
+      "n": 1056,
+      "name": "B032",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.ALL.json",
+      "query_sha256": "859189be6c538b787ec92eb8e6fc5cc0975ea22e964723405d1451bd24ec3d00",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.semantic.json"
+    },
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "846dece56f904bf1063b423be0654acc0dd20b562b0854371b452e64314c55e9"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B032-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.uai",
+      "n": 1056,
+      "name": "B032",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.FOCUSED.json",
+      "query_sha256": "92db83bc79e19aa36ebfcf364f6070cf9d2cf816af35e58fa636a38c89d6134d",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B032.semantic.json"
+    },
+    {
+      "E": 512,
+      "R": 32,
+      "S": 5568,
+      "binding": {
+        "evidence_sha256": "cf3f59ca9a556b978dd28c1c8e7dd2d5e11db4376ebea30c4b9e2ac6636e9b29",
+        "model_sha256": "17925a87525bd9447e552f1c81082d977a2472611543f6b85b12d6868ed71010"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C032-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.uai",
+      "n": 544,
+      "name": "C032",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.FOCUSED.json",
+      "query_sha256": "bfd6273319f95f9e3cef7961a3728e1e4f27e33da51bfa9722c15e1a49027f7f",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.semantic.json"
+    },
+    {
+      "E": 512,
+      "R": 32,
+      "S": 5568,
+      "binding": {
+        "evidence_sha256": "cf3f59ca9a556b978dd28c1c8e7dd2d5e11db4376ebea30c4b9e2ac6636e9b29",
+        "model_sha256": "17925a87525bd9447e552f1c81082d977a2472611543f6b85b12d6868ed71010"
+      },
+      "coordinate_count": 1024,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C032-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.uai",
+      "n": 544,
+      "name": "C032",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.ALL.json",
+      "query_sha256": "57c672da3529713edd0edd9c617901789f2d102681e2f66554fe438ef7514ce8",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C032.semantic.json"
+    },
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "5c4081abf014ed4fd09fef4ba44aadc15655a2457def633d60fe542e4edf4800"
+      },
+      "coordinate_count": 2048,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D032-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.uai",
+      "n": 1056,
+      "name": "D032",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.ALL.json",
+      "query_sha256": "859189be6c538b787ec92eb8e6fc5cc0975ea22e964723405d1451bd24ec3d00",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.semantic.json"
+    },
+    {
+      "E": 1024,
+      "R": 32,
+      "S": 11200,
+      "binding": {
+        "evidence_sha256": "b7994e644e15325cc7cdc4876a7d514a4d72c7dc6afd8861eee42f3e2422eb98",
+        "model_sha256": "5c4081abf014ed4fd09fef4ba44aadc15655a2457def633d60fe542e4edf4800"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D032-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.uai",
+      "n": 1056,
+      "name": "D032",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.FOCUSED.json",
+      "query_sha256": "92db83bc79e19aa36ebfcf364f6070cf9d2cf816af35e58fa636a38c89d6134d",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D032.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "5853fa9bf34e4ec343a5286b0a8bf605d75c9d33d9679096553b8d88a971e7a2"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A064-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.uai",
+      "n": 4160,
+      "name": "A064",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.FOCUSED.json",
+      "query_sha256": "00eff37763dc8cc5850887bcdafc6cdd069ece79f7a643bfaccbedc78115408a",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "5853fa9bf34e4ec343a5286b0a8bf605d75c9d33d9679096553b8d88a971e7a2"
+      },
+      "coordinate_count": 8192,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A064-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.uai",
+      "n": 4160,
+      "name": "A064",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.ALL.json",
+      "query_sha256": "e404925be937f9762f2b9b513377e645cb5c2d0b95031abc6fcdce6550d80367",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A064.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "3c475868099b3520e576bd3f7409cc990dd568af4e8aebe410089b05331b4d75"
+      },
+      "coordinate_count": 8192,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B064-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.uai",
+      "n": 4160,
+      "name": "B064",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.ALL.json",
+      "query_sha256": "e404925be937f9762f2b9b513377e645cb5c2d0b95031abc6fcdce6550d80367",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "3c475868099b3520e576bd3f7409cc990dd568af4e8aebe410089b05331b4d75"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B064-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.uai",
+      "n": 4160,
+      "name": "B064",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.FOCUSED.json",
+      "query_sha256": "00eff37763dc8cc5850887bcdafc6cdd069ece79f7a643bfaccbedc78115408a",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B064.semantic.json"
+    },
+    {
+      "E": 2048,
+      "R": 64,
+      "S": 22400,
+      "binding": {
+        "evidence_sha256": "4ed6bda4c673ce0fd2cf8f6bda6757c3913fd4ae1bbe0a4e5d3c3c254691e754",
+        "model_sha256": "eb5602dde80daa85cc529e1dc1f95417de41b040c7d02144e25b6df324079ec2"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C064-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.uai",
+      "n": 2112,
+      "name": "C064",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.FOCUSED.json",
+      "query_sha256": "20d43bf1137215caeadb9400a38016cc110e2b93fbfdc9b0411a02a171688de5",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.semantic.json"
+    },
+    {
+      "E": 2048,
+      "R": 64,
+      "S": 22400,
+      "binding": {
+        "evidence_sha256": "4ed6bda4c673ce0fd2cf8f6bda6757c3913fd4ae1bbe0a4e5d3c3c254691e754",
+        "model_sha256": "eb5602dde80daa85cc529e1dc1f95417de41b040c7d02144e25b6df324079ec2"
+      },
+      "coordinate_count": 4096,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C064-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.uai",
+      "n": 2112,
+      "name": "C064",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.ALL.json",
+      "query_sha256": "dcd04977dee863d5d64da71248689a2fb8ab05d92d238fb1d7f825f04ae07119",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C064.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "af39a00153443a2a68aa005b505005e41f05b2ec7ad698f975dae805b30dc39b"
+      },
+      "coordinate_count": 8192,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D064-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.uai",
+      "n": 4160,
+      "name": "D064",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.ALL.json",
+      "query_sha256": "e404925be937f9762f2b9b513377e645cb5c2d0b95031abc6fcdce6550d80367",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.semantic.json"
+    },
+    {
+      "E": 4096,
+      "R": 64,
+      "S": 44928,
+      "binding": {
+        "evidence_sha256": "7546d0bc5c9a8f11990d3dc434451925d2a950be669c1dee7f6e338614bf6253",
+        "model_sha256": "af39a00153443a2a68aa005b505005e41f05b2ec7ad698f975dae805b30dc39b"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D064-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.uai",
+      "n": 4160,
+      "name": "D064",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.FOCUSED.json",
+      "query_sha256": "00eff37763dc8cc5850887bcdafc6cdd069ece79f7a643bfaccbedc78115408a",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D064.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "ca9fe506d7a34a5f320055e848c5995b458a6de818139acd8753ceac5241ac91"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A096-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.uai",
+      "n": 9312,
+      "name": "A096",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.FOCUSED.json",
+      "query_sha256": "47a456d177f6dae5c552ba20e5a415c9bd3e8011537d641288cdfbe9d4d2f532",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "ca9fe506d7a34a5f320055e848c5995b458a6de818139acd8753ceac5241ac91"
+      },
+      "coordinate_count": 18432,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A096-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.uai",
+      "n": 9312,
+      "name": "A096",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.ALL.json",
+      "query_sha256": "683d82e94794c8398c6117d250f71050ad23194b01427a88ea710254706327a6",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A096.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "58a0a8bd4dff417ecbdf6d9b50d8776b32e206ea3aad38f58cf87e20c1c95e97"
+      },
+      "coordinate_count": 18432,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B096-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.uai",
+      "n": 9312,
+      "name": "B096",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.ALL.json",
+      "query_sha256": "683d82e94794c8398c6117d250f71050ad23194b01427a88ea710254706327a6",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "58a0a8bd4dff417ecbdf6d9b50d8776b32e206ea3aad38f58cf87e20c1c95e97"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B096-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.uai",
+      "n": 9312,
+      "name": "B096",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.FOCUSED.json",
+      "query_sha256": "47a456d177f6dae5c552ba20e5a415c9bd3e8011537d641288cdfbe9d4d2f532",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B096.semantic.json"
+    },
+    {
+      "E": 4608,
+      "R": 96,
+      "S": 50496,
+      "binding": {
+        "evidence_sha256": "217211eebecfe4f25f3e7218ba6e5afacd7f88450893b4b95c178e21253c77ce",
+        "model_sha256": "dd73fd0262e717e85c9000019282b1540677e6639bfd57d55fbaeeeef052436b"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C096-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.uai",
+      "n": 4704,
+      "name": "C096",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.FOCUSED.json",
+      "query_sha256": "c1cf7ef9ef453e23106657811eac44c893ed2f35f59cb7694fd2a8537ce1307b",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.semantic.json"
+    },
+    {
+      "E": 4608,
+      "R": 96,
+      "S": 50496,
+      "binding": {
+        "evidence_sha256": "217211eebecfe4f25f3e7218ba6e5afacd7f88450893b4b95c178e21253c77ce",
+        "model_sha256": "dd73fd0262e717e85c9000019282b1540677e6639bfd57d55fbaeeeef052436b"
+      },
+      "coordinate_count": 9216,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C096-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.uai",
+      "n": 4704,
+      "name": "C096",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.ALL.json",
+      "query_sha256": "9c442653857245eb83800fbe8b024cc0930f7613ff35ffa57c884f4b33fa9999",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C096.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "2ddbc7787c13cf90c56c3562cfc1be75b299566a011a0afa8cb05ac8f02402d1"
+      },
+      "coordinate_count": 18432,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D096-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.uai",
+      "n": 9312,
+      "name": "D096",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.ALL.json",
+      "query_sha256": "683d82e94794c8398c6117d250f71050ad23194b01427a88ea710254706327a6",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.semantic.json"
+    },
+    {
+      "E": 9216,
+      "R": 96,
+      "S": 101184,
+      "binding": {
+        "evidence_sha256": "3f488c01fa83d3b70caa56c9b635d02a689f27ae2ce9e16c626cb4c83a273db9",
+        "model_sha256": "2ddbc7787c13cf90c56c3562cfc1be75b299566a011a0afa8cb05ac8f02402d1"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D096-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.uai",
+      "n": 9312,
+      "name": "D096",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.FOCUSED.json",
+      "query_sha256": "47a456d177f6dae5c552ba20e5a415c9bd3e8011537d641288cdfbe9d4d2f532",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D096.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "43bb9fa32e23fd8f642a6f15390b27ab60c8095888ebdeee9e69651c11c26a07"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A128-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.uai",
+      "n": 16512,
+      "name": "A128",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.FOCUSED.json",
+      "query_sha256": "89497c1db4714b1eff085a3b1d85c62815ab28b8f55baa6f58be1be35006dc66",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "43bb9fa32e23fd8f642a6f15390b27ab60c8095888ebdeee9e69651c11c26a07"
+      },
+      "coordinate_count": 32768,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "A128-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.uai",
+      "n": 16512,
+      "name": "A128",
+      "profile": "A",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.ALL.json",
+      "query_sha256": "e9b3b7044a9c98d705d3787488431d47fdf14a87e4cfb4f85b277c52f4e592fb",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/A128.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "818f8d048ed0ed4bea53c9dd80542fe6d4519b51fc80460e473954ac92c8b4b8"
+      },
+      "coordinate_count": 32768,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B128-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.uai",
+      "n": 16512,
+      "name": "B128",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.ALL.json",
+      "query_sha256": "e9b3b7044a9c98d705d3787488431d47fdf14a87e4cfb4f85b277c52f4e592fb",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "818f8d048ed0ed4bea53c9dd80542fe6d4519b51fc80460e473954ac92c8b4b8"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "B128-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.uai",
+      "n": 16512,
+      "name": "B128",
+      "profile": "B",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.FOCUSED.json",
+      "query_sha256": "89497c1db4714b1eff085a3b1d85c62815ab28b8f55baa6f58be1be35006dc66",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/B128.semantic.json"
+    },
+    {
+      "E": 8192,
+      "R": 128,
+      "S": 89856,
+      "binding": {
+        "evidence_sha256": "169f33540d1cb0211a6110cf5fb2c822f4baaeae058391cd6b0c73f48a17c39f",
+        "model_sha256": "a8f31654cbdfeb0a66be4b6fec3fb951735cdc98365b34682678f7c247b973d6"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C128-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.uai",
+      "n": 8320,
+      "name": "C128",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.FOCUSED.json",
+      "query_sha256": "166cc47f9ff4400516a5d911e08514bbd3fe445010715b55cf1b03a9b679aed0",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.semantic.json"
+    },
+    {
+      "E": 8192,
+      "R": 128,
+      "S": 89856,
+      "binding": {
+        "evidence_sha256": "169f33540d1cb0211a6110cf5fb2c822f4baaeae058391cd6b0c73f48a17c39f",
+        "model_sha256": "a8f31654cbdfeb0a66be4b6fec3fb951735cdc98365b34682678f7c247b973d6"
+      },
+      "coordinate_count": 16384,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "C128-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.uai",
+      "n": 8320,
+      "name": "C128",
+      "profile": "C",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.ALL.json",
+      "query_sha256": "6cdb4d18b6d38ca5c02214d4318b0f8d337eecc63a29549816f8b14919244239",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/C128.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "1ec81ce0a7463e18433ec874e06bb0c96895b9e76c0104c0688e706640a2aac2"
+      },
+      "coordinate_count": 32768,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D128-ALL",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.uai",
+      "n": 16512,
+      "name": "D128",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.ALL.json",
+      "query_sha256": "e9b3b7044a9c98d705d3787488431d47fdf14a87e4cfb4f85b277c52f4e592fb",
+      "scope": "ALL",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.semantic.json"
+    },
+    {
+      "E": 16384,
+      "R": 128,
+      "S": 179968,
+      "binding": {
+        "evidence_sha256": "f73975bb0be59a018576fa92ebe16f4e78bc1040d33f324aa0fbd7e2a404b5b5",
+        "model_sha256": "1ec81ce0a7463e18433ec874e06bb0c96895b9e76c0104c0688e706640a2aac2"
+      },
+      "coordinate_count": 8,
+      "delta": "0",
+      "epsilon": "1/200",
+      "id": "D128-FOCUSED",
+      "mode": "deterministic",
+      "model": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.uai",
+      "n": 16512,
+      "name": "D128",
+      "profile": "D",
+      "query_file": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.FOCUSED.json",
+      "query_sha256": "89497c1db4714b1eff085a3b1d85c62815ab28b8f55baa6f58be1be35006dc66",
+      "scope": "FOCUSED",
+      "seed": 1701,
+      "semantic": "/workspace/scratch/c10bfa1ded7c/fm36/inputs/D128.semantic.json"
+    }
+  ]
+}

@@ -1,0 +1,1954 @@
+[
+  {
+    "B": 32167143936,
+    "E": 1024,
+    "G": 2,
+    "H": 2,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 32,
+    "M": 32,
+    "R": 32,
+    "S": 11200,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A032-FOCUSED",
+    "n": 1056,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 284,
+    "product_support_lower": "1097948363506851177102643705965885026472667528938730920784501435279654935496344017491666743190946044921875/1146749307995035755805410447651043470398282494584140561868794419693461438044242404035009276555062843277312",
+    "profile": "A",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": 1898375992894,
+        "reason": "WORK",
+        "workspace_bytes": 25151488
+      },
+      "rare": {
+        "endpoints": 1542608,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 25088000
+      },
+      "three": {
+        "endpoints": 13443412,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 88679680
+      }
+    },
+    "retained_mass_lower": "69170746900931624157466553475850756667778054323140048009423590422618260936269673101975004821029600830078125/1174271291386916613944740298394668513687841274454159935353645485766104512557304221731849499192384351515967488",
+    "route_forecast": "rare",
+    "s": 11209,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "3219633066880593552676323278317138649799865402274808706418734332635450814821481358985011396577935228928/23060135266710755312708194148561902694575817973115624145180948875205389096238045848683986618406444878588303"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "148186236604049057876237025887218847502677228943015142567845958584274315695757718798393017743311896576/207512388889031476521457536664578157222181665646649087043413339113813367083124715063643812856106545802130951"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 3.75,
+    "union_support_lower": "1959/2048"
+  },
+  {
+    "B": 44940612096,
+    "E": 1024,
+    "G": 992,
+    "H": 32,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 1024,
+    "M": 32,
+    "R": 32,
+    "S": 11200,
+    "T": 32,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A032-ALL",
+    "n": 1056,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 284,
+    "product_support_lower": "1097948363506851177102643705965885026472667528938730920784501435279654935496344017491666743190946044921875/1146749307995035755805410447651043470398282494584140561868794419693461438044242404035009276555062843277312",
+    "profile": "A",
+    "q": 2048,
+    "quotes": {
+      "findings": {
+        "endpoints": 36859409798654,
+        "reason": "WORK",
+        "workspace_bytes": 29329408
+      },
+      "rare": {
+        "endpoints": 1757264,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 29265920
+      },
+      "three": {
+        "endpoints": 16425748,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 99385600
+      }
+    },
+    "retained_mass_lower": "69170746900931624157466553475850756667778054323140048009423590422618260936269673101975004821029600830078125/1174271291386916613944740298394668513687841274454159935353645485766104512557304221731849499192384351515967488",
+    "route_forecast": "rare",
+    "s": 13249,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "3219633066880593552676323278317138649799865402274808706418734332635450814821481358985011396577935228928/23060135266710755312708194148561902694575817973115624145180948875205389096238045848683986618406444878588303"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "148186236604049057876237025887218847502677228943015142567845958584274315695757718798393017743311896576/207512388889031476521457536664578157222181665646649087043413339113813367083124715063643812856106545802130951"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 3.75,
+    "union_support_lower": "1959/2048"
+  },
+  {
+    "B": 44940612096,
+    "E": 1024,
+    "G": 992,
+    "H": 32,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 1024,
+    "M": 32,
+    "R": 32,
+    "S": 11200,
+    "T": 32,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "B032-ALL",
+    "n": 1056,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 284,
+    "product_support_lower": "1097948363506851177102643705965885026472667528938730920784501435279654935496344017491666743190946044921875/1146749307995035755805410447651043470398282494584140561868794419693461438044242404035009276555062843277312",
+    "profile": "B",
+    "q": 2048,
+    "quotes": {
+      "findings": {
+        "endpoints": 36859409798654,
+        "reason": "WORK",
+        "workspace_bytes": 29329408
+      },
+      "rare": {
+        "endpoints": 1757264,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 29265920
+      },
+      "three": {
+        "endpoints": 16425748,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 99385600
+      }
+    },
+    "retained_mass_lower": "3293845090520553531307931117897655079418002586816192762353504305838964806489032052475000229572838134765625/73391955711682288371546268649666782105490079653384995959602842860381532034831513858240593699524021969747968",
+    "route_forecast": "rare then three",
+    "s": 13249,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "35835915874844867368919076489095108449946327955754392558399825615420669938882575126094039892345713852416/401818703710461926403133645144390117274168837601998032819900304041972315104330580956649620955994395493041"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "2239744742177804210557442280568444278121645497234649534899989100963791871180160945380877493271607115776/320998947050618468530679808528728613254057379705253303956206857407960386047538101507477673903546265318901"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 7.2234375,
+    "union_support_lower": "1959/2048"
+  },
+  {
+    "B": 32167143936,
+    "E": 1024,
+    "G": 2,
+    "H": 2,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 32,
+    "M": 32,
+    "R": 32,
+    "S": 11200,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "B032-FOCUSED",
+    "n": 1056,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 284,
+    "product_support_lower": "1097948363506851177102643705965885026472667528938730920784501435279654935496344017491666743190946044921875/1146749307995035755805410447651043470398282494584140561868794419693461438044242404035009276555062843277312",
+    "profile": "B",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": 1898375992894,
+        "reason": "WORK",
+        "workspace_bytes": 25151488
+      },
+      "rare": {
+        "endpoints": 1542608,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 25088000
+      },
+      "three": {
+        "endpoints": 13443412,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 88679680
+      }
+    },
+    "retained_mass_lower": "3293845090520553531307931117897655079418002586816192762353504305838964806489032052475000229572838134765625/73391955711682288371546268649666782105490079653384995959602842860381532034831513858240593699524021969747968",
+    "route_forecast": "rare then three",
+    "s": 11209,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "35835915874844867368919076489095108449946327955754392558399825615420669938882575126094039892345713852416/401818703710461926403133645144390117274168837601998032819900304041972315104330580956649620955994395493041"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "2239744742177804210557442280568444278121645497234649534899989100963791871180160945380877493271607115776/320998947050618468530679808528728613254057379705253303956206857407960386047538101507477673903546265318901"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 6.095234375,
+    "union_support_lower": "1959/2048"
+  },
+  {
+    "B": 7963781632,
+    "E": 512,
+    "G": 2,
+    "H": 2,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 15,
+    "M": 32,
+    "R": 32,
+    "S": 5568,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "C032-FOCUSED",
+    "n": 544,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 282,
+    "product_support_lower": "1097948363506851177102643705965885026472667528938730920784501435279654935496344017491666743190946044921875/1146749307995035755805410447651043470398282494584140561868794419693461438044242404035009276555062843277312",
+    "profile": "C",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": 1533303547454,
+        "reason": "WORK",
+        "workspace_bytes": 13617152
+      },
+      "rare": {
+        "endpoints": 783530,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 13553664
+      },
+      "three": {
+        "endpoints": 6774504,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 59122944
+      }
+    },
+    "retained_mass_lower": "69170746900931624157466553475850756667778054323140048009423590422618260936269673101975004821029600830078125/18788340662190665823115844774314696219005460391266558965658327772257672200916867547709591987078149624255479808",
+    "route_forecast": "rare then three",
+    "s": 5577,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "1426017480535330718309291532009421366326575167520585925751636810719884236982018721912187438997366355525632/70596764381466954875775845007860178034104629490660633935175227233338145173251691823887192260026967185603757"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "135062732255350986330002012524513119310558212357655867949291334945814597700561463259051938681173573632/898456451056042677706674852348248625687856718253137500146177738381936216367436575774622750913091573964257"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 5.0476171875,
+    "union_support_lower": "1959/2048"
+  },
+  {
+    "B": 11129410048,
+    "E": 512,
+    "G": 480,
+    "H": 32,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 512,
+    "M": 32,
+    "R": 32,
+    "S": 5568,
+    "T": 32,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "C032-ALL",
+    "n": 544,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 282,
+    "product_support_lower": "1097948363506851177102643705965885026472667528938730920784501435279654935496344017491666743190946044921875/1146749307995035755805410447651043470398282494584140561868794419693461438044242404035009276555062843277312",
+    "profile": "C",
+    "q": 1024,
+    "quotes": {
+      "findings": {
+        "endpoints": 19267223520766,
+        "reason": "WORK",
+        "workspace_bytes": 15697920
+      },
+      "rare": {
+        "endpoints": 890960,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 15634432
+      },
+      "three": {
+        "endpoints": 8268564,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 64454912
+      }
+    },
+    "retained_mass_lower": "69170746900931624157466553475850756667778054323140048009423590422618260936269673101975004821029600830078125/18788340662190665823115844774314696219005460391266558965658327772257672200916867547709591987078149624255479808",
+    "route_forecast": "rare then three",
+    "s": 6593,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "1426017480535330718309291532009421366326575167520585925751636810719884236982018721912187438997366355525632/70596764381466954875775845007860178034104629490660633935175227233338145173251691823887192260026967185603757"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "135062732255350986330002012524513119310558212357655867949291334945814597700561463259051938681173573632/898456451056042677706674852348248625687856718253137500146177738381936216367436575774622750913091573964257"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 5.61171875,
+    "union_support_lower": "1959/2048"
+  },
+  {
+    "B": 44940612096,
+    "E": 1024,
+    "G": 992,
+    "H": 32,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 1024,
+    "M": 32,
+    "R": 32,
+    "S": 11200,
+    "T": 32,
+    "category": "CERTIFICATE_WIDTH_LIMITED",
+    "first_limit_forecast": "prior-tail certificate forecast; sufficient bound failing does not prove failure",
+    "id": "D032-ALL",
+    "n": 1056,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 284,
+    "product_support_lower": "189038146246263161850794282973930840227744937841930875571/784637716923335095479473677900958302012794430558004314112",
+    "profile": "D",
+    "q": 2048,
+    "quotes": {
+      "findings": {
+        "endpoints": 36859409798654,
+        "reason": "WORK",
+        "workspace_bytes": 29329408
+      },
+      "rare": {
+        "endpoints": 1757264,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 29265920
+      },
+      "three": {
+        "endpoints": 16425748,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 99385600
+      }
+    },
+    "retained_mass_lower": "567114438738789485552382848921792520683234813525792626713/50216813883093446110686315385661331328818843555712276103168",
+    "route_forecast": "rare then three",
+    "s": 13249,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "73559785961562665201200657303214840813699477864812904448/262597932207825827051994940277145681041444415706743780019"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "1532495540865888858358347027150309183618739122183602176/56414537999458419718266364664743133765867269463389340245"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 7.2234375,
+    "union_support_lower": "0"
+  },
+  {
+    "B": 32167143936,
+    "E": 1024,
+    "G": 2,
+    "H": 2,
+    "H3": 497,
+    "K2": 529,
+    "K3": 5489,
+    "L_Q": 32,
+    "M": 32,
+    "R": 32,
+    "S": 11200,
+    "T": 2,
+    "category": "CERTIFICATE_WIDTH_LIMITED",
+    "first_limit_forecast": "prior-tail certificate forecast; sufficient bound failing does not prove failure",
+    "id": "D032-FOCUSED",
+    "n": 1056,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 284,
+    "product_support_lower": "189038146246263161850794282973930840227744937841930875571/784637716923335095479473677900958302012794430558004314112",
+    "profile": "D",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": 1898375992894,
+        "reason": "WORK",
+        "workspace_bytes": 25151488
+      },
+      "rare": {
+        "endpoints": 1542608,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 25088000
+      },
+      "three": {
+        "endpoints": 13443412,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 88679680
+      }
+    },
+    "retained_mass_lower": "567114438738789485552382848921792520683234813525792626713/50216813883093446110686315385661331328818843555712276103168",
+    "route_forecast": "rare then three",
+    "s": 11209,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "73559785961562665201200657303214840813699477864812904448/262597932207825827051994940277145681041444415706743780019"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "1532495540865888858358347027150309183618739122183602176/56414537999458419718266364664743133765867269463389340245"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 6.095234375,
+    "union_support_lower": "0"
+  },
+  {
+    "B": 516961004032,
+    "E": 4096,
+    "G": 2,
+    "H": 2,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 64,
+    "M": 64,
+    "R": 64,
+    "S": 44928,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A064-FOCUSED",
+    "n": 4160,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "185763632026698075379057256127186760719117012530030266895915325583227899753210076567437727290428497507617593694644132313357063393614023057590743432527583005433109068702782487647709283319814322272283000625869428131708049774169921875/194064761537588616893622436057812819407110752139587076392381504753256369085797110791359801103580809743810966337141384150771447505514351798930535909380147642400556872002606238193783160703949805603157874899214558593861605856727007232",
+    "profile": "A",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 97470464
+      },
+      "rare": {
+        "endpoints": 12194576,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 97341440
+      },
+      "three": {
+        "endpoints": 216472084,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 466451712
+      }
+    },
+    "retained_mass_lower": "11703108817681978748880607136012765925304371789391906814442665511743357684452234823748576819296995342979908402762580335741494993797683452628216836249237729342285871328275296721805684849148302303153829039429773972297607135772705078125/198722315814490743699069374523200327072881410190937166225798660867334521943856241450352436330066749177662429529232777370389962245646696242104868771205271185818170236930668787910433956560844600937633663896795708000114284397288455405568",
+    "route_forecast": "rare",
+    "s": 44937,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "23689546086131422960647270026588478931532074235789438036179382904450240366918592625898413220651954314430049601701829119967217713075482397330387684250506304003974227539380644310764545984368872754291732775783027172102246808682496/169633962266114808942969446342675370005081847862524293995176259263242967406341336328112518982742323591704406901233300897837285968404140013241052652165956728655973123912688608496567066707553967469186596652047869582209886823224698121"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "25077605427115686024747696004708897618926531710542725421111768621507871638417728912572148370299529762541185320551545669965296875950998944048965087624559407754207092434266228938348406100640486392238513993114063920467612832628736/35109351530651363362327846155734302484810734294707430986053417646998694561228342888974643030039356328469487749473061558770154946689926308883594557712800812586265368191918324431645992895851007549947879356803315030956741874930947863111"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 16.0,
+    "union_support_lower": "3917/4096"
+  },
+  {
+    "B": 722404807168,
+    "E": 4096,
+    "G": 4032,
+    "H": 64,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 4096,
+    "M": 64,
+    "R": 64,
+    "S": 44928,
+    "T": 64,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A064-ALL",
+    "n": 4160,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "185763632026698075379057256127186760719117012530030266895915325583227899753210076567437727290428497507617593694644132313357063393614023057590743432527583005433109068702782487647709283319814322272283000625869428131708049774169921875/194064761537588616893622436057812819407110752139587076392381504753256369085797110791359801103580809743810966337141384150771447505514351798930535909380147642400556872002606238193783160703949805603157874899214558593861605856727007232",
+    "profile": "A",
+    "q": 8192,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 114231296
+      },
+      "rare": {
+        "endpoints": 13840464,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 114102272
+      },
+      "three": {
+        "endpoints": 265364948,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 509401344
+      }
+    },
+    "retained_mass_lower": "11703108817681978748880607136012765925304371789391906814442665511743357684452234823748576819296995342979908402762580335741494993797683452628216836249237729342285871328275296721805684849148302303153829039429773972297607135772705078125/198722315814490743699069374523200327072881410190937166225798660867334521943856241450352436330066749177662429529232777370389962245646696242104868771205271185818170236930668787910433956560844600937633663896795708000114284397288455405568",
+    "route_forecast": "rare",
+    "s": 53121,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "23689546086131422960647270026588478931532074235789438036179382904450240366918592625898413220651954314430049601701829119967217713075482397330387684250506304003974227539380644310764545984368872754291732775783027172102246808682496/169633962266114808942969446342675370005081847862524293995176259263242967406341336328112518982742323591704406901233300897837285968404140013241052652165956728655973123912688608496567066707553967469186596652047869582209886823224698121"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "25077605427115686024747696004708897618926531710542725421111768621507871638417728912572148370299529762541185320551545669965296875950998944048965087624559407754207092434266228938348406100640486392238513993114063920467612832628736/35109351530651363362327846155734302484810734294707430986053417646998694561228342888974643030039356328469487749473061558770154946689926308883594557712800812586265368191918324431645992895851007549947879356803315030956741874930947863111"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 16.0,
+    "union_support_lower": "3917/4096"
+  },
+  {
+    "B": 722404807168,
+    "E": 4096,
+    "G": 4032,
+    "H": 64,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 4096,
+    "M": 64,
+    "R": 64,
+    "S": 44928,
+    "T": 64,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "B064-ALL",
+    "n": 4160,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "185763632026698075379057256127186760719117012530030266895915325583227899753210076567437727290428497507617593694644132313357063393614023057590743432527583005433109068702782487647709283319814322272283000625869428131708049774169921875/194064761537588616893622436057812819407110752139587076392381504753256369085797110791359801103580809743810966337141384150771447505514351798930535909380147642400556872002606238193783160703949805603157874899214558593861605856727007232",
+    "profile": "B",
+    "q": 8192,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 114231296
+      },
+      "rare": {
+        "endpoints": 13840464,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 114102272
+      },
+      "three": {
+        "endpoints": 265364948,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 509401344
+      }
+    },
+    "retained_mass_lower": "557290896080094226137171768381560282157351037590090800687745976749683699259630229702313181871285492522852781083932396940071190180842069172772230297582749016299327206108347462943127849959442966816849001877608284395124149322509765625/12420144738405671481191835907700020442055088136933572889112416304208407621491015090647027270629171823603901845577048585649372640352918515131554298200329449113635639808166799244402122285052787558602103993549731750007142774830528462848",
+    "route_forecast": "rare then three",
+    "s": 53121,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "18193571394148932833777103380419951819416633013086288411785766070617784601793479136689981353460700913482278094107004764134823203641970481149737741504388841475052206750244334830667171315995294275296050771801364868174525549068156928/203957203420847008212834359507606712538533645543116555307701091653845684355003555704127708643889198421099871788751137077491886597255993538740481174031971846908161275453026822478376454635809616547579051397670792999882575323238078803"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "11750014858721185788481045933187885550039908820951561265944973920607319221991621942445612957443369339957304602444107243503739985685439269075872291388251126785971216859532799578139214808246960886128699456788381477362714417106518016/1683622703099003864199996351077868732022093021591223963329182904169658417000882311049385158571299846908515647854241298063717310528211646787392563184136498175683952835184575188407522764686575861336675705089613234662735162384635814891"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 55.575,
+    "union_support_lower": "3917/4096"
+  },
+  {
+    "B": 516961004032,
+    "E": 4096,
+    "G": 2,
+    "H": 2,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 64,
+    "M": 64,
+    "R": 64,
+    "S": 44928,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "B064-FOCUSED",
+    "n": 4160,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "185763632026698075379057256127186760719117012530030266895915325583227899753210076567437727290428497507617593694644132313357063393614023057590743432527583005433109068702782487647709283319814322272283000625869428131708049774169921875/194064761537588616893622436057812819407110752139587076392381504753256369085797110791359801103580809743810966337141384150771447505514351798930535909380147642400556872002606238193783160703949805603157874899214558593861605856727007232",
+    "profile": "B",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 97470464
+      },
+      "rare": {
+        "endpoints": 12194576,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 97341440
+      },
+      "three": {
+        "endpoints": 216472084,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 466451712
+      }
+    },
+    "retained_mass_lower": "557290896080094226137171768381560282157351037590090800687745976749683699259630229702313181871285492522852781083932396940071190180842069172772230297582749016299327206108347462943127849959442966816849001877608284395124149322509765625/12420144738405671481191835907700020442055088136933572889112416304208407621491015090647027270629171823603901845577048585649372640352918515131554298200329449113635639808166799244402122285052787558602103993549731750007142774830528462848",
+    "route_forecast": "rare then three",
+    "s": 44937,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "18193571394148932833777103380419951819416633013086288411785766070617784601793479136689981353460700913482278094107004764134823203641970481149737741504388841475052206750244334830667171315995294275296050771801364868174525549068156928/203957203420847008212834359507606712538533645543116555307701091653845684355003555704127708643889198421099871788751137077491886597255993538740481174031971846908161275453026822478376454635809616547579051397670792999882575323238078803"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "11750014858721185788481045933187885550039908820951561265944973920607319221991621942445612957443369339957304602444107243503739985685439269075872291388251126785971216859532799578139214808246960886128699456788381477362714417106518016/1683622703099003864199996351077868732022093021591223963329182904169658417000882311049385158571299846908515647854241298063717310528211646787392563184136498175683952835184575188407522764686575861336675705089613234662735162384635814891"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 37.52375,
+    "union_support_lower": "3917/4096"
+  },
+  {
+    "B": 128559540736,
+    "E": 2048,
+    "G": 2,
+    "H": 2,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 32,
+    "M": 64,
+    "R": 64,
+    "S": 22400,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "C064-FOCUSED",
+    "n": 2112,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 286,
+    "product_support_lower": "185763632026698075379057256127186760719117012530030266895915325583227899753210076567437727290428497507617593694644132313357063393614023057590743432527583005433109068702782487647709283319814322272283000625869428131708049774169921875/194064761537588616893622436057812819407110752139587076392381504753256369085797110791359801103580809743810966337141384150771447505514351798930535909380147642400556872002606238193783160703949805603157874899214558593861605856727007232",
+    "profile": "C",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 51333120
+      },
+      "rare": {
+        "endpoints": 6144592,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 51204096
+      },
+      "three": {
+        "endpoints": 108675220,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 348224768
+      }
+    },
+    "retained_mass_lower": "11703108817681978748880607136012765925304371789391906814442665511743357684452234823748576819296995342979908402762580335741494993797683452628216836249237729342285871328275296721805684849148302303153829039429773972297607135772705078125/3179557053031851899185109992371205233166102563054994659612778573877352351101699863205638981281067986842598872467724437926239395930347139873677900339284338973090723790890700606566943304973513615002138622348731328001828550356615286489088",
+    "route_forecast": "rare then three",
+    "s": 22409,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "241325405979420805700113739760856834875517240239987005274559373647634598617799703080027135478781458601098915292536533245106046843099939181604659339459907718888485455943670623593758429942765706747969881786901697802205588240048586752/11944434223661399554580720875773622760179889029631893819717224885390992283070034526828603954775776801581007318055116868986601040640783391809821495588697637061174356784218967345399443279091068009901798921216675670099812724012753664877"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "251423815296949516344057158836878504910049397260312121657419466216372277644210219392835893439497499501197049874311991089652072368851897162291653664486818859292179594626942228876356529060664950286760304499228456353913299137462272/1672124112055579627927859362303517724976963162167532714184895349715267470056534899326332381507295975068059540301671502811303222614895059415478982546412733867757273797919669331058259906407389565400833765937324081641726361266666759147"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 20.761875,
+    "union_support_lower": "3917/4096"
+  },
+  {
+    "B": 179742085632,
+    "E": 2048,
+    "G": 1984,
+    "H": 64,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 2048,
+    "M": 64,
+    "R": 64,
+    "S": 22400,
+    "T": 64,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "C064-ALL",
+    "n": 2112,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 286,
+    "product_support_lower": "185763632026698075379057256127186760719117012530030266895915325583227899753210076567437727290428497507617593694644132313357063393614023057590743432527583005433109068702782487647709283319814322272283000625869428131708049774169921875/194064761537588616893622436057812819407110752139587076392381504753256369085797110791359801103580809743810966337141384150771447505514351798930535909380147642400556872002606238193783160703949805603157874899214558593861605856727007232",
+    "profile": "C",
+    "q": 4096,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 59705344
+      },
+      "rare": {
+        "endpoints": 6967376,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 59576320
+      },
+      "three": {
+        "endpoints": 133121492,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 369678592
+      }
+    },
+    "retained_mass_lower": "11703108817681978748880607136012765925304371789391906814442665511743357684452234823748576819296995342979908402762580335741494993797683452628216836249237729342285871328275296721805684849148302303153829039429773972297607135772705078125/3179557053031851899185109992371205233166102563054994659612778573877352351101699863205638981281067986842598872467724437926239395930347139873677900339284338973090723790890700606566943304973513615002138622348731328001828550356615286489088",
+    "route_forecast": "rare then three",
+    "s": 26497,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "241325405979420805700113739760856834875517240239987005274559373647634598617799703080027135478781458601098915292536533245106046843099939181604659339459907718888485455943670623593758429942765706747969881786901697802205588240048586752/11944434223661399554580720875773622760179889029631893819717224885390992283070034526828603954775776801581007318055116868986601040640783391809821495588697637061174356784218967345399443279091068009901798921216675670099812724012753664877"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "251423815296949516344057158836878504910049397260312121657419466216372277644210219392835893439497499501197049874311991089652072368851897162291653664486818859292179594626942228876356529060664950286760304499228456353913299137462272/1672124112055579627927859362303517724976963162167532714184895349715267470056534899326332381507295975068059540301671502811303222614895059415478982546412733867757273797919669331058259906407389565400833765937324081641726361266666759147"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 29.7875,
+    "union_support_lower": "3917/4096"
+  },
+  {
+    "B": 722404807168,
+    "E": 4096,
+    "G": 4032,
+    "H": 64,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 4096,
+    "M": 64,
+    "R": 64,
+    "S": 44928,
+    "T": 64,
+    "category": "CERTIFICATE_WIDTH_LIMITED",
+    "first_limit_forecast": "prior-tail certificate forecast; sufficient bound failing does not prove failure",
+    "id": "D064-ALL",
+    "n": 4160,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "281159588968545056842039587085714406580196718675970826888215584861624352643500320021829809563296546578550485742451/4925250774549309901534880012517951725634967408808180833493536675530715221437151326426783281860614455100828498788352",
+    "profile": "D",
+    "q": 8192,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 114231296
+      },
+      "rare": {
+        "endpoints": 13840464,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 114102272
+      },
+      "three": {
+        "endpoints": 265364948,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 509401344
+      }
+    },
+    "retained_mass_lower": "843478766905635170526118761257143219740590156027912480664646754584873057930500960065489428689889639735651457227353/315216049571155833698232320801148910440637914163723573343586347233965774171977684891314130039079325126453023922454528",
+    "route_forecast": "rare then three",
+    "s": 53121,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "461742260113997803268895001173557974278278194575766953140019063331004552009732936852510932674432605165702671761408/742901849082542860110934588259272380858474913251737780028234648192628904653233256874340742237729151744253157503859"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696/91246607861522443855575837807398468309994359206900653738608685230835256353692109739152094518986235807843140232085"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 55.575,
+    "union_support_lower": "0"
+  },
+  {
+    "B": 516961004032,
+    "E": 4096,
+    "G": 2,
+    "H": 2,
+    "H3": 2017,
+    "K2": 2081,
+    "K3": 43745,
+    "L_Q": 64,
+    "M": 64,
+    "R": 64,
+    "S": 44928,
+    "T": 2,
+    "category": "CERTIFICATE_WIDTH_LIMITED",
+    "first_limit_forecast": "prior-tail certificate forecast; sufficient bound failing does not prove failure",
+    "id": "D064-FOCUSED",
+    "n": 4160,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "281159588968545056842039587085714406580196718675970826888215584861624352643500320021829809563296546578550485742451/4925250774549309901534880012517951725634967408808180833493536675530715221437151326426783281860614455100828498788352",
+    "profile": "D",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 97470464
+      },
+      "rare": {
+        "endpoints": 12194576,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 97341440
+      },
+      "three": {
+        "endpoints": 216472084,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 466451712
+      }
+    },
+    "retained_mass_lower": "843478766905635170526118761257143219740590156027912480664646754584873057930500960065489428689889639735651457227353/315216049571155833698232320801148910440637914163723573343586347233965774171977684891314130039079325126453023922454528",
+    "route_forecast": "rare then three",
+    "s": 44937,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "461742260113997803268895001173557974278278194575766953140019063331004552009732936852510932674432605165702671761408/742901849082542860110934588259272380858474913251737780028234648192628904653233256874340742237729151744253157503859"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "9619630419041620901435312524449124464130795720328478190417063819395928166869436184427311097384012607618805661696/91246607861522443855575837807398468309994359206900653738608685230835256353692109739152094518986235807843140232085"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 37.52375,
+    "union_support_lower": "0"
+  },
+  {
+    "B": 2621471861248,
+    "E": 9216,
+    "G": 2,
+    "H": 2,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 96,
+    "M": 96,
+    "R": 96,
+    "S": 101184,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A096-FOCUSED",
+    "n": 9312,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/930996739931706457859689952785463561899590066412985758317183597429285976003421413807584542874844198120648787281393254304051758656949398534757840454875967377120426673712332115805441279978636342988425399281248035535102424980979701963645972740426888208200309835298099250285904055642718081398529247836574041317060842204116231926900183443253483928551424",
+    "profile": "A",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 218023936
+      },
+      "rare": {
+        "endpoints": 41000016,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 217829376
+      },
+      "three": {
+        "endpoints": 1098509012,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1314342976
+      }
+    },
+    "retained_mass_lower": "6227082324780369266288301457724744110014510922989628576733399316930638879311058682958192964117833737076025038273637189467930265646729180995251724087088381994114084760816499426042558816979853145346914779521016463844244523042411931179818921173921637480432014290878332962662893625874005524868324585807013718951763084449213159951277861529935707793612593/105926740187785268094258056850257187487242247556321935168532889307509871047500391970996285767093384319504928686238521378594333429412909344399114291754776732685701879320158676287196874522013735024460845429333109820882764797835912756752608454021903725021901919038361514699196194775349257261343772198294646478741144713001669054793976427321285282537406464",
+    "route_forecast": "rare",
+    "s": 101193,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "37882354326648211989733477896543927486148684342976308525276025286022378580868384350894553339633959884466503388728566662762522731809464458608310565383950495488298611397799972160052135415797377237484757457733074362593685912311999591619709177263463875659192294730554168712805340805774661515239634107933514050987176196456552405879727516408426266624/270780592127386181528872405552885418275943145336065957905629594152705104087757332860794066906288926876233381210938171587007556681285252116426074575221400558935231114299071688060966957221496368914059866475762796719764529470365004659583746716739073789111833726680745030806229919509240797481877178147456356077171121282683985245939699794035352243380215"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "4455780391719472851222991540782727581921134312910841844769879710291694702871237916272753452708681913494106952406875679517640477569602807414432362508268482759257345351043312697645021136146306089999292218335791298725212188470725646410130723540971662458177565916658064115091253193734780065377578490993915932212467339079742058156860311174775832576/6227086780560760985761152680716284892742092844123941487575244086810349171005761554196109236871286445757938532380589596343609783287206750598059138519450890262596844018161850469355256462000989291653004778813234799635543248254600401905465331304645178452094472468444249620727008717127199259648389963385504712867695296916552239693336018390246882569445169"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 49.25,
+    "union_support_lower": "11729/12288"
+  },
+  {
+    "B": 3662936658432,
+    "E": 9216,
+    "G": 9120,
+    "H": 96,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 9216,
+    "M": 96,
+    "R": 96,
+    "S": 101184,
+    "T": 96,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A096-ALL",
+    "n": 9312,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/930996739931706457859689952785463561899590066412985758317183597429285976003421413807584542874844198120648787281393254304051758656949398534757840454875967377120426673712332115805441279978636342988425399281248035535102424980979701963645972740426888208200309835298099250285904055642718081398529247836574041317060842204116231926900183443253483928551424",
+    "profile": "A",
+    "q": 18432,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 255756288
+      },
+      "rare": {
+        "endpoints": 46473296,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 255561728
+      },
+      "three": {
+        "endpoints": 1348307092,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1411621696
+      }
+    },
+    "retained_mass_lower": "6227082324780369266288301457724744110014510922989628576733399316930638879311058682958192964117833737076025038273637189467930265646729180995251724087088381994114084760816499426042558816979853145346914779521016463844244523042411931179818921173921637480432014290878332962662893625874005524868324585807013718951763084449213159951277861529935707793612593/105926740187785268094258056850257187487242247556321935168532889307509871047500391970996285767093384319504928686238521378594333429412909344399114291754776732685701879320158676287196874522013735024460845429333109820882764797835912756752608454021903725021901919038361514699196194775349257261343772198294646478741144713001669054793976427321285282537406464",
+    "route_forecast": "rare",
+    "s": 119617,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "37882354326648211989733477896543927486148684342976308525276025286022378580868384350894553339633959884466503388728566662762522731809464458608310565383950495488298611397799972160052135415797377237484757457733074362593685912311999591619709177263463875659192294730554168712805340805774661515239634107933514050987176196456552405879727516408426266624/270780592127386181528872405552885418275943145336065957905629594152705104087757332860794066906288926876233381210938171587007556681285252116426074575221400558935231114299071688060966957221496368914059866475762796719764529470365004659583746716739073789111833726680745030806229919509240797481877178147456356077171121282683985245939699794035352243380215"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "4455780391719472851222991540782727581921134312910841844769879710291694702871237916272753452708681913494106952406875679517640477569602807414432362508268482759257345351043312697645021136146306089999292218335791298725212188470725646410130723540971662458177565916658064115091253193734780065377578490993915932212467339079742058156860311174775832576/6227086780560760985761152680716284892742092844123941487575244086810349171005761554196109236871286445757938532380589596343609783287206750598059138519450890262596844018161850469355256462000989291653004778813234799635543248254600401905465331304645178452094472468444249620727008717127199259648389963385504712867695296916552239693336018390246882569445169"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 49.25,
+    "union_support_lower": "11729/12288"
+  },
+  {
+    "B": 3662936658432,
+    "E": 9216,
+    "G": 9120,
+    "H": 96,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 9216,
+    "M": 96,
+    "R": 96,
+    "S": 101184,
+    "T": 96,
+    "category": "CERTIFIABLE_BUT_RESOURCE_LIMITED",
+    "first_limit_forecast": "deadline after rare",
+    "id": "B096-ALL",
+    "n": 9312,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/930996739931706457859689952785463561899590066412985758317183597429285976003421413807584542874844198120648787281393254304051758656949398534757840454875967377120426673712332115805441279978636342988425399281248035535102424980979701963645972740426888208200309835298099250285904055642718081398529247836574041317060842204116231926900183443253483928551424",
+    "profile": "B",
+    "q": 18432,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 255756288
+      },
+      "rare": {
+        "endpoints": 46473296,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 255561728
+      },
+      "three": {
+        "endpoints": 1348307092,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1411621696
+      }
+    },
+    "retained_mass_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/19861263785209737767673385659423222653857921416810362844099916745158100821406323494561803581330009559907174128669722758486437518014920502074833929704020637378569102372529751803849413972877575317086408517999958091415518399594233641891114085129106948441606609819692784006099286520377985736501957287180246214763964633687812947773870580122740990475763712",
+    "route_forecast": "rare then three",
+    "s": 119617,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "87280944368597480424345933073637208928086568726217414842235962258995560250320757544461050894516643573810823807630617591004852374089006112633547542644621941605040000660531135856760119997997157155164881182617003331415852341966847059091809944415020769518779047059196804714303505216504820131112116984678816373474453956635896743146892197805014118301696/976864133622935947036960427034314938930159557724735782947007293249086828723329140824202902911350034584671543561007358943566318895050317683383793840800105083621337823634316768148554236709404749347581278257047926737736498490882837227637370112118111838151923945756101513666145451769934180826587057814252204795154894592237776736186586702081543803103495"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "6263215915339171048969268345561929344376582478038749676178969513955699925370239546014566152152814700898461893603123021576737091659164790489907346810146481920732037084436262063795286388745166369930813233011868294615489404168917265814458583974226027442319792728784955893850483013221410703852952839178340989763213131147483331105448282712859809415168/895846405169677637661583762306239659346449571476557117780950300504046968398378622825756418168986205711759181646979864374138203612620476361240153644965629623937029860058221894355589403100152758562347210307442791700936135553084907434360018751677317096075464691425689664845692429566650771399327893668751729411443653766749363324145142786989389494216967"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 265.0984375,
+    "union_support_lower": "11729/12288"
+  },
+  {
+    "B": 2621471861248,
+    "E": 9216,
+    "G": 2,
+    "H": 2,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 96,
+    "M": 96,
+    "R": 96,
+    "S": 101184,
+    "T": 2,
+    "category": "CERTIFIABLE_BUT_RESOURCE_LIMITED",
+    "first_limit_forecast": "deadline after rare",
+    "id": "B096-FOCUSED",
+    "n": 9312,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/930996739931706457859689952785463561899590066412985758317183597429285976003421413807584542874844198120648787281393254304051758656949398534757840454875967377120426673712332115805441279978636342988425399281248035535102424980979701963645972740426888208200309835298099250285904055642718081398529247836574041317060842204116231926900183443253483928551424",
+    "profile": "B",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 218023936
+      },
+      "rare": {
+        "endpoints": 41000016,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 217829376
+      },
+      "three": {
+        "endpoints": 1098509012,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1314342976
+      }
+    },
+    "retained_mass_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/19861263785209737767673385659423222653857921416810362844099916745158100821406323494561803581330009559907174128669722758486437518014920502074833929704020637378569102372529751803849413972877575317086408517999958091415518399594233641891114085129106948441606609819692784006099286520377985736501957287180246214763964633687812947773870580122740990475763712",
+    "route_forecast": "rare then three",
+    "s": 101193,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "87280944368597480424345933073637208928086568726217414842235962258995560250320757544461050894516643573810823807630617591004852374089006112633547542644621941605040000660531135856760119997997157155164881182617003331415852341966847059091809944415020769518779047059196804714303505216504820131112116984678816373474453956635896743146892197805014118301696/976864133622935947036960427034314938930159557724735782947007293249086828723329140824202902911350034584671543561007358943566318895050317683383793840800105083621337823634316768148554236709404749347581278257047926737736498490882837227637370112118111838151923945756101513666145451769934180826587057814252204795154894592237776736186586702081543803103495"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "6263215915339171048969268345561929344376582478038749676178969513955699925370239546014566152152814700898461893603123021576737091659164790489907346810146481920732037084436262063795286388745166369930813233011868294615489404168917265814458583974226027442319792728784955893850483013221410703852952839178340989763213131147483331105448282712859809415168/895846405169677637661583762306239659346449571476557117780950300504046968398378622825756418168986205711759181646979864374138203612620476361240153644965629623937029860058221894355589403100152758562347210307442791700936135553084907434360018751677317096075464691425689664845692429566650771399327893668751729411443653766749363324145142786989389494216967"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 173.713984375,
+    "union_support_lower": "11729/12288"
+  },
+  {
+    "B": 653006219776,
+    "E": 4608,
+    "G": 2,
+    "H": 2,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 48,
+    "M": 96,
+    "R": 96,
+    "S": 50496,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "C096-FOCUSED",
+    "n": 4704,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/930996739931706457859689952785463561899590066412985758317183597429285976003421413807584542874844198120648787281393254304051758656949398534757840454875967377120426673712332115805441279978636342988425399281248035535102424980979701963645972740426888208200309835298099250285904055642718081398529247836574041317060842204116231926900183443253483928551424",
+    "profile": "C",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 114214912
+      },
+      "rare": {
+        "endpoints": 20604720,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 114020352
+      },
+      "three": {
+        "endpoints": 550732436,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1040372992
+      }
+    },
+    "retained_mass_lower": "6227082324780369266288301457724744110014510922989628576733399316930638879311058682958192964117833737076025038273637189467930265646729180995251724087088381994114084760816499426042558816979853145346914779521016463844244523042411931179818921173921637480432014290878332962662893625874005524868324585807013718951763084449213159951277861529935707793612593/1694827843004564289508128909604114999795875960901150962696526228920157936760006271535940572273494149112078858979816342057509334870606549510385828668076427722971230069122538820595149992352219760391373526869329757134124236765374604108041735264350459600350430704613784235187139116405588116181500355172714343659858315408026704876703622837140564520598503424",
+    "route_forecast": "rare then three",
+    "s": 50505,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "128635847841855111846471646444030996433798882467299884982328956529569990201102077127520938290283716447686756673659302864520606356314338146614286576522101232513099318103129438798150367826909293972752408073975609510580626129574113279943325796260968833780063968806718438892449335596142158951915384219172902545802121304434299786232261403217546126032896/6355718172622224378134773104168775106448309805456928461715728273460208869512160760085713902408117453523711794947296492332450872003043519141866010663610483226627184078919628864840709184806762439319667187594992073354825149171986044459762246970182606314212078259685051401555342961470147683820239970026186621497565205753647459737510122933153253919645489"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "134018693626957281218887837818893035130033822083159674821842396747555732557577344116380861228887329435020168889551452633757518570737389237029661205922126948231389748916435578592267775943647752544591257828985368545790422687176696471915038847167749153862012323936088120302984519491262702261596465978197080307984580372099548029655233935002205945856/889717207947965423893833381798496623037203022820601527779593173386838824205565960623858232878062278340295739922266292805195224039532048959987275959361405268964529212722702067870386384487351239944960988332259908774866436571603166865017475206550258817787006911020840797072144931072920623397736537295551585501988425215973979541069349738211531890747655"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 88.8569921875,
+    "union_support_lower": "11729/12288"
+  },
+  {
+    "B": 912819737088,
+    "E": 4608,
+    "G": 4512,
+    "H": 96,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 4608,
+    "M": 96,
+    "R": 96,
+    "S": 50496,
+    "T": 96,
+    "category": "CERTIFIABLE_BUT_RESOURCE_LIMITED",
+    "first_limit_forecast": "deadline after rare",
+    "id": "C096-ALL",
+    "n": 4704,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 288,
+    "product_support_lower": "889583189254338466612614493960677730002072988998518368104771330990091268473008383279741852016833391010860719753376741352561466520961311570750246298155483142016297822973785632291794116711407592192416397074430923406320646148915990168545560167703091068633144898696904708951841946553429360695474940829573388421680440635601879993039694504276529684801799/930996739931706457859689952785463561899590066412985758317183597429285976003421413807584542874844198120648787281393254304051758656949398534757840454875967377120426673712332115805441279978636342988425399281248035535102424980979701963645972740426888208200309835298099250285904055642718081398529247836574041317060842204116231926900183443253483928551424",
+    "profile": "C",
+    "q": 9216,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 133072896
+      },
+      "rare": {
+        "endpoints": 23341136,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 132878336
+      },
+      "three": {
+        "endpoints": 675631252,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1088696576
+      }
+    },
+    "retained_mass_lower": "6227082324780369266288301457724744110014510922989628576733399316930638879311058682958192964117833737076025038273637189467930265646729180995251724087088381994114084760816499426042558816979853145346914779521016463844244523042411931179818921173921637480432014290878332962662893625874005524868324585807013718951763084449213159951277861529935707793612593/1694827843004564289508128909604114999795875960901150962696526228920157936760006271535940572273494149112078858979816342057509334870606549510385828668076427722971230069122538820595149992352219760391373526869329757134124236765374604108041735264350459600350430704613784235187139116405588116181500355172714343659858315408026704876703622837140564520598503424",
+    "route_forecast": "rare then three",
+    "s": 59713,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "128635847841855111846471646444030996433798882467299884982328956529569990201102077127520938290283716447686756673659302864520606356314338146614286576522101232513099318103129438798150367826909293972752408073975609510580626129574113279943325796260968833780063968806718438892449335596142158951915384219172902545802121304434299786232261403217546126032896/6355718172622224378134773104168775106448309805456928461715728273460208869512160760085713902408117453523711794947296492332450872003043519141866010663610483226627184078919628864840709184806762439319667187594992073354825149171986044459762246970182606314212078259685051401555342961470147683820239970026186621497565205753647459737510122933153253919645489"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "134018693626957281218887837818893035130033822083159674821842396747555732557577344116380861228887329435020168889551452633757518570737389237029661205922126948231389748916435578592267775943647752544591257828985368545790422687176696471915038847167749153862012323936088120302984519491262702261596465978197080307984580372099548029655233935002205945856/889717207947965423893833381798496623037203022820601527779593173386838824205565960623858232878062278340295739922266292805195224039532048959987275959361405268964529212722702067870386384487351239944960988332259908774866436571603166865017475206550258817787006911020840797072144931072920623397736537295551585501988425215973979541069349738211531890747655"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 134.54921875,
+    "union_support_lower": "11729/12288"
+  },
+  {
+    "B": 3662936658432,
+    "E": 9216,
+    "G": 9120,
+    "H": 96,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 9216,
+    "M": 96,
+    "R": 96,
+    "S": 101184,
+    "T": 96,
+    "category": "UNRESOLVED",
+    "first_limit_forecast": "width or deadline; three workspace at 128",
+    "id": "D096-ALL",
+    "n": 9312,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "721927019980993368633995767356952761846215326246689743475126236125218416556846967517505611836306851693037818801817469203484098049878974303675662720874686506282201567864187791/63316582777114760719488645381029680648993625369910231018000142359781689627272157995600998671678219517337003885060131670873949448782528309751691815706084650986651333670066978816",
+    "profile": "D",
+    "q": 18432,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 255756288
+      },
+      "rare": {
+        "endpoints": 46473296,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 255561728
+      },
+      "three": {
+        "endpoints": 1348307092,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1411621696
+      }
+    },
+    "retained_mass_lower": "2165781059942980105901987302070858285538645978740069230425378708375655249670540902552516835508920555079113456405452407610452294149636922911026988162624059518846604703592563373/4052261297735344686047273304385899561535592023674254785152009111026028136145418111718463914987406049109568248643848426935932764722081811824108276205189417663145685354884286644224",
+    "route_forecast": "rare then three",
+    "s": 119617,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "5935929635354508817452060504471532560843152378429084157937513346229533402556764812087593625469833079750344114224387344144432760823362029039221107722445436029998562531568779264/6657856655335502186086056271828485322689367704675773901412639582354751819113611779605099237306139931443381933026204813347916858873241003342896770443320122536280764099432967055"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "123665200736552267030251260509823595017565674550605919957031528046448612553265933585158200530621522494798835713008069669675682517153375604983773077550946583958303386074349568/333256916214905180504637128452164719424531414428677135804648822405382991553640859638627571708904156857293686332890560728751710983247271370567029996514565247072490938034920217"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 265.0984375,
+    "union_support_lower": "0"
+  },
+  {
+    "B": 2621471861248,
+    "E": 9216,
+    "G": 2,
+    "H": 2,
+    "H3": 4561,
+    "K2": 4657,
+    "K3": 147537,
+    "L_Q": 96,
+    "M": 96,
+    "R": 96,
+    "S": 101184,
+    "T": 2,
+    "category": "UNRESOLVED",
+    "first_limit_forecast": "width or deadline; three workspace at 128",
+    "id": "D096-FOCUSED",
+    "n": 9312,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "721927019980993368633995767356952761846215326246689743475126236125218416556846967517505611836306851693037818801817469203484098049878974303675662720874686506282201567864187791/63316582777114760719488645381029680648993625369910231018000142359781689627272157995600998671678219517337003885060131670873949448782528309751691815706084650986651333670066978816",
+    "profile": "D",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 218023936
+      },
+      "rare": {
+        "endpoints": 41000016,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 217829376
+      },
+      "three": {
+        "endpoints": 1098509012,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 1314342976
+      }
+    },
+    "retained_mass_lower": "2165781059942980105901987302070858285538645978740069230425378708375655249670540902552516835508920555079113456405452407610452294149636922911026988162624059518846604703592563373/4052261297735344686047273304385899561535592023674254785152009111026028136145418111718463914987406049109568248643848426935932764722081811824108276205189417663145685354884286644224",
+    "route_forecast": "rare then three",
+    "s": 101193,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "5935929635354508817452060504471532560843152378429084157937513346229533402556764812087593625469833079750344114224387344144432760823362029039221107722445436029998562531568779264/6657856655335502186086056271828485322689367704675773901412639582354751819113611779605099237306139931443381933026204813347916858873241003342896770443320122536280764099432967055"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "123665200736552267030251260509823595017565674550605919957031528046448612553265933585158200530621522494798835713008069669675682517153375604983773077550946583958303386074349568/333256916214905180504637128452164719424531414428677135804648822405382991553640859638627571708904156857293686332890560728751710983247271370567029996514565247072490938034920217"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 173.713984375,
+    "union_support_lower": "0"
+  },
+  {
+    "B": 8292326533632,
+    "E": 16384,
+    "G": 2,
+    "H": 2,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 128,
+    "M": 128,
+    "R": 128,
+    "S": 179968,
+    "T": 2,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A128-FOCUSED",
+    "n": 16512,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 292,
+    "product_support_lower": "767036190217693172248262108464607735417236622477773239666464501019768776700451834280917359092102225883817349803484536241657664492374888403348777219455987009514815309447603685094805534376034954215244299300727847640482912910298560475074086543556310800712072933886210335014992104100869334631640094356134258706532406862950252171259245116455272136644840244584712861967117127131667483620037496196307897157909233849341587563197903973559820832732944412126719564884866578804434311678051017224788665771484375/800963689112930163398906062858920420155058144631373052965307457194076188344927734248861093986672375044165194115404169819166872940028448221667216677626302420403058493045152522354711186000914112178795254334763799088782346120441814664724426905571953567733354498394204715760025714823542665567269794308950940316091907448375486381271889161953351651242342690954080905706804611635954405707725973680011226698484619325186916846805696771222816631081502653795308119566967204370263090036889206435065881620905984",
+    "profile": "A",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 386811904
+      },
+      "rare": {
+        "endpoints": 97002896,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 386551808
+      },
+      "three": {
+        "endpoints": 3476132756,
+        "reason": "MEMORY",
+        "workspace_bytes": 2797389376
+      }
+    },
+    "retained_mass_lower": "48323279983714669851640512833270287331285907216099714098987263564245432932128465559697793622802440230680493037619525783224432863019617969410972964825727181599433364495199032160972748665690202115560390855945854401350423513348809309929667452244047580444860594834831251105944502558354768081793325944436458298511541632365865886789332442336682144608624935408836910303928379009295051468062362260367397520948281732508520016481467950334268712462175497963983332587746594464679361635717214085161685943603515625/820186817651640487320479808367534510238779540102526006236474836166734016865205999870833760242352512045225158774173869894826877890589130978987229877889333678492731896878236182891224254464936050871086340438798130266913122427332418216677813151305680453358955006355665628938266331979307689540884269372365762883678113227136498054422414501840232090872158915536978847443767922315217311444711397048331496139248250188991402851129033493732164230227458717486395514436574417275149404197774547389507462779807727616",
+    "route_forecast": "rare",
+    "s": 179977,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "2248799420116869355245952080780660359322062661928903835229745058040008829581706285122534809777034256105444270587682605693461679397052527966106687449390253377596477702641419435322065097414675852064488629113716721074462153414326383946369850931171256354720111506722010310361400322380551917486231111951400345125746322181718284517731134121695201169259507066887678324127991463333368082431359545244172145271624297421789439389224978727798435365585273564122569183354522180238775765484430145020326571933696/16110008793991673486568750229837543104121291134695166936830984266473184319539070226184387075743923777816269790143762943680504416019269708998290428296025117453188717976102318806426238286994148714372194773944398517171215633269684096360502187265613698071308251723117139045625195586440636579181928212590770833182306290444137013880961878579682410070710904643345857779633587661228350524103218779667710012461365535133595128266545208423484035922757417928225233431765552677073359321004555791865582307773105571"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "103502826571275746479560634152778355532656077001143501927184257936284373780000408163757971034235102480396636774670853624817954333661894544635684833353389718975653100783937613276542058661579000663973576509819502617387779139823785674162063451485633572032804045231261004434092983587827712234845215920317509091215566119437101750051823598332099102729165491699483835910102867962524244283100957330361863343853631895602061493627712166310016301642936334218277216149639183227701805782316672775222231826432/144969943453970580830668018060445014772213254304376143440463717876994235080759176679501544626378354927143959509495352020526923407013187570127463530162014898188019069138697880420531522539129267925681836541414073023553887927825567753574676518795594226968153817308538984578837941768047892073092212678525295213043716112663717097469747378833644765924977535392002430395621047130753116928431369882059522924708189051157455651505897478714972447402828136828284216040455933033221312608957424572157833053042373307"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 114.0,
+    "union_support_lower": "15675/16384"
+  },
+  {
+    "B": 11585854444032,
+    "E": 16384,
+    "G": 16256,
+    "H": 128,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 16384,
+    "M": 128,
+    "R": 128,
+    "S": 179968,
+    "T": 128,
+    "category": "COMPLETE_EXPECTED",
+    "first_limit_forecast": "none forecast",
+    "id": "A128-ALL",
+    "n": 16512,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 292,
+    "product_support_lower": "767036190217693172248262108464607735417236622477773239666464501019768776700451834280917359092102225883817349803484536241657664492374888403348777219455987009514815309447603685094805534376034954215244299300727847640482912910298560475074086543556310800712072933886210335014992104100869334631640094356134258706532406862950252171259245116455272136644840244584712861967117127131667483620037496196307897157909233849341587563197903973559820832732944412126719564884866578804434311678051017224788665771484375/800963689112930163398906062858920420155058144631373052965307457194076188344927734248861093986672375044165194115404169819166872940028448221667216677626302420403058493045152522354711186000914112178795254334763799088782346120441814664724426905571953567733354498394204715760025714823542665567269794308950940316091907448375486381271889161953351651242342690954080905706804611635954405707725973680011226698484619325186916846805696771222816631081502653795308119566967204370263090036889206435065881620905984",
+    "profile": "A",
+    "q": 32768,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 453904384
+      },
+      "rare": {
+        "endpoints": 109879376,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 453644288
+      },
+      "three": {
+        "endpoints": 4269394772,
+        "reason": "MEMORY",
+        "workspace_bytes": 2970362176
+      }
+    },
+    "retained_mass_lower": "48323279983714669851640512833270287331285907216099714098987263564245432932128465559697793622802440230680493037619525783224432863019617969410972964825727181599433364495199032160972748665690202115560390855945854401350423513348809309929667452244047580444860594834831251105944502558354768081793325944436458298511541632365865886789332442336682144608624935408836910303928379009295051468062362260367397520948281732508520016481467950334268712462175497963983332587746594464679361635717214085161685943603515625/820186817651640487320479808367534510238779540102526006236474836166734016865205999870833760242352512045225158774173869894826877890589130978987229877889333678492731896878236182891224254464936050871086340438798130266913122427332418216677813151305680453358955006355665628938266331979307689540884269372365762883678113227136498054422414501840232090872158915536978847443767922315217311444711397048331496139248250188991402851129033493732164230227458717486395514436574417275149404197774547389507462779807727616",
+    "route_forecast": "rare",
+    "s": 212737,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": true,
+        "upper": "69/8388608",
+        "width_upper": "2248799420116869355245952080780660359322062661928903835229745058040008829581706285122534809777034256105444270587682605693461679397052527966106687449390253377596477702641419435322065097414675852064488629113716721074462153414326383946369850931171256354720111506722010310361400322380551917486231111951400345125746322181718284517731134121695201169259507066887678324127991463333368082431359545244172145271624297421789439389224978727798435365585273564122569183354522180238775765484430145020326571933696/16110008793991673486568750229837543104121291134695166936830984266473184319539070226184387075743923777816269790143762943680504416019269708998290428296025117453188717976102318806426238286994148714372194773944398517171215633269684096360502187265613698071308251723117139045625195586440636579181928212590770833182306290444137013880961878579682410070710904643345857779633587661228350524103218779667710012461365535133595128266545208423484035922757417928225233431765552677073359321004555791865582307773105571"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "271/6442450944",
+        "width_upper": "103502826571275746479560634152778355532656077001143501927184257936284373780000408163757971034235102480396636774670853624817954333661894544635684833353389718975653100783937613276542058661579000663973576509819502617387779139823785674162063451485633572032804045231261004434092983587827712234845215920317509091215566119437101750051823598332099102729165491699483835910102867962524244283100957330361863343853631895602061493627712166310016301642936334218277216149639183227701805782316672775222231826432/144969943453970580830668018060445014772213254304376143440463717876994235080759176679501544626378354927143959509495352020526923407013187570127463530162014898188019069138697880420531522539129267925681836541414073023553887927825567753574676518795594226968153817308538984578837941768047892073092212678525295213043716112663717097469747378833644765924977535392002430395621047130753116928431369882059522924708189051157455651505897478714972447402828136828284216040455933033221312608957424572157833053042373307"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 114.0,
+    "union_support_lower": "15675/16384"
+  },
+  {
+    "B": 11585854444032,
+    "E": 16384,
+    "G": 16256,
+    "H": 128,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 16384,
+    "M": 128,
+    "R": 128,
+    "S": 179968,
+    "T": 128,
+    "category": "CERTIFIABLE_BUT_RESOURCE_LIMITED",
+    "first_limit_forecast": "three workspace",
+    "id": "B128-ALL",
+    "n": 16512,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 292,
+    "product_support_lower": "767036190217693172248262108464607735417236622477773239666464501019768776700451834280917359092102225883817349803484536241657664492374888403348777219455987009514815309447603685094805534376034954215244299300727847640482912910298560475074086543556310800712072933886210335014992104100869334631640094356134258706532406862950252171259245116455272136644840244584712861967117127131667483620037496196307897157909233849341587563197903973559820832732944412126719564884866578804434311678051017224788665771484375/800963689112930163398906062858920420155058144631373052965307457194076188344927734248861093986672375044165194115404169819166872940028448221667216677626302420403058493045152522354711186000914112178795254334763799088782346120441814664724426905571953567733354498394204715760025714823542665567269794308950940316091907448375486381271889161953351651242342690954080905706804611635954405707725973680011226698484619325186916846805696771222816631081502653795308119566967204370263090036889206435065881620905984",
+    "profile": "B",
+    "q": 32768,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 453904384
+      },
+      "rare": {
+        "endpoints": 109879376,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 453644288
+      },
+      "three": {
+        "endpoints": 4269394772,
+        "reason": "MEMORY",
+        "workspace_bytes": 2970362176
+      }
+    },
+    "retained_mass_lower": "2301108570653079516744786325393823206251709867433319718999393503059306330101355502842752077276306677651452049410453608724972993477124665210046331658367961028544445928342811055284416603128104862645732897902183542921448738730895681425222259630668932402136218801658631005044976312302608003894920283068402776119597220588850756513777735349365816409934520733754138585901351381395002450860112488588923691473727701548024762689593711920679462498198833236380158694654599736413302935034153051674365997314453125/51261676103227530457529988022970906889923721256407875389779677260420876054075374991927110015147032002826572423385866868426679868161820686186701867368083354905795743554889761430701515904058503179442896277424883141682070151708276138542363321956605028334934687897229101808641645748706730596305266835772860180229882076696031128401400906365014505679509932221061177965235495144701081965294462315520718508703015636811962678195564593358260264389216169842899719652285901079696837762360909211844216423737982976",
+    "route_forecast": "rare then three",
+    "s": 212737,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "25030115284779067606215814464341263129845567019730407905165858037314880885778991695276909187083511720130162316106380306848964779375889006927100521175821950637595577907661016323584724562528566005587351697961368721524448316263806708272638340799123548991667328074818897367500803588235708298977181072154716884877872107761733949414746536311042239101323209092315028303337644113623575178366436677500350834327644353912091151462678024100713019721296957931103378736467725136570721563652787701095808800653312/280708845357343458355636517285877174935591107845654821127320691710571139785929603122249362217784253681402612250601225720734852943500851808043359594327817620475867347723528911355186569354540217410668784798203984601685419286363326866630667188651227149229024972703555675705831504955192153176190545857532803120388674395411818006501161575129466284649603290620552648959043353157512736385045602076269649886964055637025953672528646015287319963965611761973343233698089918071382158789669793442692030724481437"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "48495848364259443487043140524661197314075786100727665316258849947297581716196796409599011549974303957752189487456111844519869260040784950921257259778155029360341432196093219126945403839899096635825493914800151897953618612761125497278236785298301876171355448144961613649532806952206684829268288327299763964450877208788359526991071414102644338258813717616360367337716685470145676908084971062656929741509810935704676605958938671695131475710012855991512796301906217452105773029577276170873129551265792/6951821560323497993721402116706130816069205388400686822314439359125216572020263304937855243378894336912108337718816938019438849691414780581060252234882038114993679217224526384980195213224213684573024187621350780662299834805448169772945015677305099082580011853120854628784461743860030696514029137532508092323242538975340629068324277462200093568062375918878776125041770829655153029488422436829428004162692915579778964674740074433733518970306512565131988880265705426692014578132036431193971121494625167"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 829.2,
+    "union_support_lower": "15675/16384"
+  },
+  {
+    "B": 8292326533632,
+    "E": 16384,
+    "G": 2,
+    "H": 2,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 128,
+    "M": 128,
+    "R": 128,
+    "S": 179968,
+    "T": 2,
+    "category": "CERTIFIABLE_BUT_RESOURCE_LIMITED",
+    "first_limit_forecast": "three workspace",
+    "id": "B128-FOCUSED",
+    "n": 16512,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 292,
+    "product_support_lower": "767036190217693172248262108464607735417236622477773239666464501019768776700451834280917359092102225883817349803484536241657664492374888403348777219455987009514815309447603685094805534376034954215244299300727847640482912910298560475074086543556310800712072933886210335014992104100869334631640094356134258706532406862950252171259245116455272136644840244584712861967117127131667483620037496196307897157909233849341587563197903973559820832732944412126719564884866578804434311678051017224788665771484375/800963689112930163398906062858920420155058144631373052965307457194076188344927734248861093986672375044165194115404169819166872940028448221667216677626302420403058493045152522354711186000914112178795254334763799088782346120441814664724426905571953567733354498394204715760025714823542665567269794308950940316091907448375486381271889161953351651242342690954080905706804611635954405707725973680011226698484619325186916846805696771222816631081502653795308119566967204370263090036889206435065881620905984",
+    "profile": "B",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 386811904
+      },
+      "rare": {
+        "endpoints": 97002896,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 386551808
+      },
+      "three": {
+        "endpoints": 3476132756,
+        "reason": "MEMORY",
+        "workspace_bytes": 2797389376
+      }
+    },
+    "retained_mass_lower": "2301108570653079516744786325393823206251709867433319718999393503059306330101355502842752077276306677651452049410453608724972993477124665210046331658367961028544445928342811055284416603128104862645732897902183542921448738730895681425222259630668932402136218801658631005044976312302608003894920283068402776119597220588850756513777735349365816409934520733754138585901351381395002450860112488588923691473727701548024762689593711920679462498198833236380158694654599736413302935034153051674365997314453125/51261676103227530457529988022970906889923721256407875389779677260420876054075374991927110015147032002826572423385866868426679868161820686186701867368083354905795743554889761430701515904058503179442896277424883141682070151708276138542363321956605028334934687897229101808641645748706730596305266835772860180229882076696031128401400906365014505679509932221061177965235495144701081965294462315520718508703015636811962678195564593358260264389216169842899719652285901079696837762360909211844216423737982976",
+    "route_forecast": "rare then three",
+    "s": 179977,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "25030115284779067606215814464341263129845567019730407905165858037314880885778991695276909187083511720130162316106380306848964779375889006927100521175821950637595577907661016323584724562528566005587351697961368721524448316263806708272638340799123548991667328074818897367500803588235708298977181072154716884877872107761733949414746536311042239101323209092315028303337644113623575178366436677500350834327644353912091151462678024100713019721296957931103378736467725136570721563652787701095808800653312/280708845357343458355636517285877174935591107845654821127320691710571139785929603122249362217784253681402612250601225720734852943500851808043359594327817620475867347723528911355186569354540217410668784798203984601685419286363326866630667188651227149229024972703555675705831504955192153176190545857532803120388674395411818006501161575129466284649603290620552648959043353157512736385045602076269649886964055637025953672528646015287319963965611761973343233698089918071382158789669793442692030724481437"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "31/98304",
+        "width_upper": "48495848364259443487043140524661197314075786100727665316258849947297581716196796409599011549974303957752189487456111844519869260040784950921257259778155029360341432196093219126945403839899096635825493914800151897953618612761125497278236785298301876171355448144961613649532806952206684829268288327299763964450877208788359526991071414102644338258813717616360367337716685470145676908084971062656929741509810935704676605958938671695131475710012855991512796301906217452105773029577276170873129551265792/6951821560323497993721402116706130816069205388400686822314439359125216572020263304937855243378894336912108337718816938019438849691414780581060252234882038114993679217224526384980195213224213684573024187621350780662299834805448169772945015677305099082580011853120854628784461743860030696514029137532508092323242538975340629068324277462200093568062375918878776125041770829655153029488422436829428004162692915579778964674740074433733518970306512565131988880265705426692014578132036431193971121494625167"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 540.38,
+    "union_support_lower": "15675/16384"
+  },
+  {
+    "B": 2067406875136,
+    "E": 8192,
+    "G": 2,
+    "H": 2,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 63,
+    "M": 128,
+    "R": 128,
+    "S": 89856,
+    "T": 2,
+    "category": "CERTIFIABLE_BUT_RESOURCE_LIMITED",
+    "first_limit_forecast": "three workspace",
+    "id": "C128-FOCUSED",
+    "n": 8320,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "767036190217693172248262108464607735417236622477773239666464501019768776700451834280917359092102225883817349803484536241657664492374888403348777219455987009514815309447603685094805534376034954215244299300727847640482912910298560475074086543556310800712072933886210335014992104100869334631640094356134258706532406862950252171259245116455272136644840244584712861967117127131667483620037496196307897157909233849341587563197903973559820832732944412126719564884866578804434311678051017224788665771484375/800963689112930163398906062858920420155058144631373052965307457194076188344927734248861093986672375044165194115404169819166872940028448221667216677626302420403058493045152522354711186000914112178795254334763799088782346120441814664724426905571953567733354498394204715760025714823542665567269794308950940316091907448375486381271889161953351651242342690954080905706804611635954405707725973680011226698484619325186916846805696771222816631081502653795308119566967204370263090036889206435065881620905984",
+    "profile": "C",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 202262528
+      },
+      "rare": {
+        "endpoints": 48685322,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 202002432
+      },
+      "three": {
+        "endpoints": 1741517320,
+        "reason": "MEMORY",
+        "workspace_bytes": 2321598016
+      }
+    },
+    "retained_mass_lower": "48323279983714669851640512833270287331285907216099714098987263564245432932128465559697793622802440230680493037619525783224432863019617969410972964825727181599433364495199032160972748665690202115560390855945854401350423513348809309929667452244047580444860594834831251105944502558354768081793325944436458298511541632365865886789332442336682144608624935408836910303928379009295051468062362260367397520948281732508520016481467950334268712462175497963983332587746594464679361635717214085161685943603515625/13122989082426247797127676933880552163820472641640416099783597378667744269843295997933340163877640192723602540386781918317230046249426095663795678046229338855883710350051778926259588071438976813937381447020770084270609958837318691466845010420890887253743280101690650063012261311668923032654148309957852206138849811634183968870758632029443713453954542648591661559100286757043476983115382352773303938227972003023862445618064535899714627683639339479782328230985190676402390467164392758232119404476923641856",
+    "route_forecast": "rare then three",
+    "s": 89865,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "996022595336110787908283210735329873061471840742162755195017952445807388997775735936663569878202085519398294977248813226056266435555395756118644567258196137285883406817745208157646832494056648042649811512236184242849824210075777098333463975471373412414511996477266044854416742786551407975314623367344144165042512350659311494875089708596044100488982543060207786430080392912044376336011290756625288864436379036337783437305863404351420046487703556422461403079674671743148205347386516840089860360372224/49319302579050780639548796044005617204347379056841876854182281516691240321126241295634457192680642316199891332596774596450489129455173365167091609392985377736719247902016777369130395498184258763603040667458090585593273337558885087028000916219518953857275106831308517150798919301141319489768640567803802442676584144716525198284207532045278188709113917951897118090358459402207095844398373551124022809812718111544857799918773813738620132508663201520405793990826269136422509841064600602001775803963887849"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "4201221742745510004705413194393217383244342608902503768262091650550288234612562692993865982939432204001339500078890737538736153764873948306245509840912497818199941360233630059195434115414645783408521555749131102550795463240079861312851284008641953108342599621933103501014844352273449574108108395289640590418344012228074240777011289969199594575722584533927388173472810138700246077911846976509153124658265501297500651032859165422177783461521401019930071504228896736179778094485178599732267712512/27952888314695128304475794385589007058497129372163393017930936217876942961530428386694031241808526610156860239222187498733162138709934896742391245409046916893094871135807331467521745269679441317593929548707775968205167055352661311746603454085655594205774967720981823853035140094991237059633868631493299067144230739828229165501235335371335390808355326638227918310052234527486908151261464339959387996935116179040059800524640696258695001648224678118187849439778719622403826762314967587600128996228137"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 272.19,
+    "union_support_lower": "15675/16384"
+  },
+  {
+    "B": 2889537622528,
+    "E": 8192,
+    "G": 8064,
+    "H": 128,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 8192,
+    "M": 128,
+    "R": 128,
+    "S": 89856,
+    "T": 128,
+    "category": "CERTIFIABLE_BUT_RESOURCE_LIMITED",
+    "first_limit_forecast": "three workspace",
+    "id": "C128-ALL",
+    "n": 8320,
+    "numerical_assessment": "FINITE_DOMAIN_MARGIN",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 290,
+    "product_support_lower": "767036190217693172248262108464607735417236622477773239666464501019768776700451834280917359092102225883817349803484536241657664492374888403348777219455987009514815309447603685094805534376034954215244299300727847640482912910298560475074086543556310800712072933886210335014992104100869334631640094356134258706532406862950252171259245116455272136644840244584712861967117127131667483620037496196307897157909233849341587563197903973559820832732944412126719564884866578804434311678051017224788665771484375/800963689112930163398906062858920420155058144631373052965307457194076188344927734248861093986672375044165194115404169819166872940028448221667216677626302420403058493045152522354711186000914112178795254334763799088782346120441814664724426905571953567733354498394204715760025714823542665567269794308950940316091907448375486381271889161953351651242342690954080905706804611635954405707725973680011226698484619325186916846805696771222816631081502653795308119566967204370263090036889206435065881620905984",
+    "profile": "C",
+    "q": 16384,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 235800576
+      },
+      "rare": {
+        "endpoints": 55124048,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 235540480
+      },
+      "three": {
+        "endpoints": 2138196820,
+        "reason": "MEMORY",
+        "workspace_bytes": 2408063296
+      }
+    },
+    "retained_mass_lower": "48323279983714669851640512833270287331285907216099714098987263564245432932128465559697793622802440230680493037619525783224432863019617969410972964825727181599433364495199032160972748665690202115560390855945854401350423513348809309929667452244047580444860594834831251105944502558354768081793325944436458298511541632365865886789332442336682144608624935408836910303928379009295051468062362260367397520948281732508520016481467950334268712462175497963983332587746594464679361635717214085161685943603515625/13122989082426247797127676933880552163820472641640416099783597378667744269843295997933340163877640192723602540386781918317230046249426095663795678046229338855883710350051778926259588071438976813937381447020770084270609958837318691466845010420890887253743280101690650063012261311668923032654148309957852206138849811634183968870758632029443713453954542648591661559100286757043476983115382352773303938227972003023862445618064535899714627683639339479782328230985190676402390467164392758232119404476923641856",
+    "route_forecast": "rare then three",
+    "s": 106241,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "10187/134217728",
+        "width_upper": "996022595336110787908283210735329873061471840742162755195017952445807388997775735936663569878202085519398294977248813226056266435555395756118644567258196137285883406817745208157646832494056648042649811512236184242849824210075777098333463975471373412414511996477266044854416742786551407975314623367344144165042512350659311494875089708596044100488982543060207786430080392912044376336011290756625288864436379036337783437305863404351420046487703556422461403079674671743148205347386516840089860360372224/49319302579050780639548796044005617204347379056841876854182281516691240321126241295634457192680642316199891332596774596450489129455173365167091609392985377736719247902016777369130395498184258763603040667458090585593273337558885087028000916219518953857275106831308517150798919301141319489768640567803802442676584144716525198284207532045278188709113917951897118090358459402207095844398373551124022809812718111544857799918773813738620132508663201520405793990826269136422509841064600602001775803963887849"
+      },
+      "3": {
+        "sufficient": true,
+        "upper": "19019/34359738368",
+        "width_upper": "4201221742745510004705413194393217383244342608902503768262091650550288234612562692993865982939432204001339500078890737538736153764873948306245509840912497818199941360233630059195434115414645783408521555749131102550795463240079861312851284008641953108342599621933103501014844352273449574108108395289640590418344012228074240777011289969199594575722584533927388173472810138700246077911846976509153124658265501297500651032859165422177783461521401019930071504228896736179778094485178599732267712512/27952888314695128304475794385589007058497129372163393017930936217876942961530428386694031241808526610156860239222187498733162138709934896742391245409046916893094871135807331467521745269679441317593929548707775968205167055352661311746603454085655594205774967720981823853035140094991237059633868631493299067144230739828229165501235335371335390808355326638227918310052234527486908151261464339959387996935116179040059800524640696258695001648224678118187849439778719622403826762314967587600128996228137"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 416.6,
+    "union_support_lower": "15675/16384"
+  },
+  {
+    "B": 11585854444032,
+    "E": 16384,
+    "G": 16256,
+    "H": 128,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 16384,
+    "M": 128,
+    "R": 128,
+    "S": 179968,
+    "T": 128,
+    "category": "UNRESOLVED",
+    "first_limit_forecast": "width or deadline; three workspace at 128",
+    "id": "D128-ALL",
+    "n": 16512,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 292,
+    "product_support_lower": "5230531725775358541621031189046375042132798524030722036986988851576902022787918975115179606501427917153293721568875329315180171404360948208262792148220309283821727733231284835593115454325254407030257773338550928423829271224951/1516130949512411069481425281701662651618052751090524034315480505884815383482789928057498446121725076123523174508917063677901933636830873429144811792032403456254350562520361235888930942999607856274670897650113739014543795755679744",
+    "profile": "D",
+    "q": 32768,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 453904384
+      },
+      "rare": {
+        "endpoints": 109879376,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 453644288
+      },
+      "three": {
+        "endpoints": 4269394772,
+        "reason": "MEMORY",
+        "workspace_bytes": 2970362176
+      }
+    },
+    "retained_mass_lower": "15691595177326075624863093567139125126398395572092166110960966554730706068363756925345538819504283751459881164706625987945540514213082844624788376444660927851465183199693854506779346362975763221090773320015652785271487813674853/97032380768794308446811218028906409703555376069793538196190752376628184542898555395679900551790404871905483168570692075385723752757175899465267954690073821200278436001303119096891580351974902801578937449607279296930802928363503616",
+    "route_forecast": "rare then three",
+    "s": 212737,
+    "scope": "ALL",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "142137276516788537763883620159530873589192445414736628217076297426701442201511555755390479323911725886580297610210974719803306278452894383982326105503037824023845365236283865864587275906213236525750396654698163032613480852094976/147367808242563896305504651348577248631325243938767350254063286278278344224299474730505658930413153803733591331779850049118486449857255332190588897651258133307667092969515150700180391360538490932780654428036713961037310123319927"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "2961193260766427870080908753323559866441509279473679754522422863056280045864824078237301652581494289303756200212728639995902214134435299666298460531313288000496778442422580538845568248046109094286466596972878396512780851085312/4479734729539919059583788775949926814157483044514857120099290594159251600867768296819127989952876587832131796797240832377728715509894929791277980832409506824832118752070372910469375960592150696327509176329231891861634510473201"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 829.2,
+    "union_support_lower": "0"
+  },
+  {
+    "B": 8292326533632,
+    "E": 16384,
+    "G": 2,
+    "H": 2,
+    "H3": 8129,
+    "K2": 8257,
+    "K3": 349633,
+    "L_Q": 128,
+    "M": 128,
+    "R": 128,
+    "S": 179968,
+    "T": 2,
+    "category": "UNRESOLVED",
+    "first_limit_forecast": "width or deadline; three workspace at 128",
+    "id": "D128-FOCUSED",
+    "n": 16512,
+    "numerical_assessment": "ARITHMETIC_BOUNDED_CERTIFICATE_MARGIN_UNRESOLVED",
+    "numerical_domain": "R=M <=128; one occurrence per root per finding; lambda<=7/8; no structural zeros in evidence likelihoods",
+    "planning_assumption": "no affordable exact/easy override; actual remaining workspace may be below 2 GiB; no primary numerical evaluation used",
+    "precision_bits": 292,
+    "product_support_lower": "5230531725775358541621031189046375042132798524030722036986988851576902022787918975115179606501427917153293721568875329315180171404360948208262792148220309283821727733231284835593115454325254407030257773338550928423829271224951/1516130949512411069481425281701662651618052751090524034315480505884815383482789928057498446121725076123523174508917063677901933636830873429144811792032403456254350562520361235888930942999607856274670897650113739014543795755679744",
+    "profile": "D",
+    "q": 8,
+    "quotes": {
+      "findings": {
+        "endpoints": null,
+        "reason": "WORK",
+        "workspace_bytes": 386811904
+      },
+      "rare": {
+        "endpoints": 97002896,
+        "reason": "ADMITTED_AT_MAX_WORKSPACE",
+        "workspace_bytes": 386551808
+      },
+      "three": {
+        "endpoints": 3476132756,
+        "reason": "MEMORY",
+        "workspace_bytes": 2797389376
+      }
+    },
+    "retained_mass_lower": "15691595177326075624863093567139125126398395572092166110960966554730706068363756925345538819504283751459881164706625987945540514213082844624788376444660927851465183199693854506779346362975763221090773320015652785271487813674853/97032380768794308446811218028906409703555376069793538196190752376628184542898555395679900551790404871905483168570692075385723752757175899465267954690073821200278436001303119096891580351974902801578937449607279296930802928363503616",
+    "route_forecast": "rare then three",
+    "s": 179977,
+    "scope": "FOCUSED",
+    "tails": {
+      "2": {
+        "sufficient": false,
+        "upper": "9/2048",
+        "width_upper": "142137276516788537763883620159530873589192445414736628217076297426701442201511555755390479323911725886580297610210974719803306278452894383982326105503037824023845365236283865864587275906213236525750396654698163032613480852094976/147367808242563896305504651348577248631325243938767350254063286278278344224299474730505658930413153803733591331779850049118486449857255332190588897651258133307667092969515150700180391360538490932780654428036713961037310123319927"
+      },
+      "3": {
+        "sufficient": false,
+        "upper": "31/98304",
+        "width_upper": "2961193260766427870080908753323559866441509279473679754522422863056280045864824078237301652581494289303756200212728639995902214134435299666298460531313288000496778442422580538845568248046109094286466596972878396512780851085312/4479734729539919059583788775949926814157483044514857120099290594159251600867768296819127989952876587832131796797240832377728715509894929791277980832409506824832118752070372910469375960592150696327509176329231891861634510473201"
+      }
+    },
+    "timing_basis": "FM35 reviewer full64 51.575s; R^4 continuation, half incidences C, 0.65 focused multiplier; A 14s at64 is declared conservative heuristic, not fitted to fresh data",
+    "timing_forecast_s": 540.38,
+    "union_support_lower": "0"
+  }
+]
