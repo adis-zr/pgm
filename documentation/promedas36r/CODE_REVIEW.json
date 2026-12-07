@@ -1,0 +1,23 @@
+{
+  "production_files": [
+    "src/pgm/backends/worker.py",
+    "src/pgm/runtime/attempts.py",
+    "src/pgm/runtime/query_transport.py"
+  ],
+  "frozen_commit": "bdbf8b83958647e0aca374af59add28f7fe58190",
+  "unchanged_numerical_trees": {
+    "src/pgm/algorithms": true,
+    "src/pgm/contracts.py": true,
+    "src/pgm/planning": true,
+    "src/pgm/policies": true
+  },
+  "review": [
+    "Parent serialization is inside the already timed attempt and precedes the existing resampled launch admission.",
+    "Worker reads and validation occur before QueryProblem construction and backend execution; original expected binding and query/plan digests remain enforced.",
+    "File null cannot become omitted queries because transport returns text; empty arrays remain explicit.",
+    "Owned regular-file reads are bounded; size and identity changes, symlinks, FIFO and malformed/domain inputs refuse.",
+    "Existing request TemporaryDirectory cleanup and terminal accounting own completed payloads; failed serialization removes its own partial file.",
+    "128 bytes per serialized byte plus 4096 headroom is an admission estimate, not a heap theorem; the existing sampled RSS cap remains unchanged.",
+    "All numerical and planning trees, source-size precision and original request parameters remain frozen."
+  ]
+}

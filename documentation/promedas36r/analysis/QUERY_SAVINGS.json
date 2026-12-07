@@ -1,0 +1,28 @@
+[
+  {
+    "all_endpoints": 26251886,
+    "all_owned_s": 18.26470538400099,
+    "all_source": "FM36-R",
+    "both_validated": true,
+    "focused_endpoints": 15526074,
+    "focused_owned_s": 8.889005361999807,
+    "focused_source": "original FM36",
+    "full_to_focused_endpoints": 1.6908257683172192,
+    "model": "A096",
+    "same_methods": true,
+    "timing_caveat": "Different campaigns and transport; not a matched timing intervention."
+  },
+  {
+    "all_endpoints": 61872270,
+    "all_owned_s": 42.73110258100132,
+    "all_source": "FM36-R",
+    "both_validated": true,
+    "focused_endpoints": 36511962,
+    "focused_owned_s": 19.893728365999777,
+    "focused_source": "original FM36",
+    "full_to_focused_endpoints": 1.694575328490975,
+    "model": "A128",
+    "same_methods": true,
+    "timing_caveat": "Different campaigns and transport; not a matched timing intervention."
+  }
+]

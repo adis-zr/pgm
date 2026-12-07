@@ -1,0 +1,60 @@
+{
+  "B32_reference_gap": "OPEN",
+  "actual_work_unknown": [
+    "B096-ALL",
+    "D096-ALL",
+    "B128-ALL",
+    "B128-FOCUSED",
+    "C128-FOCUSED",
+    "C128-ALL",
+    "D128-ALL",
+    "D128-FOCUSED"
+  ],
+  "all_owned_closed": true,
+  "budget_errors": [],
+  "combined_complete": 18,
+  "combined_core_A_target": true,
+  "combined_coverage": {
+    "A": {
+      "complete": 8,
+      "requests": 8,
+      "validated": 8
+    },
+    "B": {
+      "complete": 5,
+      "requests": 8,
+      "validated": 3
+    },
+    "C": {
+      "complete": 5,
+      "requests": 8,
+      "validated": 5
+    },
+    "D": {
+      "complete": 0,
+      "requests": 8,
+      "validated": 0
+    }
+  },
+  "combined_published": 76880,
+  "combined_split_driver_above64": true,
+  "combined_validated_complete": 16,
+  "comparison_outside": [],
+  "comparisons_complete": 4,
+  "comparisons_validated_complete": 4,
+  "controls_complete": 4,
+  "controls_parity": true,
+  "frozen_errors": [],
+  "identity_errors": [],
+  "invalid": [],
+  "new_reference_calls": 0,
+  "numerical_proof_gap": "OPEN",
+  "ordinary_closed_launches": 26,
+  "ordinary_owned_s": 1489.8801180860028,
+  "primary_complete": 2,
+  "primary_endpoints_known": 350145826,
+  "primary_published": 51200,
+  "primary_validated_complete": 2,
+  "transport_errors": [],
+  "transport_worker_binding_seen": 14
+}

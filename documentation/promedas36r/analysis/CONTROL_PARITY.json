@@ -1,0 +1,86 @@
+[
+  {
+    "checks": {
+      "answers": true,
+      "binding": true,
+      "delta": true,
+      "epsilon": true,
+      "guarantee": true,
+      "memory_mib": true,
+      "mode": true,
+      "numerical_work_and_methods": true,
+      "outcome": true,
+      "positive_mass_witness": true,
+      "published": true,
+      "query_problem": true,
+      "requested_budget_s": true,
+      "seed": true
+    },
+    "id": "CONTROL-A032-FOCUSED",
+    "original": "A032-FOCUSED",
+    "passed": true
+  },
+  {
+    "checks": {
+      "answers": true,
+      "binding": true,
+      "delta": true,
+      "epsilon": true,
+      "guarantee": true,
+      "memory_mib": true,
+      "mode": true,
+      "numerical_work_and_methods": true,
+      "outcome": true,
+      "positive_mass_witness": true,
+      "published": true,
+      "query_problem": true,
+      "requested_budget_s": true,
+      "seed": true
+    },
+    "id": "CONTROL-C032-FOCUSED",
+    "original": "C032-FOCUSED",
+    "passed": true
+  },
+  {
+    "checks": {
+      "answers": true,
+      "binding": true,
+      "delta": true,
+      "epsilon": true,
+      "guarantee": true,
+      "memory_mib": true,
+      "mode": true,
+      "numerical_work_and_methods": true,
+      "outcome": true,
+      "positive_mass_witness": true,
+      "published": true,
+      "query_problem": true,
+      "requested_budget_s": true,
+      "seed": true
+    },
+    "id": "CONTROL-A064-ALL",
+    "original": "A064-ALL",
+    "passed": true
+  },
+  {
+    "checks": {
+      "answers": true,
+      "binding": true,
+      "delta": true,
+      "epsilon": true,
+      "guarantee": true,
+      "memory_mib": true,
+      "mode": true,
+      "numerical_work_and_methods": true,
+      "outcome": true,
+      "positive_mass_witness": true,
+      "published": true,
+      "query_problem": true,
+      "requested_budget_s": true,
+      "seed": true
+    },
+    "id": "CONTROL-C064-ALL",
+    "original": "C064-ALL",
+    "passed": true
+  }
+]

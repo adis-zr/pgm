@@ -1,0 +1,496 @@
+[
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "CONTROL-A032-FOCUSED",
+    "max_point_error_upper": "194192947797091/1152921504606846976",
+    "max_point_error_upper_float": 0.00016843553270637617,
+    "outside": 0,
+    "published": 8,
+    "reference_contained": 2,
+    "reference_unresolved": 0,
+    "requested": 8,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "CONTROL-C032-FOCUSED",
+    "max_point_error_upper": "371465418240561/576460752303423488",
+    "max_point_error_upper_float": 0.0006443897815354444,
+    "outside": 0,
+    "published": 8,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 8,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "CONTROL-A064-ALL",
+    "max_point_error_upper": "23506360006079/288230376151711744",
+    "max_point_error_upper_float": 8.155406907461513e-05,
+    "outside": 0,
+    "published": 8192,
+    "reference_contained": 3540,
+    "reference_unresolved": 0,
+    "requested": 8192,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "CONTROL-C064-ALL",
+    "max_point_error_upper": "388144262703/4503599627370496",
+    "max_point_error_upper_float": 8.61853394658052e-05,
+    "outside": 0,
+    "published": 4096,
+    "reference_contained": 1770,
+    "reference_unresolved": 0,
+    "requested": 4096,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A096-ALL",
+    "max_point_error_upper": "94759654547007/1152921504606846976",
+    "max_point_error_upper_float": 8.219089865907272e-05,
+    "outside": 0,
+    "published": 18432,
+    "reference_contained": 9240,
+    "reference_unresolved": 0,
+    "requested": 18432,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "B096-ALL",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 18432,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "D096-ALL",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 18432,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A128-ALL",
+    "max_point_error_upper": "23056448847273/288230376151711744",
+    "max_point_error_upper_float": 7.999312617604573e-05,
+    "outside": 0,
+    "published": 32768,
+    "reference_contained": 16804,
+    "reference_unresolved": 0,
+    "requested": 32768,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "B128-ALL",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 32768,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "B128-FOCUSED",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 8,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C128-FOCUSED",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 8,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C128-ALL",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 16384,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "D128-ALL",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 32768,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "D128-FOCUSED",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 8,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A064-ALL-base",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 8192,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A064-ALL-JTREE",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 8192,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A064-ALL-BP",
+    "max_point_error_upper": "19177227369323/1152921504606846976",
+    "max_point_error_upper_float": 1.6633593260854777e-05,
+    "outside": 0,
+    "published": 8192,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 8192,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C064-ALL-base",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 4096,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C064-ALL-JTREE",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 4096,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C064-ALL-BP",
+    "max_point_error_upper": "17539794383897/1152921504606846976",
+    "max_point_error_upper_float": 1.5213346540776142e-05,
+    "outside": 0,
+    "published": 4096,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 4096,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A128-ALL-base",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 32768,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A128-ALL-JTREE",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 32768,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "A128-ALL-BP",
+    "max_point_error_upper": "16418260311319/1152921504606846976",
+    "max_point_error_upper_float": 1.4240570798371675e-05,
+    "outside": 0,
+    "published": 32768,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 32768,
+    "status": "VALIDATED"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C128-ALL-base",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 16384,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": false,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C128-ALL-JTREE",
+    "max_point_error_upper": "0",
+    "max_point_error_upper_float": 0.0,
+    "outside": 0,
+    "published": 0,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 16384,
+    "status": "NO_PUBLICATION"
+  },
+  {
+    "affected_coordinates": {
+      "disjoint": [],
+      "outside": [],
+      "unresolved": []
+    },
+    "all_coordinates": true,
+    "disjoint": 0,
+    "errors": [],
+    "id": "C128-ALL-BP",
+    "max_point_error_upper": "16401607355479/1152921504606846976",
+    "max_point_error_upper_float": 1.4226126661651649e-05,
+    "outside": 0,
+    "published": 16384,
+    "reference_contained": 0,
+    "reference_unresolved": 0,
+    "requested": 16384,
+    "status": "VALIDATED"
+  }
+]

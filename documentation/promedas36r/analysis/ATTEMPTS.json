@@ -1,0 +1,392 @@
+[
+  {
+    "arithmetic": {
+      "add": 44690,
+      "convert": 2306,
+      "divide": 35988,
+      "multiply": 354042,
+      "round_to_integer": 16,
+      "subtract": 175432
+    },
+    "declared_endpoints": 1542608,
+    "endpoint_operations": 612474,
+    "id": "CONTROL-A032-FOCUSED",
+    "method": "rare",
+    "outcome": "COMPLETE",
+    "positive_mass_witness": true,
+    "published": 8,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 16896,
+      "prefix_state_visits": 1024,
+      "prefix_steps": 32,
+      "recovery_state_visits": 1056,
+      "retained_states": 529,
+      "root_recovery_updates": 64,
+      "source_chain_steps": 1024,
+      "tail_incidence_visits": 16896
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 33806,
+      "convert": 1248,
+      "divide": 26710,
+      "multiply": 231006,
+      "round_to_integer": 16,
+      "subtract": 131270
+    },
+    "declared_endpoints": 783530,
+    "endpoint_operations": 424056,
+    "id": "CONTROL-C032-FOCUSED",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 12530,
+      "prefix_state_visits": 480,
+      "prefix_steps": 15,
+      "recovery_state_visits": 783,
+      "retained_states": 529,
+      "root_recovery_updates": 64,
+      "source_chain_steps": 512,
+      "tail_incidence_visits": 12544
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 66420,
+      "convert": 1246,
+      "divide": 325460,
+      "multiply": 921270,
+      "round_to_integer": 16,
+      "subtract": 325508
+    },
+    "declared_endpoints": 6774504,
+    "endpoint_operations": 1639920,
+    "id": "CONTROL-C032-FOCUSED",
+    "method": "three",
+    "outcome": "COMPLETE",
+    "positive_mass_witness": true,
+    "published": 8,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 153120,
+      "prefix_state_visits": 7455,
+      "prefix_steps": 15,
+      "recovery_state_visits": 9568,
+      "retained_states": 5489,
+      "root_recovery_updates": 994,
+      "source_chain_steps": 512
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 1356678,
+      "convert": 16770,
+      "divide": 549120,
+      "multiply": 4289862,
+      "round_to_integer": 16384,
+      "subtract": 1638656
+    },
+    "declared_endpoints": 13840464,
+    "endpoint_operations": 7867470,
+    "id": "CONTROL-A064-ALL",
+    "method": "rare",
+    "outcome": "COMPLETE",
+    "positive_mass_witness": true,
+    "published": 8192,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 133120,
+      "prefix_state_visits": 262144,
+      "prefix_steps": 4096,
+      "recovery_state_visits": 133120,
+      "retained_states": 2081,
+      "root_recovery_updates": 4096,
+      "source_chain_steps": 4096,
+      "tail_incidence_visits": 133120
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 887674,
+      "convert": 8578,
+      "divide": 405748,
+      "multiply": 2557248,
+      "round_to_integer": 8192,
+      "subtract": 1220852
+    },
+    "declared_endpoints": 6967376,
+    "endpoint_operations": 5088292,
+    "id": "CONTROL-C064-ALL",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 99325,
+      "prefix_state_visits": 131072,
+      "prefix_steps": 2048,
+      "recovery_state_visits": 99325,
+      "retained_states": 2081,
+      "root_recovery_updates": 4096,
+      "source_chain_steps": 2048,
+      "tail_incidence_visits": 99328
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 18405190,
+      "convert": 8576,
+      "divide": 9801600,
+      "multiply": 38306310,
+      "round_to_integer": 8192,
+      "subtract": 9805568
+    },
+    "declared_endpoints": 133121492,
+    "endpoint_operations": 76335436,
+    "id": "CONTROL-C064-ALL",
+    "method": "three",
+    "outcome": "COMPLETE",
+    "positive_mass_witness": true,
+    "published": 4096,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 2448288,
+      "prefix_state_visits": 4130816,
+      "prefix_steps": 2048,
+      "recovery_state_visits": 2448288,
+      "retained_states": 43745,
+      "root_recovery_updates": 129088,
+      "source_chain_steps": 2048
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 4526406,
+      "convert": 37442,
+      "divide": 1825152,
+      "multiply": 14369766,
+      "round_to_integer": 36864,
+      "subtract": 5456256
+    },
+    "declared_endpoints": 46473296,
+    "endpoint_operations": 26251886,
+    "id": "A096-ALL",
+    "method": "rare",
+    "outcome": "COMPLETE",
+    "positive_mass_witness": true,
+    "published": 18432,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 446976,
+      "prefix_state_visits": 884736,
+      "prefix_steps": 9216,
+      "recovery_state_visits": 446976,
+      "retained_states": 4657,
+      "root_recovery_updates": 9216,
+      "source_chain_steps": 9216,
+      "tail_incidence_visits": 446976
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 10667782,
+      "convert": 66306,
+      "divide": 4293120,
+      "multiply": 33933958,
+      "round_to_integer": 65536,
+      "subtract": 12845568
+    },
+    "declared_endpoints": 109879376,
+    "endpoint_operations": 61872270,
+    "id": "A128-ALL",
+    "method": "rare",
+    "outcome": "COMPLETE",
+    "positive_mass_witness": true,
+    "published": 32768,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 1056768,
+      "prefix_state_visits": 2097152,
+      "prefix_steps": 16384,
+      "recovery_state_visits": 1056768,
+      "retained_states": 8257,
+      "root_recovery_updates": 16384,
+      "source_chain_steps": 16384,
+      "tail_incidence_visits": 1056768
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 10667782,
+      "convert": 66306,
+      "divide": 4293120,
+      "multiply": 33933958,
+      "round_to_integer": 65536,
+      "subtract": 12845568
+    },
+    "declared_endpoints": 109879376,
+    "endpoint_operations": 61872270,
+    "id": "B128-ALL",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 1056768,
+      "prefix_state_visits": 2097152,
+      "prefix_steps": 16384,
+      "recovery_state_visits": 1056768,
+      "retained_states": 8257,
+      "root_recovery_updates": 16384,
+      "source_chain_steps": 16384,
+      "tail_incidence_visits": 1056768
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 2279954,
+      "convert": 33794,
+      "divide": 2146836,
+      "multiply": 21384090,
+      "round_to_integer": 16,
+      "subtract": 10667272
+    },
+    "declared_endpoints": 97002896,
+    "endpoint_operations": 36511962,
+    "id": "B128-FOCUSED",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 1056768,
+      "prefix_state_visits": 16384,
+      "prefix_steps": 128,
+      "recovery_state_visits": 16512,
+      "retained_states": 8257,
+      "root_recovery_updates": 256,
+      "source_chain_steps": 16384,
+      "tail_incidence_visits": 1056768
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 1714190,
+      "convert": 17280,
+      "divide": 1605944,
+      "multiply": 13912384,
+      "round_to_integer": 16,
+      "subtract": 7996200
+    },
+    "declared_endpoints": 48685322,
+    "endpoint_operations": 25246014,
+    "id": "C128-FOCUSED",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 790483,
+      "prefix_state_visits": 8064,
+      "prefix_steps": 63,
+      "recovery_state_visits": 12351,
+      "retained_states": 8257,
+      "root_recovery_updates": 256,
+      "source_chain_steps": 8192,
+      "tail_incidence_visits": 790528
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 6956626,
+      "convert": 33538,
+      "divide": 3195212,
+      "multiply": 20187692,
+      "round_to_integer": 32768,
+      "subtract": 9601356
+    },
+    "declared_endpoints": 55124048,
+    "endpoint_operations": 40007192,
+    "id": "C128-ALL",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 790483,
+      "prefix_state_visits": 1048576,
+      "prefix_steps": 8192,
+      "recovery_state_visits": 790483,
+      "retained_states": 8257,
+      "root_recovery_updates": 16384,
+      "source_chain_steps": 8192,
+      "tail_incidence_visits": 790528
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 10667782,
+      "convert": 66306,
+      "divide": 4293120,
+      "multiply": 33933958,
+      "round_to_integer": 65536,
+      "subtract": 12845568
+    },
+    "declared_endpoints": 109879376,
+    "endpoint_operations": 61872270,
+    "id": "D128-ALL",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 1056768,
+      "prefix_state_visits": 2097152,
+      "prefix_steps": 16384,
+      "recovery_state_visits": 1056768,
+      "retained_states": 8257,
+      "root_recovery_updates": 16384,
+      "source_chain_steps": 16384,
+      "tail_incidence_visits": 1056768
+    }
+  },
+  {
+    "arithmetic": {
+      "add": 2279954,
+      "convert": 33794,
+      "divide": 2146836,
+      "multiply": 21384090,
+      "round_to_integer": 16,
+      "subtract": 10667272
+    },
+    "declared_endpoints": 97002896,
+    "endpoint_operations": 36511962,
+    "id": "D128-FOCUSED",
+    "method": "rare",
+    "outcome": "UNCERTIFIED",
+    "positive_mass_witness": true,
+    "published": 0,
+    "reason": null,
+    "visits": {
+      "likelihood_incidence_visits": 1056768,
+      "prefix_state_visits": 16384,
+      "prefix_steps": 128,
+      "recovery_state_visits": 16512,
+      "retained_states": 8257,
+      "root_recovery_updates": 256,
+      "source_chain_steps": 16384,
+      "tail_incidence_visits": 1056768
+    }
+  }
+]

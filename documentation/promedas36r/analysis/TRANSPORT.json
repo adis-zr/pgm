@@ -1,0 +1,548 @@
+[
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "COMPLETE",
+        "transport": {
+          "bytes": 57,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24990336,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "CONTROL-A032-FOCUSED",
+    "payload_bytes": 57,
+    "queries": 8,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "COMPLETE",
+        "transport": {
+          "bytes": 57,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 25000768,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "CONTROL-C032-FOCUSED",
+    "payload_bytes": 57,
+    "queries": 8,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "COMPLETE",
+        "transport": {
+          "bytes": 71537,
+          "coordinates": 8192,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24904544,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "CONTROL-A064-ALL",
+    "payload_bytes": 71537,
+    "queries": 8192,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "COMPLETE",
+        "transport": {
+          "bytes": 34705,
+          "coordinates": 4096,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24954688,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "CONTROL-C064-ALL",
+    "payload_bytes": 34705,
+    "queries": 4096,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "COMPLETE",
+        "transport": {
+          "bytes": 163687,
+          "coordinates": 18432,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24783520,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "A096-ALL",
+    "payload_bytes": 163687,
+    "queries": 18432,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "PARTIAL",
+        "transport": {
+          "bytes": 163687,
+          "coordinates": 18432,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24794336,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "DEADLINE",
+        "transport": {
+          "bytes": 163687,
+          "coordinates": 18432,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24774432,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      }
+    ],
+    "errors": [],
+    "id": "B096-ALL",
+    "payload_bytes": 163687,
+    "queries": 18432,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "PARTIAL",
+        "transport": {
+          "bytes": 163687,
+          "coordinates": 18432,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24794784,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "DEADLINE",
+        "transport": {
+          "bytes": 163687,
+          "coordinates": 18432,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24774496,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      }
+    ],
+    "errors": [],
+    "id": "D096-ALL",
+    "payload_bytes": 163687,
+    "queries": 18432,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "COMPLETE",
+        "transport": {
+          "bytes": 305627,
+          "coordinates": 32768,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24625216,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "A128-ALL",
+    "payload_bytes": 305627,
+    "queries": 32768,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "UNCERTIFIED",
+        "transport": {
+          "bytes": 305627,
+          "coordinates": 32768,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24617280,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "BACKEND_EXIT",
+        "transport": {
+          "bytes": 305627,
+          "coordinates": 32768,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24616896,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      },
+      {
+        "accepted": false,
+        "backend": "structural",
+        "errors": [],
+        "launched": true,
+        "outcome": "DEADLINE",
+        "transport": {
+          "bytes": 305627,
+          "coordinates": 32768,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24617120,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      }
+    ],
+    "errors": [],
+    "id": "B128-ALL",
+    "payload_bytes": 305627,
+    "queries": 32768,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "UNCERTIFIED",
+        "transport": {
+          "bytes": 63,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24721600,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "DEADLINE",
+        "transport": {
+          "bytes": 63,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24721280,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "structural",
+        "errors": [],
+        "launched": true,
+        "outcome": "BACKEND_EXIT",
+        "transport": {
+          "bytes": 63,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24721216,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      }
+    ],
+    "errors": [],
+    "id": "B128-FOCUSED",
+    "payload_bytes": 63,
+    "queries": 8,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "UNCERTIFIED",
+        "transport": {
+          "bytes": 61,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24845888,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": true,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "REFUSED",
+        "transport": {
+          "bytes": 61,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24845568,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": true,
+        "backend": "structural",
+        "errors": [],
+        "launched": true,
+        "outcome": "BACKEND_REFUSED",
+        "transport": {
+          "bytes": 61,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24845376,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "C128-FOCUSED",
+    "payload_bytes": 61,
+    "queries": 8,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "UNCERTIFIED",
+        "transport": {
+          "bytes": 145263,
+          "coordinates": 16384,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24816512,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": true,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "REFUSED",
+        "transport": {
+          "bytes": 145263,
+          "coordinates": 16384,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24812928,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": true,
+        "backend": "structural",
+        "errors": [],
+        "launched": true,
+        "outcome": "BACKEND_REFUSED",
+        "transport": {
+          "bytes": 145263,
+          "coordinates": 16384,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24748864,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      }
+    ],
+    "errors": [],
+    "id": "C128-ALL",
+    "payload_bytes": 145263,
+    "queries": 16384,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "UNCERTIFIED",
+        "transport": {
+          "bytes": 305627,
+          "coordinates": 32768,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24643584,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "BACKEND_EXIT",
+        "transport": {
+          "bytes": 305627,
+          "coordinates": 32768,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24643264,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      },
+      {
+        "accepted": false,
+        "backend": "structural",
+        "errors": [],
+        "launched": true,
+        "outcome": "DEADLINE",
+        "transport": {
+          "bytes": 305627,
+          "coordinates": 32768,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24643264,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      }
+    ],
+    "errors": [],
+    "id": "D128-ALL",
+    "payload_bytes": 305627,
+    "queries": 32768,
+    "worker_binding_seen": true
+  },
+  {
+    "attempts": [
+      {
+        "accepted": true,
+        "backend": "block",
+        "errors": [],
+        "launched": true,
+        "outcome": "UNCERTIFIED",
+        "transport": {
+          "bytes": 63,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24737152,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "quotient",
+        "errors": [],
+        "launched": true,
+        "outcome": "DEADLINE",
+        "transport": {
+          "bytes": 63,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24736832,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": true
+      },
+      {
+        "accepted": false,
+        "backend": "structural",
+        "errors": [],
+        "launched": true,
+        "outcome": "DEADLINE",
+        "transport": {
+          "bytes": 63,
+          "coordinates": 8,
+          "kind": "owned-file",
+          "payload_limit_bytes": 24730752,
+          "schema": "pgm.query-transport/1"
+        },
+        "worker_query_binding": false
+      }
+    ],
+    "errors": [],
+    "id": "D128-FOCUSED",
+    "payload_bytes": 63,
+    "queries": 8,
+    "worker_binding_seen": true
+  }
+]
