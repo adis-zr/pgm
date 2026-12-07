@@ -93,3 +93,14 @@ commands and artifact hashes are preserved alongside raw results. Certificate
 validation is kept separate from raw records and owned execution receipts.
 
 Preparation inventory SHA-256: c6ab73e8a9e1913c0b4100cd3505d3e32faf0b2496495ef164c80f1f44e11906
+
+## Pre-campaign qualification repair
+
+The first full run at 6ff6fff recorded 4,570 main passes, 47 subtests, the ten
+expected optional exclusions and 17 failures. All failures were the same new
+`source_entries` lookup in noneligible simulated controllers. Check eligibility
+before pricing an opportunity. No test, kernel or inference contract changed.
+The affected modules plus focused integration/kernel checks then passed all 299
+nodes. Retain the first failure records and combine distinct passing nodes; do not
+call this a second full run. Rebuild the wheel and re-freeze the repaired commit
+before any final supervised inference. The earlier freeze remains archived.

@@ -49,8 +49,9 @@ def select(meta, problem, request, choices, *, deadline):
     """Return a common-plan instruction, or preserve the original opportunity."""
     remaining = max(0., deadline - time.monotonic())
     if (request.policy != 'automatic' or request.mode == 'exact'
-            or request.epsilon >= 1 or _preserve(meta, choices, remaining)
-            or not eligible(problem.cards, problem.scopes, dict(problem.evidence))):
+            or request.epsilon >= 1
+            or not eligible(problem.cards, problem.scopes, dict(problem.evidence))
+            or _preserve(meta, choices, remaining)):
         return choices
     from ..algorithms.promedas import rare_causes as C
     from ..algorithms.promedas.plan import compile
