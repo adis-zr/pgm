@@ -1,0 +1,112 @@
+You are the executor for PGM Field Marshal task FM39: complete-cost selection between streaming and contraction.
+
+Execute this one bounded task through a reviewable delivery. This prompt explicitly authorizes the narrowly scoped planner/automatic-policy implementation and qualification below. Do not stop to ask whether to implement it. The Field Marshal owns acceptance and roadmap decisions. Do not push, merge, or launch a successor.
+
+PURPOSE AND ROADMAP
+
+Our north star is a smoothsort of inference: one query-aware engine adapts its computation to model, question and guarantees, with complete costs, ultimately bridging Hinton and Pearl. FM38 closed the first contrasting-family transfer screen with unchanged production code. The next major stage is broader coverage and harder dense cases, then learned construction and unification.
+
+FM39 is one bounded step before that expansion. Question: can a general, query-specific comparison of the COMPLETE costs of two already available methods improve ordinary public inference without losing accepted results? A sound negative or inconclusive value result is an acceptable closeout. Fewer arithmetic operations alone are not success. Do not turn this into an extended optimization campaign.
+
+STARTING POINT AND SOURCES
+
+Repository: https://github.com/adis-zr/pgm
+Verified published main/base: 9f300c188aa3d9557f53491803df107b65785a67
+Base root tree: ccd956143a5c822469147c48b96afb9f150cfad5
+Base src tree: ac9bd5e526760ff6dee27adab9d32270c7134aec
+Base tests tree: 123f114ddb5cfaec48984753c99960b76c15f652
+Your local branch: research/fm39-complete-cost-choice
+Your task Page: https://chatgpt.com/space/page_f284fd2fe8e08191a870b211a43ba053
+Project home: https://chatgpt.com/space/page_c68deafeff7c8191aa2e05240ed5632b
+Accepted FM38 task/evidence: https://chatgpt.com/space/page_5bc3ee35e5e88191947f4b5066a9c66d
+
+Read documentation/transfer38/{REPORT,THEORY,COST,PROTOCOL,REPRODUCE}.md and INVENTORY.json, plus the independent Field Marshal review linked from the FM38 Page. Inspect the actual implementation before deciding the change. Relevant starting points are src/pgm/policies/{automatic,experimental}.py, planning/{features,competition,costs,execution}.py, runtime/envelope.py, and existing structural stream/contraction adapters and counters.
+
+The archived raw references, controls and native identities are available in:
+- PGM_FM38_COMPLETE_EVIDENCE.tar.xz: https://chatgpt.com/library?file_id=libfile_fde3_f-9f2fa7742b488191af72aeb6aa2b3da9_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+- PGM_FM38_MANIFEST.json: https://chatgpt.com/library?file_id=libfile_fde3_f-e523ebc073a0819198bb4d85ae5b3c11_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+Archive SHA-256: 0d132db5987f80def00c2167d43579112f145e9f030444acc867ae7ef8bc9059
+Manifest SHA-256: d34d9ff10f1eb3f250007dcbee6cf5ed87d512620e8d0fc64e8e589f7c1dbfb6
+
+Verify live main and the pinned source. If main has advanced, report the difference and keep this explicitly pinned base in an isolated checkout; do not silently integrate newer work. Preserve unrelated files. Prepare isolated baseline/candidate installations and test dependencies before qualification. A source- and binary-verified accepted native cache is permitted: numerical kernels stay unchanged. Record reuse versus new build accurately and preserve strict arithmetic flags. Never resolve an environment's Python executable symlink in a way that loses that environment.
+
+OBSERVATION TO EXPLAIN
+
+FM38 completed all 24 grid requests and independently validated 1,808 coordinates. Four Promedas controls retained 32,792 answers. On 8x8 at kappa=2, ALL used 140,241 native additions/multiplications with NONE evidence but 9,290,562 with CUT; kappa=8 CUT used 9,299,782. Conditioning made streaming affordable, and automatic policy gave it precedence. The unchosen CUT contraction's 1,020 forward rows are a projection, not measured full cost. These rows, stream configurations, floating-point operations and seconds are different units. No faster counterfactual has yet been established.
+
+AUTHORIZED IMPLEMENTATION
+
+Make the smallest coherent change that compares existing streaming and compiled identity contraction for automatic deterministic requests in the structurally defined positive binary pairwise bipartite, nonforest regime where both paths satisfy their existing admission requirements. Use model/query/work properties, never filenames, hashes, task IDs, particular grid dimensions, seed, or observed benchmark outcomes as routing conditions.
+
+Permitted production changes: necessary files under src/pgm/planning/ and src/pgm/policies/automatic.py. Add focused tests and, where the intended policy changes an existing dispatch expectation, update only that expectation with an explanation. Add research/report files under research/methodchoice39/ and documentation/methodchoice39/. Preserve historical inputs, reports and evidence. No numerical kernel, arithmetic, precision, enclosure, guarantee, public API contract, time/memory limit, risk allocation, return reserve or existing native-admission relaxation. Do not change forest/exact/PAC behavior, Promedas portfolios or introduce another inference algorithm. Do not retune existing cost coefficients used by other families. A new, separately versioned cost record for this comparison is allowed.
+
+The candidate must:
+1. Price shared work and method-specific work with explicit units: source parsing/conditioning, recognition and planning, lowering/preparation, global normalization, query recovery, checking, transport/output, startup and cleanup. Account for already spent construction separately from remaining cost; avoid counting shared phases twice.
+2. Use comparable justified estimates. Existing calibrated rates can be reused only where their feature units and scope apply. If a new calibration is needed, use the single frozen calibration option below. Forecasts are scheduling estimates, not correctness or runtime guarantees. Report forecast error against executed costs.
+3. Bound optional cost construction in time and memory, using already available structure when possible. Charge unsuccessful construction too. Do not build or run both full inference paths on every request simply to discover which is cheaper.
+4. Retain the existing decision when costs are missing, incomparable, unsafe or cannot be constructed within the bound. Fix deterministic tie handling before evaluation. Keep all normal budget/readmission checks and global positive-mass obligations.
+5. Preserve usable alternatives and downstream continuation after a typed refusal, subject to the same remaining request budget. Do not accidentally deduplicate stream and contraction merely because both have backend='structural'. Preserve already accepted results and unchanged confidence accounting. Do not add retries without available budget.
+6. Bind the chosen route, order/query mask and cost-decision identity into the shared executable plan that the worker actually consumes. Record why the choice was made. A controller recommendation that the worker ignores does not pass.
+
+ONE DESIGN AND TWO FREEZES
+
+Freeze A, before any numerical payload: commit the protocol, input inventories, launch order, estimator feature definitions, fit procedure (if any), decision/tie/fallback rules, measurement boundaries, tests, ownership and budgets. This may describe one candidate whose coefficients will be populated mechanically from calibration. Fixture generation and package/dependency preparation are setup; numerical smoke tests count as owned jobs.
+
+Optional calibration is limited to FOUR fixed cases, each running each existing route once under a separate diagnostic owner: at most eight jobs, 20-second inner / 22-second outer limits each. Generate the same binary grid potential/evidence/query conventions as FM38, replacing the digest prefix and seed with ["PGM-FM39-calibration-v1",3901,H,W,...]. Cases, in this order:
+- 3x6, kappa=2, NONE, FOCUSED;
+- 4x6, kappa=8, CUT, ALL;
+- 6x6, kappa=2, CUT, FOCUSED;
+- 6x6, kappa=8, NONE, ALL.
+FOCUSED means both states of (0,0),(0,1),(1,0),(1,1); CUT means observed column floor(W/2), state r mod 2. Run stream first in even zero-based cases and contraction first in odd cases. Forced diagnostics may choose only an otherwise admitted plan and must retain the ordinary binding, numeric and resource checks. Record their separate diagnostic implementation identity. Exact raw integer references and validation belong inside their owned cost. These jobs never count as automatic-policy success.
+
+Predeclare any fitting procedure and its feature basis before those observations. Fit once from this calibration arm; no manual coefficient adjustment, feature search, panel-specific thresholds, validation-driven fitting or use of FM38 timings to train the rule. A fixed source-derived comparison with no new fit may skip calibration. If justified comparability cannot be established within this allowance, close with that precise limitation instead of inventing a second design.
+
+Freeze B: after calibration and development checks, commit the final candidate, coefficients, package identities and final immutable evaluation order before any new FM38 evaluation run. Run one candidate only. Genuine implementation fixes before Freeze B are permitted within the original mechanism and job budget, with all failed checks retained. After Freeze B, no outcome-driven code or policy changes, cohort changes or timing-sample replacements. A consequential defect ends qualification for this candidate; deliver the failure and remaining NOT_RUN rows.
+
+FIXED EVALUATION
+
+A. All 24 original FM38 requests, unchanged model/evidence/query bytes and settings. Run the accepted baseline and candidate once per request: 48 owned jobs. This is a paired same-host evaluation, not a comparison to historical wall times. Follow the FM38 primary request order. Alternate baseline-first/candidate-first on successive requests. Every call uses installed public pgm.infer, automatic/default policy, deterministic mode, epsilon=1/200, delta=0, seed=3801, 3072 MiB, 20-second API / 22-second owned limits. Fresh process per call; no results cache, warm worker or forced primary route. Kernel build preparation is separate and symmetric.
+
+B. Repeated measurement on exactly four targets: G8x8-K2-CUT-ALL, G8x8-K2-CUT-FOCUSED, G8x8-K8-CUT-ALL, G8x8-K8-CUT-FOCUSED. The primary pair is repetition 1. Add repetitions 2 through 5 for each target, giving 32 additional jobs and 20 paired observations in total. Freeze the full order with balanced baseline-first/candidate-first assignments and interleaved targets; use the primary order's two-versus-two assignment as the starting balance. Retain every observation, including slow ones. These are exposed fixed cases, not a blind generalization sample.
+
+C. Run the candidate on the four original Promedas controls: A032-FOCUSED, A128-ALL, B064-FOCUSED, C096-FOCUSED. Preserve their original inputs and seed=1701, epsilon=1/200, delta=0, deterministic mode, 3072 MiB, 120-second API / 122-second owned limits. Compare the accepted FM38/historical arrays, guarantees, method paths, precision and endpoint work. These should remain outside the new method-choice eligibility. Regenerate stale absolute input paths from the original generators and verify all hashes.
+
+D. Tests: meaningful regression coverage of cost comparability/units, eligibility, tie/missing-estimate behavior, bounded optional construction, selected-plan consumption, injected route refusal with continuation, publication/query transport, and strict exact/PAC/forest/Promedas noninterference. Exercise existing relevant planning, execution, stream, native-recovery, deadline and transport suites plus the focused new tests. Do not weaken numerical or preservation assertions. Obey repository-required checks within the overall cap; identify any incomplete mandatory check as a qualification gap. Test imports and library failures are failed jobs, never inference conclusions.
+
+TRUTH, WORK AND CLOCKS
+
+Reuse the immutable FM38 independent integer references after verifying archive/member/input bindings; do not needlessly regenerate the accepted full reference campaign. Independently validate every published grid coordinate, including all repetitions: correct original labels, unique complete inventories, positive mass, interval containment, point error/radius and deterministic guarantee, with exact Fraction comparisons. Reference values never enter the candidate process. Keep historical-enclosure point validation separate from whole-enclosure containment for Promedas.
+
+Record selected and rejected route forecasts, actual executed plans, source reads, component/global work, recovery work, memory and every attempt. Reconcile native counters with source-mapped executed schedules. Distinguish operation counts, symbolic volumes, fitted seconds and observed seconds. No hidden outside pruning, omitted component masses or output-only savings.
+
+Use two end-to-end clocks: (i) public API entry through return; (ii) external ownership from prelaunch binding through checking, output and cleanup. Publish a disjoint phase breakdown, construction overhead, process-tree CPU where available and sampled RSS separately. Include worker/controller startup and unsuccessful attempts. Do not add overlapping nested clocks. Apply identical checker/instrumentation paths to baseline and candidate. Diagnostic/observer results cannot replace ordinary timings.
+
+BOUNDS AND OWNERSHIP
+
+At most four hours elapsed substantive work, including setup, development, pauses, tests, experiments and analysis; packaging alone may follow separately. At most 100 owned jobs and 4,800 cumulative owned seconds. Reserve full outer limits before launching and protect the 84 fixed evaluation jobs first: 48 primary + 32 repeat + four preservation, reserving 2,248 seconds in total. Optional calibration uses at most eight slots/176 seconds. At most eight further test/diagnostic/retry jobs may be scheduled, each with a prospectively declared outer cap no greater than 602 seconds and a suitable earlier internal cutoff; all must fit the remaining global allowance. Unused calibration slots do not authorize extra tuning or evaluation.
+
+One serial owner; no overlapping numerical jobs. Every nested worker belongs to its parent job's process tree. Enforce the external deadline and 3 GiB process-tree memory policy; register PID/group ownership; account for launch failures, checks, writing and teardown. Write durable reservation and terminal/closure receipts. Do not launch the next job while any owned child/group remains unresolved. State sampled-RSS limitations accurately. Avoid unowned smoke runs and post hoc exclusion of inconvenient attempts.
+
+Continue after ordinary closed typed refusals/timeouts while preserving their failed rows. Stop on a soundness violation, input binding/reference failure, unclosed ownership, exhausted resource bound or a consequential harness defect. Any safe harness-only correction must be prospective, preserve all earlier evidence, consume the remaining test/diagnostic allowance and must not replace a primary or timing observation. Do not extend the task or ask for a larger campaign merely to obtain a positive result.
+
+SEPARATE VERDICTS AND DEFINITION OF DONE
+
+Report VALIDITY, PRESERVATION, PLAN_SELECTION, COMPLETE_COST_VALUE, REGRESSION_CHECKS and RELEASE_RECOMMENDATION separately.
+
+- VALIDITY: all published answers satisfy the unchanged contract and exact independent checks; no binding, ownership or hidden-work defect.
+- PRESERVATION: all 24 candidate grid requests and four controls complete within original limits, retain all required answers/guarantees and keep the original largest CUT query-work savings with global work accounted. A legitimate changed route may change grid interval endpoints; validate truth rather than demanding cross-method byte equality. Promedas paths, precision, work and answers should match their unchanged accepted behavior.
+- PLAN_SELECTION: both alternatives are priced on justified comparable terms; the chosen plan is consumed; optional estimation and refusal paths preserve safe continuation. Show actual substantive work on the targets. Do not hard-code contraction as the winner.
+- COMPLETE_COST_VALUE: all 20 timed pairs must have BOTH calls complete and independently validate the full requested inventory within the original limits. A refusal, partial result, timeout, missing pair or invalid answer is a failed value observation, never a fast success or an omitted sample. On EACH of the four target requests, the median paired difference (baseline minus candidate) must be positive for BOTH API and fully owned wall time, and at least four of five owned-time pairs must favor the candidate. Report all individual differences, absolute milliseconds, phase explanations and order effects. This is a descriptive finite-screen decision rule, not a significance test or a population speedup theorem. A clock improvement without the claimed mechanism, or arithmetic savings without this clock evidence, does not pass.
+- Off-target cost guard: report all other paired primary rows. Flag any candidate owned-time increase exceeding BOTH 25% and 50 ms. Such a flag prevents an unqualified no-regression recommendation; retained optional diagnostics may explain it, but cannot erase the original observation. Missing repeated evidence elsewhere limits the timing claim to the four targets.
+- REGRESSION_CHECKS: the specified meaningful checks and applicable required repository checks pass, or gaps are explicit. Accuracy/preservation/test defects block release.
+- RELEASE_RECOMMENDATION: recommend the one production candidate only when validity, preservation, plan selection, complete-cost value and checks support it without an unresolved regression. Otherwise deliver a valid negative/partial/inconclusive result and recommend retaining the existing engine. A clean negative is task completion; it does not require another optimization round.
+
+DELIVERY
+
+Deliver a clean local commit and incremental bundle from the pinned base, with exact base/freeze/candidate/delivery identities, source and test trees, changed-path audit, manifest SHA-256s, complete raw evidence and independent restore verification. Keep pre-evaluation source immutable; post-run commits may add reporting only. Identify whether the bundle contains an unaccepted production candidate or research-only negative evidence. No push or merge.
+
+Include the protocol and amendments, calibration provenance if used, complete job ledger, baseline/candidate environments and package/native hashes, original input/reference bindings, per-coordinate validation, all ordinary outputs, test logs, forecast-versus-actual costs, phase costs, 24 paired coverage rows, four controls, all 20 target timing pairs and machine-readable Observatory plotting data. Provide a readable report and a concise handoff with the six verdicts, first consequential limitation, exact stopping reason and one recommendation to close/deepen/broaden. Preserve failures and NOT_RUN rows.
+
+Maintain your FM39 task Page at startup, each frozen boundary and closeout, linking durable artifacts. Do not alter the Field Marshal's claims or acceptance decisions. Finish by explaining where this leaves the roadmap. The two B32 reference gaps, generic dense frontier, learned construction and unification remain separate. Do not launch their work.
+
+Begin by verifying the published base, reading the evidence and source, and stating the exact comparison you will freeze. Then execute within this authorization and deliver the result.
