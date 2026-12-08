@@ -1,0 +1,11 @@
+{
+  "cmd": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "research/promedas37/worker.py",
+    "recurrences"
+  ],
+  "pgid": 8,
+  "pid": 8,
+  "spawned_ns": 25281359531693
+}

@@ -1,0 +1,22 @@
+{
+  "amendment_sha256": "f183bcc925e002d22277c70e53b5620193f802b5a2f9a6469ab7c434772e9b07",
+  "charged_ns": 2000000000,
+  "cumulative_ns": 10000000000,
+  "elapsed_ns": 265727204,
+  "end_ns": 25282123855635,
+  "exit_code": 0,
+  "freeze_sha256": "3ba7c35008288f4b36e8f8486c08c5008ee931da1998bfefc03d726ad76505ae",
+  "name": "dense6",
+  "output_hashes": {
+    "RESERVED.json": "a8380975461fc08fb585a596fe80e4573498dced22b48b00e4fb269af3e61e49",
+    "SPAWNED.json": "d946f10afbf43735701abf878e2f6f50a34bc91c13eae9b3f645a83ab2e71038",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.log": "880f8a2fe79d2a1862189f733b334ec596d178a2de4448f2d7b51ecd909d67a9"
+  },
+  "peak_sampled_bytes_including_owner": 34254848,
+  "pid": 9,
+  "reason": null,
+  "samples": 25,
+  "status": "PASS",
+  "terminal_ownership_closed": true
+}

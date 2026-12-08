@@ -1,0 +1,16 @@
+{
+  "clock": "elapsed UTC including parallel reading and authoring, through substantive proof review",
+  "start_unix_s": 1796688964,
+  "start_utc": "2026-12-08T00:16:04Z",
+  "finish_unix_s": 1796689713,
+  "finish_utc": "2026-12-08T00:28:33Z",
+  "elapsed_s": 749,
+  "limit_s": 10800,
+  "diagnostic_slots": 7,
+  "diagnostic_closed": 7,
+  "diagnostic_blocked_before_exec": 1,
+  "diagnostic_passed": 6,
+  "diagnostic_debit_s": 15,
+  "diagnostic_cap_s": 1200,
+  "excluded_after_finish": "git delivery, archive and manifest creation and verification, Page links and handoff"
+}

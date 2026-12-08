@@ -1,0 +1,22 @@
+{
+  "amendment_sha256": "f183bcc925e002d22277c70e53b5620193f802b5a2f9a6469ab7c434772e9b07",
+  "charged_ns": 2000000000,
+  "cumulative_ns": 6000000000,
+  "elapsed_ns": 37081798,
+  "end_ns": 25281355077216,
+  "exit_code": 0,
+  "freeze_sha256": "3ba7c35008288f4b36e8f8486c08c5008ee931da1998bfefc03d726ad76505ae",
+  "name": "bounds",
+  "output_hashes": {
+    "RESERVED.json": "88e2ce3a57d80d5388163b441f70753fd07dac137d51343b62103db706eafa10",
+    "SPAWNED.json": "0700b26334df130880427b48c9cfaf19173ceccf7e9d49ef1450a239a126cf61",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout.log": "f1b8dd0ef81064f1486643dc8fb6b9abcbafff754925b67e72622976d4f7b2db"
+  },
+  "peak_sampled_bytes_including_owner": 22560768,
+  "pid": 7,
+  "reason": null,
+  "samples": 3,
+  "status": "PASS",
+  "terminal_ownership_closed": true
+}

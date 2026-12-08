@@ -1,0 +1,36 @@
+{
+  "arithmetic": {
+    "add": 4114,
+    "convert": 3370,
+    "divide": 512,
+    "multiply": 14368,
+    "subtract": 6422
+  },
+  "chains": [
+    {
+      "depth": 128,
+      "mu": "1/4",
+      "tail_enclosed": true
+    },
+    {
+      "depth": 128,
+      "mu": "1/4",
+      "tail_enclosed": true
+    },
+    {
+      "depth": 128,
+      "mu": "1/64",
+      "tail_enclosed": true
+    },
+    {
+      "depth": 128,
+      "mu": "1/64",
+      "tail_enclosed": true
+    }
+  ],
+  "clip_straddled": true,
+  "exact_zero": true,
+  "p": 292,
+  "publication": 8,
+  "synthetic_last_log2": -37248
+}

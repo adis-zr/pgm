@@ -1,0 +1,14 @@
+{
+  "cumulative_s": 1200,
+  "internal_alarm_s": 110,
+  "kill_s": 115,
+  "limit_bytes": 3221225472,
+  "name": "split6",
+  "number": 6,
+  "outer_s": 122,
+  "owner": 5,
+  "prior_debit_ns": 10000000000,
+  "reserved_ns": 122000000000,
+  "start_ns": 25282125331741,
+  "wall_unix_ns": 1796689352246992793
+}

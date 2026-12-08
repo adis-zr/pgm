@@ -1,0 +1,11 @@
+{
+  "cmd": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "research/promedas37/worker.py",
+    "dense6"
+  ],
+  "pgid": 9,
+  "pid": 9,
+  "spawned_ns": 25281861458252
+}

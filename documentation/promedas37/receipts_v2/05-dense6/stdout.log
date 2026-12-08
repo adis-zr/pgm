@@ -1,0 +1,89 @@
+{
+  "coordinates": 72,
+  "enumerated_patterns": 12288,
+  "methods": {
+    "rare": {
+      "cap": "5881537595958023134303985665537483509429101266141201431470326948564576211707332723/994646472819573284310764496293641680200912301594695434880927953786318994025066751066112",
+      "cap_kind": "two findings",
+      "charged": 8876,
+      "outcome": "COMPLETE",
+      "precision": 274,
+      "quote": 13496,
+      "retained": "2420124392424919444957491842141/39658811512457910076236103680000",
+      "rows": 72,
+      "work": {
+        "arithmetic": {
+          "add": 1566,
+          "convert": 182,
+          "divide": 672,
+          "multiply": 4416,
+          "round_to_integer": 144,
+          "subtract": 1896
+        },
+        "endpoint_operation_bound": 53586432,
+        "endpoint_operations": 8876,
+        "findings": 6,
+        "incidences": 36,
+        "precision_bits": 274,
+        "projected_workspace_bytes": 2029568,
+        "random_roots": 6,
+        "requested_prefix_steps": 36,
+        "size": 457,
+        "unit": "directed MPFR endpoint operations; precision separately explicit",
+        "visits": {
+          "likelihood_incidence_visits": 126,
+          "prefix_state_visits": 216,
+          "prefix_steps": 36,
+          "recovery_state_visits": 126,
+          "retained_states": 22,
+          "root_recovery_updates": 36,
+          "source_chain_steps": 36,
+          "tail_incidence_visits": 126
+        }
+      }
+    },
+    "three": {
+      "cap": "16434832678370877809898080874060368643795535288422143880960609181059379062120163045/1018517988167243043134222844204689080525734196832968125318070224677190649881668353091698688",
+      "cap_kind": "prior count >=4",
+      "charged": 11012,
+      "outcome": "COMPLETE",
+      "precision": 274,
+      "quote": 20632,
+      "retained": "413073872535663180429447346231993/6768437164792816653010961694720000",
+      "rows": 72,
+      "work": {
+        "arithmetic": {
+          "add": 2548,
+          "convert": 180,
+          "divide": 1152,
+          "multiply": 5776,
+          "round_to_integer": 144,
+          "subtract": 1212
+        },
+        "declared_endpoint_bound": 20632,
+        "endpoint_operation_bound": 53586432,
+        "endpoint_operations": 11012,
+        "findings": 6,
+        "incidences": 36,
+        "precision_bits": 274,
+        "projected_workspace_bytes": 3651360,
+        "random_roots": 6,
+        "requested_prefix_steps": 36,
+        "size": 457,
+        "unit": "directed MPFR endpoint operations; precision separately explicit",
+        "visits": {
+          "likelihood_incidence_visits": 246,
+          "prefix_state_visits": 576,
+          "prefix_steps": 36,
+          "recovery_state_visits": 246,
+          "retained_states": 42,
+          "root_recovery_updates": 96,
+          "source_chain_steps": 36
+        }
+      }
+    }
+  },
+  "oracle_seconds": 0.1465870009997161,
+  "raw_Z": "177413923875288943168788945472531408183063/2907021626781611014040626040833113587712000",
+  "source": "880919afc0b50fd0126b4ef16d639a4da77440fd309189492265d7067a648c40"
+}
