@@ -1,0 +1,12 @@
+{
+  "stage": "Before Freeze B",
+  "reason": "The complete repository run had three failures. Reproduce the identical three nodes on the isolated accepted base to distinguish prior query-transport timing assertions from a changed stream dispatch expectation. This is a diagnostic, no FM38 input or decision fit. Preserve both logs.",
+  "job": {
+    "id": "TEST-base-attribution",
+    "arm": "test",
+    "installation": "base",
+    "inner": 38,
+    "outer": 42,
+    "args": ["tests/test_runtime_startup.py::test_worker_timings_survive_success_and_typed_refusal", "tests/test_query_projection_benchmark7.py::test_public_query_result_nesting_binds_projected_native_certificate"]
+  }
+}

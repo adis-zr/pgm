@@ -101,7 +101,10 @@ def execute(j,prior,slot,freeze,protected):
         cmd=[ident['python'],'-I','-B',str(program),str(job),str(inputs),str(out),ident['installed']]
         cwd=root/'runner'
     else:
-        cwd=repo
+        cwd=repo.parent/'base' if j['installation']=='base' and arm=='test' else repo
+        if cwd!=repo:
+            assert sp.check_output(['git','rev-parse','HEAD'],cwd=cwd,text=True).strip()=='9f300c188aa3d9557f53491803df107b65785a67'
+            assert not sp.check_output(['git','status','--porcelain'],cwd=cwd)
         program=here/'fit.py' if arm=='fit' else P(__file__)
         payload=[str(program)] if arm=='fit' else ['-m','pytest','-q','-rs','--tb=short','-p','no:cacheprovider',
                                                       '--junitxml='+str(folder/'tests.xml'),*j['args']]
