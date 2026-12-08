@@ -1,0 +1,128 @@
+You are the executor for PGM Field Marshal task FM38: one bounded contrasting-family transfer screen. Execute this task to a complete, reviewable delivery. Do not stop after onboarding or ask whether to start work already authorized here.
+
+TASK AND PINNED BASE
+
+Task Page: https://chatgpt.com/space/page_5bc3ee35e5e88191947f4b5066a9c66d
+Project home: https://chatgpt.com/space/page_c68deafeff7c8191aa2e05240ed5632b
+Repository: https://github.com/adis-zr/pgm
+Accepted, published main: 87178585b32a680f6079e1c6bef7afb5204bba92
+Root tree: 16d05f22b68c185b0057cdb02ecce7cc582f3fcc
+Production src tree: ac9bd5e526760ff6dee27adab9d32270c7134aec
+Historical tests tree: 123f114ddb5cfaec48984753c99960b76c15f652
+Create local branch research/fm38-grid-transfer from that exact base.
+
+The Field Marshal independently verified FM37 publication. Verify these identities yourself before work. If live main has moved, record the discrepancy and continue on the exact accepted base unless that base is inaccessible; do not silently substitute a new baseline. Read applicable repository instructions. Preserve unrelated work through an isolated checkout if needed.
+
+WHY THIS TASK
+
+The north star is the smoothsort of inference: one untuned engine adapts to the model, query and requested guarantees, ultimately bridging Hinton and Pearl. The accepted order is Promedas scaling, one contrasting family, broader coverage and harder dense cases, learned construction, then unification at scale.
+
+FM35 integrated the public query/plan/execution path. FM36-R repaired explicit-query transport. FM37 closed G2's finite-domain numerical/completion-cost obligation at unchanged precision. G1/G2/G4 are closed within their scopes. The established Promedas public panel is 80/80; the separate fresh panel is 18/32 complete and 16/32 independently validated. Two historical B32 independent-reference checks, totaling 2,056 coordinates, remain open. Those are separate from this task.
+
+FM38 asks: does the EXISTING installed public engine transfer to a structurally contrasting, strictly positive binary pairwise-grid family, exploit conditioning and requested recovery, and deliver a useful bounded regime with global obligations and complete costs retained?
+
+This is a frozen synthetic mechanism screen. It is not a population claim, an external-network benchmark, a libDAI comparison, a new algorithm project, or a proof that generic dense cyclic inference is solved. Success through a general existing structural route is useful transfer. A precise negative result is also useful.
+
+READ FIRST
+
+- documentation/promedas37/{REPORT,THEORY,COST,INVENTORY,HANDOFF}.md
+- documentation/promedas36r/REPORT.md and analysis/COMBINED.json
+- documentation/query-framework10/ARCHITECTURE.md, checking historical prose against the actual pinned code
+- src/pgm/planning/{problem,features,execution,structural}.py; src/pgm/algorithms/structural/{native_exact,cex_executor}.py; current public dispatch, adapters and publication checks as needed
+- FM37 Field Marshal acceptance: https://chatgpt.com/library?file_id=libfile_fde3_f-4ecfc6c1c638819199196123b8314f37_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+
+The source, this contract and repository records are sufficient if a ChatGPT link is inaccessible. Do not spend the task trying to access private chats. Update only your task Page with startup, frozen protocol, meaningful checkpoints and final evidence. The Field Marshal owns milestone acceptance and the project-wide claims ledger.
+
+AUTHORIZED SCOPE
+
+Add research tools, fixtures, reference calculations, diagnostics and documentation only under research/transfer38/ and documentation/transfer38/. Existing tracked files, production src/, tests/, algorithms, policy thresholds, precision, traps, native numerical semantics, budgets and historical evidence must remain unchanged. New diagnostic tests belong under research/transfer38/.
+
+Do not repair production, add a backend, change a planner, tune selection to case IDs, prune inputs outside the engine, inject a favorable plan into a primary request, change accuracy, solve B32 references, push, merge, or launch a successor. If you find a consequential production defect, retain a minimal reproducer and recommend one bounded repair without implementing it. All numerical primary inputs go through the installed public pgm.infer interface using the full original model and original variable IDs.
+
+FIXED FAMILY AND PANEL
+
+Use binary Markov random fields on rectangular nearest-neighbor grids, with no diagonals or wraparound. Shapes (height H, width W) are (4,8), (8,8), (8,16). Label variable (r,c) by r*W+c. Each variable has one unary factor; each horizontal/vertical edge has one pairwise factor. These are unnormalized positive potentials, not conditional-probability tables.
+
+Define digest(key...) as SHA-256 of ASCII JSON ["PGM-FM38-grid-transfer-v1",3801,H,W,key...] with separators (',',':'). Interpret its bytes as an unsigned big-endian integer. The digest must not depend on coupling strength, evidence, query scope, or outcomes.
+
+- Unary factor at v: digest("unary",v) mod 2 selects [1,2] or [2,1], respectively.
+- Edge u<v: digest("edge",u,v) mod 4 == 0 selects a repulsive edge; all other residues select an attractive edge.
+- For coupling kappa in {2,8}, attractive tables are [kappa,1,1,kappa]; repulsive tables are [1,kappa,kappa,1], with scope [u,v] in ordinary UAI order.
+- Order unary factors by variable, then pair factors lexicographically by (u,v). Write canonical exact integer-valued UAI MARKOV files and explicit evidence files. Freeze writer and byte hashes.
+
+For each of the six shape/strength sources, use both evidence regimes:
+1. NONE: no observations.
+2. CUT: observe every vertex in column W//2, assigning state r mod 2 in row r. The conditioned graph splits into left and right components. Preserve all factors and evidence in the public input. The two regimes have identical model bytes and different evidence bytes.
+
+For each of these 12 model/evidence cases, use two original-variable singleton inventories:
+- FOCUSED: both states of the four vertices (0,0), (0,1), (1,0), (1,1), eight coordinates in sorted order.
+- ALL: both states of every nonobserved original variable, in sorted order. Use an explicit list, so both scopes exercise ordinary query transport.
+
+This is exactly 24 primary requests. Freeze all source/evidence/query hashes, identities, launch order and predictions before any experiment result. One ordinary run per request; no selecting the best repeat. Alternate scope order deterministically across case pairs to avoid always favoring one scope. Keep the graph, unary biases and edge polarities paired between coupling strengths. No topology, seed, evidence or query replacement after outcomes.
+
+Every primary public request uses budget=20 seconds, outer owned cap=22 seconds, memory_mib=3072, epsilon="1/200", delta="0", mode="deterministic", seed=3801. Keep all other public settings at the pinned defaults. No backend or private policy forcing. Build/install the exact package in isolation, verify imported source/native build identities, and ensure primary runs do not import the research checkout as their production package.
+
+THEORY, PLANS AND PREDICTIONS BEFORE RESULTS
+
+Write a short source-grounded argument and machine-readable predictions before launching the panel:
+
+1. Derive the evidence-conditioned graph, component sizes, boundary factors and strictly positive mass witness from the raw input. Explain what normalization cancels in a local marginal mathematically, which positive component masses must still be established, and what the current engine actually retains. Never equate unrequested output with irrelevant evidence.
+2. Identify the existing eligible routes and the physical plan each is capable of executing. Give explicit structural/workspace conditions for an available finite completion regime, a proposed elimination/contraction order and its justified width/volume bounds. An independent transfer-matrix reference order is not automatically the engine's actual order. Forecasts do not prove the chosen order is optimal or force the engine to use it.
+3. Map numerical preconditions and guarantees to existing implementation checks/proofs. Separate mathematical sufficiency, numerical qualification, resource admission, automatic route selection and observed deadline completion. If a numerical completion condition cannot be justified within scope, label it unresolved; do not import the Promedas theorem into a pairwise-grid domain.
+4. Price source reading, conditioning, recognition/planning, global forward work, query-specific reverse/message/recovery work, normalization, checking, transport, output, startup and cleanup. Keep symbolic volume, measured arithmetic/native work, bit cost, timing and sampled RSS in distinct columns. Do not transplant the Promedas endpoint allowance to an unrelated backend or treat nested phase timers as additive end-to-end time.
+5. Predict where CUT changes intermediate scopes/work and where FOCUSED reduces actual recovery. The existing shared architecture explicitly retains global forward obligations; quantify those alongside saved reverse work. Fewer returned rows or smaller JSON alone are not an inference-work improvement.
+
+Freeze useful positive predictions and possible failure signatures. You may mark uncertain route/timing outcomes as unknown before execution. Do not manufacture a completion theorem from the observed successes.
+
+INDEPENDENT REFERENCES
+
+For each of the 12 model/evidence cases, compute exact partition mass and all singleton marginals using an independent research-only integer transfer calculation along columns, with rational normalization only at the end. Column state count is at most 2^8. Derive the recurrence and evidence restrictions from raw factor tables. No production contraction, interval, recovery or planner routine may serve as the oracle; no candidate output may enter it. Reuse that reference for the two query scopes only in validation, never inside a timed candidate.
+
+Before qualifying the large panel, check the oracle against brute-force raw-factor enumeration on 2x3 and 3x3 grids, both strengths and both evidence regimes. These are oracle diagnostic controls, not additions to the primary numerator. A separately written raw-factor enumerator must not use the transfer recurrence. Record exact agreement and positive masses.
+
+Validate every published primary coordinate against the exact original posterior: interval containment, point within epsilon, claimed guarantee, requested labels/states, absence of duplicates, and the complete flag versus the actual inventory. Retain partial valid results and classify refusals, errors, resource exits and reference failures distinctly. Any inability to establish exact reference truth leaves affected accuracy UNRESOLVED; it cannot be counted as validated. Keep exact arithmetic in validator comparisons rather than parsing fractions through float.
+
+Each reference job has at most 120 seconds internal / 122 seconds owned and 3 GiB. If the exact reference is unexpectedly unaffordable, preserve the failure and record the resulting limit; do not silently loosen the oracle or promote consistency with a second approximation to accuracy proof.
+
+PROMEDAS PRESERVATION CONTROLS
+
+Run exactly these four previously validated requests separately from the new-family numerator:
+- A032-FOCUSED
+- A128-ALL
+- B064-FOCUSED
+- C096-FOCUSED
+
+Use the original FM36 generator and source/evidence/query digests in documentation/promedas36/INVENTORY.json. Original scalar settings, deterministic contract and seed 1701 remain; use 120-second API / 122-second owned caps, 3 GiB, epsilon=1/200 and delta=0. Recover/regenerate inputs and verify digests rather than relying on historical absolute scratch paths. Compare the published sets and guarantees with the accepted FM36/FM36-R records, using their independent references where available. Exact unchanged numerical fields should match on the same path; report path/environment differences without silently rewriting the baseline. No answer or guarantee losses are allowed for an unqualified preservation PASS. A host deadline miss is a preservation limitation, not proof that the unchanged source regressed.
+
+EXECUTION OWNERSHIP, BUDGET AND STOPPING
+
+- At most four hours of substantive source audit, research implementation, analysis and diagnostic effort. Record elapsed boundaries. Delivery packaging may follow; do not continue mathematical or experimental work under that exception.
+- At most 48 owned numerical/test jobs total: 24 primary, four preservation, 12 reference, and at most eight diagnostic/test/retry slots. A primary request is one owned job, not an uncounted nested call. Any observer replays count in those eight slots.
+- At most 3,600 cumulative owned seconds, reserved prospectively at each job's full outer cap and debited through process startup, checking, output and cleanup. Reserve protected slots/budget for the 24 primary and four preservation jobs before spending optional diagnostics. Do not hide reference, failed-launch, retry or test work outside the ledger.
+- Primary caps are 20/22 seconds. Preservation caps are 120/122. Reference and diagnostic caps are at most 120/122, or a tighter frozen limit. Every numerical/test job has a 3 GiB process-tree limit. Setup/dependency/native compilation costs are recorded separately; numerical smoke tests consume diagnostic slots.
+- Use one serial owner with subprocess/group ownership, external timeout and memory monitoring, raw logs, source/config hashes, reservation and terminal records, actual debit and explicit cleanup/absence checks. No next launch until the previous ownership closes; no unowned background work. Account for failed Popen/pre-exec paths explicitly.
+- Before any numerical/reference/diagnostic payload, freeze the protocol, generator, independent checker, instrumentation, input manifests, forecasts and launch order in a local commit. Harness corrections require a prospective amendment preserving earlier code and outcomes, within the same caps; never change the primary cohort or candidate to rescue a result.
+- Ordinary execution determines time/coverage. Keep optional diagnostic observation separate, with exact substantive parity where available. Use existing measured counters or source-mapped executed schedules. If only a projected count exists, label it and leave measured-savings qualification open. Do not count an instrumented timeout as an ordinary candidate timeout.
+- Continue the frozen panel through ordinary typed refusals/timeouts when ownership remains sound. Stop on a soundness violation, input-binding failure, broken reference, unclosed ownership, or exhausted budget; retain every row as run, failed, blocked or not run. Do not replace a failed request with an easier one.
+
+DECISION RULES
+
+Report separate verdicts for VALIDITY, PRESERVATION, PUBLIC_COVERAGE, CONDITIONING_TRANSFER, QUERY_WORK_TRANSFER and THEORY_SCOPE.
+
+The primary positive target for this screen is:
+1. All 12 CUT requests (three shapes x two strengths x two query scopes) complete through the installed public interface within the unchanged 20/22-second contract, and every coordinate validates against the independent exact reference. All four Promedas controls preserve their accepted answer sets and guarantees.
+2. The original query descriptor drives the executed plan. The two 8x16 CUT ALL/FOCUSED pairs, one per strength, demonstrate strictly less substantive reverse/message/recovery work for FOCUSED, with global normalization/positive-mass obligations accounted. A change of backend is allowed only with its full earlier-attempt and construction cost included. Output-only savings do not pass this gate.
+3. For at least one shape at each strength, NONE versus CUT shows a source-explained reduction in conditioned contraction scope or substantive work that the executed path actually uses. Do not infer implementation adaptation merely from the graph-theoretic existence of a separator.
+4. The claimed finite regime has source-grounded structural/cost conditions and explicit numerical/resource assumptions. If a required proof obligation remains open, report a qualified result even if the observed requests succeed.
+
+All 12 NONE requests are prespecified contrasts and must be reported, but are not required to fail or to complete. If both regimes complete, the work comparison still matters. No wall-time speedup ratio or statistical generalization is required or authorized from one run per case. A validated partial/negative result is acceptable as a completed task if it identifies the first consequential limitation, gives the evidence and a minimal reproducer, and recommends one bounded next action. Do not expand to another family or repair production in this session.
+
+DELIVERABLES
+
+Deliver a clean local commit on research/fm38-grid-transfer; an incremental Git bundle from the exact published base; identity JSON; one complete evidence archive and external SHA-256 manifest; source/test parity and changed-path checks; and an independent restore check. Include:
+- Frozen protocol, amendments, deterministic generator, exact oracle, tiny enumeration checks and all input/query manifests.
+- A source-grounded theory/cost note, prospective predictions, exact references, ordinary outputs, separate diagnostic records, phase/work/memory ledgers, all failures and ownership receipts.
+- A report with the six verdicts, per-case results, paired query/evidence work comparisons, four preservation results and all unrun/unresolved cases. Plot completion and work against size, with timing and memory in their own charts; label synthetic, single-run and projected quantities accurately. Supply plotting data for the Observatory.
+- A short Field Marshal handoff: what transferred, what did not, which exact assumption or implementation boundary failed first, and ONE consequential follow-up. Tie this to the roadmap. Leave the historical B32 obligation, dense-graph frontier, learned construction and unification status unchanged.
+
+Persist artifacts and link them on your task Page. Record final local and live-main identities; no push or merge. Your final response should deliver the completed experiment/proof records and a clear scoped verdict, rather than an offer to perform the task later. Acceptance belongs to the Field Marshal.
