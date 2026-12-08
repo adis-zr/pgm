@@ -1,0 +1,13 @@
+shape,kappa,scope,none_route,cut_route,none_configs,cut_configs,none_max_bag,cut_max_bag,none_forward,cut_forward,none_ops,cut_ops,change_ops
+4x8,2,FOCUSED,stream,stream,65536,320,,,,,5542947,16279,-5526668
+4x8,2,ALL,stream,stream,65536,320,,,,,8819747,23639,-8796108
+4x8,8,ALL,stream,stream,65536,320,,,,,8819747,23690,-8796057
+4x8,8,FOCUSED,stream,stream,65536,320,,,,,5542947,16330,-5526617
+8x8,8,FOCUSED,native_exact,stream,,69632,2048,,9694,,70021,5801798,5731777
+8x8,8,ALL,native_exact,stream,,69632,2048,,9694,,140241,9299782,9159541
+8x8,2,ALL,native_exact,stream,,69632,2048,,9694,,140241,9290562,9150321
+8x8,2,FOCUSED,native_exact,stream,,69632,2048,,9694,,70021,5792578,5722557
+8x16,2,FOCUSED,native_exact,native_exact,,,4096,2048,42878,17596,222885,97395,-125490
+8x16,2,ALL,native_exact,native_exact,,,4096,2048,42878,17596,610161,259674,-350487
+8x16,8,ALL,native_exact,native_exact,,,4096,2048,42878,17596,610161,259674,-350487
+8x16,8,FOCUSED,native_exact,native_exact,,,4096,2048,42878,17596,222885,97395,-125490

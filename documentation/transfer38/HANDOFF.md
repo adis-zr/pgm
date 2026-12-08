@@ -1,0 +1,13 @@
+# FM38 · Field Marshal handoff
+
+**The bounded transfer target was met.** On the frozen, strictly positive binary grids, the unchanged installed public engine completed 12/12 CUT and 12/12 NONE requests. Independent exact integer transfer validated 1,808/1,808 coordinates. The four separate Promedas controls retained all 32,792 answers and guarantees. This is a synthetic single-run result submitted for acceptance.
+
+**What transferred.** Evidence changed the executed work at both coupling strengths. The 4×8 stream went from 65,536 configurations to 320. The 8×16 contraction halved peak bag size and reduced forward visits from 42,878 to 17,596. On each 8×16 CUT pair, asking for four variables kept all 17,596 forward visits, including 7,902 on the right, and reduced reverse visits from 17,596 to 5,382. The saved 162,279 native operations reconcile with the executed order and counters. The original query reached the worker and recovery mask.
+
+**Where adaptation stopped.** Affordability did not guarantee a good choice between eligible methods. On 8×8 the observed column made streaming affordable. Its policy precedence raised measured ALL arithmetic from 140,241 to 9,290,562 at κ = 2 and to 9,299,782 at κ = 8. The unchosen contraction's 1,020 forward rows were projected only. No speed comparison, correctness defect or benefit from a forced plan is established.
+
+**One proposed follow-up.** Freeze a paired, bounded evaluation of a common end-to-end cost comparison between stream and contraction when both are affordable. Use the 8×8 reversal as the primary contrast. Charge recognition, construction, every attempt, global mass, selected recovery, validation, transport and cleanup. Require unchanged guarantees and preservation of these 24 requests and four controls. No successor has been launched.
+
+**Scope.** The prospective finite numerical argument applies to the stated positive tables, bounded orders or color classes, strict arithmetic and successful admission. Completion under deadline was observed. This advances the contrasting-family step. G1/G2/G4 retain their accepted scopes. Established Promedas remains 80/80, fresh remains 18/32 complete and 16/32 independently validated, and both historical B32 references covering 2,056 coordinates remain open. Broader coverage, generic dense cyclic inference, learned construction and unification remain future work.
+
+See the [report](REPORT.md), [theory](THEORY.md), [cost ledger](COST.md) and [restore instructions](REPRODUCE.md). The delivery stays on local branch `research/fm38-grid-transfer`. No production or historical tests changed. No push or merge.

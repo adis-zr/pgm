@@ -1,0 +1,30 @@
+{
+  "amendments": [],
+  "conservative_debit_s": 194,
+  "conservative_start_note": "Adds ten seconds for initial attachment inspection before the recorded startup.",
+  "conservative_start_utc": "2026-12-08T18:34:30+00:00",
+  "count": 41,
+  "elapsed_bound_through_substantive_close_s": 1375,
+  "first_reservation_utc": "2026-12-08T18:44:56.856402+00:00",
+  "freeze": "a8ff3c337f4b9ad4a795259f045af790d1a11755",
+  "freeze_utc": "2026-12-08T18:44:34+00:00",
+  "inclusion": "Checkout, source and prior evidence review, setup and dependency preparation, protocol and implementation, pauses, all jobs, analysis, writing, figure review and substantive close. Git delivery, restore, packaging and evidence links follow separately.",
+  "last_close_monotonic": 1079.55654475,
+  "last_terminal_to_close_s": 0.001926138000044375,
+  "last_terminal_utc": "2026-12-08T18:47:11.496534+00:00",
+  "limit_s": 14400,
+  "observer_replays": 0,
+  "owned_s": 120.59676263200026,
+  "reinstated_or_excluded_jobs": [],
+  "setup": {
+    "bootstrap_wall_s": 7.847161704999962,
+    "dependency_inclusion": "Local dependency provisioning and verification inside bootstrap. Earlier acquisition and preparation within the inclusive start-to-ready bound. No separate download-only stopwatch.",
+    "dependency_record_mtime_utc": "2026-12-08T18:37:52.921071+00:00",
+    "native_compilation_s": 0,
+    "ready_identity_mtime_utc": "2026-12-08T18:37:55.114130+00:00",
+    "recorded_start_to_ready_upper_s": 196
+  },
+  "substantive_close_utc": "2026-12-08T18:57:24.040927+00:00",
+  "substantive_start_utc": "2026-12-08T18:34:40Z",
+  "unrun_scheduled": []
+}

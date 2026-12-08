@@ -1,0 +1,88 @@
+{
+  "actual_s": 120.59676263200026,
+  "amendments": [],
+  "arm": {
+    "diagnostic": {
+      "actual_s": 0.08633203099998354,
+      "count": 1,
+      "debit_s": 2
+    },
+    "preservation": {
+      "actual_s": 113.74976603500022,
+      "count": 4,
+      "debit_s": 120
+    },
+    "primary": {
+      "actual_s": 6.080671349999989,
+      "count": 24,
+      "debit_s": 48
+    },
+    "reference": {
+      "actual_s": 0.6799932160000708,
+      "count": 12,
+      "debit_s": 24
+    }
+  },
+  "closed": 41,
+  "control_intervals_contained": 16812,
+  "controls": 32792,
+  "debit_s": 194,
+  "freeze": "a8ff3c337f4b9ad4a795259f045af790d1a11755",
+  "grid": {
+    "CUT": {
+      "max_api": 0.23129977700000381,
+      "max_error": 4.2590123071304597e-13,
+      "max_owned": 0.2890635699999393,
+      "max_tree": 46137344,
+      "max_width": 2.9325491296561483e-11,
+      "min_api": 0.1628827629999705,
+      "min_owned": 0.21804564199999277,
+      "requests": 12,
+      "validated": 864
+    },
+    "NONE": {
+      "max_api": 0.25759067900003174,
+      "max_error": 1.6980146033661638e-12,
+      "max_owned": 0.31909549800002424,
+      "max_tree": 46264320,
+      "max_width": 2.580615492693069e-11,
+      "min_api": 0.16557073600006333,
+      "min_owned": 0.22046719000002213,
+      "requests": 12,
+      "validated": 944
+    },
+    "both": {
+      "max_api": 0.25759067900003174,
+      "max_error": 1.6980146033661638e-12,
+      "max_owned": 0.31909549800002424,
+      "max_tree": 46264320,
+      "max_width": 2.9325491296561483e-11,
+      "min_api": 0.1628827629999705,
+      "min_owned": 0.21804564199999277,
+      "requests": 24,
+      "validated": 1808
+    }
+  },
+  "jobs": 41,
+  "other_attempts": 0,
+  "peak_including_owner": 254922752,
+  "peak_tree_bytes": 232689664,
+  "predicted_routes": 24,
+  "refinements": {
+    "REFUSED": 24
+  },
+  "refusals": [],
+  "registered_workers": 28,
+  "reserved_s": 2502,
+  "unresolved_grid": [],
+  "unrun": [],
+  "validation_failures": [],
+  "verdicts": {
+    "CONDITIONING_TRANSFER": "PASS",
+    "PRESERVATION": "PASS",
+    "PUBLIC_COVERAGE": "PASS",
+    "QUERY_WORK_TRANSFER": "PASS",
+    "THEORY_SCOPE": "CONDITIONAL_FINITE_REGIME",
+    "VALIDITY": "PASS"
+  }
+}
