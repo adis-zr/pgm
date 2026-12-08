@@ -1,0 +1,33 @@
+UTC start (epoch)
+1796688964
+git ls-remote https://github.com/adis-zr/pgm.git refs/heads/main (startup)
+a5323f9ae2763048e23d1f059691c012c6c7f169	refs/heads/main
+research/fm37-finite-precision-closeout
+HEAD a5323f9ae2763048e23d1f059691c012c6c7f169
+HEAD^{tree} 4b2f2eafd4ce08483cc419bf4d7f3c8e1aa2e7de
+HEAD:src ac9bd5e526760ff6dee27adab9d32270c7134aec
+HEAD:tests 123f114ddb5cfaec48984753c99960b76c15f652
+HEAD:documentation/promedas36 f8b0c1a1f86754f35a30015ee5343745aaf9155d
+HEAD:documentation/promedas36r 15d3e50eea0de4555b76cc9a3748719c664be064
+HEAD:research/promedas36 8eb17190fd690cc953c4fdce27b81d7d115a22a9
+Applicable tracked AGENTS.md files
+Attachment SHA-256 (raw, then restored trailing LF matching task Page)
+bb1d73f0a12f96b650a52893d20bfe301d0940dc8f6a903d38f14a45ed78bc36  ../upload/Pasted text(20261208-001541).txt
+4ca26a12e44cc2000244228a79a1f1e8f09426f75939d1d11550390453f677ab  -
+External dependency, CPython, wheel files and primary source tarball
+23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python
+0d9ff005ed65c5c86172557ef53f01d583b264b59846f18da537ee5b561a82a6  ../deps/gmpy2/gmpy2.cpython-312-x86_64-linux-gnu.so
+af9a8973755d91abf7b49378cb0342bbc2004998dcb3c0b620ffd808f5992cf6  ../deps/gmpy2.libs/libgmp-a6f47472.so.10.5.0
+0b3f749d9052c7b6c114a40c8add75a8fc06daa81231612ffbc425794bd73e94  ../deps/gmpy2.libs/libmpc-93977c64.so.3.4.1
+b937cae570f8d8790832e36bf1609ef4096a6b7fb54b86596c77f228a1adee27  ../deps/gmpy2.libs/libmpfr-bb88ce0c.so.6.2.2
+f20b7e2f8fd16f8d6846bb5b73359c3cc5aa41ec5cf266321d362f547c8fd097  ../sdist/gmpy2-2.3.2.tar.gz
+gmpy2 2.3.2 source audit
+b3384cda3f88d1d359d6db624b121a09b36ff8843a82e177da78903a383f5269  docs/contexts.rst
+31c918a4ed4c7f62a2b2f55ea9ad161322ed18c7bdb01199fb1899c33645e31d  docs/mpfr.rst
+ab07c5a8c5e41edbe8a4a75ac9c9e2b8321f8d4dbc4ad3805141a50d10f88817  docs/mpq.rst
+ee585e642f6918b62ca487d57bf0027d2d9f5f499a9457366d2809cebb61b5c6  src/gmpy2_context.c
+dbcba26a8b4a536cf6864e33b209de683fcf57b2a8aa6449f3f8d741a7e935f2  src/gmpy2_add.c
+712b5326f234d558f0a7ab9a8970016b0bc4b1feb4c9d7095a11bec91bfa9783  src/gmpy2_sub.c
+d8c2590eac53c6ddccf1f80699e3671ffaa4065fad138e404dba72ca4683a14b  src/gmpy2_mul.c
+956dc726afc4389c4153a19bd0ded9c66f450dbb24882e36c9b6039014b0fede  src/gmpy2_truediv.c
+489dad71595e45227975f93c8fc0bc96f33bbbed6f75bf53e078902464177d80  src/gmpy2_convert_mpfr.c
