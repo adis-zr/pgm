@@ -1,0 +1,39 @@
+{
+  "base_attribution": {
+    "failure": 2,
+    "pass": 1
+  },
+  "full": {
+    "failure": 3,
+    "pass": 4633,
+    "skipped": 21
+  },
+  "remaining": [
+    {
+      "applicable": true,
+      "base_probe": "failure",
+      "classname": "tests.test_runtime_startup",
+      "final": "failure",
+      "repository": "failure",
+      "supplement": null,
+      "test": "test_worker_timings_survive_success_and_typed_refusal[False]"
+    },
+    {
+      "applicable": true,
+      "base_probe": "failure",
+      "classname": "tests.test_runtime_startup",
+      "final": "failure",
+      "repository": "failure",
+      "supplement": null,
+      "test": "test_worker_timings_survive_success_and_typed_refusal[True]"
+    }
+  ],
+  "supplement": {
+    "pass": 106
+  },
+  "union": {
+    "failure": 2,
+    "pass": 4647,
+    "skipped": 10
+  }
+}

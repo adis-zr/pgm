@@ -1,0 +1,12 @@
+{
+  "clock": "Linux CLOCK_MONOTONIC on the evaluation host",
+  "conservative_start_monotonic_s": 8850,
+  "deadline_monotonic_s": 23250,
+  "elapsed_s": 1760.9730708919997,
+  "excluded": "Packaging, delivery commit, restore and receipt verification, artifact persistence and task Page closeout.",
+  "included": "From before base checks and setup through development, both freezes, jobs, pauses, analysis, conclusions and report preparation.",
+  "last_job_close_monotonic_s": 9974.313937293,
+  "substantive_end_monotonic_s": 10610.973070892,
+  "substantive_end_utc": "2026-12-08T21:26:02.914986+00:00",
+  "within_4_hours": true
+}
