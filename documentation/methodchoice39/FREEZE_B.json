@@ -1,0 +1,240 @@
+{
+  "base": [
+    "9f300c188aa3d9557f53491803df107b65785a67",
+    "ccd956143a5c822469147c48b96afb9f150cfad5",
+    "ac9bd5e526760ff6dee27adab9d32270c7134aec",
+    "123f114ddb5cfaec48984753c99960b76c15f652"
+  ],
+  "candidate": [
+    "cd831e3cbda30750c43e9da3cb15eaf0a10d27c6",
+    "74a85ed89602d7c9d4b620a336f397c3ab5d2961",
+    "3fcca0a90d151b2f0d6d058199a40aa63c817007",
+    "be8ab1ad2c6ae51eb16d7d7a4d1b38ed724e43f3"
+  ],
+  "contract": "2cfd0c4cf08b96c3a0a5aa1c111135784ed5388a8a035235195e0611ca5f2016",
+  "environments": {
+    "base": {
+      "deps": "63d80b265dfc5c1f6b690e7b4f7f2bfa8e51bf50a32117df07297e25efe99e94",
+      "files": 193,
+      "native": {
+        "block/libsampler_kernel.so": "5c26b50ce0d15fe1d72eb6362ec64de0b00a7e42238c86a9ddd576ad64708ae8",
+        "block/sampler_build.json": "8fa193b76afac0b2bff55186b663e76db772fdc51fdec1de5041f5c5b4779a89",
+        "response/heatbath_bc12439ad26c9485.dylib": "44550994fa5f4c8c27b8b4e5018fdd0d6875e331d404c376197611ba96fca4f0",
+        "response/heatbath_build.json": "bef6b24c4e5476502c160e09b846ac471cda097aec713d01a5e21a170fe2fd4c",
+        "structural/cex_27a10a3db7d240f5d13e0a97734fc56516f3a431f0d8590480050d42e2a1c74f.dylib": "27a10a3db7d240f5d13e0a97734fc56516f3a431f0d8590480050d42e2a1c74f",
+        "structural/cex_build.json": "ecaa3bc3c83bc8807e27ac0e4cd715f4023863070019d276163449c41eca2c91",
+        "structural/libcex_kernel.dylib": "27a10a3db7d240f5d13e0a97734fc56516f3a431f0d8590480050d42e2a1c74f",
+        "structural/libstream_kernel.so": "f8b4080cf41887dd24e17bdf55241cc4e55769d6ddb3218d2000d5bcd532e18b",
+        "structural/stream_build.json": "61a044a220d453e27196ceb805b9f4af9eeeb45b91cb6f422c9de3e455ac3d27",
+        "structural/stream_f8b4080cf41887dd24e17bdf55241cc4e55769d6ddb3218d2000d5bcd532e18b.so": "f8b4080cf41887dd24e17bdf55241cc4e55769d6ddb3218d2000d5bcd532e18b"
+      },
+      "python": "/workspace/scratch/5812b9ed61d7/venv-base/bin/python",
+      "versions": {
+        "gmpy2": "2.3.2",
+        "numpy": "2.3.5",
+        "psutil": "7.2.2",
+        "pytest": "9.2.0",
+        "scipy": "1.17.0"
+      },
+      "wheel": "52f05263a0a26a9fcaa81c3d67257f95b6c1f91bae93f0eadaed15219f6b45dd"
+    },
+    "candidate": {
+      "deps": "63d80b265dfc5c1f6b690e7b4f7f2bfa8e51bf50a32117df07297e25efe99e94",
+      "files": 195,
+      "native": {
+        "block/libsampler_kernel.so": "5c26b50ce0d15fe1d72eb6362ec64de0b00a7e42238c86a9ddd576ad64708ae8",
+        "block/sampler_build.json": "8fa193b76afac0b2bff55186b663e76db772fdc51fdec1de5041f5c5b4779a89",
+        "response/heatbath_bc12439ad26c9485.dylib": "44550994fa5f4c8c27b8b4e5018fdd0d6875e331d404c376197611ba96fca4f0",
+        "response/heatbath_build.json": "bef6b24c4e5476502c160e09b846ac471cda097aec713d01a5e21a170fe2fd4c",
+        "structural/cex_27a10a3db7d240f5d13e0a97734fc56516f3a431f0d8590480050d42e2a1c74f.dylib": "27a10a3db7d240f5d13e0a97734fc56516f3a431f0d8590480050d42e2a1c74f",
+        "structural/cex_build.json": "ecaa3bc3c83bc8807e27ac0e4cd715f4023863070019d276163449c41eca2c91",
+        "structural/libcex_kernel.dylib": "27a10a3db7d240f5d13e0a97734fc56516f3a431f0d8590480050d42e2a1c74f",
+        "structural/libstream_kernel.so": "f8b4080cf41887dd24e17bdf55241cc4e55769d6ddb3218d2000d5bcd532e18b",
+        "structural/stream_build.json": "61a044a220d453e27196ceb805b9f4af9eeeb45b91cb6f422c9de3e455ac3d27",
+        "structural/stream_f8b4080cf41887dd24e17bdf55241cc4e55769d6ddb3218d2000d5bcd532e18b.so": "f8b4080cf41887dd24e17bdf55241cc4e55769d6ddb3218d2000d5bcd532e18b"
+      },
+      "python": "/workspace/scratch/5812b9ed61d7/venv-candidate/bin/python",
+      "versions": {
+        "gmpy2": "2.3.2",
+        "numpy": "2.3.5",
+        "psutil": "7.2.2",
+        "pytest": "9.2.0",
+        "scipy": "1.17.0"
+      },
+      "wheel": "1b9a82bf1dcaacd59a764933ae1790c85cb9556d10bd31dae297d0023a253955"
+    }
+  },
+  "fit": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+  "freeze_A": [
+    "03228702b5a7c482add7f7d6cbee7f5e8066d979",
+    "ca68591d2a83a12061f88c283155d53581267664",
+    "ac9bd5e526760ff6dee27adab9d32270c7134aec",
+    "123f114ddb5cfaec48984753c99960b76c15f652"
+  ],
+  "installs": {
+    "base": "bab90b88b2c208d73fe0c0cbfb3a8398a7cf387f43374fc5b4cd515946500e2c",
+    "candidate": "2d466105aab96ae1bde2b85211cfbd6146ca46975a5cba4e9b67145041a9662e"
+  },
+  "inventory": "6daad2a3a4417761a2f9dd91a7adafacc8489e1ac98ad9fb670909af8247abf6",
+  "ledger_prefix_sha256": "a20c29e3dc9b7c91a4bd999e797fd7aba8243993b117f65638f4313967c19cb9",
+  "order": [
+    "R1-G4x8-K2-NONE-FOCUSED-base",
+    "R1-G4x8-K2-NONE-FOCUSED-candidate",
+    "R1-G4x8-K2-NONE-ALL-candidate",
+    "R1-G4x8-K2-NONE-ALL-base",
+    "R1-G4x8-K8-NONE-ALL-base",
+    "R1-G4x8-K8-NONE-ALL-candidate",
+    "R1-G4x8-K8-NONE-FOCUSED-candidate",
+    "R1-G4x8-K8-NONE-FOCUSED-base",
+    "R1-G4x8-K8-CUT-FOCUSED-base",
+    "R1-G4x8-K8-CUT-FOCUSED-candidate",
+    "R1-G4x8-K8-CUT-ALL-candidate",
+    "R1-G4x8-K8-CUT-ALL-base",
+    "R1-G4x8-K2-CUT-ALL-base",
+    "R1-G4x8-K2-CUT-ALL-candidate",
+    "R1-G4x8-K2-CUT-FOCUSED-candidate",
+    "R1-G4x8-K2-CUT-FOCUSED-base",
+    "R1-G8x8-K2-CUT-FOCUSED-base",
+    "R1-G8x8-K2-CUT-FOCUSED-candidate",
+    "R1-G8x8-K2-CUT-ALL-candidate",
+    "R1-G8x8-K2-CUT-ALL-base",
+    "R1-G8x8-K8-CUT-ALL-base",
+    "R1-G8x8-K8-CUT-ALL-candidate",
+    "R1-G8x8-K8-CUT-FOCUSED-candidate",
+    "R1-G8x8-K8-CUT-FOCUSED-base",
+    "R1-G8x8-K8-NONE-FOCUSED-base",
+    "R1-G8x8-K8-NONE-FOCUSED-candidate",
+    "R1-G8x8-K8-NONE-ALL-candidate",
+    "R1-G8x8-K8-NONE-ALL-base",
+    "R1-G8x8-K2-NONE-ALL-base",
+    "R1-G8x8-K2-NONE-ALL-candidate",
+    "R1-G8x8-K2-NONE-FOCUSED-candidate",
+    "R1-G8x8-K2-NONE-FOCUSED-base",
+    "R1-G8x16-K2-NONE-FOCUSED-base",
+    "R1-G8x16-K2-NONE-FOCUSED-candidate",
+    "R1-G8x16-K2-NONE-ALL-candidate",
+    "R1-G8x16-K2-NONE-ALL-base",
+    "R1-G8x16-K8-NONE-ALL-base",
+    "R1-G8x16-K8-NONE-ALL-candidate",
+    "R1-G8x16-K8-NONE-FOCUSED-candidate",
+    "R1-G8x16-K8-NONE-FOCUSED-base",
+    "R1-G8x16-K8-CUT-FOCUSED-base",
+    "R1-G8x16-K8-CUT-FOCUSED-candidate",
+    "R1-G8x16-K8-CUT-ALL-candidate",
+    "R1-G8x16-K8-CUT-ALL-base",
+    "R1-G8x16-K2-CUT-ALL-base",
+    "R1-G8x16-K2-CUT-ALL-candidate",
+    "R1-G8x16-K2-CUT-FOCUSED-candidate",
+    "R1-G8x16-K2-CUT-FOCUSED-base",
+    "R2-G8x8-K2-CUT-ALL-base",
+    "R2-G8x8-K2-CUT-ALL-candidate",
+    "R2-G8x8-K8-CUT-ALL-candidate",
+    "R2-G8x8-K8-CUT-ALL-base",
+    "R2-G8x8-K8-CUT-FOCUSED-base",
+    "R2-G8x8-K8-CUT-FOCUSED-candidate",
+    "R2-G8x8-K2-CUT-FOCUSED-candidate",
+    "R2-G8x8-K2-CUT-FOCUSED-base",
+    "R3-G8x8-K8-CUT-ALL-base",
+    "R3-G8x8-K8-CUT-ALL-candidate",
+    "R3-G8x8-K8-CUT-FOCUSED-candidate",
+    "R3-G8x8-K8-CUT-FOCUSED-base",
+    "R3-G8x8-K2-CUT-FOCUSED-base",
+    "R3-G8x8-K2-CUT-FOCUSED-candidate",
+    "R3-G8x8-K2-CUT-ALL-candidate",
+    "R3-G8x8-K2-CUT-ALL-base",
+    "R4-G8x8-K8-CUT-FOCUSED-base",
+    "R4-G8x8-K8-CUT-FOCUSED-candidate",
+    "R4-G8x8-K2-CUT-FOCUSED-candidate",
+    "R4-G8x8-K2-CUT-FOCUSED-base",
+    "R4-G8x8-K2-CUT-ALL-base",
+    "R4-G8x8-K2-CUT-ALL-candidate",
+    "R4-G8x8-K8-CUT-ALL-candidate",
+    "R4-G8x8-K8-CUT-ALL-base",
+    "R5-G8x8-K2-CUT-FOCUSED-base",
+    "R5-G8x8-K2-CUT-FOCUSED-candidate",
+    "R5-G8x8-K2-CUT-ALL-candidate",
+    "R5-G8x8-K2-CUT-ALL-base",
+    "R5-G8x8-K8-CUT-ALL-base",
+    "R5-G8x8-K8-CUT-ALL-candidate",
+    "R5-G8x8-K8-CUT-FOCUSED-candidate",
+    "R5-G8x8-K8-CUT-FOCUSED-base",
+    "A032-FOCUSED",
+    "A128-ALL",
+    "B064-FOCUSED",
+    "C096-FOCUSED"
+  ],
+  "prior_debit": 185,
+  "prior_jobs": 13,
+  "prior_results": [
+    {
+      "id": "CAL0-stream",
+      "status": "COMPLETED",
+      "terminal": "da0f661cc0716a59c5acad8148c4cfbeb3b41075f38f2b407692e63e00b826bb"
+    },
+    {
+      "id": "CAL0-support",
+      "status": "COMPLETED",
+      "terminal": "ec9bdcdca1780b3d089eb4acea454445ffcfa778c3ba76e219b4358220200499"
+    },
+    {
+      "id": "CAL1-support",
+      "status": "COMPLETED",
+      "terminal": "a4d8a29a72c85f335cdbd558a17ed442ba7d71a363a1abfab3112fae16e1da15"
+    },
+    {
+      "id": "CAL1-stream",
+      "status": "COMPLETED",
+      "terminal": "56b34c606cf659f7ed7aba69e081fae1b11000df7616e6ba52e063a86eab75c7"
+    },
+    {
+      "id": "CAL2-stream",
+      "status": "COMPLETED",
+      "terminal": "42ade16bbdda1775c7f75890b25752ff607feda29c6c306acdb11a4afd30f39f"
+    },
+    {
+      "id": "CAL2-support",
+      "status": "COMPLETED",
+      "terminal": "b96db096fdab5b38d97bdfab25f75406fbbf0cc06381136014c190dbc918f08b"
+    },
+    {
+      "id": "CAL3-support",
+      "status": "COMPLETED",
+      "terminal": "7cd39a3aa07ba4d9306c68abe5168406c0f0bcb45212410c487323194cea85a0"
+    },
+    {
+      "id": "CAL3-stream",
+      "status": "COMPLETED",
+      "terminal": "f1705530426109197dbcb257440e3cd711a06e6827fba40b86d4186a6385f2dd"
+    },
+    {
+      "id": "FIT",
+      "status": "COMPLETED",
+      "terminal": "4927dcc26a363a415758cd8d0d5a3f0916d0c476eb739e4e8763a1ca6a20cc45"
+    },
+    {
+      "id": "TEST-focused",
+      "status": "COMPLETED",
+      "terminal": "a457557c43ee8542ac2a685514a60cb4b2ccd3707624684f9685bd2592bc456f"
+    },
+    {
+      "id": "TEST-repository",
+      "status": "NONZERO_EXIT",
+      "terminal": "14f82e44175132cba05af52b0fdf7528f851619cd371dd81c1e8d775c11f8552"
+    },
+    {
+      "id": "TEST-base-attribution",
+      "status": "NONZERO_EXIT",
+      "terminal": "f0b25f757a4a3b7fdbab1d7b905f7a871c95cf8706912e81d75d2200f7bbe905"
+    },
+    {
+      "id": "TEST-supplement",
+      "status": "COMPLETED",
+      "terminal": "0b78da49473513b4906b3456ed99ca1398a400dd88cb341ca63d4a3720d0de35"
+    }
+  ],
+  "protected_s": 2248,
+  "protocol": "55d66edb1c3f81bdbe818a5c3885f42e2cede6025e7bde92e15db0d07a24981f",
+  "regression_gap": "Two unchanged test_runtime_startup assertions omit query_transport_s. Reproduced on accepted base. Held open. No dispatch, timing or contract repair outside scope.",
+  "src": "3fcca0a90d151b2f0d6d058199a40aa63c817007",
+  "tests": "be8ab1ad2c6ae51eb16d7d7a4d1b38ed724e43f3"
+}
