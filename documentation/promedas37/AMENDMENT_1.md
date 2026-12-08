@@ -1,0 +1,7 @@
+# Prospective amendment 1
+
+Attempt 01 contexts was BLOCKED before exec. The controller lowered **both** its soft and hard address-space limits to 512 MiB. The forked child consequently could not set a 2 GiB limit in preexec_fn. Popen reported SubprocessError, returning no handle. In this pre-exec error path CPython waits for the failed child before raising. No diagnostic payload started, no worker PID or group was returned, and both output files are empty. The terminal record retains the failure and charges two seconds.
+
+Keep the original owner and freeze intact. Use own_v2.py with only the parent soft limit reduced to 512 MiB and the existing system hard limit retained, so the child can set its own 2 GiB hard and soft limits. Keep the alarm, timeouts, sampling, assertions and candidate rules. The new controller reads the first terminal record and carries forward its closure, job index and charge. It verifies the original freeze plus the amendment hashes. Run into fresh receipts_v2. The first new job is 02 contexts-retry, followed by 03 bounds, 04 recurrences, 05 dense6, 06 split6 and 07 inventory. Seven reservations including the blocked attempt are within 16 jobs and 1,200 seconds. No other job has run. On failure, stop and record before another attempt.
+
+From the delivered repository the first record already exists. Reproduce with `PYTHONPATH=../deps python -B research/promedas37/own_v2.py NEW_DIRECTORY`. The budget starts from the retained two-second charge. The original failure need not be recreated.
