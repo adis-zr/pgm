@@ -208,3 +208,37 @@ def test_paid_refusal_continuation_real_worker(tmp_path, monkeypatch, first, ref
             assert a["mechanism"]["certificate"]["query_variables"] == [0, 3]
         else:
             assert a["mechanism"]["stats"]["query_projection"]["original_variables"] == [0, 3]
+
+
+@pytest.mark.parametrize("decline", [False, True])
+def test_file_transport_timing_and_inventory_on_worker_return(tmp_path, monkeypatch, decline):
+    """Exercise the transport clock alongside the pre-transport startup checks."""
+    from types import SimpleNamespace
+    import json
+    from pgm.backends import worker
+    from pgm.validation.publication import AdapterRefused
+
+    model = tmp_path / "uniform.uai"
+    model.write_text("MARKOV\n1\n2\n1\n1 0\n2\n1 1\n")
+    args = SimpleNamespace(input=model, output=tmp_path / "answer.json", backend="block",
+        deadline=time.monotonic()+5, epsilon=F(1,200), delta=F(1,1000000), seed=1,
+        memory_bytes=256 << 20, memory_mib=256, mode="auto", structural_route="auto",
+        configuration=None, policy="accepted", expected_binding=None)
+
+    def adapter(bound, context):
+        if decline:
+            raise AdapterRefused("MEMORY", "injected admission refusal")
+        return dict(outcome="COMPLETE", positive_mass_witness=True, binding=bound.binding,
+                    mechanism={}, answers=[dict(var=0, state=a, lo="1/2", hi="1/2",
+                    point="1/2", guarantee="EXACT") for a in range(2)])
+
+    monkeypatch.setitem(worker.BACKENDS, "block", adapter)
+    worker.run(args)
+    d = json.loads(args.output.read_text())
+    phases = {"source_parse_s", "query_transport_s", "query_problem_s", "adapter_s"}
+    if not decline:
+        phases.update(("checkpoint_s", "normalization_s"))
+    assert set(d["runtime_timings"]) == phases
+    assert all(t >= 0 for t in d["runtime_timings"].values())
+    assert d["K"] == 2 and d["published"] == (0 if decline else 2)
+    assert d["outcome"] == ("MEMORY" if decline else "COMPLETE")

@@ -108,6 +108,10 @@ def execute(j,prior,slot,freeze,protected):
         program=here/'fit.py' if arm=='fit' else P(__file__)
         payload=[str(program)] if arm=='fit' else ['-m','pytest','-q','-rs','--tb=short','-p','no:cacheprovider',
                                                       '--junitxml='+str(folder/'tests.xml'),*j['args']]
+        if j.get('h4'):
+            program=here/'supplement.py'
+            assert sha(program)==j['supplement_sha256']
+            payload=[str(program),str(folder),*payload]
         cmd=['/usr/bin/timeout','-k','1',str(j['inner']),ident['python'],'-B',*payload]
     registration=folder/'registrations';registration.mkdir()
     childenv={**os.environ,**env,'GBIDI_OWNER_DIR':str(registration),'GBIDI_PARENT_JID':j['id']}

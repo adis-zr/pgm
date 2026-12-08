@@ -1,0 +1,87 @@
+{
+  "historical": {
+    "A": "b26959890dcf75c1fa72f822d31482655d4dad39",
+    "C": "00e3c24e82e0f2aded73a0cdc6550bf9435c6067"
+  },
+  "input_binding": {
+    "archive": {
+      "bytes": 12202744,
+      "name": "PGM_FM35_COMPLETE_EVIDENCE.tar.xz",
+      "sha256": "fe25983e33c9c86bd9deced83ee6458f1989b636ea7308af8115f64a60141f38"
+    },
+    "members": {
+      "FM35/restored/qualification_inputs/BLOCKED_TEST_NODES.json": {
+        "bytes": 973,
+        "path": "FM35/restored/qualification_inputs/BLOCKED_TEST_NODES.json",
+        "sha256": "e369661ed8752aee421c0006a4db7b10879e93b54ad968391fd1cb52eb87fd29"
+      },
+      "FM35/restored/qualification_inputs/CORE_CROSSOVER_PLAN.json": {
+        "bytes": 4379,
+        "path": "FM35/restored/qualification_inputs/CORE_CROSSOVER_PLAN.json",
+        "sha256": "e14d4424f905e356c346fe0dc7c4f36a4f0ddfbf1eac15daba979e4dea43c586"
+      },
+      "FM35/restored/qualification_inputs/HISTORICAL_COMMIT_RECEIPTS.json": {
+        "bytes": 3062,
+        "path": "FM35/restored/qualification_inputs/HISTORICAL_COMMIT_RECEIPTS.json",
+        "sha256": "8fddf947ecb5dd13978e43e9c0ce4238dddcacbcab8697db7e17de9a795cd91b"
+      },
+      "FM35/restored/qualification_inputs/MANIFEST.json": {
+        "bytes": 1329,
+        "path": "FM35/restored/qualification_inputs/MANIFEST.json",
+        "sha256": "6198d2cf84abb6b3d66d9f4b1245377c63f8c43ff2b8d0a32d5ea01757915d48"
+      },
+      "FM35/restored/qualification_inputs/README.md": {
+        "bytes": 1186,
+        "path": "FM35/restored/qualification_inputs/README.md",
+        "sha256": "a682416547a53b380d0a8e3d2a566e4023be1f1daf168d726fc330db8c1e5135"
+      },
+      "FM35/restored/qualification_inputs/SOURCE_PROVENANCE.json": {
+        "bytes": 2205,
+        "path": "FM35/restored/qualification_inputs/SOURCE_PROVENANCE.json",
+        "sha256": "143dac560b98478abf1d38a829da89e8d7e5986473f31948dfef9108e0dded34"
+      },
+      "FM35/restored/qualification_inputs/cbi/counterexamples.json": {
+        "bytes": 1476,
+        "path": "FM35/restored/qualification_inputs/cbi/counterexamples.json",
+        "sha256": "f6204d38fcacfcd8ba148895d16b7011ca2a39871691e7403b40a888335ca6c3"
+      },
+      "FM35/restored/qualification_inputs/h4_arithmetic_contract/inputs/FROZEN_NODES.json": {
+        "bytes": 6419,
+        "path": "FM35/restored/qualification_inputs/h4_arithmetic_contract/inputs/FROZEN_NODES.json",
+        "sha256": "572275deeaac97a08e1732ae691c75848e40622207a6e459806d38323ac78ed2"
+      },
+      "FM35/restored/qualification_inputs/h4_arithmetic_contract/inputs/SMALL_FIXTURES.json": {
+        "bytes": 13238,
+        "path": "FM35/restored/qualification_inputs/h4_arithmetic_contract/inputs/SMALL_FIXTURES.json",
+        "sha256": "fcc893ad6891b047d2caadeaef959c8d6f7c2f1a16d19e902fb38f3dc4ed9d65"
+      }
+    }
+  },
+  "job": {
+    "args": [
+      "tests/specialists/test_cbi_conformance.py::test_review_counterexamples_contained_and_verified",
+      "tests/specialists/test_h4a_review2.py::test_small_fixtures_through_all_four_kernel_paths[0]",
+      "tests/specialists/test_h4a_review2.py::test_small_fixtures_through_all_four_kernel_paths[1]",
+      "tests/specialists/test_h4a_review2.py::test_verifier_rejects_duplicate_response_and_false_probe_and_empty_certificates",
+      "tests/specialists/test_h4a_review2.py::test_accepted_and_weighted_counts_replay_independently",
+      "tests/specialists/test_h4a_review2.py::test_rect_arm_consumes_true_enclosures_not_quantized_points",
+      "tests/test_core_crossover7.py::test_designated_core_origin_and_consumer_identity",
+      "tests/test_core_crossover7.py::test_tiny_construction_and_arithmetic_identical_across_all_four",
+      "tests/test_core_crossover7.py::test_instrumentation_preserves_plain_fixed_work_tiny_state",
+      "tests/test_core_crossover7.py::test_preimported_core_is_refused",
+      "tests/test_h4_migration.py::test_h4_host_build_and_actual_witnesses_leave_source_unchanged",
+      "tests/test_query_projection_benchmark7.py",
+      "tests/test_method_choice39.py",
+      "tests/test_query_file_transport36r.py"
+    ],
+    "arm": "test",
+    "h4": true,
+    "id": "TEST-supplement",
+    "inner": 290,
+    "installation": "tests",
+    "outer": 302,
+    "supplement_sha256": "34dc959f732ce03bd3368a0971aeceea1136dcd850d72780549640d9b4843872"
+  },
+  "reason": "Supply missing archived CBI and H4 fixtures and the two exact crossover roots. Run the eleven skipped required checks with H4 probes under this same test owner. Update only the changed K2,3 dispatch expectation, preserving its stream audit through a typed refusal. Add success and refusal checks for the existing worker transport clock. Two unchanged startup assertions fail on both source trees and remain explicit. No numerical or cost change.",
+  "stage": "Before Freeze B"
+}

@@ -240,7 +240,7 @@ def test_failed_native_diagnostics_do_not_claim_the_fallback_produced_projected_
     assert records[0]['certificate_audit']['status']=='UNAVAILABLE'
 
 
-def test_public_query_result_nesting_binds_projected_native_certificate(tmp_path):
+def test_public_query_result_nesting_binds_projected_native_certificate(tmp_path, monkeypatch):
     from pgm import infer
     model=tmp_path/'bipartite.uai'
     scopes=[(a,b) for a in (0,1) for b in (2,3,4)]
@@ -250,6 +250,23 @@ def test_public_query_result_nesting_binds_projected_native_certificate(tmp_path
     model.write_text('\n'.join(lines)+'\n');model.with_suffix('.uai.evid').write_text('0\n')
     result=infer(model,queries=((3,0),(3,1)),budget=5,delta='0').to_dict()
     assert result['outcome']=='COMPLETE' and result['published']==2
+    # The ranker now prefers identity here. Check the actual query projection,
+    # then exercise the same public stream audit after a typed first refusal.
+    from pgm import switchboard
+    attempt, = result['attempts']
+    assert result['planning']['method_choice']['selected'] == attempt['structural_route'] == 'support'
+    assert attempt['mechanism']['certificate']['query_variables'] == [3]
+    assert attempt['mechanism']['certificate']['order'] == attempt['configuration']['native_exact']['identity']['order']
+    run = switchboard.run_attempt
+    def decline_identity(choice, request, deadline, directory, number):
+        if number == 0:
+            assert choice['structural_route'] == 'support'
+            return None, dict(backend='structural', outcome='MEMORY', accepted=False, delta='0')
+        return run(choice, request, deadline, directory, number)
+    monkeypatch.setattr(switchboard, 'run_attempt', decline_identity)
+    result=infer(model,queries=((3,0),(3,1)),budget=5,delta='0').to_dict()
+    assert result['outcome']=='COMPLETE' and result['published']==2
+    assert result['attempts'][1]['structural_route']=='stream'
     issues=[];records=analyze.projection_records({('m','PGM_AUTOMATIC',1):result},issues)
     assert not issues and records
     assert any(r['certificate_audit']['status']=='CHECKED' and r['published']>0 for r in records)
