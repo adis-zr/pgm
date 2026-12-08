@@ -1,6 +1,7 @@
 """Automatic dispatch prices the native plan it asks the worker to execute.
 
-Forest and admitted bipartite stream precedence are retained. Other early
+Forests retain precedence. Eligible deterministic positive pairwise requests
+compare two admitted physical schedules by remaining cost. Other early
 structural attempts execute an admitted compiled contraction, or a bounded
 support-reduction scout followed by an independently admitted reduced plan.
 If that attempt has no admitted native plan, a source-only DAG fallback is
@@ -11,12 +12,14 @@ are unchanged. No task identity or prior result participates in dispatch.
 """
 from __future__ import annotations
 
+import time
+
 from . import experimental
 from ..runtime.envelope import StructuralAllocation, native_forecast_fits
 from ..runtime.deadlines import PUBLICATION_RESERVE_SECONDS
 
 NAME = "automatic"
-VERSION = "promedas-public-35"
+VERSION = "pairwise-choice-39"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -57,8 +60,17 @@ def _admitted_identity(meta, request, remaining, fraction=1.0):
 
 def candidates(meta, request, remaining, *, project_stream=True):
     from ..planning.competition import select
+    entered = time.monotonic()
     legacy = _legacy_candidates(meta, request, remaining, project_stream=project_stream)
-    return select(meta, request, remaining, legacy)
+    choices = select(meta, request, remaining, legacy)
+    if (request.mode == "deterministic" and project_stream and choices[0].get("structural_route") == "stream"
+            and meta.get("pairwise_forest") is False and meta.get("binary_pairwise_bipartite")
+            and meta.get("max_arity") == 2 and meta.get("hard_zero_entries") == 0
+            and meta.get("max_cardinality") == 2 and not meta.get("_signed_candidate")):
+        started = time.monotonic()
+        from ..planning import pairwise
+        return pairwise.select(meta, request, remaining, choices, NATIVE_ROWS_PER_SECOND, entered, started)
+    return choices
 
 
 def _legacy_candidates(meta, request, remaining, *, project_stream=True):
@@ -110,6 +122,7 @@ def risk_allocation(request):
 def record():
     result = experimental.record()
     result.update(policy=NAME, policy_version=VERSION,
+                  pairwise_choice="pgm.pairwise-cost/1; two admitted deterministic routes, lower remaining seconds, stream ties",
                   complete_plan_competition='before method selection: original signed-evidence schedule versus original native order and query reverse closure; measured full phase costs; bounded optional graph search; workers validate and consume',
                   conditional_range_fallback=dict(trigger="block NUMERIC_RANGE_REFUSED or typed LOCAL_CONSTRUCTION_LIMIT with zero published coordinates and remaining compute time; automatic and non-exact requests only",
                     adapter_revision="query-properties13",

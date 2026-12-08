@@ -162,6 +162,11 @@ def _estimates(meta, choice, policy):
     if complete is not None:
         result.update(complete, total_seconds=complete['remaining_seconds']+meta.get('inspection_s',0),
                       construction_seconds=meta.get('inspection_s',0))
+        decision = meta.get("method_choice") or {}
+        if decision.get("status") == "PRICED" and _choice_id(choice) == decision["id"]:
+            result.update(total_seconds=decision["total_api_s"][choice["structural_route"]],
+                          construction_seconds=decision["paid_controller_s"],
+                          api_shell_estimate_s=decision["api_shell_estimate_s"])
         return result
     if choice["backend"] != "structural":
         return result
@@ -197,6 +202,29 @@ def _estimates(meta, choice, policy):
             seconds = None
         result["work_only_seconds"] = _number(seconds)
     return result
+
+
+def _choice_id(choice):
+    config = choice.get("configuration")
+    return config.get("choice_id") if isinstance(config, Mapping) else None
+
+
+def _zero_risk_pair(meta, request, pair, allocations):
+    """A second structural route cannot spend a second risk allocation."""
+    decision = meta.get("method_choice") or {}
+    if (request.policy != "automatic" or request.mode != "deterministic"
+            or allocations.get("structural") != 0 or decision.get("status") != "PRICED"
+            or not decision.get("id") or pair[0].get("structural_route") != decision.get("selected")
+            or any(x.get("backend") != "structural" or _choice_id(x) != decision["id"] for x in pair)):
+        return False
+    by_route = {x.get("structural_route"): x["configuration"] for x in pair}
+    if set(by_route) != {"stream", "support"}:
+        return False
+    native = by_route["support"].get("native_exact") or {}
+    return (native.get("identity") == meta.get("native_forecast") and bool(native.get("identity"))
+            and native.get("support_scout") is False and native.get("source_dag_fallback") is False
+            and "native_exact" not in by_route["stream"]
+            and all(c.get("complete_cost") == decision["quotes"][route] for route,c in by_route.items()))
 
 
 def validate_plan(meta, problem, request, choices, *, remaining, deadline):
@@ -258,7 +286,8 @@ def validate_plan(meta, problem, request, choices, *, remaining, deadline):
         name = original.get("backend")
         if not isinstance(name, str) or name not in eligible or name not in policy.BACKENDS:
             _refuse("candidate is not a selectable backend of this policy")
-        if name in seen:
+        if name in seen and not (index == 1 and name == "structural"
+                                 and _zero_risk_pair(meta, request, choices[:2], allocations)):
             _refuse("a backend cannot spend its prospective risk allocation twice")
         seen.add(name)
         fraction = original.get("allowance_fraction")
