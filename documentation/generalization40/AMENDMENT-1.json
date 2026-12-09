@@ -1,0 +1,57 @@
+{
+  "job": {
+    "arm": "test",
+    "binding": {
+      "evidence_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "model_sha256": "b96bf7efc38184e9de9538e309d827dcaa5c30f946a08c44a27c82f330b7ced3"
+    },
+    "bipartite": true,
+    "case": "B04-P3-K8",
+    "components": 1,
+    "cross_density": 0.75,
+    "degree_histogram": {
+      "2": 2,
+      "3": 4,
+      "4": 2
+    },
+    "degrees": [
+      3,
+      2,
+      4,
+      3,
+      3,
+      4,
+      2,
+      3
+    ],
+    "delta": "0",
+    "density": 0.42857142857142855,
+    "edges": 12,
+    "epsilon": "1/200",
+    "evidence": "NONE",
+    "extra_edge": null,
+    "family": "bipartite",
+    "force": "stream",
+    "id": "TEST-stream-full",
+    "inner": 20,
+    "internal_limit": 118,
+    "k": 8,
+    "m": 4,
+    "memory_mib": 3072,
+    "mode": "deterministic",
+    "model": "B04-P3-K8.uai",
+    "n": 8,
+    "observed": [],
+    "outer": 122,
+    "p_quarters": 3,
+    "query": "B04-P3-K8-ALL.json",
+    "query_sha256": "341ba2049f2ab94d304bb71252bf03b076c286815f57cf8e6805f5575ac1f390",
+    "repetition": 1,
+    "request_id": "B04-P3-K8-ALL",
+    "requested": 16,
+    "scope": "ALL",
+    "seed": 4001,
+    "source_entries": 64
+  },
+  "reason": "The two initial diagnostic checks exercise projected recovery. Before Freeze B exercise the separate full stream ABI and its counter split on the already frozen tiny model. No panel input, calibration or change to the evaluation order."
+}
