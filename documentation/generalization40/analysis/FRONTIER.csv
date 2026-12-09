@@ -1,0 +1,13 @@
+family,p_quarters,k,scope,sizes,widths,actual_routes,first_failure,reason
+bipartite,1,2,ALL,"[16,24,32]","[2,4,8]","[""native_exact"",""native_exact"",""native_exact""]",,frontier not reached
+bipartite,1,2,FOCUSED,"[16,24,32]","[2,4,8]","[""native_exact"",""native_exact"",""native_exact""]",,frontier not reached
+bipartite,1,8,ALL,"[16,24,32]","[2,4,8]","[""native_exact"",""native_exact"",""native_exact""]",,frontier not reached
+bipartite,1,8,FOCUSED,"[16,24,32]","[2,4,8]","[""native_exact"",""native_exact"",""native_exact""]",,frontier not reached
+bipartite,3,2,ALL,"[16,24,32]","[9,12,15]","[""native_exact"",""native_exact"",""stream""]",,frontier not reached
+bipartite,3,2,FOCUSED,"[16,24,32]","[9,12,15]","[""native_exact"",""native_exact"",""stream""]",,frontier not reached
+bipartite,3,8,ALL,"[16,24,32]","[9,12,15]","[""native_exact"",""native_exact"",""stream""]",,frontier not reached
+bipartite,3,8,FOCUSED,"[16,24,32]","[9,12,15]","[""native_exact"",""native_exact"",""stream""]",,frontier not reached
+odd,3,2,ALL,"[24,32]","[12,15]","[""native_exact"",""native_exact""]",,frontier not reached
+odd,3,2,FOCUSED,"[24,32]","[12,15]","[""native_exact"",""native_exact""]",,frontier not reached
+odd,3,8,ALL,"[24,32]","[12,15]","[""native_exact"",""native_exact""]",,frontier not reached
+odd,3,8,FOCUSED,"[24,32]","[12,15]","[""native_exact"",""native_exact""]",,frontier not reached

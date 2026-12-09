@@ -1,0 +1,86 @@
+{
+  "closures": 97,
+  "events": 388,
+  "external_hashes": 49,
+  "killed": [
+    "TEST-cleanup"
+  ],
+  "last": "R1-O16-P3-K8-FOCUSED-auto",
+  "ledger_sha256": "3a13885cecb809bb1924dd9c0a93da55eefeab11e1cdb90ea353f649d635c276",
+  "not_run": [],
+  "reservations": 97,
+  "setup_hashes": 19,
+  "totals": {
+    "all": {
+      "child_tree_cpu_s": 156.253338,
+      "debit_s": 318,
+      "jobs": 97,
+      "owned_s": 159.2463060410032,
+      "owner_cpu_s": 15.280741168000004,
+      "peak_bytes": 282398720,
+      "peak_tree_bytes": 233697280,
+      "reserved_s": 4834
+    },
+    "anchor": {
+      "child_tree_cpu_s": 126.45674500000001,
+      "debit_s": 132,
+      "jobs": 6,
+      "owned_s": 122.66670917199963,
+      "owner_cpu_s": 8.168691668,
+      "peak_bytes": 282398720,
+      "peak_tree_bytes": 233697280,
+      "reserved_s": 532
+    },
+    "forced": {
+      "child_tree_cpu_s": 9.825758000000064,
+      "debit_s": 64,
+      "jobs": 32,
+      "owned_s": 12.215233048001664,
+      "owner_cpu_s": 2.418137690000002,
+      "peak_bytes": 112111616,
+      "peak_tree_bytes": 51818496,
+      "reserved_s": 704
+    },
+    "primary": {
+      "child_tree_cpu_s": 9.682411999999971,
+      "debit_s": 64,
+      "jobs": 32,
+      "owned_s": 11.983518358001675,
+      "owner_cpu_s": 2.4038701890000063,
+      "peak_bytes": 112013312,
+      "peak_tree_bytes": 51818496,
+      "reserved_s": 704
+    },
+    "reference": {
+      "child_tree_cpu_s": 7.2646549999999905,
+      "debit_s": 36,
+      "jobs": 16,
+      "owned_s": 8.39371449400005,
+      "owner_cpu_s": 1.3376569079999978,
+      "peak_bytes": 73932800,
+      "peak_tree_bytes": 12603392,
+      "reserved_s": 1952
+    },
+    "repeat": {
+      "child_tree_cpu_s": 1.2597809999999754,
+      "debit_s": 8,
+      "jobs": 4,
+      "owned_s": 1.5659254020001754,
+      "owner_cpu_s": 0.2968861709999988,
+      "peak_bytes": 110497792,
+      "peak_tree_bytes": 51208192,
+      "reserved_s": 88
+    },
+    "test": {
+      "child_tree_cpu_s": 1.7639870000000002,
+      "debit_s": 14,
+      "jobs": 7,
+      "owned_s": 2.4212055670000154,
+      "owner_cpu_s": 0.6554985419999999,
+      "peak_bytes": 98615296,
+      "peak_tree_bytes": 51081216,
+      "reserved_s": 854
+    }
+  },
+  "verified_job_files": 903
+}

@@ -1,0 +1,10 @@
+{
+  "all_work_checks": [],
+  "api_partition_ok": [],
+  "choice_ok": [],
+  "consumption_ok": [],
+  "dispatch_ok": [],
+  "owned_partition_ok": [],
+  "packet_ok": [],
+  "registration_ok": []
+}

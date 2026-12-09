@@ -1,0 +1,13 @@
+{
+  "conservative_start_monotonic": 2250,
+  "clock": "Linux monotonic seconds on campaign host",
+  "deadline_monotonic": 16650,
+  "first_workspace_time_utc": "2026-12-09T01:17:49Z",
+  "through_analysis": 3294.178521564,
+  "through_analysis_utc": "2026-12-09T01:34:03.694330+00:00",
+  "elapsed_upper_s": 1044.1785215640002,
+  "substantive_limit_s": 14400,
+  "all_setup_and_pauses_included": true,
+  "final_job": "2026-12-09T01:28:05.619851+00:00",
+  "note": "Start predates the submitted paste timestamp. Through analysis includes setup, both freezes, harness, all numerical work, collation, figures, inspection and report. Final identity, restore and packaging follow."
+}
