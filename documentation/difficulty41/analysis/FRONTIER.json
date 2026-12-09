@@ -1,0 +1,296 @@
+[
+  {
+    "actual_routes": [
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "complete_unvalidated": [],
+    "completed": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "confirmation": null,
+    "engine_frontier": "FRONTIER_NOT_REACHED",
+    "first_engine_noncompletion": null,
+    "first_noncompletion_reason": null,
+    "largest_validated": "B24-P1-K8-ALL",
+    "later_validated": [],
+    "scope": "ALL",
+    "series": "low",
+    "sizes": [
+      36,
+      40,
+      44,
+      48
+    ],
+    "validated": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "widths": [
+      12,
+      13,
+      15,
+      19
+    ]
+  },
+  {
+    "actual_routes": [
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "complete_unvalidated": [],
+    "completed": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "confirmation": null,
+    "engine_frontier": "FRONTIER_NOT_REACHED",
+    "first_engine_noncompletion": null,
+    "first_noncompletion_reason": null,
+    "largest_validated": "B24-P1-K8-FOCUSED",
+    "later_validated": [],
+    "scope": "FOCUSED",
+    "series": "low",
+    "sizes": [
+      36,
+      40,
+      44,
+      48
+    ],
+    "validated": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "widths": [
+      12,
+      13,
+      15,
+      19
+    ]
+  },
+  {
+    "actual_routes": [
+      [
+        "stream"
+      ],
+      [
+        "stream"
+      ],
+      [
+        "stream"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "complete_unvalidated": [],
+    "completed": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "confirmation": null,
+    "engine_frontier": "FRONTIER_NOT_REACHED",
+    "first_engine_noncompletion": null,
+    "first_noncompletion_reason": null,
+    "largest_validated": "B24-P3-K8-ALL",
+    "later_validated": [],
+    "scope": "ALL",
+    "series": "high",
+    "sizes": [
+      36,
+      40,
+      44,
+      48
+    ],
+    "validated": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "widths": [
+      17,
+      19,
+      21,
+      23
+    ]
+  },
+  {
+    "actual_routes": [
+      [
+        "stream"
+      ],
+      [
+        "stream"
+      ],
+      [
+        "stream"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "complete_unvalidated": [],
+    "completed": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "confirmation": null,
+    "engine_frontier": "FRONTIER_NOT_REACHED",
+    "first_engine_noncompletion": null,
+    "first_noncompletion_reason": null,
+    "largest_validated": "B24-P3-K8-FOCUSED",
+    "later_validated": [],
+    "scope": "FOCUSED",
+    "series": "high",
+    "sizes": [
+      36,
+      40,
+      44,
+      48
+    ],
+    "validated": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "widths": [
+      17,
+      19,
+      21,
+      23
+    ]
+  },
+  {
+    "actual_routes": [
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "complete_unvalidated": [],
+    "completed": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "confirmation": null,
+    "engine_frontier": "FRONTIER_NOT_REACHED",
+    "first_engine_noncompletion": null,
+    "first_noncompletion_reason": null,
+    "largest_validated": "O24-P3-K8-ALL",
+    "later_validated": [],
+    "scope": "ALL",
+    "series": "odd",
+    "sizes": [
+      36,
+      40,
+      44,
+      48
+    ],
+    "validated": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "widths": [
+      17,
+      19,
+      21,
+      23
+    ]
+  },
+  {
+    "actual_routes": [
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "complete_unvalidated": [],
+    "completed": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "confirmation": null,
+    "engine_frontier": "FRONTIER_NOT_REACHED",
+    "first_engine_noncompletion": null,
+    "first_noncompletion_reason": null,
+    "largest_validated": "O24-P3-K8-FOCUSED",
+    "later_validated": [],
+    "scope": "FOCUSED",
+    "series": "odd",
+    "sizes": [
+      36,
+      40,
+      44,
+      48
+    ],
+    "validated": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "widths": [
+      17,
+      19,
+      21,
+      23
+    ]
+  }
+]

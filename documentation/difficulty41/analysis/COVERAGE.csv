@@ -1,0 +1,55 @@
+dimension,all,requests,complete,engine_complete,validated_complete,requested,published,validated_coordinates,routes,not_run,family,series,m,scope
+all,all,24,24,24,24,1104,1104,1104,"{""native_exact"":18,""stream"":6}",0,,,,
+family,,16,16,16,16,736,736,736,"{""native_exact"":10,""stream"":6}",0,bipartite,,,
+family,,8,8,8,8,368,368,368,"{""native_exact"":8}",0,odd,,,
+series,,8,8,8,8,368,368,368,"{""native_exact"":8}",0,,low,,
+series,,8,8,8,8,368,368,368,"{""native_exact"":2,""stream"":6}",0,,high,,
+series,,8,8,8,8,368,368,368,"{""native_exact"":8}",0,,odd,,
+m,,6,6,6,6,240,240,240,"{""native_exact"":4,""stream"":2}",0,,,18,
+m,,6,6,6,6,264,264,264,"{""native_exact"":4,""stream"":2}",0,,,20,
+m,,6,6,6,6,288,288,288,"{""native_exact"":4,""stream"":2}",0,,,22,
+m,,6,6,6,6,312,312,312,"{""native_exact"":6}",0,,,24,
+scope,,12,12,12,12,1008,1008,1008,"{""native_exact"":9,""stream"":3}",0,,,,ALL
+scope,,12,12,12,12,96,96,96,"{""native_exact"":9,""stream"":3}",0,,,,FOCUSED
+series scope,,4,4,4,4,336,336,336,"{""native_exact"":4}",0,,low,,ALL
+series scope,,4,4,4,4,32,32,32,"{""native_exact"":4}",0,,low,,FOCUSED
+series scope,,4,4,4,4,336,336,336,"{""native_exact"":1,""stream"":3}",0,,high,,ALL
+series scope,,4,4,4,4,32,32,32,"{""native_exact"":1,""stream"":3}",0,,high,,FOCUSED
+series scope,,4,4,4,4,336,336,336,"{""native_exact"":4}",0,,odd,,ALL
+series scope,,4,4,4,4,32,32,32,"{""native_exact"":4}",0,,odd,,FOCUSED
+series m,,2,2,2,2,80,80,80,"{""native_exact"":2}",0,,low,18,
+series m,,2,2,2,2,80,80,80,"{""stream"":2}",0,,high,18,
+series m,,2,2,2,2,80,80,80,"{""native_exact"":2}",0,,odd,18,
+series m,,2,2,2,2,88,88,88,"{""native_exact"":2}",0,,low,20,
+series m,,2,2,2,2,88,88,88,"{""stream"":2}",0,,high,20,
+series m,,2,2,2,2,88,88,88,"{""native_exact"":2}",0,,odd,20,
+series m,,2,2,2,2,96,96,96,"{""native_exact"":2}",0,,low,22,
+series m,,2,2,2,2,96,96,96,"{""stream"":2}",0,,high,22,
+series m,,2,2,2,2,96,96,96,"{""native_exact"":2}",0,,odd,22,
+series m,,2,2,2,2,104,104,104,"{""native_exact"":2}",0,,low,24,
+series m,,2,2,2,2,104,104,104,"{""native_exact"":2}",0,,high,24,
+series m,,2,2,2,2,104,104,104,"{""native_exact"":2}",0,,odd,24,
+series m scope,,1,1,1,1,72,72,72,"{""native_exact"":1}",0,,low,18,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,low,18,FOCUSED
+series m scope,,1,1,1,1,72,72,72,"{""stream"":1}",0,,high,18,ALL
+series m scope,,1,1,1,1,8,8,8,"{""stream"":1}",0,,high,18,FOCUSED
+series m scope,,1,1,1,1,72,72,72,"{""native_exact"":1}",0,,odd,18,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,odd,18,FOCUSED
+series m scope,,1,1,1,1,80,80,80,"{""native_exact"":1}",0,,low,20,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,low,20,FOCUSED
+series m scope,,1,1,1,1,80,80,80,"{""stream"":1}",0,,high,20,ALL
+series m scope,,1,1,1,1,8,8,8,"{""stream"":1}",0,,high,20,FOCUSED
+series m scope,,1,1,1,1,80,80,80,"{""native_exact"":1}",0,,odd,20,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,odd,20,FOCUSED
+series m scope,,1,1,1,1,88,88,88,"{""native_exact"":1}",0,,low,22,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,low,22,FOCUSED
+series m scope,,1,1,1,1,88,88,88,"{""stream"":1}",0,,high,22,ALL
+series m scope,,1,1,1,1,8,8,8,"{""stream"":1}",0,,high,22,FOCUSED
+series m scope,,1,1,1,1,88,88,88,"{""native_exact"":1}",0,,odd,22,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,odd,22,FOCUSED
+series m scope,,1,1,1,1,96,96,96,"{""native_exact"":1}",0,,low,24,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,low,24,FOCUSED
+series m scope,,1,1,1,1,96,96,96,"{""native_exact"":1}",0,,high,24,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,high,24,FOCUSED
+series m scope,,1,1,1,1,96,96,96,"{""native_exact"":1}",0,,odd,24,ALL
+series m scope,,1,1,1,1,8,8,8,"{""native_exact"":1}",0,,odd,24,FOCUSED

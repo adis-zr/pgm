@@ -1,0 +1,608 @@
+[
+  {
+    "accepted": "A032-FOCUSED",
+    "different_numbers": [],
+    "fm39": {
+      "different_numbers": [],
+      "missing": [],
+      "prior_count": 8,
+      "prior_wall_s": 1.1220197340007871,
+      "same_answers": true,
+      "same_descriptor": true,
+      "same_guarantees": true,
+      "same_path_and_work": true,
+      "same_precision": true,
+      "same_set": true
+    },
+    "fm40_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 44690,
+          "convert": 2306,
+          "divide": 35988,
+          "multiply": 354042,
+          "round_to_integer": 16,
+          "subtract": 175432
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 612474,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 284,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "id": "A032-FOCUSED",
+    "independent_mass_lower": "12940341608871661/216172782113783808",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 44690,
+          "convert": 2306,
+          "divide": 35988,
+          "multiply": 354042,
+          "round_to_integer": 16,
+          "subtract": 175432
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 612474,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 284,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "prior_count": 8,
+    "prior_wall_s": 1.1700082220004333,
+    "published": 8,
+    "qualified": true,
+    "reference_contained": 2,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  },
+  {
+    "accepted": "A128-ALL",
+    "different_numbers": [],
+    "fm39": {
+      "different_numbers": [],
+      "missing": [],
+      "prior_count": 32768,
+      "prior_wall_s": 40.10126856399984,
+      "same_answers": true,
+      "same_descriptor": true,
+      "same_guarantees": true,
+      "same_path_and_work": true,
+      "same_precision": true,
+      "same_set": true
+    },
+    "fm40_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 10667782,
+          "convert": 66306,
+          "divide": 4293120,
+          "multiply": 33933958,
+          "round_to_integer": 65536,
+          "subtract": 12845568
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 61872270,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 292,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "id": "A128-ALL",
+    "independent_mass_lower": "202232460087139/3377699720527872",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 10667782,
+          "convert": 66306,
+          "divide": 4293120,
+          "multiply": 33933958,
+          "round_to_integer": 65536,
+          "subtract": 12845568
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 61872270,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 292,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "prior_count": 32768,
+    "prior_wall_s": 41.41925856399985,
+    "published": 32768,
+    "qualified": true,
+    "reference_contained": 16804,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  },
+  {
+    "accepted": "B064-FOCUSED",
+    "different_numbers": [],
+    "fm39": {
+      "different_numbers": [],
+      "missing": [],
+      "prior_count": 8,
+      "prior_wall_s": 16.700662437000574,
+      "same_answers": true,
+      "same_descriptor": true,
+      "same_guarantees": true,
+      "same_path_and_work": true,
+      "same_precision": true,
+      "same_set": true
+    },
+    "fm40_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 1012712,
+          "convert": 17410,
+          "divide": 6049064,
+          "multiply": 26235700,
+          "round_to_integer": 32,
+          "subtract": 7131024
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 40445942,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare",
+          "three"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 288,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "id": "B064-FOCUSED",
+    "independent_mass_lower": "13000087501845209/216172782113783808",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 1012712,
+          "convert": 17410,
+          "divide": 6049064,
+          "multiply": 26235700,
+          "round_to_integer": 32,
+          "subtract": 7131024
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 40445942,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare",
+          "three"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 288,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "prior_count": 8,
+    "prior_wall_s": 19.444774688000052,
+    "published": 8,
+    "qualified": true,
+    "reference_contained": 2,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  },
+  {
+    "accepted": "C096-FOCUSED",
+    "different_numbers": [],
+    "fm39": {
+      "different_numbers": [],
+      "missing": [],
+      "prior_count": 8,
+      "prior_wall_s": 54.290456267999616,
+      "same_answers": true,
+      "same_descriptor": true,
+      "same_guarantees": true,
+      "same_path_and_work": true,
+      "same_precision": true,
+      "same_set": true
+    },
+    "fm40_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 2523200,
+          "convert": 19778,
+          "divide": 25972872,
+          "multiply": 75644486,
+          "round_to_integer": 32,
+          "subtract": 28682928
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 132843296,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare",
+          "three"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 288,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "id": "C096-FOCUSED",
+    "independent_mass_lower": "697254403595212235/186773283746309210112",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": null,
+        "arithmetic": {
+          "add": 2523200,
+          "convert": 19778,
+          "divide": 25972872,
+          "multiply": 75644486,
+          "round_to_integer": 32,
+          "subtract": 28682928
+        },
+        "backend": "block",
+        "configurations": null,
+        "endpoints": 132843296,
+        "forward_rows": null,
+        "global_ops": null,
+        "instruction": "auto",
+        "methods": [
+          "rare",
+          "three"
+        ],
+        "mults": null,
+        "outcome": "COMPLETE",
+        "precision_bits": 288,
+        "recovery_ops": null,
+        "reverse_rows": null,
+        "route": "promedas_portfolio"
+      }
+    ],
+    "prior_count": 8,
+    "prior_wall_s": 56.83377952000001,
+    "published": 8,
+    "qualified": true,
+    "reference_contained": 4,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  },
+  {
+    "accepted": "G8x8-K8-CUT-ALL",
+    "different_numbers": [],
+    "fm39": {
+      "different_numbers": [],
+      "missing": [],
+      "prior_count": 112,
+      "prior_wall_s": 0.21396870100033993,
+      "same_answers": true,
+      "same_descriptor": true,
+      "same_guarantees": true,
+      "same_path_and_work": true,
+      "same_precision": true,
+      "same_set": true
+    },
+    "fm40_work": [
+      {
+        "adds": 3164,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": null,
+        "endpoints": null,
+        "forward_rows": 1020,
+        "global_ops": 4008,
+        "instruction": "support",
+        "methods": null,
+        "mults": 12202,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 11358,
+        "reverse_rows": 1020,
+        "route": "native_exact"
+      }
+    ],
+    "id": "G8x8-K8-CUT-ALL",
+    "independent_mass_lower": "51490160469658246708437679655357739548687392626929905985967446984577747490529814954375574651404288",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": 3164,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": null,
+        "endpoints": null,
+        "forward_rows": 1020,
+        "global_ops": 4008,
+        "instruction": "support",
+        "methods": null,
+        "mults": 12202,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 11358,
+        "reverse_rows": 1020,
+        "route": "native_exact"
+      }
+    ],
+    "prior_count": 112,
+    "prior_wall_s": 0.1935541729999386,
+    "published": 112,
+    "qualified": true,
+    "reference_contained": 112,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  },
+  {
+    "accepted": "G8x8-K8-CUT-FOCUSED",
+    "different_numbers": [],
+    "fm39": {
+      "different_numbers": [],
+      "missing": [],
+      "prior_count": 8,
+      "prior_wall_s": 0.1944707410002593,
+      "same_answers": true,
+      "same_descriptor": true,
+      "same_guarantees": true,
+      "same_path_and_work": true,
+      "same_precision": true,
+      "same_set": true
+    },
+    "fm40_work": [
+      {
+        "adds": 1666,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": null,
+        "endpoints": null,
+        "forward_rows": 1020,
+        "global_ops": 4008,
+        "instruction": "support",
+        "methods": null,
+        "mults": 7453,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 5111,
+        "reverse_rows": 582,
+        "route": "native_exact"
+      }
+    ],
+    "id": "G8x8-K8-CUT-FOCUSED",
+    "independent_mass_lower": "51490160469658246708437679655357739548687392626929905985967446984577747490529814954375574651404288",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": 1666,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": null,
+        "endpoints": null,
+        "forward_rows": 1020,
+        "global_ops": 4008,
+        "instruction": "support",
+        "methods": null,
+        "mults": 7453,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 5111,
+        "reverse_rows": 582,
+        "route": "native_exact"
+      }
+    ],
+    "prior_count": 8,
+    "prior_wall_s": 0.25387921399988045,
+    "published": 8,
+    "qualified": true,
+    "reference_contained": 8,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  },
+  {
+    "accepted": "R1-B16-P1-K8-FOCUSED-auto",
+    "different_numbers": [],
+    "fm39": null,
+    "fm40_work": [
+      {
+        "adds": 5428,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": null,
+        "endpoints": null,
+        "forward_rows": 2774,
+        "global_ops": 13622,
+        "instruction": "support",
+        "methods": null,
+        "mults": 30105,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 21911,
+        "reverse_rows": 1870,
+        "route": "native_exact"
+      }
+    ],
+    "id": "R1-B16-P1-K8-FOCUSED-auto",
+    "independent_mass_lower": "23335109236329675908545792771359266039492310511721581117440",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": 5428,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": null,
+        "endpoints": null,
+        "forward_rows": 2774,
+        "global_ops": 13622,
+        "instruction": "support",
+        "methods": null,
+        "mults": 30105,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 21911,
+        "reverse_rows": 1870,
+        "route": "native_exact"
+      }
+    ],
+    "prior_count": 8,
+    "prior_wall_s": 0.18254114499995922,
+    "published": 8,
+    "qualified": true,
+    "reference_contained": 8,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  },
+  {
+    "accepted": "R1-B16-P3-K8-FOCUSED-auto",
+    "different_numbers": [],
+    "fm39": null,
+    "fm40_work": [
+      {
+        "adds": 1310720,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": 65536,
+        "endpoints": null,
+        "forward_rows": null,
+        "global_ops": 9908295,
+        "instruction": "stream",
+        "methods": null,
+        "mults": 10039367,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 1441792,
+        "reverse_rows": null,
+        "route": "stream"
+      }
+    ],
+    "id": "R1-B16-P3-K8-FOCUSED-auto",
+    "independent_mass_lower": "137530745398039348013669667758821219918600204307171783698359654024921881796252420178350713634618917074525108360526064160131847815168",
+    "missing": [],
+    "observed_work": [
+      {
+        "adds": 1310720,
+        "arithmetic": null,
+        "backend": "structural",
+        "configurations": 65536,
+        "endpoints": null,
+        "forward_rows": null,
+        "global_ops": 9908295,
+        "instruction": "stream",
+        "methods": null,
+        "mults": 10039367,
+        "outcome": "COMPLETE",
+        "precision_bits": null,
+        "recovery_ops": 1441792,
+        "reverse_rows": null,
+        "route": "stream"
+      }
+    ],
+    "prior_count": 8,
+    "prior_wall_s": 0.2558056350003426,
+    "published": 8,
+    "qualified": true,
+    "reference_contained": 8,
+    "same_answers": true,
+    "same_descriptor": true,
+    "same_guarantees": true,
+    "same_path_and_work": true,
+    "same_precision": true,
+    "same_set": true,
+    "selected_work_equal": true
+  }
+]

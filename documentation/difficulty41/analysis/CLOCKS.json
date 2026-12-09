@@ -1,0 +1,26 @@
+{
+  "api_additive": [
+    "api_shell_s",
+    "inspect_s",
+    "problem_s",
+    "plan_s",
+    "startup_supervise_cleanup_s",
+    "worker_parse_s",
+    "adapter_host_s",
+    "kernel_s",
+    "adapter_unsplit_s",
+    "transport_checkpoint_normalization_s",
+    "controller_publication_s",
+    "controller_other_s"
+  ],
+  "owned_additive": [
+    "bind_s",
+    "start_s",
+    "api_s",
+    "copy_s",
+    "write_s",
+    "exit_reap_s",
+    "check_s",
+    "hash_terminal_s"
+  ]
+}

@@ -1,0 +1,7 @@
+group,slots,api_status,requested,published,validated_coordinates,engine_complete,validated_complete,reference_contained,whole_containment_unknown_coordinates,max_error_float,max_radius_float
+all_public_slots,82,"{""COMPLETE"":74,""UNAVAILABLE"":8}",35648,35408,35408,74,74,19428,15980,0.0031546824362916866,0.0020097427773180243
+fresh_primary,24,"{""COMPLETE"":24}",1104,1104,1104,24,24,1104,0,1.9033253376673893e-09,4.191228011100584e-09
+all_fresh_including_companions_and_repeats,70,"{""COMPLETE"":62,""UNAVAILABLE"":8}",2688,2448,2448,62,62,2448,0,1.9033253376673893e-09,4.191228011100584e-09
+ordinary_anchors,8,"{""COMPLETE"":8}",32928,32928,32928,8,8,16948,15980,0.0031546824362916866,0.0020097427773180243
+promedas,4,"{""COMPLETE"":4}",32792,32792,32792,4,4,16812,15980,0.0031546824362916866,0.0020097427773180243
+exact_reference,70,"{""COMPLETE"":70}",2616,2616,2616,70,70,2616,0,1.9033253376673893e-09,4.191228011100584e-09

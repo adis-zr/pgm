@@ -1,0 +1,100 @@
+[
+  {
+    "api_status": {
+      "COMPLETE": 74,
+      "UNAVAILABLE": 8
+    },
+    "engine_complete": 74,
+    "group": "all_public_slots",
+    "max_error_float": 0.0031546824362916866,
+    "max_radius_float": 0.0020097427773180243,
+    "published": 35408,
+    "reference_contained": 19428,
+    "requested": 35648,
+    "slots": 82,
+    "validated_complete": 74,
+    "validated_coordinates": 35408,
+    "whole_containment_unknown_coordinates": 15980
+  },
+  {
+    "api_status": {
+      "COMPLETE": 24
+    },
+    "engine_complete": 24,
+    "group": "fresh_primary",
+    "max_error_float": 1.9033253376673893e-09,
+    "max_radius_float": 4.191228011100584e-09,
+    "published": 1104,
+    "reference_contained": 1104,
+    "requested": 1104,
+    "slots": 24,
+    "validated_complete": 24,
+    "validated_coordinates": 1104,
+    "whole_containment_unknown_coordinates": 0
+  },
+  {
+    "api_status": {
+      "COMPLETE": 62,
+      "UNAVAILABLE": 8
+    },
+    "engine_complete": 62,
+    "group": "all_fresh_including_companions_and_repeats",
+    "max_error_float": 1.9033253376673893e-09,
+    "max_radius_float": 4.191228011100584e-09,
+    "published": 2448,
+    "reference_contained": 2448,
+    "requested": 2688,
+    "slots": 70,
+    "validated_complete": 62,
+    "validated_coordinates": 2448,
+    "whole_containment_unknown_coordinates": 0
+  },
+  {
+    "api_status": {
+      "COMPLETE": 8
+    },
+    "engine_complete": 8,
+    "group": "ordinary_anchors",
+    "max_error_float": 0.0031546824362916866,
+    "max_radius_float": 0.0020097427773180243,
+    "published": 32928,
+    "reference_contained": 16948,
+    "requested": 32928,
+    "slots": 8,
+    "validated_complete": 8,
+    "validated_coordinates": 32928,
+    "whole_containment_unknown_coordinates": 15980
+  },
+  {
+    "api_status": {
+      "COMPLETE": 4
+    },
+    "engine_complete": 4,
+    "group": "promedas",
+    "max_error_float": 0.0031546824362916866,
+    "max_radius_float": 0.0020097427773180243,
+    "published": 32792,
+    "reference_contained": 16812,
+    "requested": 32792,
+    "slots": 4,
+    "validated_complete": 4,
+    "validated_coordinates": 32792,
+    "whole_containment_unknown_coordinates": 15980
+  },
+  {
+    "api_status": {
+      "COMPLETE": 70
+    },
+    "engine_complete": 70,
+    "group": "exact_reference",
+    "max_error_float": 1.9033253376673893e-09,
+    "max_radius_float": 4.191228011100584e-09,
+    "published": 2616,
+    "reference_contained": 2616,
+    "requested": 2616,
+    "slots": 70,
+    "validated_complete": 70,
+    "validated_coordinates": 2616,
+    "whole_containment_unknown_coordinates": 0
+  }
+]

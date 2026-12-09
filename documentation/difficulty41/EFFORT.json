@@ -1,0 +1,23 @@
+{
+  "conservative_start_monotonic": 6434,
+  "debit_limit_s": 7200,
+  "elapsed_limit_s": 14400,
+  "elapsed_s": 1244.4139300220004,
+  "job_limit": 102,
+  "jobs": 101,
+  "last": "R3-O24-P3-K8-FOCUSED-auto",
+  "owned": {
+    "child_tree_cpu_s": 469.198153,
+    "debit_s": 606,
+    "jobs": 101,
+    "owned_s": 459.9087908059955,
+    "owner_cpu_s": 36.845465609000016,
+    "peak_bytes": 443809792,
+    "peak_tree_bytes": 382349312,
+    "reserved_s": 6682
+  },
+  "post_boundary": "Delivery commit, packaging, independent restoration, byte verification and delivery communication only.",
+  "recorded_start_utc": "2026-12-09T18:04:27.472563185Z",
+  "substantive_end_monotonic": 7678.413930022,
+  "substantive_end_utc": "2026-12-09T18:24:40.968078+00:00"
+}

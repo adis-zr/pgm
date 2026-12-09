@@ -1,0 +1,4652 @@
+[
+  {
+    "arm": "test",
+    "child_tree_cpu_s": 0.196539,
+    "closed": true,
+    "commit": "f1981abdfc67084dce9acdd8f1aa51ba2f1780f9",
+    "cumulative_s": 2,
+    "deadline": 7034.627115324,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:11:55.594967+00:00",
+    "groups": [
+      14
+    ],
+    "id": "TEST-reference",
+    "killed": [],
+    "owned_s": 0.41558705199986434,
+    "owner_cpu_s": 0.21538635300000003,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 47747072,
+    "peak_tree_rss_bytes": 15732736,
+    "pid": 14,
+    "pids": {
+      "14": {
+        "created": 1796839914.78,
+        "pgid": 14
+      }
+    },
+    "prior_s": 0,
+    "protected_remaining_s": 5828,
+    "protected_remaining_slots": 94,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 33,
+    "slot": 1,
+    "start": 6912.627115324,
+    "status": "COMPLETED",
+    "terminal_sha256": "e05574a6dfdcb299548f8912eeff21648c1a50c364c4470dd90df926bf4c6d25",
+    "utc": "2026-12-09T18:11:55.183230+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "test",
+    "child_tree_cpu_s": 0.12358599999999997,
+    "closed": true,
+    "commit": "f1981abdfc67084dce9acdd8f1aa51ba2f1780f9",
+    "cumulative_s": 4,
+    "deadline": 7035.044641601,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:11:55.811040+00:00",
+    "groups": [
+      15,
+      16
+    ],
+    "id": "TEST-cleanup",
+    "killed": [
+      16
+    ],
+    "owned_s": 0.21420551699975476,
+    "owner_cpu_s": 0.07940896599999997,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 70402048,
+    "peak_tree_rss_bytes": 22638592,
+    "pid": 15,
+    "pids": {
+      "15": {
+        "created": 1796839915.08,
+        "pgid": 15
+      },
+      "16": {
+        "created": 1796839915.16,
+        "pgid": 16
+      }
+    },
+    "prior_s": 2,
+    "protected_remaining_s": 5828,
+    "protected_remaining_slots": 94,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 22,
+    "slot": 2,
+    "start": 6913.044641601,
+    "status": "COMPLETED",
+    "terminal_sha256": "66603d91bc1f3c013fa9da9ea76f39bb5b5191cb1998f48a7cecee2f88bf66c2",
+    "utc": "2026-12-09T18:11:55.600444+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "test",
+    "child_tree_cpu_s": 0.053627000000000036,
+    "closed": true,
+    "commit": "f1981abdfc67084dce9acdd8f1aa51ba2f1780f9",
+    "cumulative_s": 6,
+    "deadline": 7035.260092975,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:11:56.417482+00:00",
+    "groups": [
+      17
+    ],
+    "id": "TEST-deadline",
+    "killed": [
+      17
+    ],
+    "owned_s": 0.6055019909999828,
+    "owner_cpu_s": 0.09895052600000004,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 60903424,
+    "peak_tree_rss_bytes": 12926976,
+    "pid": 17,
+    "pids": {
+      "17": {
+        "created": 1796839915.29,
+        "pgid": 17
+      }
+    },
+    "prior_s": 4,
+    "protected_remaining_s": 5828,
+    "protected_remaining_slots": 94,
+    "rc": -9,
+    "reserved_s": 122,
+    "samples": 84,
+    "slot": 3,
+    "start": 6913.260092975,
+    "status": "COMPLETED",
+    "terminal_sha256": "97502a49a781d0a9d57412e7eda891335e16e763f244722a0f78f51409112e6a",
+    "utc": "2026-12-09T18:11:55.815430+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "test",
+    "child_tree_cpu_s": 0.607523,
+    "closed": true,
+    "commit": "f1981abdfc67084dce9acdd8f1aa51ba2f1780f9",
+    "cumulative_s": 8,
+    "deadline": 7035.866573526,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:11:57.118118+00:00",
+    "groups": [
+      18,
+      20
+    ],
+    "id": "TEST-auto",
+    "killed": [],
+    "owned_s": 0.6998303159998613,
+    "owner_cpu_s": 0.12064394300000003,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 104792064,
+    "peak_tree_rss_bytes": 56807424,
+    "pid": 18,
+    "pids": {
+      "18": {
+        "created": 1796839915.9,
+        "pgid": 18
+      },
+      "19": {
+        "created": 1796839916.09,
+        "pgid": 18
+      },
+      "20": {
+        "created": 1796839916.2,
+        "pgid": 20
+      }
+    },
+    "prior_s": 6,
+    "protected_remaining_s": 5828,
+    "protected_remaining_slots": 94,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 94,
+    "slot": 4,
+    "start": 6913.866573526,
+    "status": "COMPLETED",
+    "terminal_sha256": "71540823145687b8092c31b978a44bd6e508f63edbc7043d4e0162c29c647653",
+    "utc": "2026-12-09T18:11:56.421872+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "test",
+    "child_tree_cpu_s": 0.531663,
+    "closed": true,
+    "commit": "f1981abdfc67084dce9acdd8f1aa51ba2f1780f9",
+    "cumulative_s": 10,
+    "deadline": 7036.567700323,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:11:57.743866+00:00",
+    "groups": [
+      21,
+      23
+    ],
+    "id": "TEST-stream",
+    "killed": [],
+    "owned_s": 0.6243317559992647,
+    "owner_cpu_s": 0.11146179299999992,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 104824832,
+    "peak_tree_rss_bytes": 56651776,
+    "pid": 21,
+    "pids": {
+      "21": {
+        "created": 1796839916.61,
+        "pgid": 21
+      },
+      "22": {
+        "created": 1796839916.78,
+        "pgid": 21
+      },
+      "23": {
+        "created": 1796839916.87,
+        "pgid": 23
+      }
+    },
+    "prior_s": 8,
+    "protected_remaining_s": 5828,
+    "protected_remaining_slots": 94,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 82,
+    "slot": 5,
+    "start": 6914.567700323,
+    "status": "COMPLETED",
+    "terminal_sha256": "c09b28ad703c307dff8dc5629c2d4c9a7cb4cbba077ea6bdf94fbed002e6f7f8",
+    "utc": "2026-12-09T18:11:57.123374+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "test",
+    "child_tree_cpu_s": 0.5575539999999997,
+    "closed": true,
+    "commit": "f1981abdfc67084dce9acdd8f1aa51ba2f1780f9",
+    "cumulative_s": 12,
+    "deadline": 7037.193333032,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:11:58.391529+00:00",
+    "groups": [
+      24,
+      26
+    ],
+    "id": "TEST-support",
+    "killed": [],
+    "owned_s": 0.6458181660000264,
+    "owner_cpu_s": 0.11950787799999996,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 104849408,
+    "peak_tree_rss_bytes": 56664064,
+    "pid": 24,
+    "pids": {
+      "24": {
+        "created": 1796839917.23,
+        "pgid": 24
+      },
+      "25": {
+        "created": 1796839917.42,
+        "pgid": 24
+      },
+      "26": {
+        "created": 1796839917.52,
+        "pgid": 26
+      }
+    },
+    "prior_s": 10,
+    "protected_remaining_s": 5828,
+    "protected_remaining_slots": 94,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 86,
+    "slot": 6,
+    "start": 6915.193333032,
+    "status": "COMPLETED",
+    "terminal_sha256": "31eb280db25f170cd9476ff6167d5a0dc6c6e17512d8640dbf9676a4dd165ec9",
+    "utc": "2026-12-09T18:11:57.748777+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "test",
+    "child_tree_cpu_s": 0.5024040000000003,
+    "closed": true,
+    "commit": "f1981abdfc67084dce9acdd8f1aa51ba2f1780f9",
+    "cumulative_s": 14,
+    "deadline": 7037.840507575,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:11:58.984116+00:00",
+    "groups": [
+      27,
+      29
+    ],
+    "id": "TEST-odd",
+    "killed": [],
+    "owned_s": 0.5915313820005395,
+    "owner_cpu_s": 0.1098720660000001,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 104677376,
+    "peak_tree_rss_bytes": 56467456,
+    "pid": 27,
+    "pids": {
+      "27": {
+        "created": 1796839917.88,
+        "pgid": 27
+      },
+      "28": {
+        "created": 1796839918.05,
+        "pgid": 27
+      },
+      "29": {
+        "created": 1796839918.13,
+        "pgid": 29
+      }
+    },
+    "prior_s": 12,
+    "protected_remaining_s": 5828,
+    "protected_remaining_slots": 94,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 79,
+    "slot": 7,
+    "start": 6915.840507575,
+    "status": "COMPLETED",
+    "terminal_sha256": "55532a258f0da8cf26c3ed479d69fb7ad3abe0442917280dedddae3cddce9ed5",
+    "utc": "2026-12-09T18:11:58.397026+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 1.741102,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 17,
+    "deadline": 7081.966919516,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:12:44.465710+00:00",
+    "groups": [
+      16,
+      18
+    ],
+    "id": "A032-FOCUSED",
+    "killed": [],
+    "owned_s": 1.9465774860000238,
+    "owner_cpu_s": 0.316077047,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 90353664,
+    "peak_tree_rss_bytes": 66236416,
+    "pid": 16,
+    "pids": {
+      "16": {
+        "created": 1796839962.12,
+        "pgid": 16
+      },
+      "17": {
+        "created": 1796839962.99,
+        "pgid": 16
+      },
+      "18": {
+        "created": 1796839963.11,
+        "pgid": 18
+      }
+    },
+    "prior_s": 14,
+    "protected_remaining_s": 5706,
+    "protected_remaining_slots": 93,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 269,
+    "slot": 8,
+    "start": 6959.966919516,
+    "status": "COMPLETED",
+    "terminal_sha256": "710af687051e384a9a7dce64a04e212f5432e440326e93a70e8c891e270c6bc2",
+    "utc": "2026-12-09T18:12:42.523105+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 75.767549,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 93,
+    "deadline": 7083.914543254,
+    "debit_s": 76,
+    "end_utc": "2026-12-09T18:13:58.612499+00:00",
+    "groups": [
+      19,
+      21
+    ],
+    "id": "A128-ALL",
+    "killed": [],
+    "owned_s": 74.146323209,
+    "owner_cpu_s": 6.007127691,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 285741056,
+    "peak_tree_rss_bytes": 235982848,
+    "pid": 19,
+    "pids": {
+      "19": {
+        "created": 1796839963.97,
+        "pgid": 19
+      },
+      "20": {
+        "created": 1796839966.84,
+        "pgid": 19
+      },
+      "21": {
+        "created": 1796839966.92,
+        "pgid": 21
+      }
+    },
+    "prior_s": 17,
+    "protected_remaining_s": 5584,
+    "protected_remaining_slots": 92,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 11191,
+    "slot": 9,
+    "start": 6961.914543254,
+    "status": "COMPLETED",
+    "terminal_sha256": "a1adb5418bb644119bbb4d598771b02e52727c13f4e2ebc5f6ffad50128a1b13",
+    "utc": "2026-12-09T18:12:44.470202+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 25.096408999999994,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 118,
+    "deadline": 7158.067633513,
+    "debit_s": 25,
+    "end_utc": "2026-12-09T18:14:22.488026+00:00",
+    "groups": [
+      22,
+      24
+    ],
+    "id": "B064-FOCUSED",
+    "killed": [],
+    "owned_s": 23.868327142999988,
+    "owner_cpu_s": 1.5254827789999998,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 192430080,
+    "peak_tree_rss_bytes": 121286656,
+    "pid": 22,
+    "pids": {
+      "22": {
+        "created": 1796840038.11,
+        "pgid": 22
+      },
+      "23": {
+        "created": 1796840038.97,
+        "pgid": 22
+      },
+      "24": {
+        "created": 1796840039.06,
+        "pgid": 24
+      }
+    },
+    "prior_s": 93,
+    "protected_remaining_s": 5462,
+    "protected_remaining_slots": 91,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 3618,
+    "slot": 10,
+    "start": 7036.067633513,
+    "status": "COMPLETED",
+    "terminal_sha256": "eb35fc79a51d252e18ec7ef2f3128e8ff41d2b3d1ad075b52bcf0f8733638e0d",
+    "utc": "2026-12-09T18:13:58.623473+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 79.614546,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 194,
+    "deadline": 7181.93707341,
+    "debit_s": 76,
+    "end_utc": "2026-12-09T18:15:37.366098+00:00",
+    "groups": [
+      25,
+      27
+    ],
+    "id": "C096-FOCUSED",
+    "killed": [],
+    "owned_s": 74.88027756100018,
+    "owner_cpu_s": 4.58674501,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 281874432,
+    "peak_tree_rss_bytes": 214847488,
+    "pid": 25,
+    "pids": {
+      "25": {
+        "created": 1796840061.97,
+        "pgid": 25
+      },
+      "26": {
+        "created": 1796840062.92,
+        "pgid": 25
+      },
+      "27": {
+        "created": 1796840063.01,
+        "pgid": 27
+      }
+    },
+    "prior_s": 118,
+    "protected_remaining_s": 5340,
+    "protected_remaining_slots": 90,
+    "rc": 0,
+    "reserved_s": 122,
+    "samples": 11488,
+    "slot": 11,
+    "start": 7059.93707341,
+    "status": "COMPLETED",
+    "terminal_sha256": "188d95ca6d195c68cc1fb81c5add3129de34eee1295cf3c914dcdb40f7511b0e",
+    "utc": "2026-12-09T18:14:22.492669+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 0.5085709999999892,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 196,
+    "deadline": 7156.818629717,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:37.998577+00:00",
+    "groups": [
+      28,
+      30
+    ],
+    "id": "G8x8-K8-CUT-ALL",
+    "killed": [],
+    "owned_s": 0.6298353370002587,
+    "owner_cpu_s": 0.13531986699999976,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 123248640,
+    "peak_tree_rss_bytes": 57110528,
+    "pid": 28,
+    "pids": {
+      "28": {
+        "created": 1796840136.86,
+        "pgid": 28
+      },
+      "29": {
+        "created": 1796840137.03,
+        "pgid": 28
+      },
+      "30": {
+        "created": 1796840137.11,
+        "pgid": 30
+      }
+    },
+    "prior_s": 194,
+    "protected_remaining_s": 5318,
+    "protected_remaining_slots": 89,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 81,
+    "slot": 12,
+    "start": 7134.818629717,
+    "status": "COMPLETED",
+    "terminal_sha256": "9ee87fa4c59785bec2c293b0811008de90dd93abccdb3faadb71bb652d5b32e5",
+    "utc": "2026-12-09T18:15:37.374689+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 0.5202480000000094,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 198,
+    "deadline": 7157.450128138,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:38.610336+00:00",
+    "groups": [
+      31,
+      33
+    ],
+    "id": "G8x8-K8-CUT-FOCUSED",
+    "killed": [],
+    "owned_s": 0.608424873000331,
+    "owner_cpu_s": 0.11817233700000074,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 122019840,
+    "peak_tree_rss_bytes": 56893440,
+    "pid": 31,
+    "pids": {
+      "31": {
+        "created": 1796840137.49,
+        "pgid": 31
+      },
+      "32": {
+        "created": 1796840137.67,
+        "pgid": 31
+      },
+      "33": {
+        "created": 1796840137.76,
+        "pgid": 33
+      }
+    },
+    "prior_s": 196,
+    "protected_remaining_s": 5296,
+    "protected_remaining_slots": 88,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 80,
+    "slot": 13,
+    "start": 7135.450128138,
+    "status": "COMPLETED",
+    "terminal_sha256": "3b24d7f0ba13478fc7a805461df94fbed7c2f3526ce007db984b7c16fa5d41ee",
+    "utc": "2026-12-09T18:15:38.005664+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 0.499921999999998,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 200,
+    "deadline": 7158.059850518,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:39.202212+00:00",
+    "groups": [
+      34,
+      36
+    ],
+    "id": "R1-B16-P1-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.5902057470002546,
+    "owner_cpu_s": 0.12171091999999994,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 122019840,
+    "peak_tree_rss_bytes": 56893440,
+    "pid": 34,
+    "pids": {
+      "34": {
+        "created": 1796840138.09,
+        "pgid": 34
+      },
+      "35": {
+        "created": 1796840138.27,
+        "pgid": 34
+      },
+      "36": {
+        "created": 1796840138.35,
+        "pgid": 36
+      }
+    },
+    "prior_s": 198,
+    "protected_remaining_s": 5274,
+    "protected_remaining_slots": 87,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 78,
+    "slot": 14,
+    "start": 7136.059850518,
+    "status": "COMPLETED",
+    "terminal_sha256": "3a9762d51738bce6e40135b2ce2ba83d14bd199d847f96f30c4b7e43bf1b36c9",
+    "utc": "2026-12-09T18:15:38.615621+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.4964559999999949,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 202,
+    "deadline": 7158.651139999,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:39.792260+00:00",
+    "groups": [
+      37,
+      39
+    ],
+    "id": "R1-B16-P1-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.5902322009997079,
+    "owner_cpu_s": 0.10212978100000036,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120791040,
+    "peak_tree_rss_bytes": 56692736,
+    "pid": 37,
+    "pids": {
+      "37": {
+        "created": 1796840138.69,
+        "pgid": 37
+      },
+      "38": {
+        "created": 1796840138.84,
+        "pgid": 37
+      },
+      "39": {
+        "created": 1796840138.91,
+        "pgid": 39
+      }
+    },
+    "prior_s": 200,
+    "protected_remaining_s": 5252,
+    "protected_remaining_slots": 86,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 80,
+    "slot": 15,
+    "start": 7136.651139999,
+    "status": "COMPLETED",
+    "terminal_sha256": "2a9fc06b30187dd63d437e59d2feffabdb63087b54c8eb77e42befc07fc78af3",
+    "utc": "2026-12-09T18:15:39.206555+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.4811379999999872,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 204,
+    "deadline": 7159.2427984,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:40.371488+00:00",
+    "groups": [
+      40,
+      42
+    ],
+    "id": "R1-B16-P1-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.5769431200005783,
+    "owner_cpu_s": 0.12882229199999884,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120770560,
+    "peak_tree_rss_bytes": 56672256,
+    "pid": 40,
+    "pids": {
+      "40": {
+        "created": 1796840139.28,
+        "pgid": 40
+      },
+      "41": {
+        "created": 1796840139.44,
+        "pgid": 40
+      },
+      "42": {
+        "created": 1796840139.54,
+        "pgid": 42
+      }
+    },
+    "prior_s": 202,
+    "protected_remaining_s": 5230,
+    "protected_remaining_slots": 85,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 73,
+    "slot": 16,
+    "start": 7137.2427984,
+    "status": "COMPLETED",
+    "terminal_sha256": "6ac85d28caf35c43536ca652fb213c64641c88d36e040db93f43281a9115f11f",
+    "utc": "2026-12-09T18:15:39.798913+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.5306320000000255,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 206,
+    "deadline": 7159.82124162,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:40.996284+00:00",
+    "groups": [
+      43,
+      45
+    ],
+    "id": "R1-B16-P3-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.623688248999315,
+    "owner_cpu_s": 0.11205126499999984,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 121892864,
+    "peak_tree_rss_bytes": 57794560,
+    "pid": 43,
+    "pids": {
+      "43": {
+        "created": 1796840139.85,
+        "pgid": 43
+      },
+      "44": {
+        "created": 1796840140.04,
+        "pgid": 43
+      },
+      "45": {
+        "created": 1796840140.13,
+        "pgid": 45
+      }
+    },
+    "prior_s": 204,
+    "protected_remaining_s": 5208,
+    "protected_remaining_slots": 84,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 84,
+    "slot": 17,
+    "start": 7137.82124162,
+    "status": "COMPLETED",
+    "terminal_sha256": "e3513ae71f48194f3b8e26c44b6f9c7c9bf88c2558a11931fe2e92cdf4561b71",
+    "utc": "2026-12-09T18:15:40.376701+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.6550670000000025,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 208,
+    "deadline": 7160.446067808,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:41.748486+00:00",
+    "groups": [
+      46,
+      48
+    ],
+    "id": "R1-B16-P3-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.7506025939992469,
+    "owner_cpu_s": 0.12021148700000062,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 121126912,
+    "peak_tree_rss_bytes": 56610816,
+    "pid": 46,
+    "pids": {
+      "46": {
+        "created": 1796840140.48,
+        "pgid": 46
+      },
+      "47": {
+        "created": 1796840140.74,
+        "pgid": 46
+      },
+      "48": {
+        "created": 1796840140.82,
+        "pgid": 48
+      }
+    },
+    "prior_s": 206,
+    "protected_remaining_s": 5186,
+    "protected_remaining_slots": 83,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 103,
+    "slot": 18,
+    "start": 7138.446067808,
+    "status": "COMPLETED",
+    "terminal_sha256": "ed21c74843c3ae189e5ff280cd53431595f7023dee37a61fea92856436b0fe25",
+    "utc": "2026-12-09T18:15:41.001811+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "anchor",
+    "child_tree_cpu_s": 0.626860999999991,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 210,
+    "deadline": 7161.199009736,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:42.457185+00:00",
+    "groups": [
+      49,
+      51
+    ],
+    "id": "R1-B16-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.7063093910001044,
+    "owner_cpu_s": 0.1301505719999998,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 121585664,
+    "peak_tree_rss_bytes": 57069568,
+    "pid": 49,
+    "pids": {
+      "49": {
+        "created": 1796840141.23,
+        "pgid": 49
+      },
+      "50": {
+        "created": 1796840141.41,
+        "pgid": 49
+      },
+      "51": {
+        "created": 1796840141.49,
+        "pgid": 51
+      }
+    },
+    "prior_s": 208,
+    "protected_remaining_s": 5164,
+    "protected_remaining_slots": 82,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 93,
+    "slot": 19,
+    "start": 7139.199009736,
+    "status": "COMPLETED",
+    "terminal_sha256": "315ec9fa99cd14ca535aa1f97288eee2200533a815f733f8ae823a84008d9b5b",
+    "utc": "2026-12-09T18:15:41.754568+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 0.17780700000000138,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 212,
+    "deadline": 7441.906701142,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:42.728863+00:00",
+    "groups": [
+      52
+    ],
+    "id": "REF-B18-P1-K8",
+    "killed": [],
+    "owned_s": 0.27053351899940026,
+    "owner_cpu_s": 0.08865498000000116,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79720448,
+    "peak_tree_rss_bytes": 15204352,
+    "pid": 52,
+    "pids": {
+      "52": {
+        "created": 1796840141.94,
+        "pgid": 52
+      }
+    },
+    "prior_s": 210,
+    "protected_remaining_s": 4862,
+    "protected_remaining_slots": 81,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 30,
+    "slot": 20,
+    "start": 7139.906701142,
+    "status": "COMPLETED",
+    "terminal_sha256": "1fa88ce905fc1baf236ab9698de6eb1ace0ebc752a8ecdaf1a22b058965389f0",
+    "utc": "2026-12-09T18:15:42.462674+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 0.216984999999994,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 214,
+    "deadline": 7442.178420791,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:43.029552+00:00",
+    "groups": [
+      53
+    ],
+    "id": "REF-B18-P3-K8",
+    "killed": [],
+    "owned_s": 0.2995937940004296,
+    "owner_cpu_s": 0.0839017730000009,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79728640,
+    "peak_tree_rss_bytes": 15212544,
+    "pid": 53,
+    "pids": {
+      "53": {
+        "created": 1796840142.21,
+        "pgid": 53
+      }
+    },
+    "prior_s": 212,
+    "protected_remaining_s": 4560,
+    "protected_remaining_slots": 80,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 36,
+    "slot": 21,
+    "start": 7140.178420791,
+    "status": "COMPLETED",
+    "terminal_sha256": "6fba89a4bd06e2affbe04deb6a3133c38221e824206836f2a45a179e6c9af2f1",
+    "utc": "2026-12-09T18:15:42.734517+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 0.2352600000000109,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 216,
+    "deadline": 7442.479156155,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:43.350806+00:00",
+    "groups": [
+      54
+    ],
+    "id": "REF-O18-P3-K8",
+    "killed": [],
+    "owned_s": 0.3190562849995331,
+    "owner_cpu_s": 0.09907598499999892,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79736832,
+    "peak_tree_rss_bytes": 15220736,
+    "pid": 54,
+    "pids": {
+      "54": {
+        "created": 1796840142.51,
+        "pgid": 54
+      }
+    },
+    "prior_s": 214,
+    "protected_remaining_s": 4258,
+    "protected_remaining_slots": 79,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 37,
+    "slot": 22,
+    "start": 7140.479156155,
+    "status": "COMPLETED",
+    "terminal_sha256": "967cde5778bd4738ec751edd6510e9fd68c97c52a1d0c29d7284f81b1ce5020e",
+    "utc": "2026-12-09T18:15:43.034659+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 0.6756809999999973,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 218,
+    "deadline": 7442.799064755,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:44.126426+00:00",
+    "groups": [
+      55
+    ],
+    "id": "REF-B20-P1-K8",
+    "killed": [],
+    "owned_s": 0.7760658860006515,
+    "owner_cpu_s": 0.12800619100000077,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79728640,
+    "peak_tree_rss_bytes": 15212544,
+    "pid": 55,
+    "pids": {
+      "55": {
+        "created": 1796840142.83,
+        "pgid": 55
+      }
+    },
+    "prior_s": 216,
+    "protected_remaining_s": 3956,
+    "protected_remaining_slots": 78,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 107,
+    "slot": 23,
+    "start": 7140.799064755,
+    "status": "COMPLETED",
+    "terminal_sha256": "eb8212920628ee1f35ea9ca440fb85861f0b48df6736e0adb6658123d167e06e",
+    "utc": "2026-12-09T18:15:43.354572+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 0.8170309999999859,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 220,
+    "deadline": 7443.576759352,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:45.036750+00:00",
+    "groups": [
+      56
+    ],
+    "id": "REF-B20-P3-K8",
+    "killed": [],
+    "owned_s": 0.9074488520000159,
+    "owner_cpu_s": 0.12155227000000046,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79732736,
+    "peak_tree_rss_bytes": 15216640,
+    "pid": 56,
+    "pids": {
+      "56": {
+        "created": 1796840143.61,
+        "pgid": 56
+      }
+    },
+    "prior_s": 218,
+    "protected_remaining_s": 3654,
+    "protected_remaining_slots": 77,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 130,
+    "slot": 24,
+    "start": 7141.576759352,
+    "status": "COMPLETED",
+    "terminal_sha256": "e949ac9965155d3da78bfade1c9aa5623e8bec3afe56b6e2cca6f0be9d267996",
+    "utc": "2026-12-09T18:15:44.132512+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 0.8271110000000022,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 222,
+    "deadline": 7444.485527499,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:15:45.968119+00:00",
+    "groups": [
+      57
+    ],
+    "id": "REF-O20-P3-K8",
+    "killed": [],
+    "owned_s": 0.9308421889991223,
+    "owner_cpu_s": 0.14242730000000137,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79745024,
+    "peak_tree_rss_bytes": 15228928,
+    "pid": 57,
+    "pids": {
+      "57": {
+        "created": 1796840144.52,
+        "pgid": 57
+      }
+    },
+    "prior_s": 220,
+    "protected_remaining_s": 3352,
+    "protected_remaining_slots": 76,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 128,
+    "slot": 25,
+    "start": 7142.485527499,
+    "status": "COMPLETED",
+    "terminal_sha256": "dc551f8e54a7d2ae2348ce397049d0f403cf685d792fd3365ea8dcc1861f9e6c",
+    "utc": "2026-12-09T18:15:45.041065+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 2.8384609999999952,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 226,
+    "deadline": 7445.417695203,
+    "debit_s": 4,
+    "end_utc": "2026-12-09T18:15:48.894366+00:00",
+    "groups": [
+      58
+    ],
+    "id": "REF-B22-P1-K8",
+    "killed": [],
+    "owned_s": 2.9247043320001467,
+    "owner_cpu_s": 0.20661382099999948,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79712256,
+    "peak_tree_rss_bytes": 15196160,
+    "pid": 58,
+    "pids": {
+      "58": {
+        "created": 1796840145.45,
+        "pgid": 58
+      }
+    },
+    "prior_s": 222,
+    "protected_remaining_s": 3050,
+    "protected_remaining_slots": 75,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 445,
+    "slot": 26,
+    "start": 7143.417695203,
+    "status": "COMPLETED",
+    "terminal_sha256": "238784ce1b348900204928c4ffbc9bd871ed868d49c36ed50f2f6e1bc56029ad",
+    "utc": "2026-12-09T18:15:45.973292+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 3.4982510000000104,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 231,
+    "deadline": 7448.34351549,
+    "debit_s": 5,
+    "end_utc": "2026-12-09T18:15:52.483708+00:00",
+    "groups": [
+      59
+    ],
+    "id": "REF-B22-P3-K8",
+    "killed": [],
+    "owned_s": 3.588569722000102,
+    "owner_cpu_s": 0.23622006199999923,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79732736,
+    "peak_tree_rss_bytes": 15216640,
+    "pid": 59,
+    "pids": {
+      "59": {
+        "created": 1796840148.38,
+        "pgid": 59
+      }
+    },
+    "prior_s": 226,
+    "protected_remaining_s": 2748,
+    "protected_remaining_slots": 74,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 552,
+    "slot": 27,
+    "start": 7146.34351549,
+    "status": "COMPLETED",
+    "terminal_sha256": "861dea705718659bbce4dc6f3bca22f3ff88fca0ea9ebc0b68beae92eff8fb3c",
+    "utc": "2026-12-09T18:15:48.899700+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 3.448584000000011,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 236,
+    "deadline": 7451.933544104,
+    "debit_s": 5,
+    "end_utc": "2026-12-09T18:15:56.024858+00:00",
+    "groups": [
+      60
+    ],
+    "id": "REF-O22-P3-K8",
+    "killed": [],
+    "owned_s": 3.5398246999993717,
+    "owner_cpu_s": 0.22674750999999915,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79740928,
+    "peak_tree_rss_bytes": 15220736,
+    "pid": 60,
+    "pids": {
+      "60": {
+        "created": 1796840151.97,
+        "pgid": 60
+      }
+    },
+    "prior_s": 231,
+    "protected_remaining_s": 2446,
+    "protected_remaining_slots": 73,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 545,
+    "slot": 28,
+    "start": 7149.933544104,
+    "status": "COMPLETED",
+    "terminal_sha256": "1ac393aa8e19c9ec7be3de401f1fc6df19635d80736e7e273fb63137764340a7",
+    "utc": "2026-12-09T18:15:52.490845+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 12.383571999999987,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 250,
+    "deadline": 7455.474560127,
+    "debit_s": 14,
+    "end_utc": "2026-12-09T18:16:08.508657+00:00",
+    "groups": [
+      61
+    ],
+    "id": "REF-B24-P1-K8",
+    "killed": [],
+    "owned_s": 12.482813485000406,
+    "owner_cpu_s": 0.6272735259999997,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79720448,
+    "peak_tree_rss_bytes": 15200256,
+    "pid": 61,
+    "pids": {
+      "61": {
+        "created": 1796840155.51,
+        "pgid": 61
+      }
+    },
+    "prior_s": 236,
+    "protected_remaining_s": 2144,
+    "protected_remaining_slots": 72,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 1945,
+    "slot": 29,
+    "start": 7153.474560127,
+    "status": "COMPLETED",
+    "terminal_sha256": "b4b129a61c6a055be5d74e29f12f6bf464485176c75315910da60afc238ed30b",
+    "utc": "2026-12-09T18:15:56.030625+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 14.376720000000006,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 266,
+    "deadline": 7467.958554619,
+    "debit_s": 16,
+    "end_utc": "2026-12-09T18:16:23.013782+00:00",
+    "groups": [
+      62
+    ],
+    "id": "REF-B24-P3-K8",
+    "killed": [],
+    "owned_s": 14.503229328999623,
+    "owner_cpu_s": 0.7256577929999999,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 79765504,
+    "peak_tree_rss_bytes": 15245312,
+    "pid": 62,
+    "pids": {
+      "62": {
+        "created": 1796840168.0,
+        "pgid": 62
+      }
+    },
+    "prior_s": 250,
+    "protected_remaining_s": 1842,
+    "protected_remaining_slots": 71,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 2264,
+    "slot": 30,
+    "start": 7165.958554619,
+    "status": "COMPLETED",
+    "terminal_sha256": "d1141ad364205edf0b40bf73e551db0b61a9e2c1c11fa67ee73399766f214d44",
+    "utc": "2026-12-09T18:16:08.514243+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "reference",
+    "child_tree_cpu_s": 15.590328,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 283,
+    "deadline": 7482.46302488,
+    "debit_s": 17,
+    "end_utc": "2026-12-09T18:16:38.713222+00:00",
+    "groups": [
+      63
+    ],
+    "id": "REF-O24-P3-K8",
+    "killed": [],
+    "owned_s": 15.698121746999277,
+    "owner_cpu_s": 0.8280009299999982,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 78745600,
+    "peak_tree_rss_bytes": 15257600,
+    "pid": 63,
+    "pids": {
+      "63": {
+        "created": 1796840182.5,
+        "pgid": 63
+      }
+    },
+    "prior_s": 266,
+    "protected_remaining_s": 1540,
+    "protected_remaining_slots": 70,
+    "rc": 0,
+    "reserved_s": 302,
+    "samples": 2437,
+    "slot": 31,
+    "start": 7180.46302488,
+    "status": "COMPLETED",
+    "terminal_sha256": "3973de7f0b2f7883e4e7708c4acd058d9ce7285d7a32a85314632d1eae9d7585",
+    "utc": "2026-12-09T18:16:23.018624+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.592724000000004,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 285,
+    "deadline": 7218.162334246,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:39.400767+00:00",
+    "groups": [
+      64,
+      66
+    ],
+    "id": "R1-B18-P1-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 0.687206442000388,
+    "owner_cpu_s": 0.11488219900000018,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120414208,
+    "peak_tree_rss_bytes": 56926208,
+    "pid": 64,
+    "pids": {
+      "64": {
+        "created": 1796840198.2,
+        "pgid": 64
+      },
+      "65": {
+        "created": 1796840198.37,
+        "pgid": 64
+      },
+      "66": {
+        "created": 1796840198.49,
+        "pgid": 66
+      }
+    },
+    "prior_s": 283,
+    "protected_remaining_s": 1518,
+    "protected_remaining_slots": 69,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 91,
+    "slot": 32,
+    "start": 7196.162334246,
+    "status": "COMPLETED",
+    "terminal_sha256": "bcfe33e9734af1e0e6665655414300ee448838b9ada2986571c57626fb97106b",
+    "utc": "2026-12-09T18:16:38.717946+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.7122770000000003,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 287,
+    "deadline": 7218.851261056,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:40.190942+00:00",
+    "groups": [
+      67,
+      69
+    ],
+    "id": "R1-B18-P1-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 0.7876951219996045,
+    "owner_cpu_s": 0.1145204530000008,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120365056,
+    "peak_tree_rss_bytes": 56877056,
+    "pid": 67,
+    "pids": {
+      "67": {
+        "created": 1796840198.88,
+        "pgid": 67
+      },
+      "68": {
+        "created": 1796840199.05,
+        "pgid": 67
+      },
+      "69": {
+        "created": 1796840199.12,
+        "pgid": 69
+      }
+    },
+    "prior_s": 285,
+    "protected_remaining_s": 1496,
+    "protected_remaining_slots": 68,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 110,
+    "slot": 33,
+    "start": 7196.851261056,
+    "status": "COMPLETED",
+    "terminal_sha256": "29dfd8e16aa874663939d7c06c73f419c77100759408526811a4b519cf077537",
+    "utc": "2026-12-09T18:16:39.407963+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.5325339999999983,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 289,
+    "deadline": 7219.640318634,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:40.820017+00:00",
+    "groups": [
+      70,
+      72
+    ],
+    "id": "R1-B18-P1-K8-ALL-support",
+    "killed": [],
+    "owned_s": 0.6280210479999369,
+    "owner_cpu_s": 0.10764914599999997,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120426496,
+    "peak_tree_rss_bytes": 56938496,
+    "pid": 70,
+    "pids": {
+      "70": {
+        "created": 1796840199.67,
+        "pgid": 70
+      },
+      "71": {
+        "created": 1796840199.84,
+        "pgid": 70
+      },
+      "72": {
+        "created": 1796840199.92,
+        "pgid": 72
+      }
+    },
+    "prior_s": 287,
+    "protected_remaining_s": 1474,
+    "protected_remaining_slots": 67,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 85,
+    "slot": 34,
+    "start": 7197.640318634,
+    "status": "COMPLETED",
+    "terminal_sha256": "49f8004deb0da4545d7becdd1e08d9a6873b957557d199f88af93135e5aa8d8e",
+    "utc": "2026-12-09T18:16:40.195894+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.4781279999999981,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 291,
+    "deadline": 7220.269681896,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:41.407873+00:00",
+    "groups": [
+      73,
+      75
+    ],
+    "id": "R1-B18-P1-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.5860928879992571,
+    "owner_cpu_s": 0.10817717899999835,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120127488,
+    "peak_tree_rss_bytes": 56639488,
+    "pid": 73,
+    "pids": {
+      "73": {
+        "created": 1796840200.32,
+        "pgid": 73
+      },
+      "74": {
+        "created": 1796840200.47,
+        "pgid": 73
+      },
+      "75": {
+        "created": 1796840200.54,
+        "pgid": 75
+      }
+    },
+    "prior_s": 289,
+    "protected_remaining_s": 1452,
+    "protected_remaining_slots": 66,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 78,
+    "slot": 35,
+    "start": 7198.269681896,
+    "status": "COMPLETED",
+    "terminal_sha256": "314f63ff60d403f51ab7c519b5c7ee31d72216f9a6e36e1dacb6eeafafb20e40",
+    "utc": "2026-12-09T18:16:40.825392+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.6433729999999969,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 293,
+    "deadline": 7220.857218937,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:42.137273+00:00",
+    "groups": [
+      76,
+      78
+    ],
+    "id": "R1-B18-P1-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.7281100529999094,
+    "owner_cpu_s": 0.1012840670000017,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120225792,
+    "peak_tree_rss_bytes": 56737792,
+    "pid": 76,
+    "pids": {
+      "76": {
+        "created": 1796840200.89,
+        "pgid": 76
+      },
+      "77": {
+        "created": 1796840201.05,
+        "pgid": 76
+      },
+      "78": {
+        "created": 1796840201.12,
+        "pgid": 78
+      }
+    },
+    "prior_s": 291,
+    "protected_remaining_s": 1430,
+    "protected_remaining_slots": 65,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 103,
+    "slot": 36,
+    "start": 7198.857218937,
+    "status": "COMPLETED",
+    "terminal_sha256": "3fa207357d9583a8cdbdf7c63d112437538c76c51fc15107584135e346c8db85",
+    "utc": "2026-12-09T18:16:41.412867+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.49688000000000443,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 295,
+    "deadline": 7221.586409842,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:42.740125+00:00",
+    "groups": [
+      79,
+      81
+    ],
+    "id": "R1-B18-P1-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.6025326950002636,
+    "owner_cpu_s": 0.10500165300000219,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120406016,
+    "peak_tree_rss_bytes": 56918016,
+    "pid": 79,
+    "pids": {
+      "79": {
+        "created": 1796840201.62,
+        "pgid": 79
+      },
+      "80": {
+        "created": 1796840201.78,
+        "pgid": 79
+      },
+      "81": {
+        "created": 1796840201.86,
+        "pgid": 81
+      }
+    },
+    "prior_s": 293,
+    "protected_remaining_s": 1408,
+    "protected_remaining_slots": 64,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 81,
+    "slot": 37,
+    "start": 7199.586409842,
+    "status": "COMPLETED",
+    "terminal_sha256": "d194f572efc631617a77e47e09553cf1d9c68768411eccc9b01e32544e88d47c",
+    "utc": "2026-12-09T18:16:42.142265+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.7612900000000025,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 297,
+    "deadline": 7222.190568776,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:43.603913+00:00",
+    "groups": [
+      82,
+      84
+    ],
+    "id": "R1-B18-P3-K8-ALL-support",
+    "killed": [],
+    "owned_s": 0.8654101049996825,
+    "owner_cpu_s": 0.11777590599999854,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 125956096,
+    "peak_tree_rss_bytes": 62468096,
+    "pid": 82,
+    "pids": {
+      "82": {
+        "created": 1796840202.23,
+        "pgid": 82
+      },
+      "83": {
+        "created": 1796840202.42,
+        "pgid": 82
+      },
+      "84": {
+        "created": 1796840202.5,
+        "pgid": 84
+      }
+    },
+    "prior_s": 295,
+    "protected_remaining_s": 1386,
+    "protected_remaining_slots": 63,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 119,
+    "slot": 38,
+    "start": 7200.190568776,
+    "status": "COMPLETED",
+    "terminal_sha256": "8c0096eb29891f264fa97a1ab8e454943649582aaa3551952c1eb70e377769e5",
+    "utc": "2026-12-09T18:16:42.746429+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.8553990000000056,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 299,
+    "deadline": 7223.057340863,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:44.547873+00:00",
+    "groups": [
+      85,
+      87
+    ],
+    "id": "R1-B18-P3-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 0.9382812040003046,
+    "owner_cpu_s": 0.1203981909999996,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120844288,
+    "peak_tree_rss_bytes": 57356288,
+    "pid": 85,
+    "pids": {
+      "85": {
+        "created": 1796840203.09,
+        "pgid": 85
+      },
+      "86": {
+        "created": 1796840203.26,
+        "pgid": 85
+      },
+      "87": {
+        "created": 1796840203.33,
+        "pgid": 87
+      }
+    },
+    "prior_s": 297,
+    "protected_remaining_s": 1364,
+    "protected_remaining_slots": 62,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 134,
+    "slot": 39,
+    "start": 7201.057340863,
+    "status": "COMPLETED",
+    "terminal_sha256": "94d37d05984a0908712b659b2ff4a760893af9ee2ce790a21bfabde2b887f6c9",
+    "utc": "2026-12-09T18:16:43.613051+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.862337999999994,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 301,
+    "deadline": 7223.996782507,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:45.493271+00:00",
+    "groups": [
+      88,
+      90
+    ],
+    "id": "R1-B18-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 0.9449921949999407,
+    "owner_cpu_s": 0.13736969600000037,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120655872,
+    "peak_tree_rss_bytes": 57163776,
+    "pid": 88,
+    "pids": {
+      "88": {
+        "created": 1796840204.03,
+        "pgid": 88
+      },
+      "89": {
+        "created": 1796840204.2,
+        "pgid": 88
+      },
+      "90": {
+        "created": 1796840204.28,
+        "pgid": 90
+      }
+    },
+    "prior_s": 299,
+    "protected_remaining_s": 1342,
+    "protected_remaining_slots": 61,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 133,
+    "slot": 40,
+    "start": 7201.996782507,
+    "status": "COMPLETED",
+    "terminal_sha256": "6f609278767bdffd4be40cbe6c5186418df2a32a097284f7758f8992b3b02fd0",
+    "utc": "2026-12-09T18:16:44.552671+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.6150179999999921,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 303,
+    "deadline": 7224.943217179,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:46.201348+00:00",
+    "groups": [
+      91,
+      93
+    ],
+    "id": "R1-B18-P3-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.7063913719994162,
+    "owner_cpu_s": 0.11463565200000048,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 125300736,
+    "peak_tree_rss_bytes": 61808640,
+    "pid": 91,
+    "pids": {
+      "91": {
+        "created": 1796840204.98,
+        "pgid": 91
+      },
+      "92": {
+        "created": 1796840205.17,
+        "pgid": 91
+      },
+      "93": {
+        "created": 1796840205.26,
+        "pgid": 93
+      }
+    },
+    "prior_s": 301,
+    "protected_remaining_s": 1320,
+    "protected_remaining_slots": 60,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 97,
+    "slot": 41,
+    "start": 7202.943217179,
+    "status": "COMPLETED",
+    "terminal_sha256": "71d004ffb6f8e6ffa5969f3ddad4005968ac822a5b5c9a1fe4a0342c14afd3c9",
+    "utc": "2026-12-09T18:16:45.499130+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.8339190000000087,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 305,
+    "deadline": 7225.650878683,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:47.099863+00:00",
+    "groups": [
+      94,
+      96
+    ],
+    "id": "R1-B18-P3-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.8969624060000569,
+    "owner_cpu_s": 0.12885046399999922,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120508416,
+    "peak_tree_rss_bytes": 57016320,
+    "pid": 94,
+    "pids": {
+      "94": {
+        "created": 1796840205.69,
+        "pgid": 94
+      },
+      "95": {
+        "created": 1796840205.86,
+        "pgid": 94
+      },
+      "96": {
+        "created": 1796840205.94,
+        "pgid": 96
+      }
+    },
+    "prior_s": 303,
+    "protected_remaining_s": 1298,
+    "protected_remaining_slots": 59,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 126,
+    "slot": 42,
+    "start": 7203.650878683,
+    "status": "COMPLETED",
+    "terminal_sha256": "0a9887ec016d9ef37a4b5e5dc2440ab92035cec23a9ea459f86ea6a092486807",
+    "utc": "2026-12-09T18:16:46.206513+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.8069519999999955,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 307,
+    "deadline": 7226.549342784,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:47.991462+00:00",
+    "groups": [
+      97,
+      99
+    ],
+    "id": "R1-B18-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.8913550549996216,
+    "owner_cpu_s": 0.12390299300000152,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120451072,
+    "peak_tree_rss_bytes": 56958976,
+    "pid": 97,
+    "pids": {
+      "97": {
+        "created": 1796840206.59,
+        "pgid": 97
+      },
+      "98": {
+        "created": 1796840206.79,
+        "pgid": 97
+      },
+      "99": {
+        "created": 1796840206.88,
+        "pgid": 99
+      }
+    },
+    "prior_s": 305,
+    "protected_remaining_s": 1276,
+    "protected_remaining_slots": 58,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 126,
+    "slot": 43,
+    "start": 7204.549342784,
+    "status": "COMPLETED",
+    "terminal_sha256": "8166ac22eae6e69461988b90a94dc4b536f2a037334fdbe9bc1165910c392310",
+    "utc": "2026-12-09T18:16:47.104905+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.7554489999999987,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 309,
+    "deadline": 7227.442281741,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:48.836869+00:00",
+    "groups": [
+      100,
+      102
+    ],
+    "id": "R1-O18-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 0.8431350809996729,
+    "owner_cpu_s": 0.11996148200000079,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 125906944,
+    "peak_tree_rss_bytes": 62414848,
+    "pid": 100,
+    "pids": {
+      "100": {
+        "created": 1796840207.48,
+        "pgid": 100
+      },
+      "101": {
+        "created": 1796840207.64,
+        "pgid": 100
+      },
+      "102": {
+        "created": 1796840207.73,
+        "pgid": 102
+      }
+    },
+    "prior_s": 307,
+    "protected_remaining_s": 1254,
+    "protected_remaining_slots": 57,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 119,
+    "slot": 44,
+    "start": 7205.442281741,
+    "status": "COMPLETED",
+    "terminal_sha256": "985a0ff801614096c8c4377ad343e58a0734e032a0e3a034f1d0df5f5746a25d",
+    "utc": "2026-12-09T18:16:47.998327+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.6651500000000112,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 311,
+    "deadline": 7228.28689704,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:49.599535+00:00",
+    "groups": [
+      103,
+      105
+    ],
+    "id": "R1-O18-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.7612075149991142,
+    "owner_cpu_s": 0.13400461799999874,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 124497920,
+    "peak_tree_rss_bytes": 61001728,
+    "pid": 103,
+    "pids": {
+      "103": {
+        "created": 1796840208.32,
+        "pgid": 103
+      },
+      "104": {
+        "created": 1796840208.53,
+        "pgid": 103
+      },
+      "105": {
+        "created": 1796840208.6,
+        "pgid": 105
+      }
+    },
+    "prior_s": 309,
+    "protected_remaining_s": 1232,
+    "protected_remaining_slots": 56,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 103,
+    "slot": 45,
+    "start": 7206.28689704,
+    "status": "COMPLETED",
+    "terminal_sha256": "b19bb4baa522382a33e98702ae90d73749adaca3fc9ff53300fe1c36c1d8aa26",
+    "utc": "2026-12-09T18:16:48.842572+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.4818369999999845,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 313,
+    "deadline": 7229.049976548,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:50.183625+00:00",
+    "groups": [
+      106,
+      108
+    ],
+    "id": "R1-B20-P1-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 0.582403694000277,
+    "owner_cpu_s": 0.10745980400000121,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120397824,
+    "peak_tree_rss_bytes": 56901632,
+    "pid": 106,
+    "pids": {
+      "106": {
+        "created": 1796840209.08,
+        "pgid": 106
+      },
+      "107": {
+        "created": 1796840209.24,
+        "pgid": 106
+      },
+      "108": {
+        "created": 1796840209.33,
+        "pgid": 108
+      }
+    },
+    "prior_s": 311,
+    "protected_remaining_s": 1210,
+    "protected_remaining_slots": 55,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 77,
+    "slot": 46,
+    "start": 7207.049976548,
+    "status": "COMPLETED",
+    "terminal_sha256": "7d29f93a3399389769c2cf88004cded733bc4c441fe21a46803e4959a8b5d6c7",
+    "utc": "2026-12-09T18:16:49.605877+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 1.4684939999999926,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 316,
+    "deadline": 7229.633723076,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:16:51.698818+00:00",
+    "groups": [
+      109,
+      111
+    ],
+    "id": "R1-B20-P1-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 1.5130822669998452,
+    "owner_cpu_s": 0.1470399680000014,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120307712,
+    "peak_tree_rss_bytes": 56811520,
+    "pid": 109,
+    "pids": {
+      "109": {
+        "created": 1796840209.67,
+        "pgid": 109
+      },
+      "110": {
+        "created": 1796840209.83,
+        "pgid": 109
+      },
+      "111": {
+        "created": 1796840209.92,
+        "pgid": 111
+      }
+    },
+    "prior_s": 313,
+    "protected_remaining_s": 1188,
+    "protected_remaining_slots": 54,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 224,
+    "slot": 47,
+    "start": 7207.633723076,
+    "status": "COMPLETED",
+    "terminal_sha256": "f886ef827d7dee3d4a7e178577b1c541d1e223ca319fb2c3329010a40e94ca04",
+    "utc": "2026-12-09T18:16:50.190772+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.5351200000000063,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 318,
+    "deadline": 7231.14835984,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:52.322605+00:00",
+    "groups": [
+      112,
+      114
+    ],
+    "id": "R1-B20-P1-K8-ALL-support",
+    "killed": [],
+    "owned_s": 0.6221754059997693,
+    "owner_cpu_s": 0.10939651300000008,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120094720,
+    "peak_tree_rss_bytes": 56598528,
+    "pid": 112,
+    "pids": {
+      "112": {
+        "created": 1796840211.18,
+        "pgid": 112
+      },
+      "113": {
+        "created": 1796840211.36,
+        "pgid": 112
+      },
+      "114": {
+        "created": 1796840211.44,
+        "pgid": 114
+      }
+    },
+    "prior_s": 316,
+    "protected_remaining_s": 1166,
+    "protected_remaining_slots": 53,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 84,
+    "slot": 48,
+    "start": 7209.14835984,
+    "status": "COMPLETED",
+    "terminal_sha256": "0df99498ffb3e973035122e4096404d9cde29599e038d9731ff859ebc59ffa44",
+    "utc": "2026-12-09T18:16:51.704168+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.48323400000001016,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 320,
+    "deadline": 7231.772671731,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:52.914935+00:00",
+    "groups": [
+      115,
+      117
+    ],
+    "id": "R1-B20-P1-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.5903852730007202,
+    "owner_cpu_s": 0.10860975900000014,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 119934976,
+    "peak_tree_rss_bytes": 56438784,
+    "pid": 115,
+    "pids": {
+      "115": {
+        "created": 1796840211.81,
+        "pgid": 115
+      },
+      "116": {
+        "created": 1796840211.97,
+        "pgid": 115
+      },
+      "117": {
+        "created": 1796840212.05,
+        "pgid": 117
+      }
+    },
+    "prior_s": 318,
+    "protected_remaining_s": 1144,
+    "protected_remaining_slots": 52,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 79,
+    "slot": 49,
+    "start": 7209.772671731,
+    "status": "COMPLETED",
+    "terminal_sha256": "65848b18bc34e638bad085243558d2f6e4aa09ee50faafa770ec346924ce8b8d",
+    "utc": "2026-12-09T18:16:52.328283+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 1.1675260000000094,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 323,
+    "deadline": 7232.36441207,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:16:54.147730+00:00",
+    "groups": [
+      118,
+      120
+    ],
+    "id": "R1-B20-P1-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 1.2313250119996155,
+    "owner_cpu_s": 0.13585621400000036,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120119296,
+    "peak_tree_rss_bytes": 56623104,
+    "pid": 118,
+    "pids": {
+      "118": {
+        "created": 1796840212.4,
+        "pgid": 118
+      },
+      "119": {
+        "created": 1796840212.59,
+        "pgid": 118
+      },
+      "120": {
+        "created": 1796840212.67,
+        "pgid": 120
+      }
+    },
+    "prior_s": 320,
+    "protected_remaining_s": 1122,
+    "protected_remaining_slots": 51,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 180,
+    "slot": 50,
+    "start": 7210.36441207,
+    "status": "COMPLETED",
+    "terminal_sha256": "fa5a06d8cefc3f68f185258e66593df493a6e3464681e1e93d83bd8ca4e93639",
+    "utc": "2026-12-09T18:16:52.920112+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.491361999999981,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 325,
+    "deadline": 7233.597238686,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:16:54.740090+00:00",
+    "groups": [
+      121,
+      123
+    ],
+    "id": "R1-B20-P1-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.5907252179995339,
+    "owner_cpu_s": 0.10518854300000058,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120504320,
+    "peak_tree_rss_bytes": 57008128,
+    "pid": 121,
+    "pids": {
+      "121": {
+        "created": 1796840213.63,
+        "pgid": 121
+      },
+      "122": {
+        "created": 1796840213.79,
+        "pgid": 121
+      },
+      "123": {
+        "created": 1796840213.88,
+        "pgid": 123
+      }
+    },
+    "prior_s": 323,
+    "protected_remaining_s": 1100,
+    "protected_remaining_slots": 50,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 80,
+    "slot": 51,
+    "start": 7211.597238686,
+    "status": "COMPLETED",
+    "terminal_sha256": "3e4eabb6f1e7db9f0daf987610c4f665f59984c232730fedd332e8f487a99775",
+    "utc": "2026-12-09T18:16:54.152812+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 1.8848570000000109,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 328,
+    "deadline": 7234.189159256,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:16:56.642735+00:00",
+    "groups": [
+      124,
+      126
+    ],
+    "id": "R1-B20-P3-K8-ALL-support",
+    "killed": [],
+    "owned_s": 1.9015485140007513,
+    "owner_cpu_s": 0.18436248900000152,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 149360640,
+    "peak_tree_rss_bytes": 85864448,
+    "pid": 124,
+    "pids": {
+      "124": {
+        "created": 1796840214.22,
+        "pgid": 124
+      },
+      "125": {
+        "created": 1796840214.39,
+        "pgid": 124
+      },
+      "126": {
+        "created": 1796840214.48,
+        "pgid": 126
+      }
+    },
+    "prior_s": 325,
+    "protected_remaining_s": 1078,
+    "protected_remaining_slots": 49,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 278,
+    "slot": 52,
+    "start": 7212.189159256,
+    "status": "COMPLETED",
+    "terminal_sha256": "ddfd10ce34b21e5d6f60bbf90929c368c4978d330de734e5dbbdaca075355626",
+    "utc": "2026-12-09T18:16:54.744829+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 2.2614549999999554,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 332,
+    "deadline": 7236.092201836,
+    "debit_s": 4,
+    "end_utc": "2026-12-09T18:16:58.889772+00:00",
+    "groups": [
+      127,
+      129
+    ],
+    "id": "R1-B20-P3-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 2.2460592180004824,
+    "owner_cpu_s": 0.20305558200000107,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120496128,
+    "peak_tree_rss_bytes": 56995840,
+    "pid": 127,
+    "pids": {
+      "127": {
+        "created": 1796840216.13,
+        "pgid": 127
+      },
+      "128": {
+        "created": 1796840216.32,
+        "pgid": 127
+      },
+      "129": {
+        "created": 1796840216.41,
+        "pgid": 129
+      }
+    },
+    "prior_s": 328,
+    "protected_remaining_s": 1056,
+    "protected_remaining_slots": 48,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 331,
+    "slot": 53,
+    "start": 7214.092201836,
+    "status": "COMPLETED",
+    "terminal_sha256": "2575c135fe9660049f2940cc063b5ec21f84a9eb18cb989a759cb6f333dc576b",
+    "utc": "2026-12-09T18:16:56.647810+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 2.2375820000000317,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 336,
+    "deadline": 7238.339545512,
+    "debit_s": 4,
+    "end_utc": "2026-12-09T18:17:01.145002+00:00",
+    "groups": [
+      130,
+      132
+    ],
+    "id": "R1-B20-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 2.253686975999699,
+    "owner_cpu_s": 0.18289458699999983,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 121106432,
+    "peak_tree_rss_bytes": 57606144,
+    "pid": 130,
+    "pids": {
+      "130": {
+        "created": 1796840218.37,
+        "pgid": 130
+      },
+      "131": {
+        "created": 1796840218.59,
+        "pgid": 130
+      },
+      "132": {
+        "created": 1796840218.69,
+        "pgid": 132
+      }
+    },
+    "prior_s": 332,
+    "protected_remaining_s": 1034,
+    "protected_remaining_slots": 47,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 340,
+    "slot": 54,
+    "start": 7216.339545512,
+    "status": "COMPLETED",
+    "terminal_sha256": "5d9175aefd9c1f600b0f2abe5b860b7cd6ae1af4d20d9b8db7c04f84ea75af36",
+    "utc": "2026-12-09T18:16:58.895420+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 1.1501749999999902,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 339,
+    "deadline": 7240.594832816,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:17:02.366939+00:00",
+    "groups": [
+      133,
+      135
+    ],
+    "id": "R1-B20-P3-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 1.2198285989998112,
+    "owner_cpu_s": 0.13661119400000032,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 143388672,
+    "peak_tree_rss_bytes": 79888384,
+    "pid": 133,
+    "pids": {
+      "133": {
+        "created": 1796840220.63,
+        "pgid": 133
+      },
+      "134": {
+        "created": 1796840220.83,
+        "pgid": 133
+      },
+      "135": {
+        "created": 1796840220.91,
+        "pgid": 135
+      }
+    },
+    "prior_s": 336,
+    "protected_remaining_s": 1012,
+    "protected_remaining_slots": 46,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 175,
+    "slot": 55,
+    "start": 7218.594832816,
+    "status": "COMPLETED",
+    "terminal_sha256": "336998f2d9c2e51578256582a805ca8fa3898e6c03bb6a4c1197d4507022b8e7",
+    "utc": "2026-12-09T18:17:01.151192+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 1.8264039999999682,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 342,
+    "deadline": 7241.815803987,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:17:04.211209+00:00",
+    "groups": [
+      136,
+      138
+    ],
+    "id": "R1-B20-P3-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 1.84385486499923,
+    "owner_cpu_s": 0.18396005199999976,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120823808,
+    "peak_tree_rss_bytes": 57323520,
+    "pid": 136,
+    "pids": {
+      "136": {
+        "created": 1796840221.85,
+        "pgid": 136
+      },
+      "137": {
+        "created": 1796840222.03,
+        "pgid": 136
+      },
+      "138": {
+        "created": 1796840222.13,
+        "pgid": 138
+      }
+    },
+    "prior_s": 339,
+    "protected_remaining_s": 990,
+    "protected_remaining_slots": 45,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 273,
+    "slot": 56,
+    "start": 7219.815803987,
+    "status": "COMPLETED",
+    "terminal_sha256": "1a143decc70587d1ec6463c6b8d94611ca1f7d68805470a452935eb49f8f9780",
+    "utc": "2026-12-09T18:17:02.371594+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 2.0447200000000407,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 346,
+    "deadline": 7243.660792549,
+    "debit_s": 4,
+    "end_utc": "2026-12-09T18:17:06.258120+00:00",
+    "groups": [
+      139,
+      141
+    ],
+    "id": "R1-B20-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 2.0451072269997894,
+    "owner_cpu_s": 0.18114036000000056,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 120750080,
+    "peak_tree_rss_bytes": 57249792,
+    "pid": 139,
+    "pids": {
+      "139": {
+        "created": 1796840223.7,
+        "pgid": 139
+      },
+      "140": {
+        "created": 1796840223.87,
+        "pgid": 139
+      },
+      "141": {
+        "created": 1796840223.96,
+        "pgid": 141
+      }
+    },
+    "prior_s": 342,
+    "protected_remaining_s": 968,
+    "protected_remaining_slots": 44,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 307,
+    "slot": 57,
+    "start": 7221.660792549,
+    "status": "COMPLETED",
+    "terminal_sha256": "49f5ad2ac46179d75bb17afca433b73791bf5c5774842dd236905b510d5f5625",
+    "utc": "2026-12-09T18:17:04.216614+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 1.8409690000000296,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 349,
+    "deadline": 7245.707507875,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:17:08.120537+00:00",
+    "groups": [
+      142,
+      144
+    ],
+    "id": "R1-O20-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 1.8608227259992418,
+    "owner_cpu_s": 0.18511508299999946,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 144416768,
+    "peak_tree_rss_bytes": 82980864,
+    "pid": 142,
+    "pids": {
+      "142": {
+        "created": 1796840225.74,
+        "pgid": 142
+      },
+      "143": {
+        "created": 1796840225.91,
+        "pgid": 142
+      },
+      "144": {
+        "created": 1796840226.0,
+        "pgid": 144
+      }
+    },
+    "prior_s": 346,
+    "protected_remaining_s": 946,
+    "protected_remaining_slots": 43,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 275,
+    "slot": 58,
+    "start": 7223.707507875,
+    "status": "COMPLETED",
+    "terminal_sha256": "15907618da91bc8fe7f7896de518a75556f4bdcaa9a333611111bf94da3b7798",
+    "utc": "2026-12-09T18:17:06.263531+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 1.213801999999987,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 352,
+    "deadline": 7247.569386564,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:17:09.322193+00:00",
+    "groups": [
+      145,
+      147
+    ],
+    "id": "R1-O20-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 1.2005909130002692,
+    "owner_cpu_s": 0.14832141900000195,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 141746176,
+    "peak_tree_rss_bytes": 80306176,
+    "pid": 145,
+    "pids": {
+      "145": {
+        "created": 1796840227.6,
+        "pgid": 145
+      },
+      "146": {
+        "created": 1796840227.79,
+        "pgid": 145
+      },
+      "147": {
+        "created": 1796840227.88,
+        "pgid": 147
+      }
+    },
+    "prior_s": 349,
+    "protected_remaining_s": 924,
+    "protected_remaining_slots": 42,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 164,
+    "slot": 59,
+    "start": 7225.569386564,
+    "status": "COMPLETED",
+    "terminal_sha256": "0037ea7dea15fee72b6b23c139e7142d459a7485cb80e50d32662ecf73507f03",
+    "utc": "2026-12-09T18:17:08.124788+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.5165599999999699,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 354,
+    "deadline": 7248.771232205,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:17:09.938299+00:00",
+    "groups": [
+      148,
+      150
+    ],
+    "id": "R1-B22-P1-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 0.6148824760002753,
+    "owner_cpu_s": 0.10612654899999896,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118620160,
+    "peak_tree_rss_bytes": 57180160,
+    "pid": 148,
+    "pids": {
+      "148": {
+        "created": 1796840228.8,
+        "pgid": 148
+      },
+      "149": {
+        "created": 1796840228.98,
+        "pgid": 148
+      },
+      "150": {
+        "created": 1796840229.06,
+        "pgid": 150
+      }
+    },
+    "prior_s": 352,
+    "protected_remaining_s": 902,
+    "protected_remaining_slots": 41,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 84,
+    "slot": 60,
+    "start": 7226.771232205,
+    "status": "COMPLETED",
+    "terminal_sha256": "1bab3341db47ccb318fb4d26bca14d1d75ec4dee0b82ec6e1a8cfd04ac21f20f",
+    "utc": "2026-12-09T18:17:09.326886+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 4.25073100000003,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 360,
+    "deadline": 7249.387264932,
+    "debit_s": 6,
+    "end_utc": "2026-12-09T18:17:14.083988+00:00",
+    "groups": [
+      151,
+      153
+    ],
+    "id": "R1-B22-P1-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 4.145080227999642,
+    "owner_cpu_s": 0.2902889120000012,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118755328,
+    "peak_tree_rss_bytes": 57315328,
+    "pid": 151,
+    "pids": {
+      "151": {
+        "created": 1796840229.42,
+        "pgid": 151
+      },
+      "152": {
+        "created": 1796840229.58,
+        "pgid": 151
+      },
+      "153": {
+        "created": 1796840229.66,
+        "pgid": 153
+      }
+    },
+    "prior_s": 354,
+    "protected_remaining_s": 880,
+    "protected_remaining_slots": 40,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 634,
+    "slot": 61,
+    "start": 7227.387264932,
+    "status": "COMPLETED",
+    "terminal_sha256": "f3a3e8901effc5db8551ca33caa59b7cbcd42753586a3a215cfcac771463e617",
+    "utc": "2026-12-09T18:17:09.942694+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.5307799999999929,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 362,
+    "deadline": 7253.533586231,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:17:14.709591+00:00",
+    "groups": [
+      154,
+      156
+    ],
+    "id": "R1-B22-P1-K8-ALL-support",
+    "killed": [],
+    "owned_s": 0.6239795840001534,
+    "owner_cpu_s": 0.10756242200000088,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118706176,
+    "peak_tree_rss_bytes": 57266176,
+    "pid": 154,
+    "pids": {
+      "154": {
+        "created": 1796840233.57,
+        "pgid": 154
+      },
+      "155": {
+        "created": 1796840233.73,
+        "pgid": 154
+      },
+      "156": {
+        "created": 1796840233.81,
+        "pgid": 156
+      }
+    },
+    "prior_s": 360,
+    "protected_remaining_s": 858,
+    "protected_remaining_slots": 39,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 85,
+    "slot": 62,
+    "start": 7231.533586231,
+    "status": "COMPLETED",
+    "terminal_sha256": "59af92f13b8a27074a2f88155d12dab7a75869705bb4c15036f2cc6cf57fac8a",
+    "utc": "2026-12-09T18:17:14.089181+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.496436000000017,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 364,
+    "deadline": 7254.158873278,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:17:15.294741+00:00",
+    "groups": [
+      157,
+      159
+    ],
+    "id": "R1-B22-P1-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.5837158019994604,
+    "owner_cpu_s": 0.09822298500000315,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118214656,
+    "peak_tree_rss_bytes": 56774656,
+    "pid": 157,
+    "pids": {
+      "157": {
+        "created": 1796840234.19,
+        "pgid": 157
+      },
+      "158": {
+        "created": 1796840234.35,
+        "pgid": 157
+      },
+      "159": {
+        "created": 1796840234.43,
+        "pgid": 159
+      }
+    },
+    "prior_s": 362,
+    "protected_remaining_s": 836,
+    "protected_remaining_slots": 38,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 80,
+    "slot": 63,
+    "start": 7232.158873278,
+    "status": "COMPLETED",
+    "terminal_sha256": "d47da902115aeb72ef22f2e24a00c7c33355bfa06ce6808d548707f2f8bd4e77",
+    "utc": "2026-12-09T18:17:14.714766+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 3.3814330000000155,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 369,
+    "deadline": 7254.743792526,
+    "debit_s": 5,
+    "end_utc": "2026-12-09T18:17:18.610204+00:00",
+    "groups": [
+      160,
+      162
+    ],
+    "id": "R1-B22-P1-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 3.3139956499999244,
+    "owner_cpu_s": 0.2672695609999991,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118255616,
+    "peak_tree_rss_bytes": 56815616,
+    "pid": 160,
+    "pids": {
+      "160": {
+        "created": 1796840234.78,
+        "pgid": 160
+      },
+      "161": {
+        "created": 1796840234.94,
+        "pgid": 160
+      },
+      "162": {
+        "created": 1796840235.04,
+        "pgid": 162
+      }
+    },
+    "prior_s": 364,
+    "protected_remaining_s": 814,
+    "protected_remaining_slots": 37,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 501,
+    "slot": 64,
+    "start": 7232.743792526,
+    "status": "COMPLETED",
+    "terminal_sha256": "7748185b867d7fa38120a72561dbe983781da2f4d0e9e2323cb54522c91ce490",
+    "utc": "2026-12-09T18:17:15.299379+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.5295229999999833,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 371,
+    "deadline": 7258.058822941,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:17:19.341311+00:00",
+    "groups": [
+      163,
+      165
+    ],
+    "id": "R1-B22-P1-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.730310959000235,
+    "owner_cpu_s": 0.15147739200000032,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118566912,
+    "peak_tree_rss_bytes": 57126912,
+    "pid": 163,
+    "pids": {
+      "163": {
+        "created": 1796840238.1,
+        "pgid": 163
+      },
+      "164": {
+        "created": 1796840238.27,
+        "pgid": 163
+      },
+      "165": {
+        "created": 1796840238.35,
+        "pgid": 165
+      }
+    },
+    "prior_s": 369,
+    "protected_remaining_s": 792,
+    "protected_remaining_slots": 36,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 84,
+    "slot": 65,
+    "start": 7236.058822941,
+    "status": "COMPLETED",
+    "terminal_sha256": "4b9171613139e69cfc53d9c4c48a7519e4365776bcaea2c514184a7511f94d0c",
+    "utc": "2026-12-09T18:17:18.614590+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 4.584922000000006,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 377,
+    "deadline": 7258.790406153,
+    "debit_s": 6,
+    "end_utc": "2026-12-09T18:17:23.794059+00:00",
+    "groups": [
+      166,
+      168
+    ],
+    "id": "R1-B22-P3-K8-ALL-support",
+    "killed": [],
+    "owned_s": 4.453048219000266,
+    "owner_cpu_s": 0.4269081810000017,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 200404992,
+    "peak_tree_rss_bytes": 138964992,
+    "pid": 166,
+    "pids": {
+      "166": {
+        "created": 1796840238.83,
+        "pgid": 166
+      },
+      "167": {
+        "created": 1796840239.0,
+        "pgid": 166
+      },
+      "168": {
+        "created": 1796840239.1,
+        "pgid": 168
+      }
+    },
+    "prior_s": 371,
+    "protected_remaining_s": 770,
+    "protected_remaining_slots": 35,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 658,
+    "slot": 66,
+    "start": 7236.790406153,
+    "status": "COMPLETED",
+    "terminal_sha256": "337550c8924a3190f7869f8a2ca3aab191930618b3e82270c88d2c3f61a84fd7",
+    "utc": "2026-12-09T18:17:19.346577+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 7.697176000000013,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 386,
+    "deadline": 7263.244600954,
+    "debit_s": 9,
+    "end_utc": "2026-12-09T18:17:31.124646+00:00",
+    "groups": [
+      169,
+      171
+    ],
+    "id": "R1-B22-P3-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 7.328157474999898,
+    "owner_cpu_s": 0.5343871419999999,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118976512,
+    "peak_tree_rss_bytes": 57524224,
+    "pid": 169,
+    "pids": {
+      "169": {
+        "created": 1796840243.28,
+        "pgid": 169
+      },
+      "170": {
+        "created": 1796840243.46,
+        "pgid": 169
+      },
+      "171": {
+        "created": 1796840243.55,
+        "pgid": 171
+      }
+    },
+    "prior_s": 377,
+    "protected_remaining_s": 748,
+    "protected_remaining_slots": 34,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1118,
+    "slot": 67,
+    "start": 7241.244600954,
+    "status": "COMPLETED",
+    "terminal_sha256": "b56ac1c564024c823001e95de9e2db95dd3f77f570191d8264b64ac731204d77",
+    "utc": "2026-12-09T18:17:23.800350+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 7.406843999999921,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 395,
+    "deadline": 7270.574087042,
+    "debit_s": 9,
+    "end_utc": "2026-12-09T18:17:38.210553+00:00",
+    "groups": [
+      172,
+      174
+    ],
+    "id": "R1-B22-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 7.0842129819993716,
+    "owner_cpu_s": 0.5060678900000006,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 119222272,
+    "peak_tree_rss_bytes": 57761792,
+    "pid": 172,
+    "pids": {
+      "172": {
+        "created": 1796840250.61,
+        "pgid": 172
+      },
+      "173": {
+        "created": 1796840250.8,
+        "pgid": 172
+      },
+      "174": {
+        "created": 1796840250.89,
+        "pgid": 174
+      }
+    },
+    "prior_s": 386,
+    "protected_remaining_s": 726,
+    "protected_remaining_slots": 33,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1083,
+    "slot": 68,
+    "start": 7248.574087042,
+    "status": "COMPLETED",
+    "terminal_sha256": "f35448532f6eb7798e3db770d75a3c87f4134191a32c6de4e1a14b96ac6cecbb",
+    "utc": "2026-12-09T18:17:31.129768+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 2.7357860000000187,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 399,
+    "deadline": 7277.659526367,
+    "debit_s": 4,
+    "end_utc": "2026-12-09T18:17:40.926683+00:00",
+    "groups": [
+      175,
+      177
+    ],
+    "id": "R1-B22-P3-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 2.714890400000513,
+    "owner_cpu_s": 0.2517286910000003,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 188506112,
+    "peak_tree_rss_bytes": 127045632,
+    "pid": 175,
+    "pids": {
+      "175": {
+        "created": 1796840257.69,
+        "pgid": 175
+      },
+      "176": {
+        "created": 1796840257.9,
+        "pgid": 175
+      },
+      "177": {
+        "created": 1796840257.98,
+        "pgid": 177
+      }
+    },
+    "prior_s": 395,
+    "protected_remaining_s": 704,
+    "protected_remaining_slots": 32,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 405,
+    "slot": 69,
+    "start": 7255.659526367,
+    "status": "COMPLETED",
+    "terminal_sha256": "df4a3ae6d286324c43e9a462c0eecf721b625abe4127e29843040a16c8fa1f16",
+    "utc": "2026-12-09T18:17:38.215314+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 6.674755000000005,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 407,
+    "deadline": 7280.375491986,
+    "debit_s": 8,
+    "end_utc": "2026-12-09T18:17:47.365399+00:00",
+    "groups": [
+      178,
+      180
+    ],
+    "id": "R1-B22-P3-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 6.440584801000114,
+    "owner_cpu_s": 0.400351895,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118587392,
+    "peak_tree_rss_bytes": 57126912,
+    "pid": 178,
+    "pids": {
+      "178": {
+        "created": 1796840260.41,
+        "pgid": 178
+      },
+      "179": {
+        "created": 1796840260.6,
+        "pgid": 178
+      },
+      "180": {
+        "created": 1796840260.69,
+        "pgid": 180
+      }
+    },
+    "prior_s": 399,
+    "protected_remaining_s": 682,
+    "protected_remaining_slots": 31,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 994,
+    "slot": 70,
+    "start": 7258.375491986,
+    "status": "COMPLETED",
+    "terminal_sha256": "38dd48cc4cdcf6de1eb1c5345230c9ad59d68e679d3264fd68b7816b5f463b08",
+    "utc": "2026-12-09T18:17:40.931081+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 6.36340100000001,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 415,
+    "deadline": 7286.8177766,
+    "debit_s": 8,
+    "end_utc": "2026-12-09T18:17:53.550106+00:00",
+    "groups": [
+      181,
+      183
+    ],
+    "id": "R1-B22-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 6.180579328000022,
+    "owner_cpu_s": 0.43153984399999956,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 118730752,
+    "peak_tree_rss_bytes": 57270272,
+    "pid": 181,
+    "pids": {
+      "181": {
+        "created": 1796840266.86,
+        "pgid": 181
+      },
+      "182": {
+        "created": 1796840267.08,
+        "pgid": 181
+      },
+      "183": {
+        "created": 1796840267.17,
+        "pgid": 183
+      }
+    },
+    "prior_s": 407,
+    "protected_remaining_s": 660,
+    "protected_remaining_slots": 30,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 944,
+    "slot": 71,
+    "start": 7264.8177766,
+    "status": "COMPLETED",
+    "terminal_sha256": "4aaf5b2cd7f9c2511e9bd0f4db64938c6c881a8c1302edf6fd2e31673ea735ee",
+    "utc": "2026-12-09T18:17:47.377247+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 4.764663000000041,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 421,
+    "deadline": 7292.999696137,
+    "debit_s": 6,
+    "end_utc": "2026-12-09T18:17:58.170488+00:00",
+    "groups": [
+      184,
+      186
+    ],
+    "id": "R1-O22-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 4.619547820000662,
+    "owner_cpu_s": 0.2937265389999979,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 195518464,
+    "peak_tree_rss_bytes": 134057984,
+    "pid": 184,
+    "pids": {
+      "184": {
+        "created": 1796840273.03,
+        "pgid": 184
+      },
+      "185": {
+        "created": 1796840273.21,
+        "pgid": 184
+      },
+      "186": {
+        "created": 1796840273.3,
+        "pgid": 186
+      }
+    },
+    "prior_s": 415,
+    "protected_remaining_s": 638,
+    "protected_remaining_slots": 29,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 712,
+    "slot": 72,
+    "start": 7270.999696137,
+    "status": "COMPLETED",
+    "terminal_sha256": "dea02819653f9ea0471ffc85290f9ea2c803d19125c5a3629147251a7da7c48a",
+    "utc": "2026-12-09T18:17:53.555617+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 2.8562979999999243,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 425,
+    "deadline": 7297.621259785,
+    "debit_s": 4,
+    "end_utc": "2026-12-09T18:18:00.966684+00:00",
+    "groups": [
+      187,
+      189
+    ],
+    "id": "R1-O22-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 2.7934353840000767,
+    "owner_cpu_s": 0.2234718210000004,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 191651840,
+    "peak_tree_rss_bytes": 130191360,
+    "pid": 187,
+    "pids": {
+      "187": {
+        "created": 1796840277.66,
+        "pgid": 187
+      },
+      "188": {
+        "created": 1796840277.85,
+        "pgid": 187
+      },
+      "189": {
+        "created": 1796840277.93,
+        "pgid": 189
+      }
+    },
+    "prior_s": 421,
+    "protected_remaining_s": 616,
+    "protected_remaining_slots": 28,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 422,
+    "slot": 73,
+    "start": 7275.621259785,
+    "status": "COMPLETED",
+    "terminal_sha256": "a882c2ea4ecba040fe553600a799035665e985ad69fa2b62ffe219de014014f4",
+    "utc": "2026-12-09T18:17:58.177272+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.9752370000000496,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 428,
+    "deadline": 7300.416256666,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:18:02.016091+00:00",
+    "groups": [
+      190,
+      192
+    ],
+    "id": "R1-B24-P1-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 1.0481037610006751,
+    "owner_cpu_s": 0.14166733699999767,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 132444160,
+    "peak_tree_rss_bytes": 70983680,
+    "pid": 190,
+    "pids": {
+      "190": {
+        "created": 1796840280.45,
+        "pgid": 190
+      },
+      "191": {
+        "created": 1796840280.66,
+        "pgid": 190
+      },
+      "192": {
+        "created": 1796840280.75,
+        "pgid": 192
+      }
+    },
+    "prior_s": 425,
+    "protected_remaining_s": 594,
+    "protected_remaining_slots": 27,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 142,
+    "slot": 74,
+    "start": 7278.416256666,
+    "status": "COMPLETED",
+    "terminal_sha256": "ecee53df4cb2f286cc32a05638606a70dcc278ced6a6b7ad402f97aee221f1c0",
+    "utc": "2026-12-09T18:18:00.971811+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.2193489999999656,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 430,
+    "deadline": 7301.466156256,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:18:02.321000+00:00",
+    "groups": [
+      193
+    ],
+    "id": "R1-B24-P1-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 0.30278356399958284,
+    "owner_cpu_s": 0.07934662099999912,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 82210816,
+    "peak_tree_rss_bytes": 20750336,
+    "pid": 193,
+    "pids": {
+      "193": {
+        "created": 1796840281.5,
+        "pgid": 193
+      }
+    },
+    "prior_s": 428,
+    "protected_remaining_s": 572,
+    "protected_remaining_slots": 26,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 37,
+    "slot": 75,
+    "start": 7279.466156256,
+    "status": "COMPLETED",
+    "terminal_sha256": "307a4f16a1a4e8037f54eb5f520b2878e39def8bc0545412d8bc21aa564c8527",
+    "utc": "2026-12-09T18:18:02.021793+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.860477000000003,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 432,
+    "deadline": 7301.770583977,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:18:03.267379+00:00",
+    "groups": [
+      194,
+      196
+    ],
+    "id": "R1-B24-P1-K8-ALL-support",
+    "killed": [],
+    "owned_s": 0.9449487669999144,
+    "owner_cpu_s": 0.12514947700000079,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 132509696,
+    "peak_tree_rss_bytes": 71049216,
+    "pid": 194,
+    "pids": {
+      "194": {
+        "created": 1796840281.8,
+        "pgid": 194
+      },
+      "195": {
+        "created": 1796840281.96,
+        "pgid": 194
+      },
+      "196": {
+        "created": 1796840282.04,
+        "pgid": 196
+      }
+    },
+    "prior_s": 430,
+    "protected_remaining_s": 550,
+    "protected_remaining_slots": 25,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 134,
+    "slot": 76,
+    "start": 7279.770583977,
+    "status": "COMPLETED",
+    "terminal_sha256": "bd94c9b1d7666a898b06bd52fdef8845d1eaa6a738b9bebc4db10728632bb72d",
+    "utc": "2026-12-09T18:18:02.326292+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 0.7759090000000128,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 434,
+    "deadline": 7302.71717026,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:18:04.127272+00:00",
+    "groups": [
+      197,
+      199
+    ],
+    "id": "R1-B24-P1-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.8577323730005446,
+    "owner_cpu_s": 0.11703658700000119,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 132493312,
+    "peak_tree_rss_bytes": 71032832,
+    "pid": 197,
+    "pids": {
+      "197": {
+        "created": 1796840282.75,
+        "pgid": 197
+      },
+      "198": {
+        "created": 1796840282.91,
+        "pgid": 197
+      },
+      "199": {
+        "created": 1796840283.0,
+        "pgid": 199
+      }
+    },
+    "prior_s": 432,
+    "protected_remaining_s": 528,
+    "protected_remaining_slots": 24,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 122,
+    "slot": 77,
+    "start": 7280.71717026,
+    "status": "COMPLETED",
+    "terminal_sha256": "7690dc412e8885f7ccb1c762558c654eddb8926beeea881662f355053b2d56b8",
+    "utc": "2026-12-09T18:18:03.272794+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.17621100000002343,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 436,
+    "deadline": 7303.576365854,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:18:04.391483+00:00",
+    "groups": [
+      200
+    ],
+    "id": "R1-B24-P1-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.2627016819997152,
+    "owner_cpu_s": 0.0818603600000003,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 82182144,
+    "peak_tree_rss_bytes": 20721664,
+    "pid": 200,
+    "pids": {
+      "200": {
+        "created": 1796840283.61,
+        "pgid": 200
+      }
+    },
+    "prior_s": 434,
+    "protected_remaining_s": 506,
+    "protected_remaining_slots": 23,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 30,
+    "slot": 78,
+    "start": 7281.576365854,
+    "status": "COMPLETED",
+    "terminal_sha256": "c4783b59ec46fdefdef733c8caf4728969cced4c43e4ad12b9c8b42db471c3cd",
+    "utc": "2026-12-09T18:18:04.131945+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.9106970000000274,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 438,
+    "deadline": 7303.840370995,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:18:05.365862+00:00",
+    "groups": [
+      201,
+      203
+    ],
+    "id": "R1-B24-P1-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.9737864039998385,
+    "owner_cpu_s": 0.1314921389999988,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 132132864,
+    "peak_tree_rss_bytes": 70672384,
+    "pid": 201,
+    "pids": {
+      "201": {
+        "created": 1796840283.87,
+        "pgid": 201
+      },
+      "202": {
+        "created": 1796840284.12,
+        "pgid": 201
+      },
+      "203": {
+        "created": 1796840284.2,
+        "pgid": 203
+      }
+    },
+    "prior_s": 436,
+    "protected_remaining_s": 484,
+    "protected_remaining_slots": 22,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 127,
+    "slot": 79,
+    "start": 7281.840370995,
+    "status": "COMPLETED",
+    "terminal_sha256": "7ef6b783ae173ebd605bd78b2922b6701b1ed793f164bd89f008aa445ede0021",
+    "utc": "2026-12-09T18:18:04.395976+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 17.30063199999995,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 456,
+    "deadline": 7304.815558225,
+    "debit_s": 18,
+    "end_utc": "2026-12-09T18:18:21.664903+00:00",
+    "groups": [
+      204,
+      206
+    ],
+    "id": "R1-B24-P3-K8-ALL-support",
+    "killed": [],
+    "owned_s": 16.297540265999487,
+    "owner_cpu_s": 1.0789860040000008,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 443711488,
+    "peak_tree_rss_bytes": 382251008,
+    "pid": 204,
+    "pids": {
+      "204": {
+        "created": 1796840284.85,
+        "pgid": 204
+      },
+      "205": {
+        "created": 1796840285.04,
+        "pgid": 204
+      },
+      "206": {
+        "created": 1796840285.12,
+        "pgid": 206
+      }
+    },
+    "prior_s": 438,
+    "protected_remaining_s": 462,
+    "protected_remaining_slots": 21,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 2494,
+    "slot": 80,
+    "start": 7282.815558225,
+    "status": "COMPLETED",
+    "terminal_sha256": "02918a0a5dd9884703075791183a93dfdc2eebe09428a75b06f0bb910221ed39",
+    "utc": "2026-12-09T18:18:05.371485+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.20862399999998615,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 458,
+    "deadline": 7321.1145156,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:18:21.959538+00:00",
+    "groups": [
+      207
+    ],
+    "id": "R1-B24-P3-K8-ALL-stream",
+    "killed": [],
+    "owned_s": 0.29285349499969016,
+    "owner_cpu_s": 0.08135863900000118,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 82210816,
+    "peak_tree_rss_bytes": 20750336,
+    "pid": 207,
+    "pids": {
+      "207": {
+        "created": 1796840301.15,
+        "pgid": 207
+      }
+    },
+    "prior_s": 456,
+    "protected_remaining_s": 440,
+    "protected_remaining_slots": 20,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 35,
+    "slot": 81,
+    "start": 7299.1145156,
+    "status": "COMPLETED",
+    "terminal_sha256": "94f48b5095feb98f824ddb6a0839e6aecf373c77f9b36f24b6810e895b5256f7",
+    "utc": "2026-12-09T18:18:21.670244+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 17.528684,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 476,
+    "deadline": 7321.408517781,
+    "debit_s": 18,
+    "end_utc": "2026-12-09T18:18:38.622405+00:00",
+    "groups": [
+      208,
+      210
+    ],
+    "id": "R1-B24-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 16.678934401999868,
+    "owner_cpu_s": 1.1024833570000006,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 443809792,
+    "peak_tree_rss_bytes": 382349312,
+    "pid": 208,
+    "pids": {
+      "208": {
+        "created": 1796840301.44,
+        "pgid": 208
+      },
+      "209": {
+        "created": 1796840301.63,
+        "pgid": 208
+      },
+      "210": {
+        "created": 1796840301.76,
+        "pgid": 210
+      }
+    },
+    "prior_s": 458,
+    "protected_remaining_s": 418,
+    "protected_remaining_slots": 19,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 2551,
+    "slot": 82,
+    "start": 7299.408517781,
+    "status": "COMPLETED",
+    "terminal_sha256": "8ef68fa6aeda83e997c72873ea7413e2e343a8836a986a04d91f204dd3e4e7a3",
+    "utc": "2026-12-09T18:18:21.964463+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 9.56922800000001,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 487,
+    "deadline": 7338.094768196,
+    "debit_s": 11,
+    "end_utc": "2026-12-09T18:18:47.703861+00:00",
+    "groups": [
+      211,
+      213
+    ],
+    "id": "R1-B24-P3-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 9.056996796000021,
+    "owner_cpu_s": 0.6394780940000011,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 398663680,
+    "peak_tree_rss_bytes": 340299776,
+    "pid": 211,
+    "pids": {
+      "211": {
+        "created": 1796840318.14,
+        "pgid": 211
+      },
+      "212": {
+        "created": 1796840318.37,
+        "pgid": 211
+      },
+      "213": {
+        "created": 1796840318.55,
+        "pgid": 213
+      }
+    },
+    "prior_s": 476,
+    "protected_remaining_s": 396,
+    "protected_remaining_slots": 18,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1362,
+    "slot": 83,
+    "start": 7316.094768196,
+    "status": "COMPLETED",
+    "terminal_sha256": "baa18e9694eb6c5cffd417963d784f2fbb2dc5ab2eedfef37770e18a85071b04",
+    "utc": "2026-12-09T18:18:38.651705+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.22757000000001426,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 489,
+    "deadline": 7347.153364398,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:18:48.027534+00:00",
+    "groups": [
+      214
+    ],
+    "id": "R1-B24-P3-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.3250295699999697,
+    "owner_cpu_s": 0.09122578600000253,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 78041088,
+    "peak_tree_rss_bytes": 20709376,
+    "pid": 214,
+    "pids": {
+      "214": {
+        "created": 1796840327.19,
+        "pgid": 214
+      }
+    },
+    "prior_s": 487,
+    "protected_remaining_s": 374,
+    "protected_remaining_slots": 17,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 38,
+    "slot": 84,
+    "start": 7325.153364398,
+    "status": "COMPLETED",
+    "terminal_sha256": "b8abe8cb53f08fccaf31bb276bd6cff7ddb586b18109f6f91de5bce248a1f69f",
+    "utc": "2026-12-09T18:18:47.708749+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 8.650036999999998,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 499,
+    "deadline": 7347.479751054,
+    "debit_s": 10,
+    "end_utc": "2026-12-09T18:18:56.309692+00:00",
+    "groups": [
+      215,
+      217
+    ],
+    "id": "R1-B24-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 8.277618496999821,
+    "owner_cpu_s": 0.6089018910000021,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 397176832,
+    "peak_tree_rss_bytes": 339845120,
+    "pid": 215,
+    "pids": {
+      "215": {
+        "created": 1796840327.52,
+        "pgid": 215
+      },
+      "216": {
+        "created": 1796840327.73,
+        "pgid": 215
+      },
+      "217": {
+        "created": 1796840327.82,
+        "pgid": 217
+      }
+    },
+    "prior_s": 489,
+    "protected_remaining_s": 352,
+    "protected_remaining_slots": 16,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1259,
+    "slot": 85,
+    "start": 7325.479751054,
+    "status": "COMPLETED",
+    "terminal_sha256": "211fa4778e15fb13fe44b43b581bd0963b404c38f6886643a5ec5b2290f9eb53",
+    "utc": "2026-12-09T18:18:48.038030+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 17.76217600000001,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 517,
+    "deadline": 7355.758302546,
+    "debit_s": 18,
+    "end_utc": "2026-12-09T18:19:13.122652+00:00",
+    "groups": [
+      218,
+      220
+    ],
+    "id": "R1-O24-P3-K8-ALL-auto",
+    "killed": [],
+    "owned_s": 16.81259272100033,
+    "owner_cpu_s": 1.099975005000001,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 411078656,
+    "peak_tree_rss_bytes": 353746944,
+    "pid": 218,
+    "pids": {
+      "218": {
+        "created": 1796840335.79,
+        "pgid": 218
+      },
+      "219": {
+        "created": 1796840335.99,
+        "pgid": 218
+      },
+      "220": {
+        "created": 1796840336.08,
+        "pgid": 220
+      }
+    },
+    "prior_s": 499,
+    "protected_remaining_s": 330,
+    "protected_remaining_slots": 15,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 2545,
+    "slot": 86,
+    "start": 7333.758302546,
+    "status": "COMPLETED",
+    "terminal_sha256": "eda9bfdc08ee46934f59704bc9dc744f8419f3c90c83da8b6776f41a5f55bb44",
+    "utc": "2026-12-09T18:18:56.313957+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "primary",
+    "child_tree_cpu_s": 9.73043899999999,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 528,
+    "deadline": 7372.572592553,
+    "debit_s": 11,
+    "end_utc": "2026-12-09T18:19:22.399768+00:00",
+    "groups": [
+      221,
+      223
+    ],
+    "id": "R1-O24-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 9.275145241000246,
+    "owner_cpu_s": 0.6866091609999998,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 403816448,
+    "peak_tree_rss_bytes": 346484736,
+    "pid": 221,
+    "pids": {
+      "221": {
+        "created": 1796840352.61,
+        "pgid": 221
+      },
+      "222": {
+        "created": 1796840352.81,
+        "pgid": 221
+      },
+      "223": {
+        "created": 1796840352.89,
+        "pgid": 223
+      }
+    },
+    "prior_s": 517,
+    "protected_remaining_s": 308,
+    "protected_remaining_slots": 14,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1411,
+    "slot": 87,
+    "start": 7350.572592553,
+    "status": "COMPLETED",
+    "terminal_sha256": "ab8e7661183b8f41f125a4b0e0c8f9752f1854b08fdb3a6c7658db61c21f5d65",
+    "utc": "2026-12-09T18:19:13.128389+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.17257100000000491,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 530,
+    "deadline": 7381.854392696,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:19:22.674704+00:00",
+    "groups": [
+      224
+    ],
+    "id": "R2-B24-P1-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.2685399869997127,
+    "owner_cpu_s": 0.09010176900000033,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 78045184,
+    "peak_tree_rss_bytes": 20713472,
+    "pid": 224,
+    "pids": {
+      "224": {
+        "created": 1796840361.89,
+        "pgid": 224
+      }
+    },
+    "prior_s": 528,
+    "protected_remaining_s": 286,
+    "protected_remaining_slots": 13,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 29,
+    "slot": 88,
+    "start": 7359.854392696,
+    "status": "COMPLETED",
+    "terminal_sha256": "44d6ad62d78c3b9d90677ac23512011448c395814c7af4702f84ef767289dabd",
+    "utc": "2026-12-09T18:19:22.410556+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.9456720000000018,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 533,
+    "deadline": 7382.124343959,
+    "debit_s": 3,
+    "end_utc": "2026-12-09T18:19:23.703345+00:00",
+    "groups": [
+      225,
+      227
+    ],
+    "id": "R2-B24-P1-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 1.0275442970005315,
+    "owner_cpu_s": 0.17302669300000062,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 128077824,
+    "peak_tree_rss_bytes": 70746112,
+    "pid": 225,
+    "pids": {
+      "225": {
+        "created": 1796840362.16,
+        "pgid": 225
+      },
+      "226": {
+        "created": 1796840362.36,
+        "pgid": 225
+      },
+      "227": {
+        "created": 1796840362.51,
+        "pgid": 227
+      }
+    },
+    "prior_s": 530,
+    "protected_remaining_s": 264,
+    "protected_remaining_slots": 12,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 139,
+    "slot": 89,
+    "start": 7360.124343959,
+    "status": "COMPLETED",
+    "terminal_sha256": "7b8dec2a0e2fdbbb4f7119249d1c6ab69542eee1a49ef1de67091a0743ef2ccf",
+    "utc": "2026-12-09T18:19:22.680266+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "repeat",
+    "child_tree_cpu_s": 0.8398159999999848,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 535,
+    "deadline": 7383.153738639,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:19:24.634538+00:00",
+    "groups": [
+      228,
+      230
+    ],
+    "id": "R2-B24-P1-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.9300086180001017,
+    "owner_cpu_s": 0.13964241600000094,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 128102400,
+    "peak_tree_rss_bytes": 70770688,
+    "pid": 228,
+    "pids": {
+      "228": {
+        "created": 1796840363.2,
+        "pgid": 228
+      },
+      "229": {
+        "created": 1796840363.39,
+        "pgid": 228
+      },
+      "230": {
+        "created": 1796840363.47,
+        "pgid": 230
+      }
+    },
+    "prior_s": 533,
+    "protected_remaining_s": 242,
+    "protected_remaining_slots": 11,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 129,
+    "slot": 90,
+    "start": 7361.153738639,
+    "status": "COMPLETED",
+    "terminal_sha256": "a8ee556ecaa8cc955ed2b0ee6102a1f08c9b97f94717bad138b4695563eabb4d",
+    "utc": "2026-12-09T18:19:23.709615+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.8613470000000234,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 537,
+    "deadline": 7384.085213274,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:19:25.561643+00:00",
+    "groups": [
+      231,
+      233
+    ],
+    "id": "R3-B24-P1-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 0.9256270189998759,
+    "owner_cpu_s": 0.1482750820000014,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 128262144,
+    "peak_tree_rss_bytes": 70930432,
+    "pid": 231,
+    "pids": {
+      "231": {
+        "created": 1796840364.13,
+        "pgid": 231
+      },
+      "232": {
+        "created": 1796840364.3,
+        "pgid": 231
+      },
+      "233": {
+        "created": 1796840364.38,
+        "pgid": 233
+      }
+    },
+    "prior_s": 535,
+    "protected_remaining_s": 220,
+    "protected_remaining_slots": 10,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 127,
+    "slot": 91,
+    "start": 7362.085213274,
+    "status": "COMPLETED",
+    "terminal_sha256": "957fc66b7afa64a4ac967d5383ea1dac0f8b2e3182b16a5e8fd40ff44f23f375",
+    "utc": "2026-12-09T18:19:24.640984+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "repeat",
+    "child_tree_cpu_s": 0.8359309999999596,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 539,
+    "deadline": 7385.016677852,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:19:26.476377+00:00",
+    "groups": [
+      234,
+      236
+    ],
+    "id": "R3-B24-P1-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 0.9081772690005891,
+    "owner_cpu_s": 0.132249324,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 128278528,
+    "peak_tree_rss_bytes": 70946816,
+    "pid": 234,
+    "pids": {
+      "234": {
+        "created": 1796840365.06,
+        "pgid": 234
+      },
+      "235": {
+        "created": 1796840365.23,
+        "pgid": 234
+      },
+      "236": {
+        "created": 1796840365.31,
+        "pgid": 236
+      }
+    },
+    "prior_s": 537,
+    "protected_remaining_s": 198,
+    "protected_remaining_slots": 9,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 127,
+    "slot": 92,
+    "start": 7363.016677852,
+    "status": "COMPLETED",
+    "terminal_sha256": "462743cd25aeb9d9ca7d6e6f7d8dd237cd6e25bd587c2a720db26e6d63d67e70",
+    "utc": "2026-12-09T18:19:25.572804+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.1859150000000227,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 541,
+    "deadline": 7385.926273266,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:19:26.768624+00:00",
+    "groups": [
+      237
+    ],
+    "id": "R3-B24-P1-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.2931493850001061,
+    "owner_cpu_s": 0.10103320199999999,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 78053376,
+    "peak_tree_rss_bytes": 20721664,
+    "pid": 237,
+    "pids": {
+      "237": {
+        "created": 1796840365.97,
+        "pgid": 237
+      }
+    },
+    "prior_s": 539,
+    "protected_remaining_s": 176,
+    "protected_remaining_slots": 8,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 31,
+    "slot": 93,
+    "start": 7363.926273266,
+    "status": "COMPLETED",
+    "terminal_sha256": "8526a70c495883304aa99c060f0d131355401aa3b3fe563ab9ec8e59dd5e9533",
+    "utc": "2026-12-09T18:19:26.482356+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.2530930000000353,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 543,
+    "deadline": 7386.223708013,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:19:27.172926+00:00",
+    "groups": [
+      238
+    ],
+    "id": "R2-B24-P3-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.3994257660006042,
+    "owner_cpu_s": 0.16641923899999966,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 78041088,
+    "peak_tree_rss_bytes": 20709376,
+    "pid": 238,
+    "pids": {
+      "238": {
+        "created": 1796840366.26,
+        "pgid": 238
+      }
+    },
+    "prior_s": 541,
+    "protected_remaining_s": 154,
+    "protected_remaining_slots": 7,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 38,
+    "slot": 94,
+    "start": 7364.223708013,
+    "status": "COMPLETED",
+    "terminal_sha256": "30ac46fad4176e078de4dd27f6c121d6f866fe4ff222f43067392219a49d67cb",
+    "utc": "2026-12-09T18:19:26.779668+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "repeat",
+    "child_tree_cpu_s": 9.427008,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 553,
+    "deadline": 7386.625039726,
+    "debit_s": 10,
+    "end_utc": "2026-12-09T18:19:36.071500+00:00",
+    "groups": [
+      239,
+      241
+    ],
+    "id": "R2-B24-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 8.894778038999902,
+    "owner_cpu_s": 0.7303576839999977,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 397594624,
+    "peak_tree_rss_bytes": 340262912,
+    "pid": 239,
+    "pids": {
+      "239": {
+        "created": 1796840366.66,
+        "pgid": 239
+      },
+      "240": {
+        "created": 1796840366.92,
+        "pgid": 239
+      },
+      "241": {
+        "created": 1796840367.01,
+        "pgid": 241
+      }
+    },
+    "prior_s": 543,
+    "protected_remaining_s": 132,
+    "protected_remaining_slots": 6,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1335,
+    "slot": 95,
+    "start": 7364.625039726,
+    "status": "COMPLETED",
+    "terminal_sha256": "be766cc407f6ce5039fb83ca706c1dba7e4fe544f5d359181a15dc7219c5a61c",
+    "utc": "2026-12-09T18:19:27.183453+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 8.721370999999976,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 563,
+    "deadline": 7395.521275,
+    "debit_s": 10,
+    "end_utc": "2026-12-09T18:19:44.349652+00:00",
+    "groups": [
+      242,
+      244
+    ],
+    "id": "R2-B24-P3-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 8.276545118000286,
+    "owner_cpu_s": 0.6790129500000006,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 397631488,
+    "peak_tree_rss_bytes": 340299776,
+    "pid": 242,
+    "pids": {
+      "242": {
+        "created": 1796840375.56,
+        "pgid": 242
+      },
+      "243": {
+        "created": 1796840375.83,
+        "pgid": 242
+      },
+      "244": {
+        "created": 1796840375.92,
+        "pgid": 244
+      }
+    },
+    "prior_s": 553,
+    "protected_remaining_s": 110,
+    "protected_remaining_slots": 5,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1236,
+    "slot": 96,
+    "start": 7373.521275,
+    "status": "COMPLETED",
+    "terminal_sha256": "d429ca2a22126dce46764cc788f4afab900f14d7f0cfd90f75f0b150332e7411",
+    "utc": "2026-12-09T18:19:36.078966+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "repeat",
+    "child_tree_cpu_s": 8.625136999999995,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 573,
+    "deadline": 7403.799352237,
+    "debit_s": 10,
+    "end_utc": "2026-12-09T18:19:52.503898+00:00",
+    "groups": [
+      245,
+      247
+    ],
+    "id": "R3-B24-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 8.152568526999858,
+    "owner_cpu_s": 0.6311830349999994,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 397180928,
+    "peak_tree_rss_bytes": 339849216,
+    "pid": 245,
+    "pids": {
+      "245": {
+        "created": 1796840383.84,
+        "pgid": 245
+      },
+      "246": {
+        "created": 1796840384.05,
+        "pgid": 245
+      },
+      "247": {
+        "created": 1796840384.15,
+        "pgid": 247
+      }
+    },
+    "prior_s": 563,
+    "protected_remaining_s": 88,
+    "protected_remaining_slots": 4,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1227,
+    "slot": 97,
+    "start": 7381.799352237,
+    "status": "COMPLETED",
+    "terminal_sha256": "6391d2ed2d584e4e4ba3629b71964d62d7e94fb520b73ade5c7c0bdf3f157295",
+    "utc": "2026-12-09T18:19:44.355462+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 8.831726000000003,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 583,
+    "deadline": 7411.953202598,
+    "debit_s": 10,
+    "end_utc": "2026-12-09T18:20:00.757711+00:00",
+    "groups": [
+      248,
+      250
+    ],
+    "id": "R3-B24-P3-K8-FOCUSED-support",
+    "killed": [],
+    "owned_s": 8.253041510000003,
+    "owner_cpu_s": 0.6627608089999981,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 397443072,
+    "peak_tree_rss_bytes": 340111360,
+    "pid": 248,
+    "pids": {
+      "248": {
+        "created": 1796840391.99,
+        "pgid": 248
+      },
+      "249": {
+        "created": 1796840392.21,
+        "pgid": 248
+      },
+      "250": {
+        "created": 1796840392.28,
+        "pgid": 250
+      }
+    },
+    "prior_s": 573,
+    "protected_remaining_s": 66,
+    "protected_remaining_slots": 3,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1220,
+    "slot": 98,
+    "start": 7389.953202598,
+    "status": "COMPLETED",
+    "terminal_sha256": "9ed7ce2f6c9357545ca8a080577fec23aa8dfc6c47c302a6ddcf6697f557e120",
+    "utc": "2026-12-09T18:19:52.509072+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "forced",
+    "child_tree_cpu_s": 0.23920499999996991,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 585,
+    "deadline": 7420.208852515,
+    "debit_s": 2,
+    "end_utc": "2026-12-09T18:20:01.102355+00:00",
+    "groups": [
+      251
+    ],
+    "id": "R3-B24-P3-K8-FOCUSED-stream",
+    "killed": [],
+    "owned_s": 0.34534699199957686,
+    "owner_cpu_s": 0.09361932200000211,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 77881344,
+    "peak_tree_rss_bytes": 20549632,
+    "pid": 251,
+    "pids": {
+      "251": {
+        "created": 1796840400.25,
+        "pgid": 251
+      }
+    },
+    "prior_s": 583,
+    "protected_remaining_s": 44,
+    "protected_remaining_slots": 2,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 40,
+    "slot": 99,
+    "start": 7398.208852515,
+    "status": "COMPLETED",
+    "terminal_sha256": "7be515ef8075a342b2eea64b41fa8d515c9708eacef4e35c29cfd538a581cb1e",
+    "utc": "2026-12-09T18:20:00.765043+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "repeat",
+    "child_tree_cpu_s": 9.697492000000068,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 596,
+    "deadline": 7420.56134281,
+    "debit_s": 11,
+    "end_utc": "2026-12-09T18:20:10.259819+00:00",
+    "groups": [
+      252,
+      254
+    ],
+    "id": "R2-O24-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 9.146466115000294,
+    "owner_cpu_s": 0.7413013299999989,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 404045824,
+    "peak_tree_rss_bytes": 346714112,
+    "pid": 252,
+    "pids": {
+      "252": {
+        "created": 1796840400.6,
+        "pgid": 252
+      },
+      "253": {
+        "created": 1796840400.85,
+        "pgid": 252
+      },
+      "254": {
+        "created": 1796840400.94,
+        "pgid": 254
+      }
+    },
+    "prior_s": 585,
+    "protected_remaining_s": 22,
+    "protected_remaining_slots": 1,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1376,
+    "slot": 100,
+    "start": 7398.56134281,
+    "status": "COMPLETED",
+    "terminal_sha256": "a2a8cd071a1077938ed7d2fe7bb0e7c6af524ae30c1f2721c788cd775a55956a",
+    "utc": "2026-12-09T18:20:01.119324+00:00",
+    "within_cap": true
+  },
+  {
+    "arm": "repeat",
+    "child_tree_cpu_s": 8.981134999999938,
+    "closed": true,
+    "commit": "dafd4094b96002c75180121795e41116b32780bd",
+    "cumulative_s": 606,
+    "deadline": 7429.70951773,
+    "debit_s": 10,
+    "end_utc": "2026-12-09T18:20:18.791029+00:00",
+    "groups": [
+      255,
+      257
+    ],
+    "id": "R3-O24-P3-K8-FOCUSED-auto",
+    "killed": [],
+    "owned_s": 8.530037497000194,
+    "owner_cpu_s": 0.6609924919999983,
+    "owner_pid": 5,
+    "peak_including_owner_bytes": 404217856,
+    "peak_tree_rss_bytes": 346886144,
+    "pid": 255,
+    "pids": {
+      "255": {
+        "created": 1796840409.75,
+        "pgid": 255
+      },
+      "256": {
+        "created": 1796840409.96,
+        "pgid": 255
+      },
+      "257": {
+        "created": 1796840410.03,
+        "pgid": 257
+      }
+    },
+    "prior_s": 596,
+    "protected_remaining_s": 0,
+    "protected_remaining_slots": 0,
+    "rc": 0,
+    "reserved_s": 22,
+    "samples": 1291,
+    "slot": 101,
+    "start": 7407.70951773,
+    "status": "COMPLETED",
+    "terminal_sha256": "a46e84679ef0acdba4c017fb5bf0ad7d3da36f7664e9fababf7d97de1b53e3c2",
+    "utc": "2026-12-09T18:20:10.265764+00:00",
+    "within_cap": true
+  }
+]

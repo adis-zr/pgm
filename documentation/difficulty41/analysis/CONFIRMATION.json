@@ -1,0 +1,222 @@
+[
+  {
+    "attempt_outcomes": [
+      [
+        "COMPLETE"
+      ],
+      [
+        "COMPLETE"
+      ],
+      [
+        "COMPLETE"
+      ]
+    ],
+    "completed": 3,
+    "consequential_api": false,
+    "consequential_owned": false,
+    "flags_api": [
+      false,
+      false,
+      false
+    ],
+    "flags_owned": [
+      false,
+      false,
+      false
+    ],
+    "increase_api": [
+      -0.13312045854398624,
+      -0.13721318465999355,
+      0.0008420181984349906
+    ],
+    "increase_owned": [
+      -0.11917811803759082,
+      -0.09492114285013575,
+      -0.018851815732583987
+    ],
+    "limiting_reasons": [
+      "COMPLETE",
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "median_paired_regret_api_s": -0.10952564999934111,
+    "median_paired_regret_owned_s": -0.09753567900042981,
+    "ordinary_ids": [
+      "R1-B24-P1-K8-FOCUSED-auto",
+      "R2-B24-P1-K8-FOCUSED-auto",
+      "R3-B24-P1-K8-FOCUSED-auto"
+    ],
+    "ordinary_outcomes": [
+      "COMPLETE",
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "regret_api_s": [
+      -0.10952564999934111,
+      -0.11954259000140155,
+      0.0006377849995260476
+    ],
+    "regret_owned_s": [
+      -0.1160540309992939,
+      -0.09753567900042981,
+      -0.017449749999286723
+    ],
+    "request_id": "B24-P1-K8-FOCUSED",
+    "rescued_count": 0,
+    "rescues": [
+      [],
+      [],
+      []
+    ],
+    "routes": [
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "same_route_rescue_all_three": [],
+    "selection_reason": "ceiling focused",
+    "series": "low",
+    "trigger_id": "R1-B24-P1-K8-FOCUSED-auto",
+    "validated": 3,
+    "verdict": "NO_LIMIT_OBSERVED"
+  },
+  {
+    "attempt_outcomes": [
+      [
+        "COMPLETE"
+      ],
+      [
+        "COMPLETE"
+      ],
+      [
+        "COMPLETE"
+      ]
+    ],
+    "completed": 3,
+    "consequential_api": false,
+    "consequential_owned": false,
+    "flags_api": [
+      false,
+      false,
+      false
+    ],
+    "flags_owned": [
+      false,
+      false,
+      false
+    ],
+    "increase_api": [
+      -0.08532823840756953,
+      0.0706425443554386,
+      -0.011920362745932667
+    ],
+    "increase_owned": [
+      -0.08605261948910137,
+      0.07469697949873422,
+      -0.012174055210846135
+    ],
+    "limiting_reasons": [
+      "COMPLETE",
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "median_paired_regret_api_s": -0.09638934699978563,
+    "median_paired_regret_owned_s": -0.10047298300014518,
+    "ordinary_ids": [
+      "R1-B24-P3-K8-FOCUSED-auto",
+      "R2-B24-P3-K8-FOCUSED-auto",
+      "R3-B24-P3-K8-FOCUSED-auto"
+    ],
+    "ordinary_outcomes": [
+      "COMPLETE",
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "regret_api_s": [
+      -0.7578314110005522,
+      0.5731492949998938,
+      -0.09638934699978563
+    ],
+    "regret_owned_s": [
+      -0.7793782990002001,
+      0.6182329209996169,
+      -0.10047298300014518
+    ],
+    "request_id": "B24-P3-K8-FOCUSED",
+    "rescued_count": 0,
+    "rescues": [
+      [],
+      [],
+      []
+    ],
+    "routes": [
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "same_route_rescue_all_three": [],
+    "selection_reason": "ceiling focused",
+    "series": "high",
+    "trigger_id": "R1-B24-P3-K8-FOCUSED-auto",
+    "validated": 3,
+    "verdict": "NO_LIMIT_OBSERVED"
+  },
+  {
+    "attempt_outcomes": [
+      [
+        "COMPLETE"
+      ],
+      [
+        "COMPLETE"
+      ],
+      [
+        "COMPLETE"
+      ]
+    ],
+    "completed": 3,
+    "limiting_reasons": [
+      "COMPLETE",
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "ordinary_ids": [
+      "R1-O24-P3-K8-FOCUSED-auto",
+      "R2-O24-P3-K8-FOCUSED-auto",
+      "R3-O24-P3-K8-FOCUSED-auto"
+    ],
+    "ordinary_outcomes": [
+      "COMPLETE",
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "request_id": "O24-P3-K8-FOCUSED",
+    "routes": [
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ],
+      [
+        "native_exact"
+      ]
+    ],
+    "selection_reason": "ceiling focused",
+    "series": "odd",
+    "trigger_id": "R1-O24-P3-K8-FOCUSED-auto",
+    "validated": 3,
+    "verdict": "NO_LIMIT_OBSERVED"
+  }
+]

@@ -1,0 +1,7 @@
+series,scope,sizes,widths,actual_routes,completed,validated,largest_validated,first_engine_noncompletion,first_noncompletion_reason,later_validated,complete_unvalidated,engine_frontier,confirmation
+low,ALL,"[36,40,44,48]","[12,13,15,19]","[[""native_exact""],[""native_exact""],[""native_exact""],[""native_exact""]]","[true,true,true,true]","[true,true,true,true]",B24-P1-K8-ALL,,,[],[],FRONTIER_NOT_REACHED,
+low,FOCUSED,"[36,40,44,48]","[12,13,15,19]","[[""native_exact""],[""native_exact""],[""native_exact""],[""native_exact""]]","[true,true,true,true]","[true,true,true,true]",B24-P1-K8-FOCUSED,,,[],[],FRONTIER_NOT_REACHED,
+high,ALL,"[36,40,44,48]","[17,19,21,23]","[[""stream""],[""stream""],[""stream""],[""native_exact""]]","[true,true,true,true]","[true,true,true,true]",B24-P3-K8-ALL,,,[],[],FRONTIER_NOT_REACHED,
+high,FOCUSED,"[36,40,44,48]","[17,19,21,23]","[[""stream""],[""stream""],[""stream""],[""native_exact""]]","[true,true,true,true]","[true,true,true,true]",B24-P3-K8-FOCUSED,,,[],[],FRONTIER_NOT_REACHED,
+odd,ALL,"[36,40,44,48]","[17,19,21,23]","[[""native_exact""],[""native_exact""],[""native_exact""],[""native_exact""]]","[true,true,true,true]","[true,true,true,true]",O24-P3-K8-ALL,,,[],[],FRONTIER_NOT_REACHED,
+odd,FOCUSED,"[36,40,44,48]","[17,19,21,23]","[[""native_exact""],[""native_exact""],[""native_exact""],[""native_exact""]]","[true,true,true,true]","[true,true,true,true]",O24-P3-K8-FOCUSED,,,[],[],FRONTIER_NOT_REACHED,

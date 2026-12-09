@@ -1,0 +1,888 @@
+[
+  {
+    "all": "all",
+    "complete": 24,
+    "dimension": "all",
+    "engine_complete": 24,
+    "not_run": 0,
+    "published": 1104,
+    "requested": 1104,
+    "requests": 24,
+    "routes": {
+      "native_exact": 18,
+      "stream": 6
+    },
+    "validated_complete": 24,
+    "validated_coordinates": 1104
+  },
+  {
+    "complete": 16,
+    "dimension": "family",
+    "engine_complete": 16,
+    "family": "bipartite",
+    "not_run": 0,
+    "published": 736,
+    "requested": 736,
+    "requests": 16,
+    "routes": {
+      "native_exact": 10,
+      "stream": 6
+    },
+    "validated_complete": 16,
+    "validated_coordinates": 736
+  },
+  {
+    "complete": 8,
+    "dimension": "family",
+    "engine_complete": 8,
+    "family": "odd",
+    "not_run": 0,
+    "published": 368,
+    "requested": 368,
+    "requests": 8,
+    "routes": {
+      "native_exact": 8
+    },
+    "validated_complete": 8,
+    "validated_coordinates": 368
+  },
+  {
+    "complete": 8,
+    "dimension": "series",
+    "engine_complete": 8,
+    "not_run": 0,
+    "published": 368,
+    "requested": 368,
+    "requests": 8,
+    "routes": {
+      "native_exact": 8
+    },
+    "series": "low",
+    "validated_complete": 8,
+    "validated_coordinates": 368
+  },
+  {
+    "complete": 8,
+    "dimension": "series",
+    "engine_complete": 8,
+    "not_run": 0,
+    "published": 368,
+    "requested": 368,
+    "requests": 8,
+    "routes": {
+      "native_exact": 2,
+      "stream": 6
+    },
+    "series": "high",
+    "validated_complete": 8,
+    "validated_coordinates": 368
+  },
+  {
+    "complete": 8,
+    "dimension": "series",
+    "engine_complete": 8,
+    "not_run": 0,
+    "published": 368,
+    "requested": 368,
+    "requests": 8,
+    "routes": {
+      "native_exact": 8
+    },
+    "series": "odd",
+    "validated_complete": 8,
+    "validated_coordinates": 368
+  },
+  {
+    "complete": 6,
+    "dimension": "m",
+    "engine_complete": 6,
+    "m": 18,
+    "not_run": 0,
+    "published": 240,
+    "requested": 240,
+    "requests": 6,
+    "routes": {
+      "native_exact": 4,
+      "stream": 2
+    },
+    "validated_complete": 6,
+    "validated_coordinates": 240
+  },
+  {
+    "complete": 6,
+    "dimension": "m",
+    "engine_complete": 6,
+    "m": 20,
+    "not_run": 0,
+    "published": 264,
+    "requested": 264,
+    "requests": 6,
+    "routes": {
+      "native_exact": 4,
+      "stream": 2
+    },
+    "validated_complete": 6,
+    "validated_coordinates": 264
+  },
+  {
+    "complete": 6,
+    "dimension": "m",
+    "engine_complete": 6,
+    "m": 22,
+    "not_run": 0,
+    "published": 288,
+    "requested": 288,
+    "requests": 6,
+    "routes": {
+      "native_exact": 4,
+      "stream": 2
+    },
+    "validated_complete": 6,
+    "validated_coordinates": 288
+  },
+  {
+    "complete": 6,
+    "dimension": "m",
+    "engine_complete": 6,
+    "m": 24,
+    "not_run": 0,
+    "published": 312,
+    "requested": 312,
+    "requests": 6,
+    "routes": {
+      "native_exact": 6
+    },
+    "validated_complete": 6,
+    "validated_coordinates": 312
+  },
+  {
+    "complete": 12,
+    "dimension": "scope",
+    "engine_complete": 12,
+    "not_run": 0,
+    "published": 1008,
+    "requested": 1008,
+    "requests": 12,
+    "routes": {
+      "native_exact": 9,
+      "stream": 3
+    },
+    "scope": "ALL",
+    "validated_complete": 12,
+    "validated_coordinates": 1008
+  },
+  {
+    "complete": 12,
+    "dimension": "scope",
+    "engine_complete": 12,
+    "not_run": 0,
+    "published": 96,
+    "requested": 96,
+    "requests": 12,
+    "routes": {
+      "native_exact": 9,
+      "stream": 3
+    },
+    "scope": "FOCUSED",
+    "validated_complete": 12,
+    "validated_coordinates": 96
+  },
+  {
+    "complete": 4,
+    "dimension": "series scope",
+    "engine_complete": 4,
+    "not_run": 0,
+    "published": 336,
+    "requested": 336,
+    "requests": 4,
+    "routes": {
+      "native_exact": 4
+    },
+    "scope": "ALL",
+    "series": "low",
+    "validated_complete": 4,
+    "validated_coordinates": 336
+  },
+  {
+    "complete": 4,
+    "dimension": "series scope",
+    "engine_complete": 4,
+    "not_run": 0,
+    "published": 32,
+    "requested": 32,
+    "requests": 4,
+    "routes": {
+      "native_exact": 4
+    },
+    "scope": "FOCUSED",
+    "series": "low",
+    "validated_complete": 4,
+    "validated_coordinates": 32
+  },
+  {
+    "complete": 4,
+    "dimension": "series scope",
+    "engine_complete": 4,
+    "not_run": 0,
+    "published": 336,
+    "requested": 336,
+    "requests": 4,
+    "routes": {
+      "native_exact": 1,
+      "stream": 3
+    },
+    "scope": "ALL",
+    "series": "high",
+    "validated_complete": 4,
+    "validated_coordinates": 336
+  },
+  {
+    "complete": 4,
+    "dimension": "series scope",
+    "engine_complete": 4,
+    "not_run": 0,
+    "published": 32,
+    "requested": 32,
+    "requests": 4,
+    "routes": {
+      "native_exact": 1,
+      "stream": 3
+    },
+    "scope": "FOCUSED",
+    "series": "high",
+    "validated_complete": 4,
+    "validated_coordinates": 32
+  },
+  {
+    "complete": 4,
+    "dimension": "series scope",
+    "engine_complete": 4,
+    "not_run": 0,
+    "published": 336,
+    "requested": 336,
+    "requests": 4,
+    "routes": {
+      "native_exact": 4
+    },
+    "scope": "ALL",
+    "series": "odd",
+    "validated_complete": 4,
+    "validated_coordinates": 336
+  },
+  {
+    "complete": 4,
+    "dimension": "series scope",
+    "engine_complete": 4,
+    "not_run": 0,
+    "published": 32,
+    "requested": 32,
+    "requests": 4,
+    "routes": {
+      "native_exact": 4
+    },
+    "scope": "FOCUSED",
+    "series": "odd",
+    "validated_complete": 4,
+    "validated_coordinates": 32
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 18,
+    "not_run": 0,
+    "published": 80,
+    "requested": 80,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "low",
+    "validated_complete": 2,
+    "validated_coordinates": 80
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 18,
+    "not_run": 0,
+    "published": 80,
+    "requested": 80,
+    "requests": 2,
+    "routes": {
+      "stream": 2
+    },
+    "series": "high",
+    "validated_complete": 2,
+    "validated_coordinates": 80
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 18,
+    "not_run": 0,
+    "published": 80,
+    "requested": 80,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "odd",
+    "validated_complete": 2,
+    "validated_coordinates": 80
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 20,
+    "not_run": 0,
+    "published": 88,
+    "requested": 88,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "low",
+    "validated_complete": 2,
+    "validated_coordinates": 88
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 20,
+    "not_run": 0,
+    "published": 88,
+    "requested": 88,
+    "requests": 2,
+    "routes": {
+      "stream": 2
+    },
+    "series": "high",
+    "validated_complete": 2,
+    "validated_coordinates": 88
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 20,
+    "not_run": 0,
+    "published": 88,
+    "requested": 88,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "odd",
+    "validated_complete": 2,
+    "validated_coordinates": 88
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 22,
+    "not_run": 0,
+    "published": 96,
+    "requested": 96,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "low",
+    "validated_complete": 2,
+    "validated_coordinates": 96
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 22,
+    "not_run": 0,
+    "published": 96,
+    "requested": 96,
+    "requests": 2,
+    "routes": {
+      "stream": 2
+    },
+    "series": "high",
+    "validated_complete": 2,
+    "validated_coordinates": 96
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 22,
+    "not_run": 0,
+    "published": 96,
+    "requested": 96,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "odd",
+    "validated_complete": 2,
+    "validated_coordinates": 96
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 24,
+    "not_run": 0,
+    "published": 104,
+    "requested": 104,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "low",
+    "validated_complete": 2,
+    "validated_coordinates": 104
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 24,
+    "not_run": 0,
+    "published": 104,
+    "requested": 104,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "high",
+    "validated_complete": 2,
+    "validated_coordinates": 104
+  },
+  {
+    "complete": 2,
+    "dimension": "series m",
+    "engine_complete": 2,
+    "m": 24,
+    "not_run": 0,
+    "published": 104,
+    "requested": 104,
+    "requests": 2,
+    "routes": {
+      "native_exact": 2
+    },
+    "series": "odd",
+    "validated_complete": 2,
+    "validated_coordinates": 104
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 18,
+    "not_run": 0,
+    "published": 72,
+    "requested": 72,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 72
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 18,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 18,
+    "not_run": 0,
+    "published": 72,
+    "requested": 72,
+    "requests": 1,
+    "routes": {
+      "stream": 1
+    },
+    "scope": "ALL",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 72
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 18,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "stream": 1
+    },
+    "scope": "FOCUSED",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 18,
+    "not_run": 0,
+    "published": 72,
+    "requested": 72,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 72
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 18,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 20,
+    "not_run": 0,
+    "published": 80,
+    "requested": 80,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 80
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 20,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 20,
+    "not_run": 0,
+    "published": 80,
+    "requested": 80,
+    "requests": 1,
+    "routes": {
+      "stream": 1
+    },
+    "scope": "ALL",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 80
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 20,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "stream": 1
+    },
+    "scope": "FOCUSED",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 20,
+    "not_run": 0,
+    "published": 80,
+    "requested": 80,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 80
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 20,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 22,
+    "not_run": 0,
+    "published": 88,
+    "requested": 88,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 88
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 22,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 22,
+    "not_run": 0,
+    "published": 88,
+    "requested": 88,
+    "requests": 1,
+    "routes": {
+      "stream": 1
+    },
+    "scope": "ALL",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 88
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 22,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "stream": 1
+    },
+    "scope": "FOCUSED",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 22,
+    "not_run": 0,
+    "published": 88,
+    "requested": 88,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 88
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 22,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 24,
+    "not_run": 0,
+    "published": 96,
+    "requested": 96,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 96
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 24,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "low",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 24,
+    "not_run": 0,
+    "published": 96,
+    "requested": 96,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 96
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 24,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "high",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 24,
+    "not_run": 0,
+    "published": 96,
+    "requested": 96,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "ALL",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 96
+  },
+  {
+    "complete": 1,
+    "dimension": "series m scope",
+    "engine_complete": 1,
+    "m": 24,
+    "not_run": 0,
+    "published": 8,
+    "requested": 8,
+    "requests": 1,
+    "routes": {
+      "native_exact": 1
+    },
+    "scope": "FOCUSED",
+    "series": "odd",
+    "validated_complete": 1,
+    "validated_coordinates": 8
+  }
+]
