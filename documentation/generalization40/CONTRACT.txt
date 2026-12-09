@@ -1,0 +1,139 @@
+You are the executor for PGM Field Marshal task FM40: fresh structural generalization and difficulty.
+
+Execute this one bounded research task through a reviewable delivery. The owner has approved the question and scope. You may build the research harness, independent references and reports described here; you may not change production code, calibrate or retune the engine, push, merge, or begin a successor. Do not stop after a plan or ask again whether to run this authorized screen. The Field Marshal owns acceptance and the next research decision.
+
+QUESTION AND ROADMAP
+
+As graph structure and difficulty change, does the shared planner continue making useful choices, and what becomes the first binding limitation?
+
+The north star is the smoothsort of inference: one query-specific engine adapts to model, question and guarantees, charges complete costs, and ultimately bridges Hinton and Pearl. Promedas adaptation and the first contrasting grid-family transfer have qualified bounded results. FM39 added complete-cost choice between existing streaming and contraction; FM39-Q closed its test gap. Both are now published.
+
+FM40 begins broader structural coverage and harder dense cases. Learned construction and unification remain later. This is a fresh synthetic structural screen, not evidence about a population of real applications. The two historical B32 reference obligations remain separate.
+
+FM39 preserved all 24 grid requests and four Promedas controls. All 20 exposed target pairs improved both API and owned clocks, but all 28 priced evaluation calls chose contraction. Fresh two-way choice and generic dense cyclic inference remain open. Do not choose or replace inputs until the engine selects both routes.
+
+PINNED START AND SOURCES
+
+Repository: https://github.com/adis-zr/pgm
+Published base: 12cbf767d791dc3210237a2911dac32733bf4606
+Base root: 0a2a885faf6ec95d7746667ad4853fc632520f77
+Unchanged src tree: 3fcca0a90d151b2f0d6d058199a40aa63c817007
+Unchanged tests tree: 8e217320b5cfd9ab85fdcc9f75d1af1f0ddba281
+Local branch: research/fm40-structural-generalization
+Task Page: https://chatgpt.com/space/page_7b8e72210c3c81919229f9e969c0af3b
+Project home: https://chatgpt.com/space/page_c68deafeff7c8191aa2e05240ed5632b
+FM39 and FM39-Q evidence/reviews: https://chatgpt.com/space/page_f284fd2fe8e08191a870b211a43ba053
+FM38 evidence/review: https://chatgpt.com/space/page_5bc3ee35e5e88191947f4b5066a9c66d
+
+Read documentation/methodchoice39/{PROTOCOL,REPORT,FM39_Q_CLOSEOUT,REPRODUCE}.md, the corresponding independent reviews, and documentation/transfer38/{PROTOCOL,THEORY,COST,REPRODUCE}.md. Inspect current automatic policy, planner eligibility/admission, retained query/global work and the existing research diagnostic/owner/checker before implementing the harness. Historical executor reports describe their status at delivery; the later Field Marshal acceptance and verified main publication govern current status.
+
+The accepted evidence archive contains the original FM39 evidence and its test-only supplement:
+https://chatgpt.com/library?file_id=libfile_fde3_f-c45133c764e88191b231cd6563e61021_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+Manifest:
+https://chatgpt.com/library?file_id=libfile_fde3_f-0152a691cde88191b1a385f9340346f3_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+Archive SHA-256: 438757e8da25c8b8e7943d0def7ee17d81f37d95912153fcdcaa024a0cc30841
+Manifest SHA-256: a6c481cdb0d82eb48000a847c5f3eadffb0664a1a016763b92ebd3f9eeb6fe29
+
+Verify live main and all pinned identities. If main has advanced, record the difference and use this explicitly authorized base in an isolated checkout. Preserve unrelated work. Permitted additions are only under research/generalization40/ and documentation/generalization40/. Keep production, historical tests, coefficients, dependencies/configuration and earlier evidence unchanged. New harness tests belong in the new research directory.
+
+Install the pinned engine separately from the checkout. Record package/native/dependency identities and interpreter paths. Accepted source- and binary-verified native build reuse is allowed; disclose build preparation separately and retain strict arithmetic flags. Do not resolve a virtual-environment interpreter symlink to a different environment. No cached inference results, warm worker, reference-fed engine or production monkeypatch in a primary call.
+
+FRESH FAMILY AND FIXED REQUESTS
+
+Use undirected positive binary pairwise models in the ordinary supported input format. No evidence is observed. All factor entries below are exact positive integers; do not normalize or round them in the generator.
+
+Define a deterministic digest H(tag, integers...) as SHA-256 of UTF-8 JSON encoding of ["PGM-FM40-v1",4001,tag,integers...], with separators (",",":"), no spaces and no trailing newline. Compare digest bytes lexicographically.
+
+For each m in {8,12,16}, use vertices L_i=i and R_j=m+j, for 0 <= i,j < m. Start with the connected bipartite cycle edges (L_i,R_i) and (L_((i+1) mod m),R_i). Rank every missing cross-partition edge by H("edge",m,i,j), breaking ties by (i,j). Add ranked edges to reach max(2m,ceil(p*m*m)) edges for p in {1/4,3/4}. The lower-density graph is a subgraph of the higher-density graph. These are 16-, 24- and 32-variable models. Size and density are controlled; measured elimination width need not be monotone and must be reported rather than assumed.
+
+For each graph use kappa in {2,8}. For vertex v let d=H("unary",m,v); its state weights are [1+(d[0] mod 3),1+(d[1] mod 3)]. For edge (L_i,R_j), let b be the low bit of H("pair",m,i,j)[0]. Its factor is kappa when x_L XOR x_R equals b, and 1 otherwise. This provides reproducible heterogeneous preferences, with identical unary weights and preference bits across density/strength variants.
+
+This gives 12 bipartite models. On each request:
+- ALL: both states of every original variable.
+- FOCUSED: both states of exactly L_0,L_(m/2),R_0,R_(m/2), retaining original labels.
+There are 24 primary bipartite requests. A smaller query never permits omission of global normalization/positive-mass obligations.
+
+Add four matched odd-cycle models: take p=3/4, m in {12,16}, kappa in {2,8}. Add exactly one within-L edge between the lexicographically first distinct pair sharing an R neighbor, thereby creating a triangle. Give this new edge factor kappa on equal states and 1 otherwise. Keep every other byte-level factor value unchanged. Use the same ALL and FOCUSED queries: eight additional primary requests. These are controls outside FM39's bipartite selector eligibility; they may use whatever existing ordinary route is eligible. Do not force the new selector onto them.
+
+Total fresh primary inventory: 16 models, 32 requests. Freeze canonical model/evidence/query bytes, all hashes, scopes and request IDs before engine outcomes. Never resample an inconvenient topology or strength. This is one mechanistically contrasting family with matched eligibility controls, not a broad benchmark-suite claim.
+
+PUBLIC CONTRACT AND PRESERVATION
+
+Fresh primary calls use installed public pgm.infer, ordinary automatic/default policy, deterministic mode, epsilon=1/200, delta=0, seed=4001, 3072 MiB, 20-second API limit and 22-second external owned limit. Preserve ordinary startup, publication and cleanup reserves. One fresh process per call.
+
+Six preservation requests:
+1-4. Original A032-FOCUSED, A128-ALL, B064-FOCUSED and C096-FOCUSED Promedas controls from accepted FM39, with their original bytes, seed=1701 and 120-second API / 122-second owned limits.
+5-6. Original FM39 G8x8-K8-CUT-ALL and G8x8-K8-CUT-FOCUSED grid requests, with original seed=3801 and 20/22-second limits.
+All retain epsilon=1/200, delta=0, deterministic mode and 3072 MiB. Verify archived inputs/references and compare against accepted FM39 results, not the superseded streaming-first policy. Preserve full answer inventories, guarantees, precision and intended method/work behavior. Report legitimate numerical endpoint differences separately from correctness; never demand cross-method byte equality in place of independent truth checks.
+
+This is 38 primary ordinary calls including anchors. Historical wall times are context, not same-host performance comparators.
+
+SEPARATE ROUTE DIAGNOSTICS
+
+For the 12 kappa=8 bipartite primary requests, schedule one streaming and one identity-contraction companion: at most 24 additional calls. Choose only an otherwise admitted alternative using a separately identified research controller hook, following the existing FM39 diagnostic approach. Preserve normal request binding, plan validation, worker execution, arithmetic, resources and downstream correctness checks. Never bypass admission, add a nonexistent alternative or induce a fake first failure just to reach the other method. Record all actual attempts; a fallback completion is not a measured success of the intended arm.
+
+If an alternative is absent/ineligible or cannot be selected without weakening checks, record that fact and its reason. Do not substitute another input or mechanism. Forced calls never count toward automatic coverage and never feed a new price fit.
+
+Two fixed timing sentinels are the m=16, kappa=8 FOCUSED requests at p=1/4 and p=3/4. Their automatic/stream/contraction primary triplets form repetition 1. Schedule repetitions 2 and 3: 12 additional calls total. All use the same 20/22-second limits and validation path. Rotate arm positions across three repetitions; reverse starting order for the second sentinel. Freeze the exact serial order before outcomes. If an arm is ineligible, retain its unavailable slot and still report the other planned arms without inventing a complete comparison.
+
+Elsewhere, alternate diagnostic arm order by fixed request index and keep automatic plus companions close together. Every observation remains, including slow ones. Report descriptive paired differences, both clocks, forecasts and phase costs. Three sentinel repetitions support only a limited finite-screen comparison. Do not extrapolate them into universal routing or population speedup claims.
+
+INDEPENDENT TRUTH AND MECHANISM
+
+Allocate one reference job per fresh model, at most 16 jobs, each with a 118-second internal cutoff and 122-second owned limit. Compute all needed original-variable marginals and positive partition mass from the raw submitted factors with an independent exact integer/rational implementation. A bounded exact variable-elimination or direct conditional-summation reference is acceptable; it must not import the production planner, numerical kernels, recovered marginals or production certificates to establish truth. Derive its formula and state its resource bounds.
+
+Cross-check the reference on at least one 16-variable panel model by full raw-factor enumeration, within that model's reference job; include tiny asymmetric and odd-cycle checker tests in the separate harness allowance. Reference outputs never enter the engine process. Reuse one verified reference for that model's scopes/repetitions, with explicit input binding. Reference-generation cost is separately reported and charged to the campaign; it is not engine runtime. Per-call answer checking belongs in each owned measurement.
+
+Validate every published coordinate, including partial outputs and repetitions: original label/state mapping, uniqueness, requested inventory, exact positive mass, independent truth containment, point/radius/error obligations and unchanged deterministic guarantee. Use exact comparisons where reference values are rational. A completed result without a finished trustworthy reference is COMPLETE_UNVALIDATED, not validated coverage. A normal reference timeout is REFERENCE_UNRESOLVED and may coexist with continued engine measurements; it is not an engine failure or an accuracy pass. Contradictory references or binding defects stop the affected qualification.
+
+Record graph size/edges/density, degree distribution, bipartiteness, connected components, actual elimination-order width, maximum bag state volume, source table entries, query coordinates, candidate admissions and refusal reasons. Keep measured width distinct from a treewidth optimum.
+
+For each attempted route record chosen and rejected forecasts, actual consumed plan, normalization/global forward work, selected recovery work, source-mapped numerical counters, planning/construction costs and all unsuccessful attempts. Reconcile schedule volumes against executed counters where available. Distinguish rows, configurations, arithmetic operations and seconds. Do not count an unexecuted forecast as an observed alternative.
+
+FREEZES, CLOCKS AND BOUNDS
+
+Freeze A before any numerical payload: commit this contract, generator, full inventory and ordering, reference design, diagnostic hook, planned checks, measurement boundaries and budget ledger. Reading source, byte generation, hashing and dependency/build setup may precede it; numerical smoke tests may not run unowned.
+
+Use up to eight separately owned harness/test/diagnostic jobs, each <=122 seconds with an earlier internal cutoff. Test generation/binding, exact reference independence and checker failures, ordinary API use, actual plan consumption and owner cleanup. Use tiny non-evaluation fixtures for development. Meaningful existing focused checks may be included. Production and historical test trees must stay unchanged; do not start a historical full-suite campaign merely because this is a new research report. Preserve failed imports/tests as failed jobs.
+
+Freeze B after setup checks and before the first primary, reference or companion job: commit final harness/checker, installed identities, exact input hashes and complete evaluation order. No more numerical design changes or timing-sample replacement. Post-run commits may add analysis and reports only.
+
+One serial owner, at most 98 total owned jobs, 6,000 cumulative owned seconds and four hours of elapsed substantive work including setup, pauses, checks, experiments and analysis. Packaging alone may follow. The maxima are:
+- 32 fresh primary calls at 22 seconds: 704 seconds.
+- Four Promedas and two grid anchors: 532 seconds.
+- 24 forced companion calls at 22 seconds: 528 seconds.
+- 12 sentinel repeat calls at 22 seconds: 264 seconds.
+- 16 reference jobs at 122 seconds: 1,952 seconds.
+- Eight harness/check jobs at 122 seconds: 976 seconds.
+Total nominal outer reservations: 4,956 seconds, leaving 1,044 seconds within the cumulative cap for conservative receipt/accounting overhead. Unused slots do not authorize new designs, inputs, calibrations or campaigns.
+
+Protect all fixed primary/reference/comparison reservations before discretionary jobs. Run the six anchors first after Freeze B, then follow the frozen reference and fresh-evaluation order. Record missing jobs explicitly. An ordinary typed refusal, timeout, admission veto or reference resource limit is a retained result; continue other scheduled jobs while bounds and ownership permit.
+
+Start each owned clock before launch binding and end it after checking, durable output and cleanup. Also record public API entry-to-return, disjoint phase costs, process-tree CPU where available and sampled RSS. Include failed attempts, controller/worker startup and cleanup; do not add nested overlapping clocks. Use consistent validation/instrumentation for comparison arms. Enforce external deadlines and the 3 GiB process-tree memory policy; document sampling limitations.
+
+Reserve durably before launch; register every PID/group; record terminal and closure receipts. No next job while a previous group/child is unresolved. Never hide a numerical call inside setup, a notebook, a checker or a test subprocess outside the owned ledger.
+
+Stop on a soundness violation, consequential input/reference/harness defect, unresolved process ownership, exhausted cap or frozen completion. A post-freeze consequential defect ends affected qualification; preserve all original evidence and NOT_RUN rows. Do not repair production or extend the task to manufacture a positive result.
+
+VERDICTS AND DEFINITION OF DONE
+
+Deliver these separately:
+1. VALIDITY: PASS, FAIL or INCOMPLETE. A pass requires trustworthy independent checking of every published answer and no unresolved binding/ownership defect. Explicitly separate reference-limited unknowns from numerical violations.
+2. PRESERVATION: six anchors complete and retain their accepted answer/guarantee obligations, or identify each loss precisely.
+3. FRESH_COVERAGE: report completed and independently validated requests/coordinates separately, stratified by size, density, strength, query and bipartite/odd-cycle status. Label the 24-request bipartite screen COMPLETE only at 24/24 validated; otherwise PARTIAL or NONE. Report the eight odd-cycle controls separately. Repetitions are not new coverage.
+4. CHOICE_QUALITY: compare automatic choice to actually completed, independently validated admitted companions on identical requests. Report regret/differences in both clocks and forecast errors. Missing, timed-out or unvalidated alternatives cannot establish that a choice was fastest. Flag cases exceeding both 25% and 50 ms over the fastest valid companion, but retain all differences and distinguish primary observations from repeated evidence. State whether automatic inference actually selected both routes; if not, two-way empirical selection remains unestablished.
+5. DIFFICULTY_FRONTIER: identify the first observed limitation along each fixed ladder using receipts and source-derived work/admission explanations. Separate planner pricing, representation/admission, width/work, memory, numerical width, deadline, infrastructure and reference limits. If all finish, say that the frontier was not reached within this screen. Larger density is not itself proof of a larger measured width or generic hardness.
+6. HARNESS_CHECKS and DELIVERY: report focused checks, completeness of evidence and unchanged production/test identities. This is a research-only delivery, not a new production candidate.
+
+The task is complete when the bounded protocol has been executed or a legitimate stop reached, all attempted jobs are closed, remaining rows are explicit, and the evidence supports one next-task recommendation. A sound negative or partial result is acceptable. Do not launch that recommendation.
+
+DELIVERY AND HANDOFF
+
+Commit new research/documentation locally and provide an incremental Git bundle from the pinned base, exact base/freeze/delivery identities, src/tests invariance, changed-path audit, manifest SHA-256s and a clean independent bundle-restore receipt. Include the task contract, all freezes/amendments, raw inputs, independent references, per-coordinate checks, ordinary and forced outputs, full ledger, package/native/environment identities and test logs. Preserve refusals, failures and unrun rows. No push or merge.
+
+Provide REPORT.md, a concise HANDOFF.md and machine-readable CSV/JSON for the Observatory: all primary rows and repeated/forced observations separately; route eligibility/selection; validated coverage; width/work; cost forecasts versus observations; phase costs and frontier reasons. Produce a small number of readable scientific charts from those same tables, showing missing/refused/unvalidated cases explicitly. Do not build or modify the dashboard.
+
+Maintain only your FM40 task Page at startup, freezes and closeout, with durable artifact links. Do not change the Field Marshal's project claims or mark your own result accepted. End with the separate verdicts, exact stopping reason, the first consequential limitation, and one bounded next recommendation in roadmap context.
+
+Begin by verifying the published base and evidence, then state and freeze this comparison. Execute within this authorization and return the reviewable result.
+
