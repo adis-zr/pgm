@@ -1,0 +1,222 @@
+{
+  "api_s": 79.36909032800008,
+  "charged_s": 122,
+  "closures": [
+    {
+      "debit_s": 2,
+      "id": "TEST-cleanup",
+      "killed": [
+        18
+      ],
+      "owned_s": 0.7147886430000199,
+      "peak_rss": 65290240,
+      "samples": 17,
+      "status": "COMPLETED",
+      "terminal": "85c6abaf3d43c81c25736b422c459826222fc5df08f248b30bc51ffca65d4542"
+    },
+    {
+      "debit_s": 2,
+      "id": "TEST-deadline",
+      "killed": [
+        19
+      ],
+      "owned_s": 0.6104162359999918,
+      "peak_rss": 59658240,
+      "samples": 44,
+      "status": "COMPLETED",
+      "terminal": "53ddc2073e1e23a3f5d797fc11484d7d1aa7da7be71d3d734fcdb7a43742efd0"
+    },
+    {
+      "debit_s": 6,
+      "id": "FM42-01-R1-ALL-C",
+      "killed": [],
+      "owned_s": 4.357262308999907,
+      "peak_rss": 189218816,
+      "samples": 588,
+      "status": "COMPLETED",
+      "terminal": "b6a6203c55219abe0e747edf15318de030ac59868f22c8afbaec398378f05122"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-02-R1-ALL-S",
+      "killed": [],
+      "owned_s": 5.87002955700018,
+      "peak_rss": 108707840,
+      "samples": 834,
+      "status": "COMPLETED",
+      "terminal": "478ed6feafb5439b1cd87e089b9a00a06f05e94d2611de7b9c6688f27b6b8aff"
+    },
+    {
+      "debit_s": 8,
+      "id": "FM42-03-R1-ALL-A",
+      "killed": [],
+      "owned_s": 6.119373295000059,
+      "peak_rss": 109453312,
+      "samples": 872,
+      "status": "COMPLETED",
+      "terminal": "b5e211b70108e277ef56147fdc07ef9dbf65ce901e98b39d92941030eacb7535"
+    },
+    {
+      "debit_s": 4,
+      "id": "FM42-04-R1-FOCUSED-C",
+      "killed": [],
+      "owned_s": 2.774142756999936,
+      "peak_rss": 178925568,
+      "samples": 354,
+      "status": "COMPLETED",
+      "terminal": "3cc3458adec3ea711ffad883723df50051bc0b932968a196a0beec28e5ef7096"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-05-R1-FOCUSED-S",
+      "killed": [],
+      "owned_s": 5.413090438999916,
+      "peak_rss": 108797952,
+      "samples": 760,
+      "status": "COMPLETED",
+      "terminal": "3687b467a9424ccd70afcc6b9a667db6274a7c08e15bed65c79d506ca42f285d"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-06-R1-FOCUSED-A",
+      "killed": [],
+      "owned_s": 5.3764803239998855,
+      "peak_rss": 108404736,
+      "samples": 765,
+      "status": "COMPLETED",
+      "terminal": "2a7b5edd7d6f7d0ea57e9f485c039d2c4cd34efd30ec70533adf8bf7f2eead9a"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-07-R2-FOCUSED-S",
+      "killed": [],
+      "owned_s": 5.310770319000085,
+      "peak_rss": 109252608,
+      "samples": 750,
+      "status": "COMPLETED",
+      "terminal": "64d1bfd12ea5b00e6c967fe67db79c40370e102deb171bc22177dc8ccb281909"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-08-R2-FOCUSED-A",
+      "killed": [],
+      "owned_s": 5.632173822000141,
+      "peak_rss": 108781568,
+      "samples": 787,
+      "status": "COMPLETED",
+      "terminal": "b4b91d040a0765d46b6278a8f61cb81f11c9edc5378f33027bdb01952ca30b04"
+    },
+    {
+      "debit_s": 4,
+      "id": "FM42-09-R2-FOCUSED-C",
+      "killed": [],
+      "owned_s": 2.82844487400007,
+      "peak_rss": 179281920,
+      "samples": 361,
+      "status": "COMPLETED",
+      "terminal": "9ed74d9864c3009e6c90c9fd35a4bdab1dd3592fd384b59c8647b291a5b5786c"
+    },
+    {
+      "debit_s": 8,
+      "id": "FM42-10-R2-ALL-S",
+      "killed": [],
+      "owned_s": 6.139164058999995,
+      "peak_rss": 109842432,
+      "samples": 874,
+      "status": "COMPLETED",
+      "terminal": "2018dced0d46b05316d985e23ef901375e89097d3fc2a32a8e0593f60edb14f9"
+    },
+    {
+      "debit_s": 8,
+      "id": "FM42-11-R2-ALL-A",
+      "killed": [],
+      "owned_s": 6.082561722000037,
+      "peak_rss": 109080576,
+      "samples": 852,
+      "status": "COMPLETED",
+      "terminal": "1b83ffa462a72b69ef0ed73de721931af4b6b3665aad8d906b479437a4d557ca"
+    },
+    {
+      "debit_s": 6,
+      "id": "FM42-12-R2-ALL-C",
+      "killed": [],
+      "owned_s": 4.603351483999859,
+      "peak_rss": 190611456,
+      "samples": 630,
+      "status": "COMPLETED",
+      "terminal": "e102b3e3b0a3fe60eb55d9d132dfeeefe3b31fed7f1befba84e142e379eaad91"
+    },
+    {
+      "debit_s": 8,
+      "id": "FM42-13-R3-ALL-A",
+      "killed": [],
+      "owned_s": 6.099171953999985,
+      "peak_rss": 109838336,
+      "samples": 865,
+      "status": "COMPLETED",
+      "terminal": "8f24e1dd680489069c798e3feb47f3f047e1dc02de22f15f8604b0e1182017ce"
+    },
+    {
+      "debit_s": 6,
+      "id": "FM42-14-R3-ALL-C",
+      "killed": [],
+      "owned_s": 4.404176405000044,
+      "peak_rss": 190779392,
+      "samples": 601,
+      "status": "COMPLETED",
+      "terminal": "f05a98ad7c777faa464aaee1becfe2c414b6026b033b2b604387c89ca5af3489"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-15-R3-ALL-S",
+      "killed": [],
+      "owned_s": 5.949501935999933,
+      "peak_rss": 109543424,
+      "samples": 832,
+      "status": "COMPLETED",
+      "terminal": "9b47947e90ae7f9e3d44f0835f604bc04701832c20893abd593ed05b2932b0f7"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-16-R3-FOCUSED-A",
+      "killed": [],
+      "owned_s": 5.690556168000057,
+      "peak_rss": 109473792,
+      "samples": 778,
+      "status": "COMPLETED",
+      "terminal": "9e100b077e83f531b91eca3ae6d208083e9dc65b16abd139cb9afa3aa8829f86"
+    },
+    {
+      "debit_s": 4,
+      "id": "FM42-17-R3-FOCUSED-C",
+      "killed": [],
+      "owned_s": 2.8766273790001833,
+      "peak_rss": 179335168,
+      "samples": 362,
+      "status": "COMPLETED",
+      "terminal": "09c4ffe3f0cbd29bf10b47c7fe57ef04efa98d0ff65a3fd78533c5a3770156e7"
+    },
+    {
+      "debit_s": 7,
+      "id": "FM42-18-R3-FOCUSED-S",
+      "killed": [],
+      "owned_s": 5.5675946570002,
+      "peak_rss": 109514752,
+      "samples": 768,
+      "status": "COMPLETED",
+      "terminal": "7d76371c3701e6d96e9bee9516208ba772a5d1a8856ed906de86237f26be685a"
+    }
+  ],
+  "evaluation_owned_s": 91.09447346000047,
+  "events": 80,
+  "files": 240,
+  "last_close": 1650.097742821,
+  "max_point_error": 2.4062516213742015e-10,
+  "max_radius": 9.897431083148848e-10,
+  "ordinary_publications": 288,
+  "owned_s": 92.41967833900048,
+  "peak_rss_bytes": 190779392,
+  "setup_owned_s": 1.3252048790000117,
+  "stop_reason": null,
+  "verified_publications": 864
+}

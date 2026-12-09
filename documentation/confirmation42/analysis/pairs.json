@@ -1,0 +1,1139 @@
+[
+  {
+    "API": {
+      "A": 5.451785352000115,
+      "C": 3.6542453330000626,
+      "C_faster_than_S": true,
+      "S": 5.220978863000028,
+      "best_s": 3.6542453330000626,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 1.7975400190000528,
+      "loss_s": 1.7975400190000528,
+      "pass": true,
+      "ratio": 1.4919045808903881,
+      "relative": 0.49190458089038813,
+      "relative_loss": 0.49190458089038813,
+      "strict_thresholds": true
+    },
+    "automatic_execution": "stream",
+    "automatic_priced_stream": true,
+    "automatic_selection": "stream",
+    "comparable": true,
+    "eligible": {
+      "A": true,
+      "C": true,
+      "S": true
+    },
+    "ids": {
+      "A": "FM42-03-R1-ALL-A",
+      "C": "FM42-01-R1-ALL-C",
+      "S": "FM42-02-R1-ALL-S"
+    },
+    "order": "CSA",
+    "ordinary_comparison": "PRICED",
+    "ordinary_first": "stream",
+    "ordinary_quotes": {
+      "api_shell_estimate_s": 0.06265022475008662,
+      "byte_limit": 2097152,
+      "construction_s": 0.002413281000144707,
+      "coordinates": 88,
+      "estimated_bytes": 413696,
+      "id": "1dc57a33455215f873c6ec371658f05e6ea23d7baf40aaa6a6db2d2c0c70ccc4",
+      "paid_controller_s": 0.044373214000280825,
+      "quotes": {
+        "stream": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 1132463250,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 77696,
+          "phases_seconds": {
+            "global_kernel": 1.7778101361040999,
+            "preparation_enclosure": 0.041741988638505034,
+            "recovery_kernel": 0.6518630431010412,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0049376397491455865,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 415236096,
+          "remaining_seconds": 2.6442553520953758,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "legacy add+mul upper estimate"
+        },
+        "support": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 15597566,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 271046814,
+          "phases_seconds": {
+            "global_kernel": 2.637025005185517,
+            "preparation_enclosure": 0.024755616955685997,
+            "recovery_kernel": 2.637025005185517,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0049376397491455865,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 15597566,
+          "remaining_seconds": 5.471645811578449,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "bag rows"
+        }
+      },
+      "requested_variables": 44,
+      "selected": "stream",
+      "source_entries": 1540,
+      "status": "PRICED",
+      "time_limit_s": 0.005,
+      "total_api_s": {
+        "stream": 2.7512787908457432,
+        "support": 5.578669250328817
+      }
+    },
+    "ordinary_reason": null,
+    "ordinary_total_api_s": {
+      "stream": 2.7512787908457432,
+      "support": 5.578669250328817
+    },
+    "owned": {
+      "A": 6.119373295000059,
+      "C": 4.357262308999907,
+      "C_faster_than_S": true,
+      "S": 5.87002955700018,
+      "best_s": 4.357262308999907,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 1.7621109860001525,
+      "loss_s": 1.7621109860001525,
+      "pass": true,
+      "ratio": 1.4044078279061878,
+      "relative": 0.4044078279061878,
+      "relative_loss": 0.4044078279061878,
+      "strict_thresholds": true
+    },
+    "phase_differences_s": {
+      "A-C": {
+        "adapter_host_s": 0.019810085999779403,
+        "adapter_unsplit_s": null,
+        "api_s": 1.7975400190000528,
+        "api_shell_s": 0.0008695670001088729,
+        "bind_s": -0.09426825599985023,
+        "check_s": 0.05296910900005969,
+        "controller_other_s": -0.00015487600012420444,
+        "controller_publication_s": 7.368000069618574e-06,
+        "copy_s": -0.000271632000021782,
+        "exit_reap_s": 0.0019979569999577507,
+        "hash_terminal_s": -0.0005195310000090103,
+        "inspect_s": 0.005691578999858393,
+        "kernel_s": 1.777914810000084,
+        "optional_cost_s": 7.934700010991946e-05,
+        "paid_controller_s": 0.0065993290004371374,
+        "plan_s": 3.3298000062131905e-05,
+        "problem_s": 0.0007647879999694851,
+        "start_s": 0.004586296999832484,
+        "startup_supervise_cleanup_s": -0.007195270999773129,
+        "transport_checkpoint_normalization_s": -9.026600014294672e-05,
+        "worker_parse_s": -0.00011106399983873416,
+        "write_s": 7.702300013079366e-05
+      },
+      "A-S": {
+        "adapter_host_s": -0.0011530000001584995,
+        "adapter_unsplit_s": null,
+        "api_s": 0.23080648900008782,
+        "api_shell_s": 0.01978373800011468,
+        "bind_s": 0.0012447669998891797,
+        "check_s": 0.013139840000121694,
+        "controller_other_s": -0.000539614000444999,
+        "controller_publication_s": -9.093599987863854e-05,
+        "copy_s": -9.443100020689599e-05,
+        "exit_reap_s": 0.0027289619999919523,
+        "hash_terminal_s": -0.003019369000185179,
+        "inspect_s": 0.0052677450000828685,
+        "kernel_s": 0.20409843700008423,
+        "optional_cost_s": 0.0005341580001640978,
+        "paid_controller_s": 0.006434317000184819,
+        "plan_s": 0.0007986770001480181,
+        "problem_s": 0.0005632309998873097,
+        "start_s": 0.004831554000020333,
+        "startup_supervise_cleanup_s": 0.0025927120002506854,
+        "transport_checkpoint_normalization_s": -0.0011542860002009547,
+        "worker_parse_s": 0.0006397850002031191,
+        "write_s": -0.00029407399983938376
+      },
+      "S-C": {
+        "adapter_host_s": 0.020963085999937903,
+        "adapter_unsplit_s": null,
+        "api_s": 1.566733529999965,
+        "api_shell_s": -0.01891417100000581,
+        "bind_s": -0.0955130229997394,
+        "check_s": 0.039829268999937995,
+        "controller_other_s": 0.0003847380003207945,
+        "controller_publication_s": 9.830399994825711e-05,
+        "copy_s": -0.00017720099981488602,
+        "exit_reap_s": -0.0007310050000342017,
+        "hash_terminal_s": 0.002499838000176169,
+        "inspect_s": 0.0004238339997755247,
+        "kernel_s": 1.5738163729999997,
+        "optional_cost_s": -0.0004548110000541783,
+        "paid_controller_s": 0.0001650120002523181,
+        "plan_s": -0.0007653790000858862,
+        "problem_s": 0.00020155700008217536,
+        "start_s": -0.00024525700018784846,
+        "startup_supervise_cleanup_s": -0.009787983000023814,
+        "transport_checkpoint_normalization_s": 0.001064020000058008,
+        "worker_parse_s": -0.0007508490000418533,
+        "write_s": 0.0003710969999701774
+      }
+    },
+    "reasons": {
+      "A": null,
+      "C": null,
+      "S": null
+    },
+    "repetition": 1,
+    "rescue": [],
+    "scope": "ALL"
+  },
+  {
+    "API": {
+      "A": 4.793585909000058,
+      "C": 2.1595638020000933,
+      "C_faster_than_S": true,
+      "S": 4.818913191000092,
+      "best_s": 2.1595638020000933,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 2.6340221069999643,
+      "loss_s": 2.6340221069999643,
+      "pass": true,
+      "ratio": 2.2197009898760336,
+      "relative": 1.2197009898760336,
+      "relative_loss": 1.2197009898760336,
+      "strict_thresholds": true
+    },
+    "automatic_execution": "stream",
+    "automatic_priced_stream": true,
+    "automatic_selection": "stream",
+    "comparable": true,
+    "eligible": {
+      "A": true,
+      "C": true,
+      "S": true
+    },
+    "ids": {
+      "A": "FM42-06-R1-FOCUSED-A",
+      "C": "FM42-04-R1-FOCUSED-C",
+      "S": "FM42-05-R1-FOCUSED-S"
+    },
+    "order": "CSA",
+    "ordinary_comparison": "PRICED",
+    "ordinary_first": "stream",
+    "ordinary_quotes": {
+      "api_shell_estimate_s": 0.06265022475008662,
+      "byte_limit": 2097152,
+      "construction_s": 0.002431498000078136,
+      "coordinates": 8,
+      "estimated_bytes": 372736,
+      "id": "6b37c82a7560868575c1ebe2650cf99824d287491b5a7b7aca1e770156324a64",
+      "paid_controller_s": 0.04165559900011573,
+      "quotes": {
+        "stream": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 1132463250,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 77764,
+          "phases_seconds": {
+            "global_kernel": 1.7778101361040999,
+            "preparation_enclosure": 0.03487876803012727,
+            "recovery_kernel": 0.18436530511948637,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0013060960000902096,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 117440512,
+          "remaining_seconds": 2.1662628497563876,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "legacy add+mul upper estimate"
+        },
+        "support": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 15597566,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 271046814,
+          "phases_seconds": {
+            "global_kernel": 2.637025005185517,
+            "preparation_enclosure": 0.019459568090414082,
+            "recovery_kernel": 1.5511910402897038,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0013060960000902096,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 9175038,
+          "remaining_seconds": 4.376884254068309,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "bag rows"
+        }
+      },
+      "requested_variables": 4,
+      "selected": "stream",
+      "source_entries": 1540,
+      "status": "PRICED",
+      "time_limit_s": 0.005,
+      "total_api_s": {
+        "stream": 2.27056867350659,
+        "support": 4.481190077818511
+      }
+    },
+    "ordinary_reason": null,
+    "ordinary_total_api_s": {
+      "stream": 2.27056867350659,
+      "support": 4.481190077818511
+    },
+    "owned": {
+      "A": 5.3764803239998855,
+      "C": 2.774142756999936,
+      "C_faster_than_S": true,
+      "S": 5.413090438999916,
+      "best_s": 2.774142756999936,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 2.6023375669999496,
+      "loss_s": 2.6023375669999496,
+      "pass": true,
+      "ratio": 1.9380690883457696,
+      "relative": 0.9380690883457696,
+      "relative_loss": 0.9380690883457696,
+      "strict_thresholds": true
+    },
+    "phase_differences_s": {
+      "A-C": {
+        "adapter_host_s": 0.036603146000061315,
+        "adapter_unsplit_s": null,
+        "api_s": 2.6340221069999643,
+        "api_shell_s": -0.010713072999806172,
+        "bind_s": -0.02462617300011516,
+        "check_s": -0.007714677999956621,
+        "controller_other_s": 0.00038256499942690425,
+        "controller_publication_s": -3.938799977731833e-05,
+        "copy_s": -0.00017518999993626494,
+        "exit_reap_s": 0.004122056999904089,
+        "hash_terminal_s": -0.0003862809999191086,
+        "inspect_s": -0.000701853000009578,
+        "kernel_s": 2.574296524999909,
+        "optional_cost_s": 0.0004851270000472141,
+        "paid_controller_s": -0.00012423799989846884,
+        "plan_s": 0.000570614000025671,
+        "problem_s": -1.797699997041491e-05,
+        "start_s": -0.002639913999928467,
+        "startup_supervise_cleanup_s": 0.03477771100006066,
+        "transport_checkpoint_normalization_s": -0.0005917930000123306,
+        "worker_parse_s": -0.0005443699999432283,
+        "write_s": -0.00026436100006321794
+      },
+      "A-S": {
+        "adapter_host_s": 0.014539268999897104,
+        "adapter_unsplit_s": null,
+        "api_s": -0.025327282000034756,
+        "api_shell_s": -0.004030008999734491,
+        "bind_s": -0.0035363960000722727,
+        "check_s": -0.013812959999995655,
+        "controller_other_s": -0.0007303860002139118,
+        "controller_publication_s": -0.00023535600007562607,
+        "copy_s": -2.951399983430747e-05,
+        "exit_reap_s": 0.002640623999923264,
+        "hash_terminal_s": -0.00023037200003273028,
+        "inspect_s": -0.00408680300006381,
+        "kernel_s": -0.04116255500002808,
+        "optional_cost_s": -0.00015466799982277735,
+        "paid_controller_s": -0.0042265680001492,
+        "plan_s": -0.0008308960000249499,
+        "problem_s": -8.597700002610509e-05,
+        "start_s": 0.0040422280001166655,
+        "startup_supervise_cleanup_s": 0.012932397000440687,
+        "transport_checkpoint_normalization_s": -0.0011421350002365216,
+        "worker_parse_s": -0.0004948309999690537,
+        "write_s": -0.0003564430001006258
+      },
+      "S-C": {
+        "adapter_host_s": 0.02206387700016421,
+        "adapter_unsplit_s": null,
+        "api_s": 2.659349388999999,
+        "api_shell_s": -0.006683064000071681,
+        "bind_s": -0.021089777000042886,
+        "check_s": 0.006098282000039035,
+        "controller_other_s": 0.001112950999640816,
+        "controller_publication_s": 0.00019596800029830774,
+        "copy_s": -0.00014567600010195747,
+        "exit_reap_s": 0.0014814329999808251,
+        "hash_terminal_s": -0.0001559089998863783,
+        "inspect_s": 0.003384950000054232,
+        "kernel_s": 2.615459079999937,
+        "optional_cost_s": 0.0006397949998699914,
+        "paid_controller_s": 0.004102330000250731,
+        "plan_s": 0.0014015100000506209,
+        "problem_s": 6.800000005569018e-05,
+        "start_s": -0.006682142000045133,
+        "startup_supervise_cleanup_s": 0.021845313999619975,
+        "transport_checkpoint_normalization_s": 0.000550342000224191,
+        "worker_parse_s": -4.953899997417466e-05,
+        "write_s": 9.208200003740785e-05
+      }
+    },
+    "reasons": {
+      "A": null,
+      "C": null,
+      "S": null
+    },
+    "repetition": 1,
+    "rescue": [],
+    "scope": "FOCUSED"
+  },
+  {
+    "API": {
+      "A": 4.9796057720000135,
+      "C": 2.2014503210000385,
+      "C_faster_than_S": true,
+      "S": 4.696122639999885,
+      "best_s": 2.2014503210000385,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 2.778155450999975,
+      "loss_s": 2.778155450999975,
+      "pass": false,
+      "ratio": 2.261965997823635,
+      "relative": 1.2619659978236348,
+      "relative_loss": 1.2619659978236348,
+      "strict_thresholds": true
+    },
+    "automatic_execution": "stream",
+    "automatic_priced_stream": false,
+    "automatic_selection": null,
+    "comparable": true,
+    "eligible": {
+      "A": true,
+      "C": true,
+      "S": true
+    },
+    "ids": {
+      "A": "FM42-08-R2-FOCUSED-A",
+      "C": "FM42-09-R2-FOCUSED-C",
+      "S": "FM42-07-R2-FOCUSED-S"
+    },
+    "order": "SAC",
+    "ordinary_comparison": "RETAINED",
+    "ordinary_first": "stream",
+    "ordinary_quotes": {
+      "byte_limit": 2097152,
+      "construction_s": 0.010160152000025846,
+      "reason": "TimeoutError optional cost deadline",
+      "status": "RETAINED",
+      "time_limit_s": 0.005
+    },
+    "ordinary_reason": "TimeoutError optional cost deadline",
+    "ordinary_total_api_s": {
+      "stream": null,
+      "support": null
+    },
+    "owned": {
+      "A": 5.632173822000141,
+      "C": 2.82844487400007,
+      "C_faster_than_S": true,
+      "S": 5.310770319000085,
+      "best_s": 2.82844487400007,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 2.803728948000071,
+      "loss_s": 2.803728948000071,
+      "pass": false,
+      "ratio": 1.9912616553968594,
+      "relative": 0.9912616553968594,
+      "relative_loss": 0.9912616553968594,
+      "strict_thresholds": true
+    },
+    "phase_differences_s": {
+      "A-C": {
+        "adapter_host_s": 0.02261801800000285,
+        "adapter_unsplit_s": null,
+        "api_s": 2.778155450999975,
+        "api_shell_s": -0.0038964840000517142,
+        "bind_s": 0.009507276000022102,
+        "check_s": 0.018687737000163906,
+        "controller_other_s": 0.001207530000101542,
+        "controller_publication_s": -0.00042623900003491144,
+        "copy_s": 3.124399995613203e-05,
+        "exit_reap_s": 0.002087553999899683,
+        "hash_terminal_s": -0.0025861579999855167,
+        "inspect_s": 0.05303852900010497,
+        "kernel_s": 2.6756252960001348,
+        "optional_cost_s": 0.008114147000014782,
+        "paid_controller_s": null,
+        "plan_s": 0.011209397999891735,
+        "problem_s": 0.0019850620001307107,
+        "start_s": -0.0024024510000799637,
+        "startup_supervise_cleanup_s": 0.015587051000011343,
+        "transport_checkpoint_normalization_s": 0.00022106599976723373,
+        "worker_parse_s": 0.0009862239999165467,
+        "write_s": 0.0002482950001194695
+      },
+      "A-S": {
+        "adapter_host_s": 0.001746306999848457,
+        "adapter_unsplit_s": null,
+        "api_s": 0.28348313200012853,
+        "api_shell_s": -0.011508307999974932,
+        "bind_s": 0.005229599000131202,
+        "check_s": 0.038857698999891,
+        "controller_other_s": 0.0006552739998824109,
+        "controller_publication_s": -5.0505000217526685e-05,
+        "copy_s": -0.00043884799993065826,
+        "exit_reap_s": 0.0013012510000862676,
+        "hash_terminal_s": -0.0008141809998960525,
+        "inspect_s": 0.051453428000286294,
+        "kernel_s": 0.19623256400018363,
+        "optional_cost_s": 0.007675887999994302,
+        "paid_controller_s": null,
+        "plan_s": 0.01046228100017288,
+        "problem_s": 0.002199626999981774,
+        "start_s": -0.006048702000271078,
+        "startup_supervise_cleanup_s": 0.03122373500013964,
+        "transport_checkpoint_normalization_s": 7.568099977106613e-05,
+        "worker_parse_s": 0.0009930480000548414,
+        "write_s": -0.00016644700008328073
+      },
+      "S-C": {
+        "adapter_host_s": 0.02087171100015439,
+        "adapter_unsplit_s": null,
+        "api_s": 2.4946723189998465,
+        "api_shell_s": 0.007611823999923217,
+        "bind_s": 0.0042776769998909,
+        "check_s": -0.020169961999727093,
+        "controller_other_s": 0.0005522560002191312,
+        "controller_publication_s": -0.00037573399981738476,
+        "copy_s": 0.0004700919998867903,
+        "exit_reap_s": 0.0007863029998134152,
+        "hash_terminal_s": -0.0017719770000894641,
+        "inspect_s": 0.0015851009998186782,
+        "kernel_s": 2.479392731999951,
+        "optional_cost_s": 0.00043825900002048,
+        "paid_controller_s": 0.0017671049999989918,
+        "plan_s": 0.0007471169997188554,
+        "problem_s": -0.00021456499985106348,
+        "start_s": 0.003646251000191114,
+        "startup_supervise_cleanup_s": -0.015636684000128298,
+        "transport_checkpoint_normalization_s": 0.0001453849999961676,
+        "worker_parse_s": -6.82400013829465e-06,
+        "write_s": 0.0004147420002027502
+      }
+    },
+    "reasons": {
+      "A": null,
+      "C": null,
+      "S": null
+    },
+    "repetition": 2,
+    "rescue": [],
+    "scope": "FOCUSED"
+  },
+  {
+    "API": {
+      "A": 5.395991714999809,
+      "C": 3.9581331879999198,
+      "C_faster_than_S": true,
+      "S": 5.464220890999968,
+      "best_s": 3.9581331879999198,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 1.4378585269998894,
+      "loss_s": 1.4378585269998894,
+      "pass": true,
+      "ratio": 1.3632668378515207,
+      "relative": 0.3632668378515207,
+      "relative_loss": 0.3632668378515207,
+      "strict_thresholds": true
+    },
+    "automatic_execution": "stream",
+    "automatic_priced_stream": true,
+    "automatic_selection": "stream",
+    "comparable": true,
+    "eligible": {
+      "A": true,
+      "C": true,
+      "S": true
+    },
+    "ids": {
+      "A": "FM42-11-R2-ALL-A",
+      "C": "FM42-12-R2-ALL-C",
+      "S": "FM42-10-R2-ALL-S"
+    },
+    "order": "SAC",
+    "ordinary_comparison": "PRICED",
+    "ordinary_first": "stream",
+    "ordinary_quotes": {
+      "api_shell_estimate_s": 0.06265022475008662,
+      "byte_limit": 2097152,
+      "construction_s": 0.002077503999998953,
+      "coordinates": 88,
+      "estimated_bytes": 413696,
+      "id": "1dc57a33455215f873c6ec371658f05e6ea23d7baf40aaa6a6db2d2c0c70ccc4",
+      "paid_controller_s": 0.037246804000098166,
+      "quotes": {
+        "stream": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 1132463250,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 77696,
+          "phases_seconds": {
+            "global_kernel": 1.7778101361040999,
+            "preparation_enclosure": 0.041741988638505034,
+            "recovery_kernel": 0.6518630431010412,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0049376397491455865,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 415236096,
+          "remaining_seconds": 2.6442553520953758,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "legacy add+mul upper estimate"
+        },
+        "support": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 15597566,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 271046814,
+          "phases_seconds": {
+            "global_kernel": 2.637025005185517,
+            "preparation_enclosure": 0.024755616955685997,
+            "recovery_kernel": 2.637025005185517,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0049376397491455865,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 15597566,
+          "remaining_seconds": 5.471645811578449,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "bag rows"
+        }
+      },
+      "requested_variables": 44,
+      "selected": "stream",
+      "source_entries": 1540,
+      "status": "PRICED",
+      "time_limit_s": 0.005,
+      "total_api_s": {
+        "stream": 2.7441523808455606,
+        "support": 5.571542840328634
+      }
+    },
+    "ordinary_reason": null,
+    "ordinary_total_api_s": {
+      "stream": 2.7441523808455606,
+      "support": 5.571542840328634
+    },
+    "owned": {
+      "A": 6.082561722000037,
+      "C": 4.603351483999859,
+      "C_faster_than_S": true,
+      "S": 6.139164058999995,
+      "best_s": 4.603351483999859,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 1.479210238000178,
+      "loss_s": 1.479210238000178,
+      "pass": true,
+      "ratio": 1.3213333248919958,
+      "relative": 0.32133332489199584,
+      "relative_loss": 0.32133332489199584,
+      "strict_thresholds": true
+    },
+    "phase_differences_s": {
+      "A-C": {
+        "adapter_host_s": 0.02030725900044672,
+        "adapter_unsplit_s": null,
+        "api_s": 1.4378585269998894,
+        "api_shell_s": -0.00835485399989011,
+        "bind_s": -0.011723648999804936,
+        "check_s": 0.051454145999969114,
+        "controller_other_s": 0.0011334499995427905,
+        "controller_publication_s": 0.0001706580001155089,
+        "copy_s": -0.00029323400008252065,
+        "exit_reap_s": 0.004567654999846127,
+        "hash_terminal_s": -0.003941243999861399,
+        "inspect_s": -0.005053639999914594,
+        "kernel_s": 1.4149717009997858,
+        "optional_cost_s": -0.0003032730000995798,
+        "paid_controller_s": -0.00583524400008173,
+        "plan_s": -0.00022888000012244447,
+        "problem_s": -0.00046059699980105506,
+        "start_s": 0.0002822470000864996,
+        "startup_supervise_cleanup_s": 0.014794760999848222,
+        "transport_checkpoint_normalization_s": 0.0005008860000543791,
+        "worker_parse_s": 7.778299982419412e-05,
+        "write_s": 0.0010057900001356757
+      },
+      "A-S": {
+        "adapter_host_s": -0.0007055069997932151,
+        "adapter_unsplit_s": null,
+        "api_s": -0.06822917600015899,
+        "api_shell_s": -0.02701892600020983,
+        "bind_s": -0.02854789499974686,
+        "check_s": 0.05393944599995848,
+        "controller_other_s": 0.0008199750000130734,
+        "controller_publication_s": 2.4500000108673703e-06,
+        "copy_s": -7.503300003008917e-05,
+        "exit_reap_s": -0.007125865000034537,
+        "hash_terminal_s": -0.001561402000106682,
+        "inspect_s": -0.01726467599996795,
+        "kernel_s": -0.026911894000022585,
+        "optional_cost_s": 3.267800002504373e-05,
+        "paid_controller_s": -0.017319808999900488,
+        "plan_s": 0.00022764400000596652,
+        "problem_s": -6.075999999666237e-05,
+        "start_s": -0.006143140999938623,
+        "startup_supervise_cleanup_s": 0.0029082789997119107,
+        "transport_checkpoint_normalization_s": 7.123900013539242e-05,
+        "worker_parse_s": -0.00029700000004595495,
+        "write_s": 0.0011407290000988723
+      },
+      "S-C": {
+        "adapter_host_s": 0.021012766000239935,
+        "adapter_unsplit_s": null,
+        "api_s": 1.5060877030000484,
+        "api_shell_s": 0.01866407200031972,
+        "bind_s": 0.016824245999941922,
+        "check_s": -0.0024852999999893655,
+        "controller_other_s": 0.000313474999529717,
+        "controller_publication_s": 0.00016820800010464154,
+        "copy_s": -0.00021820100005243148,
+        "exit_reap_s": 0.011693519999880664,
+        "hash_terminal_s": -0.002379841999754717,
+        "inspect_s": 0.012211036000053355,
+        "kernel_s": 1.4418835949998083,
+        "optional_cost_s": -0.00033595100012462353,
+        "paid_controller_s": 0.011484564999818758,
+        "plan_s": -0.000456524000128411,
+        "problem_s": -0.0003998369998043927,
+        "start_s": 0.006425388000025123,
+        "startup_supervise_cleanup_s": 0.011886482000136311,
+        "transport_checkpoint_normalization_s": 0.0004296469999189867,
+        "worker_parse_s": 0.00037478299987014907,
+        "write_s": -0.0001349389999631967
+      }
+    },
+    "reasons": {
+      "A": null,
+      "C": null,
+      "S": null
+    },
+    "repetition": 2,
+    "rescue": [],
+    "scope": "ALL"
+  },
+  {
+    "API": {
+      "A": 5.4487391380000645,
+      "C": 3.766818254999862,
+      "C_faster_than_S": true,
+      "S": 5.2524190189999445,
+      "best_s": 3.766818254999862,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 1.6819208830002026,
+      "loss_s": 1.6819208830002026,
+      "pass": true,
+      "ratio": 1.4465096984086545,
+      "relative": 0.4465096984086545,
+      "relative_loss": 0.4465096984086545,
+      "strict_thresholds": true
+    },
+    "automatic_execution": "stream",
+    "automatic_priced_stream": true,
+    "automatic_selection": "stream",
+    "comparable": true,
+    "eligible": {
+      "A": true,
+      "C": true,
+      "S": true
+    },
+    "ids": {
+      "A": "FM42-13-R3-ALL-A",
+      "C": "FM42-14-R3-ALL-C",
+      "S": "FM42-15-R3-ALL-S"
+    },
+    "order": "ACS",
+    "ordinary_comparison": "PRICED",
+    "ordinary_first": "stream",
+    "ordinary_quotes": {
+      "api_shell_estimate_s": 0.06265022475008662,
+      "byte_limit": 2097152,
+      "construction_s": 0.0021000159999857715,
+      "coordinates": 88,
+      "estimated_bytes": 413696,
+      "id": "1dc57a33455215f873c6ec371658f05e6ea23d7baf40aaa6a6db2d2c0c70ccc4",
+      "paid_controller_s": 0.03810447999999411,
+      "quotes": {
+        "stream": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 1132463250,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 77696,
+          "phases_seconds": {
+            "global_kernel": 1.7778101361040999,
+            "preparation_enclosure": 0.041741988638505034,
+            "recovery_kernel": 0.6518630431010412,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0049376397491455865,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 415236096,
+          "remaining_seconds": 2.6442553520953758,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "legacy add+mul upper estimate"
+        },
+        "support": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 15597566,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 271046814,
+          "phases_seconds": {
+            "global_kernel": 2.637025005185517,
+            "preparation_enclosure": 0.024755616955685997,
+            "recovery_kernel": 2.637025005185517,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0049376397491455865,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 15597566,
+          "remaining_seconds": 5.471645811578449,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "bag rows"
+        }
+      },
+      "requested_variables": 44,
+      "selected": "stream",
+      "source_entries": 1540,
+      "status": "PRICED",
+      "time_limit_s": 0.005,
+      "total_api_s": {
+        "stream": 2.7450100568454565,
+        "support": 5.57240051632853
+      }
+    },
+    "ordinary_reason": null,
+    "ordinary_total_api_s": {
+      "stream": 2.7450100568454565,
+      "support": 5.57240051632853
+    },
+    "owned": {
+      "A": 6.099171953999985,
+      "C": 4.404176405000044,
+      "C_faster_than_S": true,
+      "S": 5.949501935999933,
+      "best_s": 4.404176405000044,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 1.694995548999941,
+      "loss_s": 1.694995548999941,
+      "pass": true,
+      "ratio": 1.384860957675451,
+      "relative": 0.3848609576754509,
+      "relative_loss": 0.3848609576754509,
+      "strict_thresholds": true
+    },
+    "phase_differences_s": {
+      "A-C": {
+        "adapter_host_s": 0.019266036000090025,
+        "adapter_unsplit_s": null,
+        "api_s": 1.6819208830002026,
+        "api_shell_s": -0.011691652999843427,
+        "bind_s": -0.03151706700009527,
+        "check_s": -0.002810218000149689,
+        "controller_other_s": 0.00021259599998302292,
+        "controller_publication_s": 6.106899991209502e-05,
+        "copy_s": 0.00017086499997276405,
+        "exit_reap_s": 0.04540783100014778,
+        "hash_terminal_s": 0.0016102950000913552,
+        "inspect_s": -0.00211905699984527,
+        "kernel_s": 1.6783862610000142,
+        "optional_cost_s": -0.0003546140001162712,
+        "paid_controller_s": -0.002626286000122491,
+        "plan_s": -0.0003669729999273841,
+        "problem_s": -8.11500001418608e-05,
+        "start_s": 0.00019575099986468558,
+        "startup_supervise_cleanup_s": -0.0008998520002023724,
+        "transport_checkpoint_normalization_s": -0.0003501999997297389,
+        "worker_parse_s": -0.0004961940001066978,
+        "write_s": 1.7208999906870304e-05
+      },
+      "A-S": {
+        "adapter_host_s": 0.002451589000202148,
+        "adapter_unsplit_s": null,
+        "api_s": 0.19632011900012003,
+        "api_shell_s": -0.00100196599987612,
+        "bind_s": -0.037644924999995055,
+        "check_s": -0.037813363000168465,
+        "controller_other_s": -0.00021903400033806975,
+        "controller_publication_s": -0.0004446259999895119,
+        "copy_s": 0.00024263699992843613,
+        "exit_reap_s": 0.03475735100005295,
+        "hash_terminal_s": -0.002172804999872824,
+        "inspect_s": -0.0004747409998344665,
+        "kernel_s": 0.19241426700000375,
+        "optional_cost_s": -3.963000017392915e-05,
+        "paid_controller_s": -0.0005536890002986183,
+        "plan_s": 8.25100005386048e-06,
+        "problem_s": -3.7584999972750666e-05,
+        "start_s": -0.003418519999968339,
+        "startup_supervise_cleanup_s": 0.004764368999985891,
+        "transport_checkpoint_normalization_s": -0.0011316009999973176,
+        "worker_parse_s": -8.804000117379474e-06,
+        "write_s": -0.0006004760000450915
+      },
+      "S-C": {
+        "adapter_host_s": 0.016814446999887878,
+        "adapter_unsplit_s": null,
+        "api_s": 1.4856007640000826,
+        "api_shell_s": -0.010689686999967307,
+        "bind_s": 0.006127857999899788,
+        "check_s": 0.035003145000018776,
+        "controller_other_s": 0.00043163000032109267,
+        "controller_publication_s": 0.0005056949999016069,
+        "copy_s": -7.177199995567207e-05,
+        "exit_reap_s": 0.01065048000009483,
+        "hash_terminal_s": 0.003783099999964179,
+        "inspect_s": -0.0016443160000108037,
+        "kernel_s": 1.4859719940000105,
+        "optional_cost_s": -0.00031498399994234205,
+        "paid_controller_s": -0.0020725969998238725,
+        "plan_s": -0.00037522399998124456,
+        "problem_s": -4.3565000169110135e-05,
+        "start_s": 0.0036142709998330247,
+        "startup_supervise_cleanup_s": -0.005664221000188263,
+        "transport_checkpoint_normalization_s": 0.0007814010002675786,
+        "worker_parse_s": -0.0004873899999893183,
+        "write_s": 0.0006176849999519618
+      }
+    },
+    "reasons": {
+      "A": null,
+      "C": null,
+      "S": null
+    },
+    "repetition": 3,
+    "rescue": [],
+    "scope": "ALL"
+  },
+  {
+    "API": {
+      "A": 5.011615204000009,
+      "C": 2.272476043000097,
+      "C_faster_than_S": true,
+      "S": 4.822425692000024,
+      "best_s": 2.272476043000097,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 2.739139160999912,
+      "loss_s": 2.739139160999912,
+      "pass": true,
+      "ratio": 2.2053544720250304,
+      "relative": 1.2053544720250304,
+      "relative_loss": 1.2053544720250304,
+      "strict_thresholds": true
+    },
+    "automatic_execution": "stream",
+    "automatic_priced_stream": true,
+    "automatic_selection": "stream",
+    "comparable": true,
+    "eligible": {
+      "A": true,
+      "C": true,
+      "S": true
+    },
+    "ids": {
+      "A": "FM42-16-R3-FOCUSED-A",
+      "C": "FM42-17-R3-FOCUSED-C",
+      "S": "FM42-18-R3-FOCUSED-S"
+    },
+    "order": "ACS",
+    "ordinary_comparison": "PRICED",
+    "ordinary_first": "stream",
+    "ordinary_quotes": {
+      "api_shell_estimate_s": 0.06265022475008662,
+      "byte_limit": 2097152,
+      "construction_s": 0.0028009590000692697,
+      "coordinates": 8,
+      "estimated_bytes": 372736,
+      "id": "6b37c82a7560868575c1ebe2650cf99824d287491b5a7b7aca1e770156324a64",
+      "paid_controller_s": 0.09525356200001767,
+      "quotes": {
+        "stream": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 1132463250,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 77764,
+          "phases_seconds": {
+            "global_kernel": 1.7778101361040999,
+            "preparation_enclosure": 0.03487876803012727,
+            "recovery_kernel": 0.18436530511948637,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0013060960000902096,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 117440512,
+          "remaining_seconds": 2.1662628497563876,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "legacy add+mul upper estimate"
+        },
+        "support": {
+          "calibration": "e1d7c2c9dd975e3e59a4a76927885697e751bc7aa7b25dbccdca0af6002bc087",
+          "fixed_overhead_included": true,
+          "global_units": 15597566,
+          "meaning": "fitted scheduling seconds only; independent admission and checks required",
+          "memory_bytes": 271046814,
+          "phases_seconds": {
+            "global_kernel": 2.637025005185517,
+            "preparation_enclosure": 0.019459568090414082,
+            "recovery_kernel": 1.5511910402897038,
+            "startup_plan_cleanup": 0.16095600662538342,
+            "transport_check_output": 0.0013060960000902096,
+            "worker_parse": 0.006946537877200605
+          },
+          "recovery_units": 9175038,
+          "remaining_seconds": 4.376884254068309,
+          "schema": "pgm.pairwise-cost/1",
+          "unit_kind": "bag rows"
+        }
+      },
+      "requested_variables": 4,
+      "selected": "stream",
+      "source_entries": 1540,
+      "status": "PRICED",
+      "time_limit_s": 0.005,
+      "total_api_s": {
+        "stream": 2.324166636506492,
+        "support": 4.534788040818413
+      }
+    },
+    "ordinary_reason": null,
+    "ordinary_total_api_s": {
+      "stream": 2.324166636506492,
+      "support": 4.534788040818413
+    },
+    "owned": {
+      "A": 5.690556168000057,
+      "C": 2.8766273790001833,
+      "C_faster_than_S": true,
+      "S": 5.5675946570002,
+      "best_s": 2.8766273790001833,
+      "fastest": [
+        "C"
+      ],
+      "gap_s": 2.813928788999874,
+      "loss_s": 2.813928788999874,
+      "pass": true,
+      "ratio": 1.9782041322216362,
+      "relative": 0.9782041322216362,
+      "relative_loss": 0.9782041322216362,
+      "strict_thresholds": true
+    },
+    "phase_differences_s": {
+      "A-C": {
+        "adapter_host_s": 0.019826999000088108,
+        "adapter_unsplit_s": null,
+        "api_s": 2.739139160999912,
+        "api_shell_s": 0.011827182999923025,
+        "bind_s": 0.02798550200009231,
+        "check_s": 0.04252400600012152,
+        "controller_other_s": 0.0019089219995294116,
+        "controller_publication_s": 3.818699997282238e-05,
+        "copy_s": -9.996699986913882e-05,
+        "exit_reap_s": 0.002150368000002345,
+        "hash_terminal_s": -0.0010747420001280261,
+        "inspect_s": 0.04978110399997604,
+        "kernel_s": 2.6359342219998325,
+        "optional_cost_s": 0.0008153390001552907,
+        "paid_controller_s": 0.053228283999942505,
+        "plan_s": 0.001375992000248516,
+        "problem_s": 0.00040901600027609675,
+        "start_s": 0.004067437000003338,
+        "startup_supervise_cleanup_s": 0.01769330400020408,
+        "transport_checkpoint_normalization_s": 0.0005071309997219942,
+        "worker_parse_s": -0.00016289899986077216,
+        "write_s": -0.000762976000260096
+      },
+      "A-S": {
+        "adapter_host_s": -0.0035723359999337845,
+        "adapter_unsplit_s": null,
+        "api_s": 0.18918951199998446,
+        "api_shell_s": 0.02107269099997211,
+        "bind_s": -0.08126388299979226,
+        "check_s": 0.0322894810001344,
+        "controller_other_s": 0.002346295999359427,
+        "controller_publication_s": 0.00015081200012900808,
+        "copy_s": -0.00022270900012699713,
+        "exit_reap_s": -0.004734153000072183,
+        "hash_terminal_s": -0.0027725320001081855,
+        "inspect_s": 0.04912550700009888,
+        "kernel_s": 0.08104332499988232,
+        "optional_cost_s": 0.0006898530002672487,
+        "paid_controller_s": 0.052488830999891434,
+        "plan_s": 0.0012660560000767873,
+        "problem_s": 0.0004370270003164478,
+        "start_s": -0.008804602000054729,
+        "startup_supervise_cleanup_s": 0.036650858000029984,
+        "transport_checkpoint_normalization_s": 0.00019964599982813525,
+        "worker_parse_s": 0.0004696300002251519,
+        "write_s": -0.0007196030001068721
+      },
+      "S-C": {
+        "adapter_host_s": 0.023399335000021892,
+        "adapter_unsplit_s": null,
+        "api_s": 2.5499496489999274,
+        "api_shell_s": -0.009245508000049085,
+        "bind_s": 0.10924938499988457,
+        "check_s": 0.010234524999987116,
+        "controller_other_s": -0.00043737399983001524,
+        "controller_publication_s": -0.0001126250001561857,
+        "copy_s": 0.0001227420002578583,
+        "exit_reap_s": 0.006884521000074528,
+        "hash_terminal_s": 0.0016977899999801593,
+        "inspect_s": 0.0006555969998771616,
+        "kernel_s": 2.55489089699995,
+        "optional_cost_s": 0.000125485999888042,
+        "paid_controller_s": 0.0007394530000510713,
+        "plan_s": 0.00010993600017172867,
+        "problem_s": -2.8011000040351064e-05,
+        "start_s": 0.012872039000058066,
+        "startup_supervise_cleanup_s": -0.018957553999825905,
+        "transport_checkpoint_normalization_s": 0.0003074849998938589,
+        "worker_parse_s": -0.000632529000085924,
+        "write_s": -4.3373000153223984e-05
+      }
+    },
+    "reasons": {
+      "A": null,
+      "C": null,
+      "S": null
+    },
+    "repetition": 3,
+    "rescue": [],
+    "scope": "FOCUSED"
+  }
+]
