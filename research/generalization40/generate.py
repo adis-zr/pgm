@@ -113,7 +113,7 @@ def main():
                         sentinel=strong and m==16 and j['scope']=='FOCUSED'
                         arms=['auto']
                         if strong:arms+=['stream','support'][::1 if idx%2 else -1]
-                        if sentinel and p==3:arms=['support','stream','auto']
+                        if sentinel:arms=['auto','stream','support'][::1 if p==1 else -1]
                         for rep in range(1,4 if sentinel else 2):
                             for pos,a in enumerate(arms):
                                 row=dict(j,id=f"R{rep}-{j['request_id']}-{a}",arm=('primary' if rep==1 else 'repeat') if a=='auto' else 'forced',

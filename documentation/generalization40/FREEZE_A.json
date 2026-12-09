@@ -1,5 +1,5 @@
 {
-  "at_monotonic": 2590.51106011,
+  "at_monotonic": 2606.555282983,
   "base": {
     "commit": "12cbf767d791dc3210237a2911dac32733bf4606",
     "root": "0a2a885faf6ec95d7746667ad4853fc632520f77",
@@ -8,7 +8,7 @@
   },
   "contract": "13c79f5bcc02898d4aa9ca2305d267d8c28541bd78490f4251a38b7761ff63fa",
   "installation": "02dd3cae552f29dc9988d20b170f6e60afca2b0d5b57efc9eae16a1f0fe61795",
-  "inventory": "42b758ffb6c11ae99a7e5c18533d8921e125f52a67841b616224000d9bb194d0",
+  "inventory": "f74ba9b2f951b4acb02bc430d4773c34b7b1706948cd6b3e4e9a7dc4a5aca2e7",
   "live_main": "12cbf767d791dc3210237a2911dac32733bf4606\trefs/heads/main",
   "order": [
     "A032-FOCUSED",
@@ -71,14 +71,14 @@
     "R1-B16-P1-K8-ALL-stream",
     "R1-B16-P1-K8-ALL-support",
     "R1-B16-P1-K8-FOCUSED-auto",
-    "R1-B16-P1-K8-FOCUSED-support",
     "R1-B16-P1-K8-FOCUSED-stream",
-    "R2-B16-P1-K8-FOCUSED-support",
+    "R1-B16-P1-K8-FOCUSED-support",
     "R2-B16-P1-K8-FOCUSED-stream",
+    "R2-B16-P1-K8-FOCUSED-support",
     "R2-B16-P1-K8-FOCUSED-auto",
-    "R3-B16-P1-K8-FOCUSED-stream",
-    "R3-B16-P1-K8-FOCUSED-auto",
     "R3-B16-P1-K8-FOCUSED-support",
+    "R3-B16-P1-K8-FOCUSED-auto",
+    "R3-B16-P1-K8-FOCUSED-stream",
     "R1-B16-P3-K2-ALL-auto",
     "R1-B16-P3-K2-FOCUSED-auto",
     "R1-B16-P3-K8-ALL-auto",
@@ -124,5 +124,5 @@
     "setup/pgm_certified-0.3.9-py3-none-any.whl": "1b9a82bf1dcaacd59a764933ae1790c85cb9556d10bd31dae297d0023a253955"
   },
   "stage": "A",
-  "utc": "2026-12-09T01:22:20.026869+00:00"
+  "utc": "2026-12-09T01:22:36.071092+00:00"
 }

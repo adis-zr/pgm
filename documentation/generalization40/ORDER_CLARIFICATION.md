@@ -1,0 +1,3 @@
+# Prospective correction before any job
+
+The first Freeze A commit 6220fa4a1c166c158a54eeae82d1c299e84ac827 has a mismatch between the specified low-density sentinel order and the serialized order. The generic even-index reversal reached that sentinel as well. The corrected generator explicitly sets the two starts to A/S/C and C/S/A, as the protocol specifies. Left rotations remain unchanged. Only the low sentinel positions move. The original boundary remains in Git. This second commit is the operative Freeze A, before any numerical payload or observation. No cases, arms, hashes of model/evidence/query inputs, caps, or tests change.
