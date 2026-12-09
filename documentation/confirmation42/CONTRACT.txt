@@ -1,0 +1,208 @@
+You are the executor for PGM task FM42: bounded confirmation of the dense 44-variable pricing reversal.
+
+Execute this task through a reviewable delivery. The owner has authorized the work in this contract. Do not stop at a plan or ask whether to begin. You own the local research branch and evidence; the Field Marshal owns acceptance and future priorities.
+
+TASK AND ROADMAP
+Task Page: https://chatgpt.com/space/page_9af142ee044881919cdc2241894f6bef
+Project home: https://chatgpt.com/space/page_c68deafeff7c8191aa2e05240ed5632b
+Predecessor: https://chatgpt.com/space/page_e9fc26992a388191ac0d64090f2018e7
+
+Current milestone: broader family coverage and harder dense cases. FM41 validated all 24 fixed larger requests through 48 variables and preserved eight anchors. No ordinary completion limit was reached. Dense 44-variable FOCUSED automatic streaming took approximately 6.019 s API versus 2.576 s for admitted contraction: a 3.443 s loss. ALL lost approximately 2.632 s API. Those are exposed, single paired observations. The prescribed FM41 confirmations selected 48-variable cases, where streaming was unavailable; they did not replicate the 44-variable reversal.
+
+Question: On the existing dense 44-variable model, does automatic selection repeatedly choose streaming when validated contraction materially reduces complete request time, for ALL and FOCUSED queries?
+
+This is a confirmation on exposed inputs, not a fresh generalization screen. Every observation below must be NEW. Do not use FM41 or reviewer observations as any of the three repetitions. Preserve FM41's denominators and verdicts. Learned construction, generic dense cyclic inference, unification at scale and historical Promedas reference obligations remain separate.
+
+1. PINNED BASE AND PERMITTED CHANGES
+Repository: https://github.com/adis-zr/pgm
+Published main, rechecked when this contract was issued:
+  d11753f26af0c22e56f00485202b63407bc83dc7
+Root:
+  debed58a313095846e7f9527db45c6803180efdc
+Production src:
+  3fcca0a90d151b2f0d6d058199a40aa63c817007
+Historical tests:
+  8e217320b5cfd9ab85fdcc9f75d1af1f0ddba281
+
+Use an isolated checkout at that exact commit and branch research/fm42-pricing-confirmation. Preserve unrelated local work. Read applicable repository instructions and the FM41 report, protocol, mechanism, reproduction guide and Field Marshal review.
+
+You may add research/confirmation42/ and documentation/confirmation42/, plus external raw evidence and deliverables. Preserve all other tracked paths, including production, tests, old research, dependencies and pricing coefficients. Research orchestration, checking, bookkeeping and reporting are authorized. No production repair, calibration, threshold change, new method, new model, extra query, benchmark sweep, push or merge is authorized. If remote main has advanced, record it and use the exact pinned base locally; do not silently inherit new code.
+
+2. REQUIRED SAVED EVIDENCE
+FM41 archive:
+https://chatgpt.com/library?file_id=libfile_fde3_f-9eb4c4da2d7881918ee7986c631b9dc1_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+Filename: PGM_FM41_COMPLETE_EVIDENCE.tar.xz
+SHA-256: 5fbc77f8a8d00885547b1c190ddd928606274fbad348bd34617444b0eff487ed
+
+Manifest:
+https://chatgpt.com/library?file_id=libfile_fde3_f-e87d5dd01b688191845dc01834a8bc12_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+Filename: PGM_FM41_MANIFEST.json
+SHA-256: 7a7e08f8c2a92f7370a37eae5864bac59627ea1a8043a72420c4633ad8f9b839
+
+Independent review:
+https://chatgpt.com/library?file_id=libfile_fde3_f-fa70a32ad41481918494a98ecb84d7bf_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal
+
+Use available connectors or verified workspace copies; old sandbox paths are not assumed to exist. Verify the manifest's external digest, archive digest and safely extracted members before relying on them. The archive includes the accepted wheel, native cache, source/harness snapshots, exact reference and original receipts. Missing or inconsistent essential inputs are a BLOCKED result, not permission to substitute models or compute new references.
+
+3. EXACT INPUTS AND REQUEST CONTRACT
+There is ONE existing raw model, B22-P3-K8: 22 variables on each bipartite side, 44 binary variables total, 363 cross edges, 75% cross-edge density, interaction strength 8, no evidence. Preserve the UAI factor order and exact bytes.
+
+Repository paths and SHA-256:
+documentation/difficulty41/fixtures/B22-P3-K8.uai
+  34c508bf08b240822755f1982b44d6b909452b94ca976c33a895937a8745aff0
+documentation/difficulty41/fixtures/B22-P3-K8.uai.evid
+  9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+documentation/difficulty41/fixtures/B22-P3-K8-ALL.json
+  1445b4831d80fbd6d47d72b08c68d71c4e80b449e011eb0eab37abc8931d9f1a
+documentation/difficulty41/fixtures/B22-P3-K8-FOCUSED.json
+  de8501d7469c57ba8473187c353dc7f21c3f9c925066019b38b02d4c136c7e9b
+
+ALL: both states of variables 0 through 43 in original order, 88 coordinates.
+FOCUSED: both states of variables 0, 11, 22 and 33, in that order, 8 coordinates.
+
+Every inference call uses the installed public pgm.infer entry point with:
+  policy = ordinary automatic policy
+  budget = 20 seconds
+  external fully owned limit = 22 seconds
+  memory_mib = 3072
+  epsilon = "1/200"
+  delta = "0"
+  mode = "deterministic"
+  seed = 4001
+  queries = the unchanged explicit query list
+
+Reuse fm41/runs/REF-B22-P3-K8/result.json from the verified archive.
+Reference file SHA-256:
+  fa82135ec57438c26358fb7b7547367a083419ea0c6bbdadcdc152e49fbaa282
+It contains the common exact integer partition mass Z and 44 pairs of marginal numerators. Both scopes use it. Check its model/evidence binding, positivity, and numerator-pair sums to Z. The prior review independently recomputed all of these integers. No new reference-generation job is authorized. The reference is available only to the external checker, never to inference or ranking.
+
+4. THREE ARMS; KEEP THE ORIGINAL MEANING
+A = unmodified ordinary automatic public API. No diagnostic hook, forced route, answer cache, reference injection or research import in this process.
+S = the same public API with the accepted research-only rank guard selecting an otherwise admitted streaming first route.
+C = the same public API with that guard selecting an otherwise admitted support route carrying the ordinary native-exact contraction identity. "Support" is the dispatch name; this arm must actually execute the intended contraction.
+
+Reuse research/difficulty41/probe.py and its documented FM40 rank-guard semantics. Its accepted SHA-256 is:
+  c0b21dd30296599ee7d880c810ffa1a857634e177594ab8bb1817e7fef33b6c2
+Prefer that probe byte-identically. Adapt external paths and job metadata rather than production or hook semantics. The guard runs normal quote comparison and retains ordinary structural eligibility, work/memory checks, remaining-budget checks, precision, query transport, execution-plan consumption and accounting. It changes ranking only; do not invoke a backend directly or fabricate admissibility.
+
+When an intended diagnostic route is unavailable, record UNAVAILABLE before any attempt, with the actual candidate, admission facts and refusal reason. Consume the scheduled slot. Do not weaken checks, invent a timed route result, or replace the slot. A fallback completion is not a direct success of the intended forced arm.
+
+Each call gets a fresh interpreter/process and fresh request. Reuse only the pinned installation/native binaries, as in FM41; no answer, model-message, planner-result or inference-state caching across calls. Do not run warmup inference. Keep the same installation, threading environment, observer and hardware throughout all 18 calls. Record host/dependency/interpreter/native identities and disclose differences from the FM41 host; compare contemporary triplets, not absolute timings across hosts.
+
+5. FIXED 18-CALL ORDER
+Prepare all IDs and file bindings before any inference. A repetition consists of one complete triplet for each scope. Use this exact order, with no adaptive reordering:
+
+Slots | Repetition | Scope   | Arm order
+1-3   | 1          | ALL     | C, S, A
+4-6   | 1          | FOCUSED | C, S, A
+7-9   | 2          | FOCUSED | S, A, C
+10-12 | 2          | ALL     | S, A, C
+13-15 | 3          | ALL     | A, C, S
+16-18 | 3          | FOCUSED | A, C, S
+
+Thus every arm occupies each within-triplet position once per scope. Do not discard an early run, pair across repetitions, choose a best run, extend sampling, or replace a failure. All 18 are new scheduled slots, including prelaunch unavailability. Six are ordinary A calls and twelve are forced diagnostics. If all complete, the ordinary calls publish 288 coordinate observations and all arms publish 864; only 88 distinct scalar coordinates are involved. These repeated observations do not enlarge fresh-model coverage.
+
+6. PREPARATION, FREEZES AND HARD CAPS
+Reuse FM41's installed wheel, strict native cache and dependency versions when compatible. Bind source/native bytes and installation files, and verify the accepted src/tests trees. Preparation may inspect versions, restore/install dependencies and artifacts, hash files and build the research harness. Do not change production dependency declarations or silently replace strict native arithmetic with a different build. If the accepted installation cannot be established, close BLOCKED before evaluation. Report one-time installation/preparation cost separately; it is not a measured inference saving.
+
+Copy this issued prompt verbatim into documentation/confirmation42/CONTRACT.txt. Commit Freeze A before any owned setup or inference job: exact input/reference/installation bindings, the complete 18-slot order, this decision rule, harness sources, permitted checks, caps and stop rules.
+
+You may run at most TWO non-inference owner checks before Freeze B, each at most 5 seconds fully owned:
+  a. Kill and reap a sleeping descendant that creates its own registered session.
+  b. Exercise the external deadline watchdog on a sleeping payload.
+Neither may import pgm, call a planner/solver, generate a reference or access target inference outputs. Use them when adapting the owner; omission requires documented equivalence to the accepted owner. A failed ownership check blocks evaluation. No replacement setup run is allowed.
+
+Commit Freeze B before slot 1, recording the closed setup prefix, final source/installation hashes and complete unchanged inventory. Any setup-only bookkeeping amendment must be retained with a diff and must not change the question, inputs, arms, order, thresholds or scope. After Freeze B, the harness, installation, inputs and decisions are immutable. Only offline analysis, reporting and packaging may be added later. A discovered consequential harness defect stops qualification; it does not license repair-and-rerun.
+
+Caps:
+  Exactly 18 scheduled inference slots, each 20 s API / 22 s owned.
+  At most 2 non-inference owner-check slots, each 5 s owned.
+  At most 20 owned jobs total.
+  At most 432 conservatively charged seconds for all owned jobs.
+  At most 90 minutes of substantive elapsed work from initial task preparation.
+  No extra solver, planner, reference, calibration, numerical setup or pytest calls.
+
+The full nominal owner ceilings total 18*22 + 2*5 = 406 seconds. Protect a conservative debit of 23 seconds per remaining inference slot and 6 per remaining owner check: 426 seconds maximum reservation, below the 432-second cap. Failed launch, timeout, refusal, unavailability and failed checking still consume their slot and charge. No retries or hidden exploratory calls. Byte checks and offline analysis of saved results are permitted; all substantive work, including pauses and preparation, consumes the 90-minute elapsed cap. Packaging and communicating already completed results may follow that cap.
+
+7. OWNERSHIP AND CLOCKS
+Reuse the accepted serial-owner discipline: independent outer deadline, Linux subreaper or an equivalently verified complete descendant owner, separate process sessions, registered nested groups, sampled recursive RSS including the owner, termination and complete reaping before any next launch. Do not overlap inference, reference work or competing benchmarks. Record the sampling interval and sampled-RSS limitations.
+
+Use a new FM42 root and ledger. Never append to FM41's ledger or overwrite old evidence. Reserve each job durably before launch. Start the owned clock before per-job binding/job-file creation and reservation; finish through checking, durable outputs, cleanup and terminal persistence. Track RESERVE, SPAWNED or launch failure, TERMINAL and CLOSE. Preserve registration and supervisor receipts. Check closure and the remaining protected budget before each next job.
+
+Use FM41's conservative debit ceil(preterminal elapsed)+1 second, and require that it covers the recorded final CLOSE timestamp and that CLOSE remains within the 22- or 5-second outer limit. An overrun remains an overrun; do not omit cleanup/checking time or retroactively enlarge a limit.
+
+API elapsed brackets the ordinary pgm.infer expression. Owned elapsed includes binding, interpreter startup, API, output conversion/serialization, checking, process exit/reaping and terminal persistence. Keep these two clocks separate. Phase clocks and CPU counters are explanatory submeasurements, not additional elapsed time. Charge the same observer to all arms. Record actual current limits, source hashes and environment at each call; a durable mismatch stops qualification.
+
+8. EXACT VALIDATION AND MECHANISM CHECKS
+Check every publication using rational arithmetic against the bound exact nums/Z:
+  original variable/state identity and ordering; no missing, duplicate or extra requested coordinates;
+  0 <= lo <= point <= hi <= 1;
+  exact truth lies in [lo,hi];
+  abs(point-truth) <= 1/200 and max(point-lo,hi-point) <= 1/200;
+  correct EXACT/DETERMINISTIC labels, positive-mass witness, unchanged request contract;
+  API and owned limits, clean closure and source/query bindings.
+
+Only a complete, independently validated, on-time direct intended-route result qualifies as an S or C comparator. Keep partial, unavailable, late, failed, unvalidated and not-run rows explicitly. A purported complete result with a missing coordinate, false guarantee or wrong binding is a validation defect, not merely a slow run.
+
+Reuse/adapt the offline check/work/phases logic with visible diffs. Verify:
+  automatic ordinary winner and both prospective complete-cost quotes;
+  each quote's components, units, fixed overhead and unchanged calibration identity;
+  actual selected route, all fallback attempts and final outcome;
+  query/problem, instruction, choice and worker fingerprints;
+  native contraction identity/order/query mask and actual consumed plan;
+  forward, context, numerator and streaming work counters;
+  phase timing partitions, ownership and publication receipts.
+
+The analysis may explain a mismatch using recorded counts and source equations, but may not fit a coefficient, propose an unmeasured counterfactual runtime as a result, or execute a new planner probe. Preserve construction, global normalization and recovery costs distinctly. The frozen quotes are forecasts, never measured times.
+
+9. PROSPECTIVE DECISION RULE
+Evaluate ALL and FOCUSED separately. Within each scope/repetition r and clock x in {API, owned}, record A_x(r), S_x(r), C_x(r), both ordinary quotes, automatic selection, direct eligibility and validation.
+
+For any valid ordinary/companion comparison, report the fastest eligible companion and descriptive paired regret:
+  best_x(r) = min of eligible direct S_x(r), C_x(r)
+  loss_x(r) = A_x(r) - best_x(r)
+  relative_loss_x(r) = A_x(r)/best_x(r) - 1
+Use null when a quantity is undefined. A refusal or timeout is not zero or an invented infinite duration.
+
+The specific FM41 pricing reversal is REPLICATED_CONSEQUENTIAL for a scope on clock x only if ALL THREE NEW repetitions meet every condition:
+  a. A, S and C are complete, validated and within both original request limits, with S and C direct on their intended routes.
+  b. A's ordinary priced decision admits both methods, quotes streaming cheaper than contraction, selects streaming and actually completes via streaming.
+  c. Forced contraction is also faster than forced streaming on clock x: C_x(r) < S_x(r).
+  d. A_x(r) - C_x(r) > 0.050 seconds AND A_x(r)/C_x(r) - 1 > 0.25.
+
+Both inequalities are strict and must pass in each repetition; a mean or median cannot substitute for 3/3. Report the three raw paired gaps/ratios and their medians, calculating median(A-C), not median(A)-median(C).
+
+For each scope:
+  CONFIRMED_ON_BOTH_CLOCKS: the above rule passes separately on API and owned clocks.
+  CLOCK_SPECIFIC: exactly one clock passes; identify it without claiming both.
+  NOT_REPLICATED: all three comparable triplets are valid, but the joint rule does not pass on either clock. Report whether the ordering persists below threshold, is mixed, or ordinary selection changes.
+  INCONCLUSIVE: required comparability is absent through unavailability, failures, missing validation or not-run slots. Explain precisely.
+A soundness, binding or ownership defect overrides a positive scientific verdict and blocks qualification.
+
+Report completion rescues separately: A legitimately fails to complete while a companion directly validates within the original limits on the same scope/repetition. Name the source-supported failure mechanism. Call it replicated only for 3/3 new repetitions with the same rescued route and concordant mechanism. Do not replace missing timing pairs with rescue outcomes or average them into timing statistics.
+
+Do not pool the two scopes, require both to pass before acknowledging one confirmed scope, treat them as independent models, or claim population speedup/statistical significance from three repetitions. Summary verdicts must retain per-scope and per-clock evidence. The forced S/C comparison helps distinguish a method ordering from the extra research hook or ordinary-path overhead; report their separate phase differences.
+
+10. STOPPING AND RESULT INTERPRETATION
+Finish the fixed 18 slots even if a scientific result appears clear early. Ordinary resource refusal or diagnostic unavailability stays in the schedule and does not authorize a substitute. Stop dependent work for a validation contradiction, changed binding/installation, unresolved ownership, consequential harness failure, impossible protected reservation or hard global/elapsed cap. Mark every remaining scheduled slot NOT_RUN with the reason. No extra run after an inconclusive or negative result.
+
+A confirmed scope supports proposing a separate pricing intervention and fresh held-out qualification. A qualified negative supports returning priority to broader families and harder cases. A clock-specific, rescued or incomplete result must be described on its own evidence. These are recommendations for Field Marshal review; do not execute a repair or successor.
+
+The 15,980 historical Promedas whole-reference-containment unknowns and the older two B32 reference obligations are unchanged. This task makes no new preservation claim for unrerun anchors and no new full-suite claim. Production/test identity preservation and the accepted qualification remain the relevant inherited evidence.
+
+11. DELIVERY AND DEFINITION OF DONE
+Update only this task Page with your freeze identities and final evidence links; leave the project-home acceptance decisions, claims ledger and Observatory dashboard to their owners.
+
+Deliver:
+  - Concise report: per-scope/per-clock verdict, validity, ownership, exact effort, all deviations and one recommended next task.
+  - Frozen contract/protocol, exact 18-slot inventory, installation/host identities, freeze commits and harness diffs.
+  - All raw stdout/stderr, request/result/query bytes, exact-reference binding, registrations, supervisor/terminal/CLOSE receipts, coordinate checks and failed/not-run records.
+  - Machine-readable 18-row observation table and six-row paired-comparison table, plus per-scope summaries. Include original units, clocks, quote components, actual phases, source identifiers, route eligibility and reasons; no silent missing-data substitutions.
+  - A compact scientific chart showing all three paired observations for both scopes and clocks. Clearly label exposed confirmation; chart data must reproduce from saved receipts. A simple plot suffices.
+  - A research-only Git bundle incremental from exact d11753f26af0c22e56f00485202b63407bc83dc7, plus commit/root/src/tests identities and allowed-path audit.
+  - A portable complete evidence archive and externally pinned SHA-256 manifest. Preserve original FM41 source artifacts by identity and include the exact subset required to audit FM42. Do not create circular manifest claims.
+  - A separate clean restore using only the prerequisite object history and bundle; verify delivery absence before import, ancestry, all trees, allowed changes, Git integrity, clean checkout and whitespace. Regenerate the analysis from saved evidence without relaunching inference.
+
+Persist deliverables and provide clickable links. Do not merely point to transient sandbox paths, mark publication complete, push, merge, or launch further work. A rigorously recorded negative or blocked result is acceptable; an expanded experiment is not.
+
+Begin by retrieving the bound evidence, verifying the exact published base and preparing the frozen 18-call inventory. Continue autonomously within these bounds through the final reviewable delivery.
