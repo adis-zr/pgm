@@ -84,12 +84,22 @@ def score(counts,sums,labels,penalty,eps,shifts):
 def solve(a,out,start):
     budget=a.budget; deadline=start+budget
     eps=F(a.epsilon);delta=F(a.delta)
-    require(0<eps<1 and 0<delta<1 and 0<=a.seed<2**64,'request')
+    require(0<eps<1 and 0<=delta<1 and 0<=a.seed<2**64,'request')
     k,free,tabs,binding=read(a.model)
     q=set(free if a.variables.lower()=='all' else [int(z) for z in a.variables.split(',')])
     require(q and q.issubset(free),'unobserved query')
+    require(a.variables.lower()=='all' or len(q)==len(a.variables.split(',')),'duplicate query')
     K=sum(k[i] for i in q)
     out.update(binding=binding,positive_mass_witness=True,variables=sorted(q),K=K,parse_s=now()-start)
+    require(0<=a.iters<=100,'fit count')
+    if a.route!='pac' and all(k[i]==2 for i in free):
+        from split import partition,integrate
+        cutset=partition(free,tabs,q)
+        if cutset and (a.route=='split' or len(cutset[0])+len(cutset[1])<=27 or delta==0):
+            integrate(cutset,tabs,q,out,start,deadline,eps)
+            return
+    require(a.route!='split' and delta>0,'no eligible deterministic cover')
+    out['route']='pac'
     logs=centered(tabs);gr=groups(free,k,logs,a.regions)
     A,indices,features=embed(k,gr,logs)
     out.update(groups=gr,n_blocks=len(gr),prep_s=now()-start)
@@ -97,8 +107,8 @@ def solve(a,out,start):
     props,fit=propose(A,indices,features,0 if a.gauge=='identity' else a.iters,a.gauge=='scalar')
     fit_end=now();m,proof=check(A,indices,features,props)
     out.update(fit=fit,proof=proof,fit_s=fit_end-start-out['prep_s'],check_s=now()-fit_end)
-    if a.witness:
-        np.savez_compressed(a.witness,L=props[0],U=props[1])
+    if a.witness and m>0:
+        np.savez_compressed(a.witness,L=np.rint(props[0]*2**20).astype(np.int32),U=np.rint(props[1]*2**20).astype(np.int32))
     require(m>0,'spectral refusal')
     arrays,labels,B=compile_tables(k,gr,tabs,q)
     eta=m/(1+m); g=m/len(gr)
@@ -145,6 +155,7 @@ def main():
     p.add_argument('model');p.add_argument('--variables',default='all')
     p.add_argument('--budget',type=float,default=19.5);p.add_argument('--seed',type=int,default=4001)
     p.add_argument('--epsilon',default='1/200');p.add_argument('--delta',default='1/1000000')
+    p.add_argument('--route',choices=['auto','split','pac'],default='auto')
     p.add_argument('--regions',choices=['adaptive','single','pair'],default='adaptive')
     p.add_argument('--gauge',choices=['block','scalar','identity'],default='block')
     p.add_argument('--iters',type=int,default=26);p.add_argument('--bets',choices=['all','unit'],default='all')

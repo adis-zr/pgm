@@ -137,16 +137,17 @@ def propose(A,indices,features,iterations,scalar=False):
     return (W*np.sqrt(np.maximum(0,l-low)),W*np.sqrt(np.maximum(0,high-l))),dict(margin_trace=trace,best_iter=t,fit_dim=v)
 
 def check(A,indices,features,factors):
-    # Two exact fixed-point Grams. BLAS dots of integers are exact under the bound
-    # below with IEEE binary64 MACs. Store all residuals in integer ticks.
+    # Two exact fixed-point Grams. Signed 64-bit dot products under the bound
+    # below. Store all residuals in integer ticks.
     D=len(A)
     require(D<=1024,'dimension')
     B=np.zeros_like(A); residual=[]
     for sign,L in zip((1,-1),factors,strict=True):
-        require(L.shape[0]==D and L.shape[1]<=1024 and np.isfinite(L).all(),'proposal')
+        require(L.dtype==np.float64 and L.ndim==2 and L.shape[0]==D and L.shape[1]<=1024 and np.isfinite(L).all(),'proposal')
         r=np.rint(L*(1<<20))
         require(np.max(abs(r))<=1<<21,'gram range')
-        P=(r@r.T).astype(np.int64)
+        r=r.astype(np.int64)
+        P=r@r.T
         for I in indices:
             idx=np.ix_(I,I)
             B[idx]+=P[idx]; P[idx]=0

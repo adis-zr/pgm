@@ -1,5 +1,7 @@
 // FM44. One fresh chain per call. Never continue after an ambiguous draw.
 // Compile without reassociation, contraction or reciprocal substitution.
+#include <cfenv>
+#include <limits>
 #include <vector>
 #include <cstdint>
 #include <cmath>
@@ -89,6 +91,7 @@ extern "C" {
 Chain* create(int n,const int *k,const int *off,const int *start,const int *nbr,
           const int *where,const double *data,const double *unary,
           const int *qr,const int *map,const int *plans,int count,u64 seed,int mode){
+    if(fegetround()!=FE_TONEAREST || !numeric_limits<double>::is_iec559)return nullptr;
     try{return new Chain(n,k,off,start,nbr,where,data,unary,qr,map,plans,count,seed,mode);}
     catch(...){return nullptr;}
 }
