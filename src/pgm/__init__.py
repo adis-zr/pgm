@@ -7,7 +7,7 @@ if not __debug__:
     raise RuntimeError("PGM requires Python assertions; optimized Python (-O/-OO) is unsupported")
 
 __all__ = ["infer", "InferenceRequest", "InferenceResult", "capabilities", "method"]
-__version__ = "0.3.9"
+__version__ = "0.3.10"
 
 
 def __getattr__(name):

@@ -23,7 +23,7 @@ CAPABILITIES = {
                  "policies": ["automatic"], "reference_policies": ["experimental"], "evidence": ["pgm-records DENSE_GENERIC_PAC_INTEGRATION_1 .. DGP7 rounds (E-MDI-50..56)"]},
     "response": {"status": "selectable", "owner": "pgm.algorithms.response", "entrypoint": "spectral_heatbath_run.solve_response(model, binding, ...)", "adapter": "pgm.backends.response",
                  "representation": "strictly positive pairwise categorical model after canonicalization", "guarantees": ["PAC"],
-                 "methods": ["spectral admission", "exact heat bath", "Markov confidence certificate", "conditional-response certificate"],
+                 "methods": ["row-geometry mixing with corrected original-joint fields", "spectral admission", "exact heat bath", "Markov confidence certificate", "conditional-response certificate"],
                  "admission": "checked spectral witness (typed refusal on arity / hard zero / width / proof); PAC-permitted request only",
                  "policies": ["automatic"], "reference_policies": ["experimental"], "evidence": ["pgm-records DGP8 / DGP9 / DGP10 rounds (E-MDI-57..59)", "documentation/reviews/DGP10_*.md"]},
     "cqr": {"status": "specialist", "owner": "pgm.algorithms.cqr", "entrypoint": "pgm.specialists.cqr.load_task / solve",

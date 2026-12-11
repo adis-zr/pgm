@@ -25,11 +25,11 @@ def expected_inventory(fixture_name):
     model, _ = _read_uai(FIXTURES / fixture_name)
     ev = model["evidence"]
     return {(v, a) for v, k in enumerate(model["cards"]) if v not in ev for a in range(k)}, model["cards"]
-REQUIRED = ("venv", "pip_install", "module_origins", "capabilities", "cli_automatic", "api_automatic", "cli_accepted", "cli_experimental", "worker_structural", "worker_stream", "worker_block",
+REQUIRED = ("venv", "pip_install", "module_origins", "native_setup", "capabilities", "cli_automatic", "api_automatic", "cli_accepted", "cli_experimental", "worker_structural", "worker_stream", "worker_block",
             "worker_quotient", "worker_response", "specialists", "native_cache_override", "native_build_locations")
 EXPECT = {
-    "cli_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="complete-plans-24", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
-    "api_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="complete-plans-24", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
+    "cli_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="joint-field-1", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
+    "api_automatic": dict(fixture="pos4.uai", outcome="COMPLETE", policy="automatic", policy_version="joint-field-1", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
     "cli_accepted": dict(fixture="pos4.uai", outcome="COMPLETE", policy="accepted", policy_version="accepted-engine-v2.13.2-targeted/1", backends=["block"], guarantee_in=("EXACT", "DETERMINISTIC")),
     "cli_experimental": dict(fixture="pos4.uai", outcome="COMPLETE", policy="experimental", policy_version="structural-portfolio-1", backends=["structural"], guarantee_in=("DETERMINISTIC", "EXACT")),
     "worker_structural": dict(fixture="asym2.uai", outcome="COMPLETE", route="structural", guarantee_in=("DETERMINISTIC", "EXACT")),
@@ -105,6 +105,8 @@ def verdict(receipt):
         if any("site-packages" not in (sp.get(k) or {}).get("origin", "") for k in ("cbi", "sf")): failures.append("specialists: origin not site-packages")
     nc = steps.get("native_cache_override", {}).get("result")
     if not isinstance(nc, dict) or not nc.get("under_override") or not nc.get("identity_ok") or not nc.get("stream_under_override"): failures.append("native_cache_override: build/load under PGM_NATIVE_CACHE not verified")
+    if not isinstance(nc, dict) or nc.get("fields_verified") is not True:
+        failures.append("native_cache_override: joint field source, binary, ABI or location did not verify")
     nb = steps.get("native_build_locations", {}).get("result")
     if not isinstance(nb, dict) or not all(nb.get(k) is True for k in ("cex_lib_exists", "stream_lib_exists", "heat_record_exists", "outside_package", "under_declared_cache", "source_unchanged")): failures.append("native_build_locations: native artifacts must exist under declared external caches without changing installed package files")
     return ("PASS" if not failures else "FAIL"), failures
@@ -129,11 +131,12 @@ def main():
     py = venv / "bin" / "python"
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "PGM_NATIVE_CACHE")}; env["PATH"] = str(venv / "bin") + os.pathsep + env.get("PATH", ""); env["XDG_CACHE_HOME"] = str(work / "default_cache")
     S["pip_install"] = run([str(py), "-m", "pip", "install", "-q", str(wheel)], env, work, timeout=1200)
-    S["module_origins"] = run([str(py), "-I", "-c", "import json, sys, pgm, pgm.api, pgm.switchboard, pgm.backends.worker, pgm.algorithms.structural.core, pgm.algorithms.block.integrated, pgm.algorithms.quotient.unified_pac_planner, pgm.algorithms.response.spectral_heatbath_run, pgm.runtime.supervise;"
+    S["module_origins"] = run([str(py), "-I", "-c", "import json, sys, pgm, pgm.api, pgm.switchboard, pgm.backends.worker, pgm.algorithms.structural.core, pgm.algorithms.block.integrated, pgm.algorithms.quotient.unified_pac_planner, pgm.algorithms.response.spectral_heatbath_run, pgm.algorithms.fields.native, pgm.algorithms.fields.spectral, pgm.runtime.supervise;"
                               "from pathlib import Path; import hashlib; package=Path(pgm.__file__).parent; "
                               "snapshot={str(p.relative_to(package)): hashlib.sha256(p.read_bytes()).hexdigest() for p in package.rglob('*') if p.is_file() and '__pycache__' not in p.parts}; Path('installed_snapshot.json').write_text(json.dumps(snapshot)); "
                               "mods={m: (getattr(sys.modules[m], '__file__', None) or '') for m in sys.modules if m.startswith('pgm')};"
                               "print(json.dumps(dict(version=pgm.__version__, all_from_site_packages=all('site-packages' in f for f in mods.values() if f), n=len(mods), outside=[f for f in mods.values() if f and 'site-packages' not in f])))"], env, work)
+    S["native_setup"] = run([str(py), "-I", "-m", "pgm.build"], env, work)
     S["capabilities"] = run([str(py), "-I", "-m", "pgm", "--capabilities"], env, work)
     for pol in ("automatic", "accepted", "experimental"):
         module = "pgm" if pol == "automatic" else "pgm._policy_cli"
@@ -248,10 +251,21 @@ print(json.dumps(out))
     cache = work / "alt_cache"
     probe = r'''
 import hashlib, json, os
+from pathlib import Path
+from pgm.algorithms.fields import native as fields
 import pgm.algorithms.structural.cex_executor as CX, pgm.algorithms.structural.stream_float as SF, pgm.runtime.resources as R
+build = fields.build()
+lib, metadata = fields._library()
+binary = Path(lib._name).resolve()
+fields_verified = (binary.is_relative_to(Path(os.environ["PGM_NATIVE_CACHE"]).resolve())
+                   and binary.name == build["library"] and build == metadata
+                   and lib.pgm_field_abi() == build["abi"] == fields.ABI
+                   and hashlib.sha256(binary.read_bytes()).hexdigest() == build["binary_sha256"]
+                   and hashlib.sha256(fields.SOURCE.read_bytes()).hexdigest() == build["source_sha256"])
 prov = CX.build(); CX.load(prov); path = prov["loaded_binary_path"]
 sp = SF.build(); SF._load_verified(sp); spath = os.path.join(R.native_cache_dir(os.path.dirname(SF.__file__)), "stream_" + sp["binary_sha256"] + ".so")
 print(json.dumps(dict(cache_dir=R.native_cache_dir(os.path.dirname(CX.__file__)), loaded=path, under_override=path.startswith(os.environ["PGM_NATIVE_CACHE"]),
+      fields_verified=fields_verified, fields_loaded=str(binary), fields_record=metadata,
       identity_ok=(hashlib.sha256(open(path, "rb").read()).hexdigest() == prov["binary_sha256"]), stream_loaded=spath, stream_under_override=(os.path.exists(spath) and spath.startswith(os.environ["PGM_NATIVE_CACHE"])), record=str(CX.RECORD))))
 '''
     r = run([str(py), "-I", "-c", probe], dict(env, PGM_NATIVE_CACHE=str(cache)), work, timeout=600)

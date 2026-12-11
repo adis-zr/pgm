@@ -73,6 +73,12 @@ def _configuration(choice, problem, request):
         return
     if not isinstance(config, Mapping):
         _refuse("backend configuration must be an object")
+    if "joint_field" in config:
+        from .fields import validate
+        try:
+            validate(problem, choice, request.policy)
+        except (TypeError, ValueError) as error:
+            _refuse(str(error))
     native = config.get("native_exact")
     signed = config.get('signed_evidence')
     portfolio = config.get('promedas_portfolio')

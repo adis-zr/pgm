@@ -82,6 +82,12 @@ class WorkerProgress:
             payload=normalize_result(dict(answers=list(selected.values()),positive_mass_witness=True,
                 binding=self.bound.binding,outcome='PARTIAL'),self.bound.inventory,self.bound.binding,
                 self.problem.epsilon,publication_inventory=emission)
+        # Retain replay inputs for checked joint-field rows even if the
+        # worker exits during the subsequent full-record write. No points
+        # or hidden coordinates are duplicated in this bounded witness.
+        field = (checked.get('mechanism') or {}).get('joint_field')
+        if field and field.get('status') == 'CERTIFIED':
+            payload['mechanism'] = dict(joint_field=field)
         payload.update(self.metadata)
         payload.update(worker_commit=dict(self.commit,publication_monotonic=None),
             query_problem=self.problem.compact_record(),hard_deadline_respected=True,

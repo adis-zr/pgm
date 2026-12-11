@@ -16,6 +16,8 @@ def main(argv=None):
         results[name] = built[1] if isinstance(built, tuple) else built
     from ..algorithms.block import sampler_native
     results['sampling_tape'] = sampler_native.build()
+    from ..algorithms.fields import native as joint_fields
+    results["joint_fields"] = joint_fields.build()
     if args.h4:
         from ..algorithms.h4.kernels import build_all
         results["h4"] = build_all()

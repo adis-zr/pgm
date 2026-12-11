@@ -54,7 +54,11 @@ class PlannedAttempt:
                 or instruction.get('structural_route') != route
                 or (configuration is not None and configuration != instruction.get('configuration'))):
             raise ValueError('executor disagrees with its query-bound plan')
-        return instruction.get('configuration')
+        config = instruction.get('configuration')
+        if isinstance(config, dict) and 'joint_field' in config:
+            from .fields import validate
+            validate(problem, instruction, policy, worker=True)
+        return config
 
 
 @dataclass(frozen=True, slots=True)

@@ -19,7 +19,7 @@ from ..runtime.envelope import StructuralAllocation, native_forecast_fits
 from ..runtime.deadlines import PUBLICATION_RESERVE_SECONDS
 
 NAME = "automatic"
-VERSION = "pairwise-choice-39"
+VERSION = "joint-field-1"
 NEEDS_FORECAST = experimental.NEEDS_FORECAST
 NATIVE_ROWS_PER_SECOND = experimental.NATIVE_ROWS_PER_SECOND
 RISK_SHARES = dict(experimental.RISK_SHARES)
@@ -122,6 +122,7 @@ def risk_allocation(request):
 def record():
     result = experimental.record()
     result.update(policy=NAME, policy_version=VERSION,
+                  joint_field="positive four-state pairs after exact/easy admission, equal prospective response subshares for joint-field and legacy, independent OS bits for joint-field only",
                   pairwise_choice="pgm.pairwise-cost/1; two admitted deterministic routes, lower remaining seconds, stream ties",
                   complete_plan_competition='before method selection: original signed-evidence schedule versus original native order and query reverse closure; measured full phase costs; bounded optional graph search; workers validate and consume',
                   conditional_range_fallback=dict(trigger="block NUMERIC_RANGE_REFUSED or typed LOCAL_CONSTRUCTION_LIMIT with zero published coordinates and remaining compute time; automatic and non-exact requests only",

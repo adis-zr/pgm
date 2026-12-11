@@ -210,6 +210,9 @@ def run(args) -> dict:
                     route=args.structural_route, policy=args.policy, configuration=configuration)
             except ValueError as error:
                 raise AdapterRefused('BINDING', str(error)) from error
+        if isinstance(configuration, dict) and 'joint_field' in configuration:
+            if execution_plan is None or expected_problem is None or args.expected_binding is None:
+                raise AdapterRefused('BINDING', 'joint fields require a controller-bound execution plan')
         if problem.queries is not None:
             # Evidence answers are owned by the controller. This is a projection
             # of a validated original query, never a smaller inference target or
