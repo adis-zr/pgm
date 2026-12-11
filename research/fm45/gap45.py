@@ -70,7 +70,39 @@ def bound(A,idx,feat,c,L,mode):
     return m,dict(mode=mode,margin=float(m),m=str(m),max_pad=int(pad.max()),score_ticks=scores,cost_ticks=list(c))
 
 
-def propose(A,idx,feat,c,kind):
+def refine(H,s,idx,feat,steps=24,temp=120,rate=.015):
+ # permit regional upper block displacement U with x' U x <=0 on joint differences
+ buckets={}
+ for i,(I,ft) in enumerate(zip(idx,feat)):
+    v=np.eye(len(I))[ft].sum(1);a,b=np.triu_indices(len(ft),1)
+    D=(v[a]-v[b])/s[I]
+    G=(D[:,:,None]*D[:,None,:]).reshape(len(D),-1)/4
+    buckets.setdefault((len(I),ft.tobytes()),([],G))[0].append(I)
+ B=[]
+ for ll,G in buckets.values():
+    ii=np.stack(ll);B.append((ii,(ii[:,:,None],ii[:,None,:]),G,np.linalg.norm(G,2)**-2,np.zeros((len(ii),len(G)))))
+ X=H.copy();best=math.inf
+ for n in range(steps):
+    l,Q=np.linalg.eigh(X);t=l[-1]
+
+    if t<best:
+        best=t
+        L=(Q*np.sqrt(np.maximum(t-l,0)))/s[:,None]
+    p=np.exp(temp*(l-t));p=p/p.sum();mask=p>1e-9
+    for ii,b,G,r,Y in B:
+        V=Q[:,mask][ii]
+        g=((V*p[mask])@V.transpose(0,2,1))
+        # objective min λ(H-U), project U by dual NNLS updates
+        U=(H[b]-X[b]+rate*len(H)*g).reshape(len(ii),-1)
+        for _ in range(12):
+            Y[:]=np.maximum(0,Y+r*(U-Y@G)@G.T)
+        W=U-Y@G
+        # make feasible
+        W=W.reshape(g.shape)-np.maximum(0,((W@G.T)/G.reshape(len(G),g.shape[-1],g.shape[-1]).trace(axis1=1,axis2=2)).max(axis=1))[:,None,None]*np.eye(g.shape[-1])
+        X[b]=H[b]-W
+ return L,1-best
+
+def propose(A,idx,feat,c,refit):
     s=np.concatenate([np.full(len(I),math.sqrt(len(ft.T)/2)) for I,ft in zip(idx,feat)])
     z=np.repeat(np.array(c,dtype=float)/ONE,[len(I)for I in idx])
     H=(A/ONE*s)*s[:,None]
@@ -78,18 +110,21 @@ def propose(A,idx,feat,c,kind):
     eig,Q=np.linalg.eigh(H)
     t=eig[-1]
     L=(Q*np.sqrt(np.maximum(t-eig,0)))/s[:,None]
-    return L,float(1-t)
+    if refit and -.07<1-t<.17 and len(A)<=320 and any(len(x)>2 for x in idx):
+        L,best=refine(H,s,idx,feat)
+        return L,float(best),float(1-t)
+    return L,float(1-t),None
 
-def construct(k,gr,logs,mode='sharp'):
+def construct(k,gr,logs,mode='sharp',refit=True):
     t=time.perf_counter()
     A,I,V,c,removed,maxu=matrix(k,gr,logs,mode)
     pre=time.perf_counter()
     require(max(c)<ONE,'local penalties alone')
-    L,pred=propose(A,I,V,c,mode)
+    L,pred,prior=propose(A,I,V,c,refit)
     ready=time.perf_counter()
     require(np.isfinite(L).all() and abs(L).max()<=2,'proposal range')
     L=np.rint(L*2**20).astype(np.int64)
     m,proof=bound(A,I,V,c,L,mode)
     return m, proof,dict(L=L.astype(np.int32)),dict(prep=pre-t,fit=ready-pre,
-        check=time.perf_counter()-ready,projection=pred,removed=removed,max_span=maxu/G)
+        check=time.perf_counter()-ready,projection=pred,unrefined=prior,removed=removed,max_span=maxu/G)
 

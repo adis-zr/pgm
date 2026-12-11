@@ -94,7 +94,7 @@ def solve(a,out,start):
                         if mode=='color':
                             import color45
                             obj=color45.construct(k,gr,target)
-                        else:obj=gap45.construct(k,gr,logs,mode)
+                        else:obj=gap45.construct(k,gr,logs,mode,not a.no_fit)
                         m,proof,witness,stats=obj
                         item['proofs'].append(dict(method=mode,margin=float(m),stats=stats,wall=now()-stamp))
                         if m>0 and (not best or m>best[0]):best=obj
@@ -136,7 +136,7 @@ def main():
     p.add_argument('--route',choices=['auto','split','pac'],default='auto')
     p.add_argument("--regions",choices=["auto","single","pair"],default="auto");p.add_argument("--method",choices=["auto","color","sharp","plain"],default="auto")
     p.add_argument("--no-elim",action="store_true");p.add_argument("--no-public",action="store_true")
-    p.add_argument('--witness');p.add_argument('--full',action='store_true');p.add_argument('--output')
+    p.add_argument('--witness');p.add_argument('--no-fit',action='store_true');p.add_argument('--output')
     a=p.parse_args()
     out=dict(request=vars(a),complete=False,published=0,points={},positive_mass_witness=False)
     try: solve(a,out,start)
