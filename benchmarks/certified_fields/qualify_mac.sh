@@ -29,9 +29,9 @@ dest = Path(sys.argv[2])
 with tarfile.open(sys.argv[1]) as tar:
     for member in tar:
         if member.name.startswith(('evidence/suite/support/', 'evidence/preservation_inputs/')) or member.name in (
-            'evidence/suite/checks.py','evidence/suite/inputs.json','evidence/suite/OPTIONAL_EXCLUSIONS.json','evidence/identity.json'):
+            'evidence/suite/checks.py','evidence/suite/inputs.json','evidence/suite/OPTIONAL_EXCLUSIONS.json','evidence/final-identity.json'):
             tar.extract(member, dest, filter='data')
-assert json.loads((dest/'evidence/identity.json').read_bytes())['candidate']['commit'] == sys.argv[3]
+assert json.loads((dest/'evidence/final-identity.json').read_bytes())['candidate']['commit'] == sys.argv[3]
 PY
 cd "$OUT"
 ln -s "$OUT/input/evidence/preservation_inputs" preservation_inputs
@@ -60,6 +60,7 @@ export PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 PIP_FIND_LINKS="$(tools/bin/python -c 'from pathlib import Path; print(Path("wheels").resolve().as_uri())')"
 export PIP_FIND_LINKS
 P="$OUT/cand/bin/python"
+"$P" -I -B "$B/prepare_loaders.py" > build/loader-setup.json
 "$P" -I -B "$B/identity.py" "$OUT"
 "$P" -I -B "$B/preservation.py" freeze --inputs preservation_inputs --out preservation --base base/bin/python --candidate cand/bin/python
 "$P" -I -B "$B/dense.py" freeze --repo "$REPO" --base base/bin/python --candidate cand/bin/python --identity identity.json --out dense
