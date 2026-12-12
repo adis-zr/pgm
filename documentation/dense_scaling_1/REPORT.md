@@ -1,5 +1,7 @@
 # DENSE-SCALING-1 • Work to a checked original marginal
 
+**Reviewed 12 December 2026.** The [Field Marshal decision](REVIEW.md) accepts the bounded result, corrects two unsampled audit rows and evaluates the next mechanism.
+
 12 December 2026 · Executor finding for independent Field Marshal review
 
 **One of four series is demonstrated on this panel.** Both keys at strength 75 certified all four labels of one site at 32, 64 and 128 sites. Each of the other three combinations certified through 64. At 128 the immediate limit was the time needed to reach a sufficiently accurate scheduled look. The broader dense-family milestone stays open.

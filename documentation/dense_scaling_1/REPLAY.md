@@ -1,5 +1,7 @@
 # DENSE-SCALING-1 independent review
 
+The commands below describe the executor delivery. For the reviewed bundle, substitute its filename and verify its separately supplied SHA-256 and target. It uses the same base and advertised ref. Finish with the [additional independent check and correction](REVIEW.md#reproduction-and-evidence). The original table comparison deliberately reproduces the historical reconstruction counts.
+
 ## Verify without inference
 
 Take the bundle, manifest and evidence archive from the delivery. Check the byte counts and SHA-256 values in the external manifest first. Work in an empty directory with the bundle and archive. Use a clone containing the prerequisite and its ancestors. These commands create only a disposable local review clone. Neither installation of pgm nor a compiler is required to audit.
