@@ -1,0 +1,473 @@
+{
+  "schema": "pgm.certified-fields.delivery/1",
+  "date": "2026-12-11",
+  "decision": "HOLD",
+  "release": false,
+  "pushed": false,
+  "merged": false,
+  "summary": "Automatic Linux PAC dense exposed and confirmation gates passed. Historical R2 missed 76 deterministic coordinates from 1jer, first repetition, variable 69. Native Apple Silicon pending.",
+  "repository": "https://github.com/adis-zr/pgm",
+  "branch": "integration/certified-fields",
+  "bundle_ref": "refs/heads/integration/certified-fields",
+  "git": {
+    "sole_prerequisite": "65fb22985d6adbca9393b437beb84330742b20db",
+    "base": {
+      "commit": "65fb22985d6adbca9393b437beb84330742b20db",
+      "root": "34103c7fa61f7dc3c319b22f6ff30138e928f1fd",
+      "src": "3fcca0a90d151b2f0d6d058199a40aa63c817007",
+      "pgm": "5c7a38779d7fb744ca246165aa6d7a5242fff929",
+      "tests": "8e217320b5cfd9ab85fdcc9f75d1af1f0ddba281",
+      "wheel": "pgm_certified-0.3.9-py3-none-any.whl",
+      "wheel_sha256": "84c7ec15c2494984f4b811bd9020ebf0cf457cf296c05e43e4689e7547b97a34",
+      "native_record_sha256": "677b979c079e854fe910f4d13fa8bc11ab567b3743157e97aacf92725ef6f642"
+    },
+    "r1": {
+      "commit": "aedb27de11648c4e8804daae35493621ef9b8f9c",
+      "root": "3a40ef39fe3a603f6ba4c79f208ddd30a8f94711",
+      "src": "100f5d0f6ad6c63d38629567de6b84d77d6217ea",
+      "pgm": "0857b03042ebc51dc2f93cf4066d6b09269898b8",
+      "tests": "15e46c603e1cb923e65db76ff15d6508d3e45461",
+      "wheel": "pgm_certified-0.3.10-py3-none-any.whl",
+      "wheel_sha256": "3131390d4f6ce0372e11227cf53b31a69de5065fa1903f54560ce646bec51325",
+      "native_record_sha256": "c9c43b08ebb884d78b82019162b430f0ce3e6d165b848589276aec4535a8d43c"
+    },
+    "r2": {
+      "commit": "2ab41dbffd545fa1c8710d39ac1a45a0a31f8e26",
+      "root": "0fae1a592eb5be10778160ba3e16d12fc4b064e4",
+      "src": "100f5d0f6ad6c63d38629567de6b84d77d6217ea",
+      "pgm": "0857b03042ebc51dc2f93cf4066d6b09269898b8",
+      "tests": "15e46c603e1cb923e65db76ff15d6508d3e45461",
+      "wheel": "pgm_certified-0.3.10-py3-none-any.whl",
+      "wheel_sha256": "3131390d4f6ce0372e11227cf53b31a69de5065fa1903f54560ce646bec51325",
+      "native_record_sha256": "c9c43b08ebb884d78b82019162b430f0ce3e6d165b848589276aec4535a8d43c"
+    },
+    "commits_above_base": 2,
+    "setup_only_change": [
+      "benchmarks/certified_fields/prepare_loaders.py",
+      "benchmarks/certified_fields/qualify_mac.sh"
+    ],
+    "clean": true,
+    "remote_main_at_start_and_finish": "65fb22985d6adbca9393b437beb84330742b20db",
+    "unchanged_research": true,
+    "clean_import_pass": true
+  },
+  "artifacts": [
+    {
+      "name": "pgm-certified-fields-r2.bundle",
+      "bytes": 86441,
+      "library_file_id": "libfile_fde3_f-e15dac692ecc81918324fea1c9e2a197_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_00000000939882a79410c6c3e402e464",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-e15dac692ecc81918324fea1c9e2a197_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "25e6904395cc7698bf01af3015de0de8526a7891e94d3dbc92d028a7e3fb4b82"
+    },
+    {
+      "name": "PGM_Certified_Fields_Integration_Evidence.tar.xz",
+      "bytes": 50112160,
+      "library_file_id": "libfile_fde3_f-75443a50c56c81918c8948a1bacc8d15_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000002c4082a79469cd24481b67c9",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-75443a50c56c81918c8948a1bacc8d15_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "9bd5f9b8af0d4eb65689d9ed8b831cc627f0362754f3416e2f349a3f92350114"
+    },
+    {
+      "name": "PGM_Certified_Fields_Integration_Report.md",
+      "bytes": 18365,
+      "library_file_id": "libfile_fde3_f-1be1c6def1d081918fd1e4b6d1be2b84_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000007cd482a78f83c6016be58f88",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-1be1c6def1d081918fd1e4b6d1be2b84_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "1fc2e253eb7333dcd6f84dd64917338d247a5c9a09d5ea71c34fb06fe058f080"
+    },
+    {
+      "name": "CLAUDE_APPLY_CERTIFIED_FIELDS.txt",
+      "bytes": 7060,
+      "library_file_id": "libfile_fde3_f-56d51ef7b1c0819189232bef5d55a4f8_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_00000000fda481fdacbea1ec8d4a1c49",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-56d51ef7b1c0819189232bef5d55a4f8_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "244e29d94d3b55c3b74b56b0529b37f5267482903eee69188610d4b1dabe73a7"
+    }
+  ],
+  "retrieval": "Each object has its own file ID, backing ID, version, byte count, SHA-256 and direct URL. Verify bytes before application. The R2 bundle is the reviewed candidate. The archived R1 bundle is superseded.",
+  "inputs": [
+    {
+      "id": "libfile_fde3_f-7a7b14306e6c8191a349b1fc32321031_bbb2ea79caf88191a80b78b93d03e4c5",
+      "version": 0,
+      "file_id": "file_00000000b6b481fdbb0889671c29e0f3",
+      "size": 14710,
+      "name": "START_PGM_CERTIFIED_FIELDS_INTEGRATION.txt",
+      "sha256": "0fd4782a2adb7d0f00bfc2ea32658fdbd988ad327d09f8239e3c60650db04723",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-7a7b14306e6c8191a349b1fc32321031_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "id": "libfile_fde3_f-ccc7bc9352948191b54cbdc7cafc1ad8_bbb2ea79caf88191a80b78b93d03e4c5",
+      "version": 0,
+      "file_id": "file_00000000164481fd97dbce3205284d1e",
+      "size": 69141680,
+      "name": "PGM_Certified_Field_Distributions.tar.xz",
+      "sha256": "03d8deadcdc373e4a5b616a2361bf449fa7da26f2067fd157b1cb51ee055d4d7",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-ccc7bc9352948191b54cbdc7cafc1ad8_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "id": "libfile_fde3_f-1ed2684ddbec8191a253f3f0bc966fe3_bbb2ea79caf88191a80b78b93d03e4c5",
+      "version": 0,
+      "file_id": "file_00000000417c82a7a0c9d343f566e521",
+      "size": 13889,
+      "name": "PGM_CERTIFIED_FIELDS_FIELD_MARSHAL_REVIEW.md",
+      "sha256": "7b4d768512c001ee21caaeb69455f344f6f10984d45e6363969a447ecae2bb3a",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-1ed2684ddbec8191a253f3f0bc966fe3_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "id": "libfile_fde3_f-b5a30632ba188191aa66ddecb3a90ed0_bbb2ea79caf88191a80b78b93d03e4c5",
+      "version": 0,
+      "file_id": "file_00000000faec81fd8b130799710e3bc5",
+      "size": 1926964,
+      "name": "PGM_CERTIFIED_FIELDS_FIELD_MARSHAL_EVIDENCE.tar.xz",
+      "sha256": "10cfd0ca29f3704ea1cb4df4cc1bb071951990dcd5a86ef91cbe003d856fb096",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-b5a30632ba188191aa66ddecb3a90ed0_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    }
+  ],
+  "evidence": {
+    "indexed_files": 12710,
+    "manifest_sha256": "bbdd793304a0f1695311e7b3392dc440d9af1516e7604b2022316ab02006148c",
+    "original_freeze_sha256": "fea944d9c9c034bafc0b0d89025cd3de99f70eaabbd227658f70c382ce977987",
+    "r2_freeze_sha256": "39b0a87db9d6f107f6f0c2e264c80c1fcdfbe4313f0f6d8c6219c7ffe95ecdbe",
+    "proof_replay_from_clean_import": {
+      "scores": 44,
+      "independent": 28,
+      "candidate_pass": true
+    },
+    "initial_and_relocated_inventory_identical": true,
+    "first_read": "evidence/REPLAY.md",
+    "theorem_in_git": "documentation/certified_fields/INTEGRATION.md",
+    "source_provenance": "evidence/provenance.json"
+  },
+  "platform": {
+    "executed": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "native": {
+      "abi": 1,
+      "binary_sha256": "be2e7436e1a7b9ba11993c6547defbe7c6e20112980af4a2833cc0593c75e655",
+      "build_wall_s": 0.5621208070006105,
+      "byte_order": "little",
+      "compiler": "clang++",
+      "compiler_version": "Debian clang version 19.1.7 (3+b1)",
+      "flags": [
+        "-std=c++17",
+        "-O3",
+        "-ffp-model=strict",
+        "-ffp-contract=off",
+        "-fno-fast-math",
+        "-fno-unsafe-math-optimizations",
+        "-fno-reciprocal-math",
+        "-fno-associative-math",
+        "-fPIC",
+        "-shared"
+      ],
+      "independent_uniform_bits_assumed": true,
+      "library": "joint_fields_03c7da60358d8e66c93195a6.so",
+      "machine": "x86_64",
+      "platform": "linux",
+      "random_source": "getrandom(GRND_NONBLOCK)",
+      "source_sha256": "f5715e80526d6928b51029f6e43a0ba597f9a220cadb0610e55722d4d6b70cd7",
+      "uses_request_seed": false
+    },
+    "darwin_arm64": "PENDING",
+    "mac_script": "benchmarks/certified_fields/qualify_mac.sh",
+    "mac_checks_on_linux": [
+      "bash -n",
+      "archive staging and byte comparison of restored test data"
+    ],
+    "claude_local_instructions": "PASS on disposable full Linux clone using a local pinned origin. Main unchanged. Mac gate unrun."
+  },
+  "gates": {
+    "baseline": "PASS",
+    "repository_and_packaging": {
+      "DGP10": 12,
+      "changed": [
+        [
+          [
+            "tests.test_work_ledger28",
+            "test_signed_copy_volume_and_full_recovery_visit_identity"
+          ],
+          "failed",
+          "passed"
+        ]
+      ],
+      "checks": {
+        "all_logs_unchanged": true,
+        "changes_only_to_setup": true,
+        "driver": true,
+        "entire_pytest_gate": true,
+        "final_identity": true,
+        "first_command_failures": true,
+        "first_unaffected_gates": true,
+        "isolated_test_repair": true,
+        "optional_exclusions": true,
+        "prior_receipts": true,
+        "same_kernel": true,
+        "same_source_and_tests": true,
+        "same_versions": true,
+        "same_wheel": true,
+        "subtests": true
+      },
+      "final_candidate": {
+        "commit": "2ab41dbffd545fa1c8710d39ac1a45a0a31f8e26",
+        "root": "0fae1a592eb5be10778160ba3e16d12fc4b064e4",
+        "src": "100f5d0f6ad6c63d38629567de6b84d77d6217ea",
+        "tests": "15e46c603e1cb923e65db76ff15d6508d3e45461"
+      },
+      "final_pytest": "4717 passed, 10 skipped, 3 warnings, 47 subtests passed in 246.14s (0:04:06)",
+      "historical": {
+        "PORTABLE": 90
+      },
+      "installed_wheel_sha256": "3131390d4f6ce0372e11227cf53b31a69de5065fa1903f54560ce646bec51325",
+      "joint_fields_sha256": "be2e7436e1a7b9ba11993c6547defbe7c6e20112980af4a2833cc0593c75e655",
+      "log_errors": {
+        "r2": [],
+        "results": []
+      },
+      "oracle": "PASS",
+      "parity": "IDENTICAL",
+      "passed": true,
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "pytest_summary_sha256": "0597a7e9933a465fd7ec1dc490e16410a381cf2e379743fa25bb027498b65600",
+      "relocation": "PASS",
+      "retained_original": {
+        "candidate": {
+          "commit": "aedb27de11648c4e8804daae35493621ef9b8f9c",
+          "root": "3a40ef39fe3a603f6ba4c79f208ddd30a8f94711",
+          "src": "100f5d0f6ad6c63d38629567de6b84d77d6217ea",
+          "tests": "15e46c603e1cb923e65db76ff15d6508d3e45461"
+        },
+        "passed": false,
+        "pytest_summary": "1 failed, 4716 passed, 10 skipped, 3 warnings, 47 subtests passed in 232.46s (0:03:52)",
+        "remaining_checks": {
+          "clean_sources": true,
+          "dgp10": true,
+          "inherited": true,
+          "inventory": true,
+          "no_failed_commands": false,
+          "oracle": true,
+          "parity": true,
+          "relocation": true,
+          "tests": false
+        },
+        "summary_sha256": "b6a23d30e5d2edc25a7fd614e0a164d77dfee5782477f2b643842e3e987cc682"
+      },
+      "setup_diff": [
+        "benchmarks/certified_fields/prepare_loaders.py",
+        "benchmarks/certified_fields/qualify_mac.sh"
+      ],
+      "superseded": "pytest"
+    },
+    "cli": {
+      "verified": true,
+      "wall_s": 5.748717423000926,
+      "check_s": 1.9236142589998053
+    },
+    "dense": {
+      "frozen_revision": "aedb27de11648c4e8804daae35493621ef9b8f9c",
+      "r2_same_src_and_tests": true,
+      "salt": "8c885f8c51e196ae94e59e30d568637a",
+      "groups": {
+        "base/confirmation/all": {
+          "max_tree_bytes": 329564160,
+          "n": 4,
+          "passed": 0,
+          "scored_coordinates": 0,
+          "wall_s": 77.95794567300072
+        },
+        "base/exposed/all": {
+          "max_tree_bytes": 339197952,
+          "n": 6,
+          "passed": 0,
+          "scored_coordinates": 0,
+          "wall_s": 116.84997126499547
+        },
+        "base/exposed/site": {
+          "max_tree_bytes": 335409152,
+          "n": 6,
+          "passed": 0,
+          "scored_coordinates": 0,
+          "wall_s": 116.89002023100147
+        },
+        "candidate/confirmation/all": {
+          "max_tree_bytes": 88010752,
+          "n": 4,
+          "passed": 4,
+          "scored_coordinates": 1024,
+          "wall_s": 40.66756702300154
+        },
+        "candidate/exposed/all": {
+          "max_tree_bytes": 87986176,
+          "n": 6,
+          "passed": 6,
+          "scored_coordinates": 1536,
+          "wall_s": 69.95562811799755
+        },
+        "candidate/exposed/site": {
+          "max_tree_bytes": 87695360,
+          "n": 6,
+          "passed": 6,
+          "scored_coordinates": 24,
+          "wall_s": 48.818459093001366
+        },
+        "standalone/exposed/all": {
+          "max_tree_bytes": 50712576,
+          "n": 6,
+          "passed": 6,
+          "scored_coordinates": 1536,
+          "wall_s": 61.37964312499935
+        },
+        "standalone/exposed/site": {
+          "max_tree_bytes": 50683904,
+          "n": 6,
+          "passed": 6,
+          "scored_coordinates": 24,
+          "wall_s": 39.16500497399829
+        }
+      },
+      "matched_standalone_flags": [
+        [
+          "LC1s75-site",
+          "standalone"
+        ],
+        [
+          "LC1s75-all",
+          "standalone"
+        ],
+        [
+          "LC1s80-site",
+          "standalone"
+        ],
+        [
+          "LC1s80-all",
+          "standalone"
+        ],
+        [
+          "F2s80-site",
+          "standalone"
+        ]
+      ],
+      "guarantee": "PAC under the stated arithmetic and uniform-bit model. Dense truth unknown."
+    },
+    "historical": {
+      "preservation": {
+        "completed_schedule": false,
+        "completion_losses": 0,
+        "coordinate_losses": 167,
+        "guarantee_losses": 0,
+        "invalid": [],
+        "loss_pairs": [
+          287,
+          302
+        ],
+        "preservation_pass": false,
+        "required_incomplete": [
+          "C096-FOCUSED-base"
+        ],
+        "slow_pairs": [
+          0,
+          67,
+          132
+        ],
+        "field_selected": 0,
+        "flagged": 3,
+        "losses": 167,
+        "matched": 286,
+        "matched_base_s": 536.323707395999,
+        "matched_candidate_s": 536.265564007017,
+        "max_peak_MiB": 350.73046875,
+        "median_ratio": 1.0002858980132139,
+        "pairs": 308,
+        "phase": {
+          "attempts_s": 3
+        },
+        "published_gains": 634,
+        "same_meaning": 308,
+        "same_reported_work": 3,
+        "same_route": 3,
+        "slow_owned": 3,
+        "base": {
+          "requests": 308,
+          "completed": 286,
+          "published": 164417,
+          "owned_s": 794.5163061600015,
+          "external_s": 6.998308313990492
+        },
+        "candidate": {
+          "requests": 308,
+          "completed": 288,
+          "published": 164884,
+          "owned_s": 793.2876622000167,
+          "external_s": 7.056123842017769
+        }
+      },
+      "preservation-r2": {
+        "completed_schedule": true,
+        "completion_losses": 0,
+        "coordinate_losses": 76,
+        "guarantee_losses": 0,
+        "invalid": [],
+        "loss_pairs": [
+          287
+        ],
+        "preservation_pass": false,
+        "required_incomplete": [],
+        "slow_pairs": [
+          18,
+          28,
+          32,
+          35,
+          37,
+          41,
+          70,
+          83,
+          125,
+          139,
+          230,
+          251,
+          266,
+          273,
+          294,
+          303
+        ],
+        "field_selected": 0,
+        "flagged": 16,
+        "losses": 76,
+        "matched": 288,
+        "matched_base_s": 493.48618243899546,
+        "matched_candidate_s": 522.8135080590018,
+        "max_peak_MiB": 350.984375,
+        "median_ratio": 1.0017976379466842,
+        "pairs": 308,
+        "phase": {
+          "attempts_s": 14,
+          "outside_api_s": 2
+        },
+        "published_gains": 0,
+        "same_meaning": 308,
+        "same_reported_work": 15,
+        "same_route": 15,
+        "slow_owned": 13,
+        "base": {
+          "requests": 308,
+          "completed": 288,
+          "published": 165122,
+          "owned_s": 629.7605059839971,
+          "external_s": 6.389605914997446
+        },
+        "candidate": {
+          "requests": 308,
+          "completed": 288,
+          "published": 165046,
+          "owned_s": 659.4128331809989,
+          "external_s": 6.371644977012693
+        }
+      }
+    },
+    "history_final": "FAIL",
+    "mac": "PENDING"
+  }
+}

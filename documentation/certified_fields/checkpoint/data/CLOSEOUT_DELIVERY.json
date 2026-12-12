@@ -1,0 +1,687 @@
+{
+  "project": "adis-zr/pgm",
+  "assignment": "https://chatgpt.com/library?file_id=libfile_fde3_f-2ff149414da48191a2b8762c0246b3cc_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+  "client_date": "2026-12-11",
+  "release": "HOLD",
+  "pushed": false,
+  "merged": false,
+  "branch": "integration/certified-fields",
+  "base": {
+    "commit": "65fb22985d6adbca9393b437beb84330742b20db",
+    "root": "34103c7fa61f7dc3c319b22f6ff30138e928f1fd",
+    "src": "3fcca0a90d151b2f0d6d058199a40aa63c817007",
+    "tests": "8e217320b5cfd9ab85fdcc9f75d1af1f0ddba281"
+  },
+  "parent": "aedb27de11648c4e8804daae35493621ef9b8f9c",
+  "R2": {
+    "commit": "2ab41dbffd545fa1c8710d39ac1a45a0a31f8e26",
+    "root": "0fae1a592eb5be10778160ba3e16d12fc4b064e4",
+    "src": "100f5d0f6ad6c63d38629567de6b84d77d6217ea",
+    "tests": "15e46c603e1cb923e65db76ff15d6508d3e45461"
+  },
+  "git_changes_in_closeout": false,
+  "supersedes_R2": false,
+  "bundle": {
+    "name": "pgm-certified-fields-r2.bundle",
+    "bytes": 86441,
+    "library_file_id": "libfile_fde3_f-e15dac692ecc81918324fea1c9e2a197_bbb2ea79caf88191a80b78b93d03e4c5",
+    "file_id": "file_00000000939882a79410c6c3e402e464",
+    "version": 0,
+    "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-e15dac692ecc81918324fea1c9e2a197_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+    "sha256": "25e6904395cc7698bf01af3015de0de8526a7891e94d3dbc92d028a7e3fb4b82"
+  },
+  "execution": "Linux x86_64. No available native Darwin arm64 executor.",
+  "source_and_prior_artifacts": [
+    {
+      "library_file_id": "libfile_fde3_f-2ff149414da48191a2b8762c0246b3cc_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_00000000942482a78d0290720e6c8821",
+      "version": 0,
+      "bytes": 10788,
+      "name": "CONTINUE_PGM_CERTIFIED_FIELDS_CLOSEOUT.txt",
+      "source": "assignment.txt",
+      "sha256": "a40d9588cf39ada4e0d3a0684d334a36042ced3c2eeed55e51b6bfc08e835cf1",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-2ff149414da48191a2b8762c0246b3cc_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "library_file_id": "libfile_fde3_f-370e0cd36a4c8191bd3c031da8a1f4a5_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000005c0881fd93b05471494cd9fe",
+      "version": 0,
+      "bytes": 10840,
+      "name": "PGM_CERTIFIED_FIELDS_INTEGRATION_FIELD_MARSHAL_REVIEW.md",
+      "source": "review.md",
+      "sha256": "a68e8e739657c62b21f3c2035b8343d5cccd2f550b1c8b4c0977ac8dd6b6925c",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-370e0cd36a4c8191bd3c031da8a1f4a5_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "library_file_id": "libfile_fde3_f-303afe3f32408191ae8588bb5dbdcb5b_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_00000000e4d882a78381abbb7178d136",
+      "version": 0,
+      "bytes": 37193,
+      "name": "PGM_CERTIFIED_FIELDS_INTEGRATION_REVIEW_CHECKS.json",
+      "source": "checks.json",
+      "sha256": "16e557bd3a319e03d95eb064ddd48cbae22d64d665e34abf5e766b1eef985e71",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-303afe3f32408191ae8588bb5dbdcb5b_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "library_file_id": "libfile_fde3_f-18fb0fb7b3b48191a78d37f5061e35d5_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_0000000089a482a7935b996ec60957cb",
+      "version": 0,
+      "bytes": 741556,
+      "name": "PGM_CERTIFIED_FIELDS_INTEGRATION_REVIEW_EVIDENCE.tar.xz",
+      "source": "marshal-evidence.tar.xz",
+      "sha256": "2cd3d90c2cc1e1d33817840c994b2678fc7832fc899bc3a5f3df1cbcee919371",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-18fb0fb7b3b48191a78d37f5061e35d5_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "name": "PGM_Certified_Fields_Integration_Delivery.json",
+      "library_file_id": "libfile_fde3_f-8b265877ab6881919556475e329667a7_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000004ea481fd8981a1dfe3d8f866",
+      "version": 0,
+      "bytes": 17111,
+      "sha256": "0c1e553e966718706df3f35d03f39214137af8aef98587e21136245a165c1ad3",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-8b265877ab6881919556475e329667a7_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal"
+    },
+    {
+      "name": "pgm-certified-fields-r2.bundle",
+      "bytes": 86441,
+      "library_file_id": "libfile_fde3_f-e15dac692ecc81918324fea1c9e2a197_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_00000000939882a79410c6c3e402e464",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-e15dac692ecc81918324fea1c9e2a197_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "25e6904395cc7698bf01af3015de0de8526a7891e94d3dbc92d028a7e3fb4b82"
+    },
+    {
+      "name": "PGM_Certified_Fields_Integration_Evidence.tar.xz",
+      "bytes": 50112160,
+      "library_file_id": "libfile_fde3_f-75443a50c56c81918c8948a1bacc8d15_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000002c4082a79469cd24481b67c9",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-75443a50c56c81918c8948a1bacc8d15_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "9bd5f9b8af0d4eb65689d9ed8b831cc627f0362754f3416e2f349a3f92350114"
+    },
+    {
+      "name": "PGM_Certified_Fields_Integration_Report.md",
+      "bytes": 18365,
+      "library_file_id": "libfile_fde3_f-1be1c6def1d081918fd1e4b6d1be2b84_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000007cd482a78f83c6016be58f88",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-1be1c6def1d081918fd1e4b6d1be2b84_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "1fc2e253eb7333dcd6f84dd64917338d247a5c9a09d5ea71c34fb06fe058f080"
+    },
+    {
+      "name": "CLAUDE_APPLY_CERTIFIED_FIELDS.txt",
+      "bytes": 7060,
+      "library_file_id": "libfile_fde3_f-56d51ef7b1c0819189232bef5d55a4f8_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_00000000fda481fdacbea1ec8d4a1c49",
+      "version": 0,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-56d51ef7b1c0819189232bef5d55a4f8_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "244e29d94d3b55c3b74b56b0529b37f5267482903eee69188610d4b1dabe73a7"
+    }
+  ],
+  "closeout_artifacts": [
+    {
+      "name": "PGM_Certified_Fields_Closeout.tar.xz",
+      "library_file_id": "libfile_fde3_f-04a18fa28bd08191af5a8baf09434683_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000006e1c82a7a527a284c8abeb81",
+      "version": 0,
+      "bytes": 67169692,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-04a18fa28bd08191af5a8baf09434683_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "3866f627ec5b6556d11af9d1758cedbd6aac553294a14f57e5cdc8bff956f48e"
+    },
+    {
+      "name": "PGM_Certified_Fields_Closeout_Report.md",
+      "library_file_id": "libfile_fde3_f-cdbaa5c91828819183755c14e85811cd_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000001c3082a797364e32327c35c4",
+      "version": 0,
+      "bytes": 9680,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-cdbaa5c91828819183755c14e85811cd_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "ac86cc486da848122803ddd1b4c0b8ac21d27306915d0e3870d9f13f1bf35497"
+    },
+    {
+      "name": "CLAUDE_CODE_PGM_CERTIFIED_FIELDS_CLOSEOUT.txt",
+      "library_file_id": "libfile_fde3_f-d43892ad53ec8191997657053124329f_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_00000000783c82a79a93a71df6b4db4a",
+      "version": 0,
+      "bytes": 5228,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-d43892ad53ec8191997657053124329f_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "cdd648d291b3bcb90fe629550a79610113fb9ce7f0d08f1e5d38e2594e9a270e"
+    },
+    {
+      "name": "PGM_Certified_Fields_Changed_Rows.csv",
+      "library_file_id": "libfile_fde3_f-0dc95906b88c8191a2377b9223af0621_bbb2ea79caf88191a80b78b93d03e4c5",
+      "file_id": "file_000000009c8c82a7b4e0c698e34745f8",
+      "version": 0,
+      "bytes": 12595,
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-0dc95906b88c8191a2377b9223af0621_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "sha256": "cef740739a0c40bf2030eacffa4f48f7f6cd9d988d51cfb66e26e2bf526287c0"
+    }
+  ],
+  "installation": {
+    "base": {
+      "wheel": "pgm_certified-0.3.9-py3-none-any.whl",
+      "wheel_sha256": "84c7ec15c2494984f4b811bd9020ebf0cf457cf296c05e43e4689e7547b97a34",
+      "native_record_sha256": "677b979c079e854fe910f4d13fa8bc11ab567b3743157e97aacf92725ef6f642",
+      "deps_sha256": "e1d08eea13f72d32bb4e86793fd8950c1e5b6c5a6fd029e84b7bb20d8be348e3"
+    },
+    "candidate": {
+      "wheel": "pgm_certified-0.3.10-py3-none-any.whl",
+      "wheel_sha256": "3131390d4f6ce0372e11227cf53b31a69de5065fa1903f54560ce646bec51325",
+      "native_record_sha256": "c9c43b08ebb884d78b82019162b430f0ce3e6d165b848589276aec4535a8d43c",
+      "deps_sha256": "5cb7d64a60fb50947bef5031532b406f345aea25de9a817fb079af16c589f51c"
+    }
+  },
+  "Linux_R2_field_build": {
+    "abi": 1,
+    "binary_sha256": "be2e7436e1a7b9ba11993c6547defbe7c6e20112980af4a2833cc0593c75e655",
+    "build_wall_s": 0.5621208070006105,
+    "byte_order": "little",
+    "compiler": "clang++",
+    "compiler_version": "Debian clang version 19.1.7 (3+b1)",
+    "flags": [
+      "-std=c++17",
+      "-O3",
+      "-ffp-model=strict",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-fno-unsafe-math-optimizations",
+      "-fno-reciprocal-math",
+      "-fno-associative-math",
+      "-fPIC",
+      "-shared"
+    ],
+    "independent_uniform_bits_assumed": true,
+    "library": "joint_fields_03c7da60358d8e66c93195a6.so",
+    "machine": "x86_64",
+    "platform": "linux",
+    "random_source": "getrandom(GRND_NONBLOCK)",
+    "source_sha256": "f5715e80526d6928b51029f6e43a0ba597f9a220cadb0610e55722d4d6b70cd7",
+    "uses_request_seed": false
+  },
+  "evidence_seals": {
+    "diagnosis/FREEZE.json": "764411c3d9000e5306d5813517a488bbb9d4e7c7e94f6f870f75bf3ed7d0acfb",
+    "fixed/FREEZE.json": "c212e7fcdb3510bcba8c40c789183f6a0d406a2f2a8d6870ce804d2a78cf9b81",
+    "DECISION.md": "7f1a73e0900c0a42a4e137fcc18d1075d0ff0c97e83e89e34c46d40ed1e391ed",
+    "confirmation/FREEZE.json": "b20563bbce3472972c8c19b358d9d41c8148103042aecc40766e2100fac45993",
+    "final-seal.sha256": "6aa96c0d4febbe991667c9d9b4cf4966df942c8402e875c94e3c3c25d0d0f34b",
+    "MANIFEST.sha256": "742e4804fc998dc5401a4c13f7bfda69014ec5b2c0bd018acdb0ea9d250fa710",
+    "mac/qualify_mac_closeout.sh": "490c1c833a70e5ccdeff252561a09430c35798b5c9a5cfaf2b69c66d97320af6",
+    "mac/mac_audit.py": "d26cb3c7f285f8bced269b0bfdf9c3b5cfa65ed0bec34492f19a85d06c360a10",
+    "apply_review.sh": "3c81d3919980b24dc19c0bfc8ce80bab9c88d29e5a04153bb12a110d3d913351",
+    "verify.py": "dfd67de4f1ddd0e5c63c22a70936c2d26f00d80a5bc960ab01341ea93f159a4d"
+  },
+  "verification": {
+    "outer_unpack": "PASS",
+    "closeout_files": 6272,
+    "original_archive_files": 12710,
+    "full_bundle_import_and_trees": "PASS",
+    "audit_receipt": [
+      "Verified 6272 files and nine input identities.",
+      "diagnostic-results {'completion_losses': 0, 'coordinate_losses': 0, 'fields': 0, 'gains': 0, 'invalid': [], 'matched_complete': 2, 'n': 24, 'pairs': 12, 'same_problem': 12, 'shared_changed': 0, 'slow_pairs': [], 'weaker': 0}",
+      "confirmation-results {'completion_losses': 0, 'coordinate_losses': 0, 'fields': 0, 'gains': 0, 'invalid': [], 'matched_complete': 292, 'n': 616, 'pairs': 308, 'preservation_pass': False, 'same_problem': 308, 'shared_changed': 51, 'slow_pairs': [0, 113, 130, 166, 167, 168], 'weaker': 50}",
+      "Matched 223 test IDs. Initial 33 checkpoint failures preserved. Corrected 223 passed. Wheel 17/17.",
+      "/workspace/scratch/e5a7936cfe5f/fresh-check/closeout/original/pgm-certified-fields-r2.bundle is okay",
+      "Indexed files verified 12710",
+      "Package identity verified 2ab41dbffd545fa1c8710d39ac1a45a0a31f8e26",
+      "Dense successes from frozen receipts {'base': 0, 'candidate': 16, 'standalone': 12}",
+      "preservation predefined pass False completion losses 0 coordinate losses 167 gains 634 downgrades 0",
+      "preservation-r2 predefined pass False completion losses 0 coordinate losses 76 gains 0 downgrades 0",
+      "Integrity checks finished. Negative outcomes are retained.",
+      "",
+      "Reproduced diagnosis public validation, grades, coordinates, timing flags and work.",
+      "Reproduced confirmation public validation, grades, coordinates, timing flags and work.",
+      "Reproduced historical and fixed-work checks. This checks evidence integrity only. Mac remains pending."
+    ]
+  },
+  "dense": {
+    "disposition": "PASS on original Linux evidence, unchanged payloads and dense contract",
+    "exposed_pass": 12,
+    "original_confirmation_pass": 4,
+    "original_confirmation_draws": 2,
+    "now_exposed": 16,
+    "new_draws": 0,
+    "base_pass": 0,
+    "PAC_rows": 2584,
+    "delta": "1/1000000",
+    "epsilon": "1/200",
+    "memory_mib": 3072,
+    "cold_internal_s": 19.5,
+    "outer_s": 20
+  },
+  "diagnosis": {
+    "completion_losses": 0,
+    "coordinate_losses": 0,
+    "fields": 0,
+    "gains": 0,
+    "invalid": [],
+    "matched_complete": 2,
+    "n": 24,
+    "pairs": 12,
+    "same_problem": 12,
+    "shared_changed": 0,
+    "slow_pairs": [],
+    "weaker": 0
+  },
+  "classification_1jer": "Deadline variability supported. Keep original FAIL. No production repair justified.",
+  "failed_fixed_probes": {
+    "exit_1": 6,
+    "literal_grade_assertion_wrong": true,
+    "missing_grades": {
+      "DETERMINISTIC": 75,
+      "EXACT": 1
+    },
+    "saved_prefixes": [
+      523,
+      599
+    ],
+    "read_only_audits": 2,
+    "late_module_check_run": false,
+    "public_credit": false
+  },
+  "preservation_history": {
+    "R2": {
+      "by_arm": {
+        "base": [
+          308,
+          288,
+          165122
+        ],
+        "candidate": [
+          308,
+          288,
+          165046
+        ]
+      },
+      "completed_schedule": true,
+      "completion_losses": 0,
+      "delta_matched_s": 29.327325620006377,
+      "fields": 0,
+      "gain": 0,
+      "gate": false,
+      "groups": {
+        "fm41": {
+          "base": [
+            8,
+            8,
+            32928
+          ],
+          "candidate": [
+            8,
+            8,
+            32928
+          ]
+        },
+        "fm42": {
+          "base": [
+            2,
+            2,
+            96
+          ],
+          "candidate": [
+            2,
+            2,
+            96
+          ]
+        },
+        "panel": {
+          "base": [
+            80,
+            80,
+            67662
+          ],
+          "candidate": [
+            80,
+            80,
+            67662
+          ]
+        },
+        "partial": {
+          "base": [
+            6,
+            0,
+            3028
+          ],
+          "candidate": [
+            6,
+            0,
+            2952
+          ]
+        },
+        "preservation": {
+          "base": [
+            192,
+            192,
+            61388
+          ],
+          "candidate": [
+            192,
+            192,
+            61388
+          ]
+        },
+        "short": {
+          "base": [
+            20,
+            6,
+            20
+          ],
+          "candidate": [
+            20,
+            6,
+            20
+          ]
+        }
+      },
+      "lost": 76,
+      "lost_on": [
+        287
+      ],
+      "matched": 288,
+      "slow": [
+        18,
+        28,
+        32,
+        35,
+        37,
+        41,
+        70,
+        83,
+        125,
+        139,
+        230,
+        251,
+        266,
+        273,
+        294,
+        303
+      ],
+      "valid": 616,
+      "weaker": 0
+    },
+    "initial": {
+      "by_arm": {
+        "base": [
+          308,
+          286,
+          164417
+        ],
+        "candidate": [
+          308,
+          288,
+          164884
+        ]
+      },
+      "completed_schedule": false,
+      "completion_losses": 0,
+      "delta_matched_s": -0.05814338898198912,
+      "fields": 0,
+      "gain": 634,
+      "gate": false,
+      "groups": {
+        "fm41": {
+          "base": [
+            8,
+            7,
+            32920
+          ],
+          "candidate": [
+            8,
+            8,
+            32928
+          ]
+        },
+        "fm42": {
+          "base": [
+            2,
+            2,
+            96
+          ],
+          "candidate": [
+            2,
+            2,
+            96
+          ]
+        },
+        "panel": {
+          "base": [
+            80,
+            80,
+            67662
+          ],
+          "candidate": [
+            80,
+            80,
+            67662
+          ]
+        },
+        "partial": {
+          "base": [
+            6,
+            0,
+            2335
+          ],
+          "candidate": [
+            6,
+            0,
+            2790
+          ]
+        },
+        "preservation": {
+          "base": [
+            192,
+            192,
+            61388
+          ],
+          "candidate": [
+            192,
+            192,
+            61388
+          ]
+        },
+        "short": {
+          "base": [
+            20,
+            5,
+            16
+          ],
+          "candidate": [
+            20,
+            6,
+            20
+          ]
+        }
+      },
+      "lost": 167,
+      "lost_on": [
+        287,
+        302
+      ],
+      "matched": 286,
+      "slow": [
+        0,
+        67,
+        132
+      ],
+      "valid": 616,
+      "weaker": 0
+    },
+    "serial": {
+      "by_arm": {
+        "base": [
+          308,
+          292,
+          166671
+        ],
+        "candidate": [
+          308,
+          292,
+          166671
+        ]
+      },
+      "completed_schedule": true,
+      "completion_losses": 0,
+      "delta_matched_s": 2.0654291629653017,
+      "fields": 0,
+      "gain": 0,
+      "gate": false,
+      "groups": {
+        "fm41": {
+          "base": [
+            8,
+            8,
+            32928
+          ],
+          "candidate": [
+            8,
+            8,
+            32928
+          ]
+        },
+        "fm42": {
+          "base": [
+            2,
+            2,
+            96
+          ],
+          "candidate": [
+            2,
+            2,
+            96
+          ]
+        },
+        "panel": {
+          "base": [
+            80,
+            80,
+            67662
+          ],
+          "candidate": [
+            80,
+            80,
+            67662
+          ]
+        },
+        "partial": {
+          "base": [
+            6,
+            0,
+            4569
+          ],
+          "candidate": [
+            6,
+            0,
+            4569
+          ]
+        },
+        "preservation": {
+          "base": [
+            192,
+            192,
+            61388
+          ],
+          "candidate": [
+            192,
+            192,
+            61388
+          ]
+        },
+        "short": {
+          "base": [
+            20,
+            10,
+            28
+          ],
+          "candidate": [
+            20,
+            10,
+            28
+          ]
+        }
+      },
+      "lost": 0,
+      "lost_on": [
+        304
+      ],
+      "matched": 292,
+      "slow": [
+        0,
+        113,
+        130,
+        166,
+        167,
+        168
+      ],
+      "valid": 616,
+      "weaker": 50
+    }
+  },
+  "counts_in_history": [
+    "requests",
+    "completed",
+    "valid_published"
+  ],
+  "confirmation": {
+    "completion_losses": 0,
+    "coordinate_losses": 0,
+    "fields": 0,
+    "gains": 0,
+    "invalid": [],
+    "matched_complete": 292,
+    "n": 616,
+    "pairs": 308,
+    "preservation_pass": false,
+    "same_problem": 308,
+    "shared_changed": 51,
+    "slow_pairs": [
+      0,
+      113,
+      130,
+      166,
+      167,
+      168
+    ],
+    "weaker": 50
+  },
+  "new_failure": {
+    "pair": 304,
+    "name": "1aie",
+    "repetition": 2,
+    "DETERMINISTIC_to_PAC": {
+      "10": 46,
+      "2": 4
+    },
+    "cause": "Fewer completed conditional boxes and updates before deadline. Work rate cause unresolved.",
+    "automatic_request_valid": true,
+    "relative_preservation_pass": false
+  },
+  "grades_unchanged_other_value_change": {
+    "pair": 118,
+    "variable": 260,
+    "state": 1,
+    "nested_deterministic_intervals": true
+  },
+  "tests": {
+    "previous_R2": [
+      4717,
+      47,
+      10
+    ],
+    "order": [
+      "passed",
+      "passing_subtests",
+      "documented_skips"
+    ],
+    "focused_initial_failed": 33,
+    "focused_corrected_passed": 223,
+    "wheel_steps_passed": 17,
+    "environment_repair": "restored established test subprocess source path"
+  },
+  "mac": {
+    "status": "PENDING",
+    "entry": "closeout/mac/qualify_mac_closeout.sh",
+    "host": "Native Apple Silicon MacBook Pro M3 36 GB",
+    "linux_staging_files": 600,
+    "cli_prompt": "https://chatgpt.com/library?file_id=libfile_fde3_f-d43892ad53ec8191997657053124329f_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+    "replication_only": true
+  },
+  "next_linux_obligation": "Resolve the pair 304 guarantee loss under Field Marshal review. No repeat authorized by this packet."
+}

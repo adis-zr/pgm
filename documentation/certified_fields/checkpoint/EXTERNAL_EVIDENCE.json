@@ -1,0 +1,22 @@
+{
+  "schema": "pgm.external-evidence/1",
+  "purpose": "Raw evidence stored separately from incremental Git history; owner-authenticated retrieval links. No download is needed merely to apply the code/checkpoint bundle.",
+  "archives": [
+    {
+      "name": "PGM_Certified_Fields_Closeout.tar.xz",
+      "bytes": 67169692,
+      "sha256": "3866f627ec5b6556d11af9d1758cedbd6aac553294a14f57e5cdc8bff956f48e",
+      "library_file_id": "libfile_fde3_f-04a18fa28bd08191af5a8baf09434683_bbb2ea79caf88191a80b78b93d03e4c5",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-04a18fa28bd08191af5a8baf09434683_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "contents": "Complete closeout packet, including original integration evidence and raw receipts."
+    },
+    {
+      "name": "PGM_CERTIFIED_FIELDS_CLOSEOUT_REVIEW_EVIDENCE.tar.xz",
+      "bytes": 9444,
+      "sha256": "9c417df8570f53bea62695d9a9bf3780cfc2ebf1df7c1ab7a1a3a592468fe9ce",
+      "library_file_id": "libfile_fde3_f-888aadef11648191ae021bf75d4fb09b_bbb2ea79caf88191a80b78b93d03e4c5",
+      "url": "https://chatgpt.com/library?file_id=libfile_fde3_f-888aadef11648191ae021bf75d4fb09b_bbb2ea79caf88191a80b78b93d03e4c5&account_id=personal",
+      "contents": "Independent Field Marshal checks, test log and historical closeout review."
+    }
+  ]
+}

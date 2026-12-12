@@ -1,0 +1,74 @@
+{
+  "schema": "pgm.field-marshal-checkpoint/1",
+  "decision_date": "2026-12-11",
+  "decision_timezone": "America/Los_Angeles",
+  "decision": "APPROVE_MAIN_CHECKPOINT_WITH_OPEN_ITEMS",
+  "decision_source": "ACCEPTANCE.md",
+  "remote_main_verified_at_preparation": "65fb22985d6adbca9393b437beb84330742b20db",
+  "reviewed_integration": "2ab41dbffd545fa1c8710d39ac1a45a0a31f8e26",
+  "required_src_tree": "100f5d0f6ad6c63d38629567de6b84d77d6217ea",
+  "required_tests_tree": "15e46c603e1cb923e65db76ff15d6508d3e45461",
+  "runtime_changes_after_reviewed_integration": false,
+  "publication_performed_at_preparation": false,
+  "historical_results_reclassified": false,
+  "serial_preservation": {
+    "pairs": 308,
+    "calls": 616,
+    "completed_per_arm": 292,
+    "coordinates_per_arm": 166671,
+    "completion_losses": 0,
+    "coordinate_losses": 0,
+    "weaker_guarantee_rows": 50,
+    "frozen_preservation_pass": false
+  },
+  "dense_evidence": {
+    "exposed_requests_passed": 12,
+    "original_confirmation_requests_passed": 4,
+    "now_exposed_requests": 16,
+    "pac_coordinates": 2584,
+    "base_requests_passed": 0,
+    "new_model_draws_in_closeout": 0,
+    "increasing_size_scaling_qualified": false
+  },
+  "tests": {
+    "reused_r2_passed": 4717,
+    "reused_r2_passing_subtests": 47,
+    "documented_optional_skips": 10,
+    "corrected_closeout_focused_passed": 223,
+    "independent_checkpoint_passed": 33,
+    "wheel_relocation_steps_passed": 17
+  },
+  "open_items": [
+    {
+      "id": "1aie-equal-work",
+      "status": "OPEN_NONBLOCKING_FOR_THIS_CHECKPOINT",
+      "detail": "50 rows retain valid requested PAC guarantees where baseline reached deterministic. R2 performed 92302 fewer rational operations. Equal-work upgrades/publication equivalence and the cause remain unverified."
+    },
+    {
+      "id": "dense-growth",
+      "status": "OPEN_CURRENT_MILESTONE",
+      "detail": "Explicit end-to-end growth and constants across size, density, dependence, scope, accuracy and precision; fixed-size capability is insufficient."
+    },
+    {
+      "id": "native-darwin",
+      "status": "UNRUN_NONBLOCKING_FOR_THIS_CHECKPOINT",
+      "detail": "Compatibility check pending; not a wall-time parity or scientific scaling requirement."
+    },
+    {
+      "id": "historical-b32",
+      "status": "CARRIED_FORWARD",
+      "detail": "Earlier independent-reference obligations are not resolved by this integration."
+    }
+  ],
+  "current_milestone": "broader family coverage and harder dense cases",
+  "future_milestones": [
+    "learned construction",
+    "unification at scale"
+  ],
+  "next_operational_step": "Publish checkpoint, verify remote main, then onboard a fresh Field Marshal from this acceptance and repository evidence.",
+  "prior_merge_hold_recommendations": "Superseded by ACCEPTANCE.md; original records and scores retained unchanged.",
+  "raw_evidence_archives_committed": false,
+  "external_evidence_index": "EXTERNAL_EVIDENCE.json",
+  "superseded_unpublished_checkpoint": "a42575ccf17da597ff49577db8a92cf77520fdc2",
+  "packaging": "Code, text reports, acceptance and hash-bound external evidence references; no raw evidence archives in the added Git history."
+}

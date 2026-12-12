@@ -1,0 +1,4 @@
+* -text
+data/* -text
+reports/* -text
+data/CHANGED_ROWS.csv whitespace=cr-at-eol

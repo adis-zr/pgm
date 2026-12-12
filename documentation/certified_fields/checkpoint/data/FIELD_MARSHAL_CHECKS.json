@@ -1,0 +1,727 @@
+{
+  "decision": "HOLD",
+  "code_unchanged": true,
+  "base": "65fb22985d6adbca9393b437beb84330742b20db",
+  "candidate": "2ab41dbffd545fa1c8710d39ac1a45a0a31f8e26",
+  "confirmed_public": {
+    "pairs": 308,
+    "arms": {
+      "base": {
+        "requests": 308,
+        "complete": 292,
+        "coordinates": 166671,
+        "field_attempts": 0
+      },
+      "candidate": {
+        "requests": 308,
+        "complete": 292,
+        "coordinates": 166671,
+        "field_attempts": 0
+      }
+    },
+    "completion_losses": [],
+    "coordinate_losses": [],
+    "guarantee_losses": [
+      [
+        304,
+        10,
+        36,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        45,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        54,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        22,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        8,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        17,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        26,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        35,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        3,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        12,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        21,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        7,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        2,
+        3,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        16,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        25,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        2,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        11,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        2,
+        2,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        62,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        71,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        57,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        52,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        70,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        38,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        47,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        56,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        15,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        24,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        33,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        42,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        51,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        1,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        10,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        19,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        37,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        5,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        2,
+        1,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        14,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        23,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        0,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        9,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        2,
+        5,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        18,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        4,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        13,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        74,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        60,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        69,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        78,
+        "DETERMINISTIC",
+        "PAC"
+      ],
+      [
+        304,
+        10,
+        46,
+        "DETERMINISTIC",
+        "PAC"
+      ]
+    ],
+    "changed_rows": [
+      [
+        118,
+        260,
+        1
+      ],
+      [
+        304,
+        10,
+        36
+      ],
+      [
+        304,
+        10,
+        45
+      ],
+      [
+        304,
+        10,
+        54
+      ],
+      [
+        304,
+        10,
+        22
+      ],
+      [
+        304,
+        10,
+        8
+      ],
+      [
+        304,
+        10,
+        17
+      ],
+      [
+        304,
+        10,
+        26
+      ],
+      [
+        304,
+        10,
+        35
+      ],
+      [
+        304,
+        10,
+        3
+      ],
+      [
+        304,
+        10,
+        12
+      ],
+      [
+        304,
+        10,
+        21
+      ],
+      [
+        304,
+        10,
+        7
+      ],
+      [
+        304,
+        2,
+        3
+      ],
+      [
+        304,
+        10,
+        16
+      ],
+      [
+        304,
+        10,
+        25
+      ],
+      [
+        304,
+        10,
+        2
+      ],
+      [
+        304,
+        10,
+        11
+      ],
+      [
+        304,
+        2,
+        2
+      ],
+      [
+        304,
+        10,
+        62
+      ],
+      [
+        304,
+        10,
+        71
+      ],
+      [
+        304,
+        10,
+        57
+      ],
+      [
+        304,
+        10,
+        52
+      ],
+      [
+        304,
+        10,
+        70
+      ],
+      [
+        304,
+        10,
+        38
+      ],
+      [
+        304,
+        10,
+        47
+      ],
+      [
+        304,
+        10,
+        56
+      ],
+      [
+        304,
+        10,
+        15
+      ],
+      [
+        304,
+        10,
+        24
+      ],
+      [
+        304,
+        10,
+        33
+      ],
+      [
+        304,
+        10,
+        42
+      ],
+      [
+        304,
+        10,
+        51
+      ],
+      [
+        304,
+        10,
+        1
+      ],
+      [
+        304,
+        10,
+        10
+      ],
+      [
+        304,
+        10,
+        19
+      ],
+      [
+        304,
+        10,
+        37
+      ],
+      [
+        304,
+        10,
+        5
+      ],
+      [
+        304,
+        2,
+        1
+      ],
+      [
+        304,
+        10,
+        14
+      ],
+      [
+        304,
+        10,
+        23
+      ],
+      [
+        304,
+        10,
+        0
+      ],
+      [
+        304,
+        10,
+        9
+      ],
+      [
+        304,
+        2,
+        5
+      ],
+      [
+        304,
+        10,
+        18
+      ],
+      [
+        304,
+        10,
+        4
+      ],
+      [
+        304,
+        10,
+        13
+      ],
+      [
+        304,
+        10,
+        74
+      ],
+      [
+        304,
+        10,
+        60
+      ],
+      [
+        304,
+        10,
+        69
+      ],
+      [
+        304,
+        10,
+        78
+      ],
+      [
+        304,
+        10,
+        46
+      ]
+    ]
+  },
+  "one_aie": {
+    "base": {
+      "grades": {
+        "DETERMINISTIC": 517,
+        "EXACT": 27,
+        "PAC": 79
+      },
+      "conditional_allowance": 16.58191866299603,
+      "conditional_wall": 16.583482335001463,
+      "rational_operations": 12484222,
+      "initial": 26,
+      "updates": 6,
+      "plan": "6fe2622ce05994378d71ca6937e59886cc393ddec1a81da1b86e39e4d4157c24",
+      "stage_draws": [
+        1024,
+        1024,
+        1024,
+        1024,
+        8192,
+        0
+      ],
+      "rng_ends": [
+        "a9515e2fdeae4fd96afd4aa2a9fcf0fc88ee654b6540fd70ed785fc4555ccf7c",
+        "51b2b89eac863daa9d9b5e70773670fed1febcda42b2d24af0f20af4f0f5631c",
+        "63969b52de20ca3ba60bff82c387d05d49b8f062d288fafe10fd01418cc2bcb5",
+        "3b03f83e31502ba67a6aeaefcaad2007f00af20eb27854c596fdcb460276b6ce",
+        "0c205f2a6840da968d66d460cbe5a331314e8522e5e726dff08f021461b1d750",
+        null
+      ],
+      "risk_allocations": {
+        "structural": "0",
+        "block": "1/2000000",
+        "quotient": "1/4000000",
+        "response": "1/4000000"
+      }
+    },
+    "candidate": {
+      "grades": {
+        "DETERMINISTIC": 467,
+        "EXACT": 27,
+        "PAC": 129
+      },
+      "conditional_allowance": 16.671333834994584,
+      "conditional_wall": 16.67409021899948,
+      "rational_operations": 12391920,
+      "initial": 25,
+      "updates": 0,
+      "plan": "6fe2622ce05994378d71ca6937e59886cc393ddec1a81da1b86e39e4d4157c24",
+      "stage_draws": [
+        1024,
+        1024,
+        1024,
+        1024,
+        8192,
+        0
+      ],
+      "rng_ends": [
+        "a9515e2fdeae4fd96afd4aa2a9fcf0fc88ee654b6540fd70ed785fc4555ccf7c",
+        "51b2b89eac863daa9d9b5e70773670fed1febcda42b2d24af0f20af4f0f5631c",
+        "63969b52de20ca3ba60bff82c387d05d49b8f062d288fafe10fd01418cc2bcb5",
+        "3b03f83e31502ba67a6aeaefcaad2007f00af20eb27854c596fdcb460276b6ce",
+        "0c205f2a6840da968d66d460cbe5a331314e8522e5e726dff08f021461b1d750",
+        null
+      ],
+      "risk_allocations": {
+        "structural": "0",
+        "block": "1/2000000",
+        "quotient": "1/4000000",
+        "response": "1/4000000"
+      }
+    }
+  },
+  "one_jer": {
+    "diagnostic_adjudication": "Variability supported; no production repair justified; historical failed score retained",
+    "original_lost_grades": {
+      "DETERMINISTIC": 75,
+      "EXACT": 1
+    },
+    "checked_fixed_records": 6,
+    "original_probe_outcome": "ERROR in all six; useful saved data verified offline",
+    "operation_boundaries": [
+      2016302,
+      2550680
+    ]
+  },
+  "replay": {
+    "closeout_indexed_files": 6272,
+    "original_indexed_files": 12710,
+    "public_records_rescored": 640,
+    "passed": true
+  },
+  "independent_checkpoint_tests": 33,
+  "mac": "PENDING"
+}
