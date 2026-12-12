@@ -2,7 +2,7 @@
 
 The schedule is closed. Do not invoke campaign.py. Offline replay never calls inference. The original controller required Linux, CPython 3.12.16, Clang 19.1.7, the unmodified pinned wheel and explicitly prepared libraries. Audit on Linux x86-64 with the same Python. Use a clean local clone containing the prerequisite and ancestors. No remote publication is required.
 
-Place the delivery manifest, incremental Git bundle and evidence archive in an empty directory. The other files are optional for replay. Set BASE_CLONE to an absolute path containing the prerequisite. Examine the hash and reference inventory before importing anything.
+Place the delivery manifest, incremental Git bundle and evidence archive in an empty directory. For a fully offline installation place PGM_DENSE_QUERY_1_OFFLINE_WHEELS.zip alongside them. Set BASE_CLONE to an absolute path containing the prerequisite. Examine the hash and reference inventory before importing anything.
 
 ```bash
 set -euo pipefail
@@ -41,11 +41,12 @@ tar -xJf PGM_DENSE_QUERY_1_EVIDENCE.tar.xz
 (cd evidence && sha256sum --quiet -c SHA256SUMS)
 ```
 
-The offline package requires numpy 2.3.5, scipy 1.17.0, psutil 7.2.2 and gmpy2 2.3.2. Matplotlib 3.10.8 renders the chart. Use a local wheelhouse for offline installation, or omit the first two exports if installing from an authorized package index. Do not install pgm in this interpreter. No native file from the evidence is executed.
+The offline package requires numpy 2.3.5, scipy 1.17.0, psutil 7.2.2 and gmpy2 2.3.2. Matplotlib 3.10.8 renders the chart. Use a local wheelhouse for offline installation, or omit the wheel extraction and both PIP exports if installing from an authorized package index. Do not install pgm in this interpreter. No native file from the evidence is executed.
 
 ```bash
 export PIP_NO_INDEX=1
-export PIP_FIND_LINKS=/absolute/path/to/wheelhouse
+python3.12 -m zipfile -e PGM_DENSE_QUERY_1_OFFLINE_WHEELS.zip .
+export PIP_FIND_LINKS="$PWD/offline"
 python3.12 -m venv verify
 PY="$PWD/verify/bin/python"
 "$PY" -m pip install numpy==2.3.5 scipy==1.17.0 psutil==7.2.2 gmpy2==2.3.2 matplotlib==3.10.8
