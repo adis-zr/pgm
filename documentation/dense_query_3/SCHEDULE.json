@@ -1,0 +1,218 @@
+[
+  {
+    "arm": "G",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "00",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "A",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "01",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "F",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "02",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "H",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "03",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "C",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "04",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "P",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "05",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "P",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "06",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "C",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "07",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "H",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "08",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "F",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "09",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "A",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "10",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "G",
+    "i": 0,
+    "key": 0,
+    "n": 128,
+    "slot": "11",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "C",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "12",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "P",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "13",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "H",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "14",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "A",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "15",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "G",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "16",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "F",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "17",
+    "target": "Y",
+    "tilt": 1
+  },
+  {
+    "arm": "F",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "18",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "G",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "19",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "A",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "20",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "H",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "21",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "P",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "22",
+    "target": "X",
+    "tilt": 1
+  },
+  {
+    "arm": "C",
+    "i": 1,
+    "key": 1,
+    "n": 128,
+    "slot": "23",
+    "target": "X",
+    "tilt": 1
+  }
+]
